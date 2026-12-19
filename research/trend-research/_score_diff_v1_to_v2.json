@@ -1,0 +1,108 @@
+{
+  "metadata": {
+    "v1_rubric": "v1 (RV/UI/F/N = 40/35/15/10)",
+    "v2_rubric": "v2.2 (RV/UI/F/E = 45/30/15/10)",
+    "scoring_date": "2026-09-03"
+  },
+  "v1_distribution": {
+    "S": 23,
+    "A": 90,
+    "B": 1,
+    "C": 0,
+    "D": 0,
+    "total": 114
+  },
+  "v2_distribution": {
+    "S": 20,
+    "A": 66,
+    "B": 28,
+    "C": 0,
+    "D": 0,
+    "total": 114
+  },
+  "tier_changes": [
+    {
+      "cat": "01",
+      "idea_idx": 15,
+      "idea_name": "Open-Ended Completion Grading — 인간 검증 의존 탈피",
+      "v1_tier": "A",
+      "v2_tier": "S",
+      "delta": 1,
+      "reason": "승격: v2 재평가에서 A→S. v2 total=91, 점수 RV=5/UI=4/F=4/E=5. C=3 (OSWorld, TheAgentCompany, MLE-bench — METR is web/blog, non-primary) + Q>=2 (METR 38%→0% algorithmic-vs-mergeable gap, 42/26 min fix time, 1.3 hr task, OSW"
+    },
+    {
+      "cat": "08",
+      "idea_idx": 5,
+      "idea_name": "Cross-environment reconfiguration oracle",
+      "v1_tier": "B",
+      "v2_tier": "A",
+      "delta": 1,
+      "reason": "승격: v2 재평가에서 B→A. v2 total=79, 점수 RV=4/UI=4/F=3/E=5. RV=4: cross-env reconfiguration oracle absent; 3 OSS benchmarks verified (WebArena/OSWorld/AndroidWorld); Rawles 2024 cross-platform study closest ref. UI=4: 4-"
+    },
+    {
+      "cat": "01",
+      "idea_idx": 0,
+      "idea_name": "의도-행동 provenance 봉투 — \"intent-to-action provenance envelope\"",
+      "v1_tier": "S",
+      "v2_tier": "A",
+      "delta": -1,
+      "reason": "tier-S 인플레 제거: v2 rubric 재평가 결과 A로 하락. v2 total=82, RV=4/UI=4/F=4/E=5. C=4 (TANGLE, AutoGen, TraceGrant, IN3/ACL) + Q>=2 (TraceGrant 77-83%/0% attack rates, TANGLE 541 instances). OSS gap partially holds: 5+ adjacent OSS (AgentProvenance, intentflow, "
+    },
+    {
+      "cat": "05",
+      "idea_idx": 1,
+      "idea_name": "Compression-decompression oracle",
+      "v1_tier": "S",
+      "v2_tier": "A",
+      "delta": -1,
+      "reason": "tier-S 인플레 제거: v2 rubric 재평가 결과 A로 하락. v2 total=82, RV=5/UI=3/F=3/E=5. RV=5: OSS gap confirmed (LLMLingua 6.6k stars strong but envelope oracle absent); cross-harness repro via open datasets; measurable (<=+/-2% faithfulness, Pareto); first-of-kind co"
+    },
+    {
+      "cat": "07",
+      "idea_idx": 0,
+      "idea_name": "Cross harness tool registry portability",
+      "v1_tier": "S",
+      "v2_tier": "A",
+      "delta": -1,
+      "reason": "tier-S 인플레 제거: v2 rubric 재평가 결과 A로 하락. v2 total=80, RV=3/UI=5/F=5/E=4. RV=3: MCP partial OSS gap confirmed by audit; ToolRegistry/agent-harness/NEO/toolwire/dakshjain all live alternatives; harness-agnostic equality oracle absent but active concurrent"
+    },
+    {
+      "cat": "07",
+      "idea_idx": 1,
+      "idea_name": "Tool schema evolution detector",
+      "v1_tier": "A",
+      "v2_tier": "B",
+      "delta": -1,
+      "reason": "강등: v2 재평가에서 A→B. v2 total=59, RV=2/UI=3/F=5/E=4. RV=2: OSS audit finds 6 live alternatives (mcp-drift, toolpact, ToolSuture, toolprobe, toolcontract, LangSight) -> raw detection solved; only envelope integration gap remains (limi"
+    },
+    {
+      "cat": "07",
+      "idea_idx": 3,
+      "idea_name": "Tool selection cost-benefit oracle",
+      "v1_tier": "S",
+      "v2_tier": "A",
+      "delta": -1,
+      "reason": "tier-S 인플레 제거: v2 rubric 재평가 결과 A로 하락. v2 total=79, RV=3/UI=5/F=4/E=5. RV=3: 3 arXiv primary citations (2605.00737 Wu, 2605.09252 Sun WHEN2TOOL, 2605.00136 Zhang) + BATS; partial OSS gap (oracle implementations exist, envelope integration absent). UI="
+    },
+    {
+      "cat": "07",
+      "idea_idx": 10,
+      "idea_name": "Failure-aware retry policy",
+      "v1_tier": "S",
+      "v2_tier": "A",
+      "delta": -1,
+      "reason": "tier-S 인플레 제거: v2 rubric 재평가 결과 A로 하락. v2 total=71, RV=3/UI=4/F=4/E=4. RV=3: MAST arXiv:2503.13657v2 (NeurIPS 2025 Datasets & Benchmarks) + AdaMAST 2026 + LangGraph RetryPolicy + OpenAI Agents SDK; partial gap (MAST taxonomy + dataset open, mode->retr"
+    },
+    {
+      "cat": "07",
+      "idea_idx": 8,
+      "idea_name": "Tool call budget allocator",
+      "v1_tier": "S",
+      "v2_tier": "B",
+      "delta": -2,
+      "reason": "tier-S 인플레 제거: v2 rubric 재평가 결과 B로 하락. v2 total=65, RV=3/UI=3/F=4/E=4. RV=3: Multiple OSS (Forja, agent-budget-py, Go-Micro Guardrails, BATS, agentpatternscatalog); hard cap is solved, dynamic complexity-based allocation is the gap (BATS touches it bu"
+    }
+  ],
+  "inflation_eliminated": 6,
+  "summary": "v1(114개) → v2(114개). v1 분포 S=23/A=90/B=1/C=0/D=0, v2 분포 S=20/A=66/B=28/C=0/D=0. tier 변경 9건 중 인플레 제거(tier-S → 그 외) 6건 포함. 주요 변화: 강등 7건, 승격 2건. v2.2 rubric(RV 45/E 10 신규)이 v1의 tier-S 인플레이션을 6건 제거함. 대표 승격: 01#15(A→S), 08#5(B→A). 대표 강등: 07#8(S→B), 07#10(S→A), 07#3(S→A), 07#1(A→B), 07#0(S→A)."
+}

@@ -1,0 +1,20 @@
+{
+  "name": "flowprobe-mock-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic mock LLM (OpenAI-compatible) — /v1/chat/completions, /v1/responses. Token counting, prefix-hash cache, SSE.",
+  "main": "dist/cli.js",
+  "bin": {
+    "flowprobe-mock-server": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --test tests/*.test.js",
+    "start": "node dist/cli.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

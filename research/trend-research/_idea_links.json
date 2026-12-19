@@ -1,0 +1,2147 @@
+{
+    "12":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "role assignment의 provenance 추적과 replay 가능성",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "edge-level heterogeneous collaboration의 비용-품질 frontier 측정",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "capability-based 에이전트 선택과 provenance 결합",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "orchestrator capacity vs sub-agent capacity의 분리 측정",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "OneFlow (single-agent로 collapsed multi-agent)의 결정론성 측정",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Agent Contracts의 cross-harness 보존 검증",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "TopoDIM/pressure-field 토폴로지의 replay 안정성",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "judge-LLM aggregation의 KV-캐시 영향 정량화 + replay corpus",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "Semantic Fusion bisimulation 기반 local verification schema",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "topology-aware conformity 가드 (cross-harness)",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  10,
+                   "Name":  "anti-collusion 측정 가능한 attribute + identity fluidity 탐지",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  11,
+                   "Name":  "procedural fairness + representation 측정에 provenance 트래킹",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "11":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Semantic Effect Oracle for Tool-Using Agents",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "Cross-Harness Effect Replay Bench",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Semantic Compensation Library for Cross-Domain Effects",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "LLM-Plan-Changed Compensation Audit",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "Blast-Radius Containment Pattern Library",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Auto-Pause and Recovery Boundary Recorder",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "Action-Commitment Idempotency Layer",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Phase-Boundary Consistency Verifier",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "Confirmation Channel Security Analyzer",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "Authority-Bound Notification Routing",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "07":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Cross harness tool registry portability",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "Tool schema evolution detector",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Schema-typed tool selection verification oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "Tool selection cost-benefit oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "Cross-harness tool argument consistency oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Tool argument provenance envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "Tool result parsing standard",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Result interpretation hallucination detector",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "Tool call budget allocator",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "Tool call optimization envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  10,
+                   "Name":  "Failure-aware retry policy",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  11,
+                   "Name":  "Retry provenance envelope",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "16":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Multi-modal success criteria oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "Domain-specific success criteria library",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Cross-domain accuracy benchmark",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "Process supervision metric oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "Pareto frontier oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Cross-harness efficiency-accuracy comparison",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "Long-horizon cross-domain benchmark",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Time horizon normalization standard",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "Cross-harness real-user evaluation oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "Cost-aware user preference oracle",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "10":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Failure Mode Severity Quantifier",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "Cross-harness failure classifier consistency oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Failure-cause-aware retry policy",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "Compensation library",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "Dead-letter queue with retry envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Audit trail for irreversible actions",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "Effect verification oracle cross-harness",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Cross-harness effect replay bench",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "06":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Cross-harness memory portability bench",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "Procedural memory compactness benchmark",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Self-RAG / Corrective RAG cross-harness oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "Retrieval provenance envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "Time-aware memory decay oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Cache invalidation envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "Memory contradiction oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Self-correction harness-agnostic envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "DP-LLM memory standard",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "PII detection cross-harness consistency oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  10,
+                   "Name":  "Right-to-be-forgotten protocol for memory systems",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "05":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Adaptive context-budget allocator",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "Compression-decompression oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Position-aware envelope reordering",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "Typed segment placement optimizer",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "RAG faithfulness cross-harness oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Atomic-fact boundary detector",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "Cross-harness selective context benchmark",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Reranker calibration oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "Semantic chunking oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "GraphRAG entity-relation boundary detector",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  10,
+                   "Name":  "Cross-harness retrieval oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  11,
+                   "Name":  "Preprocessing provenance envelope",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "15":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Cross-harness trace envelope 표준화",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "OTel-native agent trace compatibility layer",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Cross-harness bottleneck detection oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "Waste pattern catalog",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "Cross-harness accuracy regression detector",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Root cause envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "Cross-harness reproducibility benchmark",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Replay provenance envelope",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "03":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Typed atomic reasoning node × harness-agnostic trace envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "Tree-of-evidence node(ReTree 패턴) harness replay",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Tool-Schema Hypergraph(HyperAgent) typed tool node 검증",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "ReJump 트레이싱의 cross-harness envelope 보존",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "Answer-convergence marker typed trace envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Per-step support graph(HyperAgent) provenance",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "REFRAIN-style bandit stop의 harness-agnostic envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Inverse Scaling failure mode catalog의 harness replay",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "Sleep-time compute amortized envelope의 typed replay",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "Iteration 구조의 구조·-비용 frontier",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  10,
+                   "Name":  "System 1/2 routing entropy를 harness 단위로 보존",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  11,
+                   "Name":  "Process-mining iteration trace envelope (Journey Learning 기반)",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  12,
+                   "Name":  "MiCP + REFRAIN의 cross-harness conformal stop 결합",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  13,
+                   "Name":  "Task-dependent stop envelope(CCoT + Answer Convergence 결합)",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  14,
+                   "Name":  "Inverse Scaling → stop threshold의 safety-guardrail",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "01":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "의도-행동 provenance 봉투 — \"intent-to-action provenance envelope\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://aclanthology.org/2024.acl-long.61/",
+                                     "title":  "Qian et al., 2024. IN3 / Mistral-Interact. ACL 2024 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.13921",
+                                     "title":  "Yang et al., 2026. TANGLE. arXiv:2608.13921 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2308.08155",
+                                     "title":  "Wu et al., 2023. AutoGen. arXiv:2308.08155 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.21126",
+                                     "title":  "Liao et al., 2026. TraceGrant. arXiv:2608.21126 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "장기 세션 의도 드리프트 계측기 — \"intent drift meter\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2509.26490",
+                                     "title":  "He et al., 2025-09. VitaBench. arXiv:2509.26490 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2503.14499",
+                                     "title":  "Kwa et al., 2025-03. METR Time Horizons. arXiv:2503.14499 —"
+                                 },
+                                 {
+                                     "url":  "https://aclanthology.org/2024.emnlp-main.210/",
+                                     "title":  "Wang et al., 2024. URS Multi-Intent Benchmark. EMNLP 2024 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.13921",
+                                     "title":  "Yang et al., 2026. TANGLE. arXiv:2608.13921 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "질문 예산의 비용-정확도 frontier — \"clarification budget frontier\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.03135",
+                                     "title":  "Deng et al., 2026. Uncertainty-Aware Clarification with Information Gain (ICML 2026). arXiv:2606.03135 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2607.00711",
+                                     "title":  "Fang et al., 2026. ClarifyCodeBench. arXiv:2607.00711 —"
+                                 },
+                                 {
+                                     "url":  "https://aclanthology.org/2024.acl-long.61/",
+                                     "title":  "Qian et al., 2024. IN3 / Mistral-Interact. ACL 2024 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2502.01860",
+                                     "title":  "Zhao et al., 2025. SWE-Arena. arXiv:2502.01860 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "위임 경계의 의도 압축 충실도 — \"intent compression fidelity bench\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2308.08155",
+                                     "title":  "Wu et al., 2023. AutoGen. arXiv:2308.08155 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/langchain-ai/langgraph",
+                                     "title":  "LangChain LangGraph —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.13921",
+                                     "title":  "Yang et al., 2026. TANGLE. arXiv:2608.13921 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2510.05179",
+                                     "title":  "Lynch et al., 2025-10. Agentic Misalignment. arXiv:2510.05179 —"
+                                 },
+                                 {
+                                     "url":  "https://aclanthology.org/2024.acl-long.61/",
+                                     "title":  "[s1] Qian et al., 2024. Tell Me More! (IN3 / Mistral-Interact). ACL 2024 —"
+                                 },
+                                 {
+                                     "url":  "https://aclanthology.org/2024.emnlp-main.210/",
+                                     "title":  "[s2] Wang et al., 2024. A User-Centric Multi-Intent Benchmark (URS). EMNLP 2024 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2509.26490",
+                                     "title":  "[s3] He et al., 2025-09. VitaBench. arXiv:2509.26490 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2503.14499",
+                                     "title":  "[s4] Kwa et al., 2025-03. Measuring AI Ability to Complete Long Tasks (METR Time Horizons). arXiv:2503.14499 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2607.00711",
+                                     "title":  "[s5] Fang et al., 2026. ClarifyCodeBench. arXiv:2607.00711 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.03135",
+                                     "title":  "[s6] Deng et al., 2026. Uncertainty-Aware Clarification with Information Gain (ICML 2026). arXiv:2606.03135 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.13921",
+                                     "title":  "[s7] Yang et al., 2026. TANGLE. arXiv:2608.13921 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2502.01860",
+                                     "title":  "[s8] Zhao et al., 2025. SWE-Arena. arXiv:2502.01860 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2510.05179",
+                                     "title":  "[s9] Lynch et al., 2025-10. Agentic Misalignment. arXiv:2510.05179 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2308.08155",
+                                     "title":  "[s10] Wu et al., 2023. AutoGen. arXiv:2308.08155 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "요구사항 델타 원장 — \"requirement delta ledger with replayable diffs\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://github.com/github/spec-kit",
+                                     "title":  "GitHub Spec Kit —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2607.18886",
+                                     "title":  "Chen et al., 2026. TraceDev (ISSTA 2026). arXiv:2607.18886 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.26036",
+                                     "title":  "Dutta \u0026 Moharir, 2026. Trace Integrity. arXiv:2608.26036 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/langchain-ai/langgraph",
+                                     "title":  "LangChain LangGraph —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "삼치 불확실성 기반 실행 게이트 — \"indeterminacy gate\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2607.26220",
+                                     "title":  "Ibrahim, 2026. Model-Driven Requirements Configuration with Three-Valued Uncertainty Scoring. arXiv:2607.26220 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.21126",
+                                     "title":  "Liao et al., 2026. TraceGrant. arXiv:2608.21126 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.25867",
+                                     "title":  "Sivakumar et al., 2026. LENS (AIRE 2026). arXiv:2606.25867 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2505.17632",
+                                     "title":  "Habib et al., 2025. ReqBrain. arXiv:2505.17632 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "사양 커버리지 대 안전 커버리지 격차계 — \"spec-vs-safety coverage gap meter\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.00167",
+                                     "title":  "Grynets et al., 2026. SDD Benchmark — Security. arXiv:2606.00167 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/github/spec-kit",
+                                     "title":  "GitHub Spec Kit —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2505.17632",
+                                     "title":  "Habib et al., 2025. ReqBrain. arXiv:2505.17632 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.21126",
+                                     "title":  "Liao et al., 2026. TraceGrant. arXiv:2608.21126 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "명세 역설 정량화 — \"specification paradox quantifier\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.16618",
+                                     "title":  "Sirqueira \u0026 Faciroli, 2026. The Specification Paradox. arXiv:2608.16618 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.30689",
+                                     "title":  "Panda, 2026. Citation Discipline in SDD. arXiv:2606.30689 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/github/spec-kit",
+                                     "title":  "GitHub Spec Kit —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2607.18886",
+                                     "title":  "Chen et al., 2026. TraceDev (ISSTA 2026). arXiv:2607.18886 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2607.26220",
+                                     "title":  "[s11] Ibrahim, 2026. Model-Driven Requirements Configuration with Three-Valued Uncertainty Scoring. arXiv:2607.26220 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/github/spec-kit",
+                                     "title":  "[s12] GitHub Spec Kit (SDD 워크플로 도구) —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2607.18886",
+                                     "title":  "[s13] Chen et al., 2026. TraceDev (ISSTA 2026). arXiv:2607.18886 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.25867",
+                                     "title":  "[s14] Sivakumar et al., 2026. LENS (AIRE 2026). arXiv:2606.25867 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.21126",
+                                     "title":  "[s15] Liao et al., 2026. TraceGrant. arXiv:2608.21126 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.26036",
+                                     "title":  "[s16] Dutta \u0026 Moharir, 2026. Trace Integrity for LLM Data Agents. arXiv:2608.26036 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.16618",
+                                     "title":  "[s17] Sirqueira \u0026 Faciroli, 2026. The Specification Paradox. arXiv:2608.16618 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.00167",
+                                     "title":  "[s18] Grynets et al., 2026. SDD Benchmark — Security. arXiv:2606.00167 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/langchain-ai/langgraph",
+                                     "title":  "[s19] LangChain LangGraph —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.30689",
+                                     "title":  "[s20] Panda, 2026. Citation Discipline in SDD. arXiv:2606.30689 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2505.17632",
+                                     "title":  "[s21] Habib et al., 2025. ReqBrain. arXiv:2505.17632 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "\"Ask vs Explore\" 메타 의사결정 벤치마크",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.27669",
+                                     "title":  "Tao et al., 2026. DiscoBench. arXiv:2606.27669 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2607.00711",
+                                     "title":  "Fang et al., 2026. ClarifyCodeBench. arXiv:2607.00711 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2502.13069",
+                                     "title":  "Vijayvargiya et al., 2026. Ambig-SWE (ICLR 2026). arXiv:2502.13069 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2605.07937",
+                                     "title":  "Gulati et al., 2026. Ask Early, Ask Late, Ask Right. arXiv:2605.07937 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "명료화 비용-편익 모델 + ASPI 보안 표면 동시 보정",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2605.17324",
+                                     "title":  "Sehwag et al., 2026. ASPI. arXiv:2605.17324 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.03135",
+                                     "title":  "Deng et al., 2026. Information-Gain Clarification (ICML 2026). arXiv:2606.03135 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2607.00711",
+                                     "title":  "Fang et al., 2026. ClarifyCodeBench. arXiv:2607.00711 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2511.08798",
+                                     "title":  "Suri et al., 2025. SAGE-Agent. arXiv:2511.08798 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  10,
+                   "Name":  "Cross-Task Metacognitive State Vector (MSV) 벤치마크",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.15400",
+                                     "title":  "Courchaine et al., 2026. Metacognition Framework (WWW 2026 Companion). arXiv:2608.15400 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.27167",
+                                     "title":  "Aggarwal, 2026. Calibrated Enough to Know, Not Calibrated to Act. arXiv:2608.27167 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2602.03429",
+                                     "title":  "Kim et al., 2026. DiscoverLLM (ICML 2026). arXiv:2602.03429 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.03135",
+                                     "title":  "Deng et al., 2026. Information-Gain Clarification (ICML 2026). arXiv:2606.03135 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  11,
+                   "Name":  "Discover vs Ask 사용자 경험 비대칭성 분리 평가",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2602.03429",
+                                     "title":  "Kim et al., 2026. DiscoverLLM (ICML 2026). arXiv:2602.03429 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.13220",
+                                     "title":  "Marozzo \u0026 Liò, 2026. LLM-as-an-Investigator (sycophancy). arXiv:2606.13220 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2502.13069",
+                                     "title":  "Vijayvargiya et al., 2026. Ambig-SWE (ICLR 2026). arXiv:2502.13069 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.19559",
+                                     "title":  "Matsnev, 2026. Uncertainty Decomposition. arXiv:2606.19559 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.03135",
+                                     "title":  "[s6] Deng et al., 2026. Uncertainty-Aware Clarification with Information Gain (ICML 2026). arXiv:2606.03135 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.13921",
+                                     "title":  "[s7] Yang et al., 2026. TANGLE — Irreducible Memory Conflicts. arXiv:2608.13921 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2606.19559",
+                                     "title":  "[s22] Matsnev, 2026. Uncertainty Decomposition for Clarification Seeking. arXiv:2606.19559 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2511.08798",
+                                     "title":  "[s23] Suri et al., 2025. SAGE-Agent — Structured Uncertainty guided Clarification. arXiv:2511.08798 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2605.07937",
+                                     "title":  "[s24] Gulati et al., 2026. Ask Early, Ask Late, Ask Right. arXiv:2605.07937 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2602.03429",
+                                     "title":  "[s25] Kim et al., 2026. DiscoverLLM (ICML 2026). arXiv:2602.03429 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.15400",
+                                     "title":  "[s26] Courchaine et al., 2026. Implementation of Metacognition Framework (WWW 2026 Companion). arXiv:2608.15400 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.27167",
+                                     "title":  "[s27] Aggarwal, 2026. Calibrated Enough to Know, Not Calibrated to Act. arXiv:2608.27167 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2607.00711",
+                                     "title":  "[s1] Fang et al., 2026. ClarifyCodeBench. arXiv:2607.00711 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2503.14499",
+                                     "title":  "[s4] Kwa et al., 2025. METR Time Horizons. arXiv:2503.14499 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2605.17324",
+                                     "title":  "[s5] Sehwag et al., 2026. ASPI. arXiv:2605.17324 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  12,
+                   "Name":  "Calibrated Self-Evaluation Evaluator",
+                   "Links":  [
+                                 {
+                                     "url":  "https://metr.org/blog/2025-10-14-malt-dataset-of-natural-and-prompted-behaviors/",
+                                     "title":  "METR MALT (2025-10) —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/UKGovernmentBEIS/inspect_ai",
+                                     "title":  "UK AISI Inspect AI —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/METR/Hawk",
+                                     "title":  "METR Hawk —"
+                                 },
+                                 {
+                                     "url":  "https://watcher.apolloresearch.ai/",
+                                     "title":  "Apollo Watcher —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  13,
+                   "Name":  "Oracular Completion 의 Anti-Tampering 인프라 (script integrity)",
+                   "Links":  [
+                                 {
+                                     "url":  "https://metr.org/blog/2025-06-05-recent-reward-hacking/",
+                                     "title":  "METR, 2025-06-05. Recent Reward Hacking —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2310.06770",
+                                     "title":  "Jimenez et al., 2024. SWE-bench. arXiv:2310.06770 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2404.07972",
+                                     "title":  "Xie et al., 2024. OSWorld. arXiv:2404.07972 —"
+                                 },
+                                 {
+                                     "url":  "https://metr.org/blog/2025-10-14-malt-dataset-of-natural-and-prompted-behaviors/",
+                                     "title":  "METR MALT (2025-10) —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  14,
+                   "Name":  "MLLM-Judge + Procedure-Aware Completion 통합 Scorer",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2501.01149",
+                                     "title":  "Chai et al., 2025. A3 — Android Agent Arena (MLLM procedural state judgment). arXiv:2501.01149 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2603.03116",
+                                     "title":  "Cao et al., 2026. PAE — Beyond Task Completion. arXiv:2603.03116 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/UKGovernmentBEIS/inspect_ai",
+                                     "title":  "UK AISI Inspect AI —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2310.06770",
+                                     "title":  "Jimenez et al., 2024. SWE-bench. arXiv:2310.06770 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  15,
+                   "Name":  "Open-Ended Completion Grading — 인간 검증 의존 탈피",
+                   "Links":  [
+                                 {
+                                     "url":  "https://metr.org/blog/2025-08-12-research-update-towards-reconciling-slowdown-with-time-horizons/",
+                                     "title":  "METR, 2025-08-12. Research Update — Towards Reconciling Slowdown with Time Horizons —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2404.07972",
+                                     "title":  "Xie et al., 2024. OSWorld. arXiv:2404.07972 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2412.14161",
+                                     "title":  "Xu et al., 2024. TheAgentCompany. arXiv:2412.14161 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2410.07095",
+                                     "title":  "Chan et al., 2024. MLE-bench. arXiv:2410.07095 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2503.14499",
+                                     "title":  "[s4] Kwa et al., 2025. METR Time Horizons. arXiv:2503.14499 —"
+                                 },
+                                 {
+                                     "url":  "https://metr.org/blog/2025-06-05-recent-reward-hacking/",
+                                     "title":  "[s29] METR, 2025-06-05. Recent Reward Hacking —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2501.01149",
+                                     "title":  "[s30] Chai et al., 2025. A3. arXiv:2501.01149 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/UKGovernmentBEIS/inspect_ai",
+                                     "title":  "[s31] UK AISI Inspect AI —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/METR/Hawk",
+                                     "title":  "[s32] METR Hawk —"
+                                 },
+                                 {
+                                     "url":  "https://www.apolloresearch.ai/science/claude-sonnet-37-often-knows-when-its-in-alignment-evaluations",
+                                     "title":  "[s33] Apollo Research, 2025-03. Claude 3.7 evaluation-awareness —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2310.06770",
+                                     "title":  "Jimenez et al., 2024. SWE-bench. arXiv:2310.06770 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2404.07972",
+                                     "title":  "Xie et al., 2024. OSWorld. arXiv:2404.07972 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2412.14161",
+                                     "title":  "Xu et al., 2024. TheAgentCompany. arXiv:2412.14161 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2410.07095",
+                                     "title":  "Chan et al., 2024-10. MLE-bench. arXiv:2410.07095 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  16,
+                   "Name":  "Corrupt-Success 정량 분류기 + Inspect AI Scorer 통합",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2603.03116",
+                                     "title":  "Cao et al., 2026. PAE — Procedure-Aware Evaluation. arXiv:2603.03116 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/UKGovernmentBEIS/inspect_ai",
+                                     "title":  "UK AISI Inspect AI —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.26036",
+                                     "title":  "Dutta \u0026 Moharir, 2026. Trace Integrity. arXiv:2608.26036 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.21126",
+                                     "title":  "Liao et al., 2026. TraceGrant. arXiv:2608.21126 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  17,
+                   "Name":  "Model-Specific Failure Signature Atlas",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2603.03116",
+                                     "title":  "Cao et al., 2026. PAE. arXiv:2603.03116 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/UKGovernmentBEIS/inspect_ai",
+                                     "title":  "UK AISI Inspect AI —"
+                                 },
+                                 {
+                                     "url":  "https://metr.org/blog/2025-10-14-malt-dataset-of-natural-and-prompted-behaviors/",
+                                     "title":  "METR MALT (2025-10) —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/pdf/2607.18966",
+                                     "title":  "Apollo Research, 2026-07. Reward-Seeking. arXiv:2607.18966 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  18,
+                   "Name":  "TraceGrant 의 Verified-Completion Contract — Read-Only / Multi-User 확장",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.21126",
+                                     "title":  "Liao et al., 2026. TraceGrant. arXiv:2608.21126 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.26036",
+                                     "title":  "Dutta \u0026 Moharir, 2026. Trace Integrity. arXiv:2608.26036 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/UKGovernmentBEIS/inspect_ai",
+                                     "title":  "UK AISI Inspect AI —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2603.03116",
+                                     "title":  "Cao et al., 2026. PAE. arXiv:2603.03116 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.21126",
+                                     "title":  "[s15] Liao et al., 2026. TraceGrant — Contract-Governed Security Framework. arXiv:2608.21126 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2608.26036",
+                                     "title":  "[s16] Dutta \u0026 Moharir, 2026. Trace Integrity for LLM Data Agents. arXiv:2608.26036 —"
+                                 },
+                                 {
+                                     "url":  "https://github.com/UKGovernmentBEIS/inspect_ai",
+                                     "title":  "[s31] UK AISI Inspect AI —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2603.03116",
+                                     "title":  "[s34] Cao et al., 2026. PAE — Procedure-Aware Evaluation. arXiv:2603.03116 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/pdf/2607.18966",
+                                     "title":  "[s36] Apollo Research, 2026-07. Measuring Reward-Seeking via Contrastive Belief Updates. arXiv:2607.18966 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2512.12791",
+                                     "title":  "[s37] Akshathala et al., 2025. Beyond Task Completion — Assessment Framework. arXiv:2512.12791 —"
+                                 }
+                             ]
+               }
+           ],
+    "14":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "반성(retrospective) 자체를 평가하는 메타 반성 — \"자기 강건성(self-grounded) 반성 품질 측정기\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2310.01798",
+                                     "title":  "Huang et al., 2023/2024. Large Language Models Cannot Self-Correct Reasoning Yet. arXiv:2310.01798 (ICLR 2024) —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2303.11366",
+                                     "title":  "Shinn et al., 2023. Reflexion: Language Agents with Verbal Reinforcement Learning. arXiv:2303.11366 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "Agrawal et al., 2025/2026. GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning. arXiv:2507.19457 (ICLR 2026 oral) —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2411.02337",
+                                     "title":  "Qi et al., 2024/2025. WebRL: Self-Evolving Online Curriculum RL for Web Agents. arXiv:2411.02337 (ICLR 2025) —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "Cross-harness 경험 이식성 측정 — \"skill library portability bench\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2305.16291",
+                                     "title":  "Wang et al., 2023. Voyager. arXiv:2305.16291 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2402.07456",
+                                     "title":  "Wu et al., 2024. OS-Copilot / FRIDAY. arXiv:2402.07456 —"
+                                 },
+                                 {
+                                     "url":  "https://dspy.ai/",
+                                     "title":  "Khattab et al., 2024/2026. DSPy framework —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2512.24601",
+                                     "title":  "Zhang, Kraska, Khattab, 2025-12/2026-05. Recursive Language Models. arXiv:2512.24601 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "실패 trajectory를 학습 데이터로 환원할 때의 안전성(c) — \"anti-pattern memorization firewall\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2605.17324",
+                                     "title":  "Sehwag et al., 2026. ASPI: Seeking Ambiguity Clarification Amplifies Prompt Injection. arXiv:2605.17324 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2411.02337",
+                                     "title":  "Qi et al., 2024/2025. WebRL. arXiv:2411.02337 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2503.13657",
+                                     "title":  "Cemri et al., 2025/2025. Why Do Multi-Agent LLM Systems Fail? (MAST-Data). arXiv:2503.13657 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "Recursive experience compression — \"long memory at bounded cost\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2308.10144",
+                                     "title":  "Zhao et al., 2023/2024. ExpeL: LLM Agents Are Experiential Learners. arXiv:2308.10144 (AAAI-24) —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2303.11366",
+                                     "title":  "Shinn et al., 2023. Reflexion. arXiv:2303.11366 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2305.16291",
+                                     "title":  "Wang et al., 2023. Voyager. arXiv:2305.16291 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2512.24601",
+                                     "title":  "Zhang, Kraska, Khattab, 2025-12/2026-05. RLM. arXiv:2512.24601 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2411.02337",
+                                     "title":  "[s1] Qi et al., 2024/2025. WebRL. arXiv:2411.02337 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "[s2] Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2310.01798",
+                                     "title":  "[s3] Huang et al., 2023/2024. LLMs Cannot Self-Correct Reasoning Yet. arXiv:2310.01798 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2605.17324",
+                                     "title":  "[s4] Sehwag et al., 2026. ASPI. arXiv:2605.17324 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "실행 가능한 postmortem — \"replayable failure case library\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2503.13657",
+                                     "title":  "Cemri et al., 2025/2025. MAST-Data \u0026 taxonomy. arXiv:2503.13657 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2303.11366",
+                                     "title":  "Shinn et al., 2023. Reflexion. arXiv:2303.11366 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2605.17324",
+                                     "title":  "Sehwag et al., 2026. ASPI. arXiv:2605.17324 —"
+                                 },
+                                 {
+                                     "url":  "https://dspy.ai/",
+                                     "title":  "Khattab et al., 2024/2026. DSPy framework (replay 가능한 평가 인프라) —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Anti-pattern injection을 막는 \"실패 카드뭉치\" — negative skill library",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2305.16291",
+                                     "title":  "Wang et al., 2023. Voyager. arXiv:2305.16291 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2303.11366",
+                                     "title":  "Shinn et al., 2023. Reflexion. arXiv:2303.11366 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2308.10144",
+                                     "title":  "Zhao et al., 2023/2024. ExpeL. arXiv:2308.10144 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "MAST-14 이후 — 실패 분류 체계의 종단 검증",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2503.13657",
+                                     "title":  "Cemri et al., 2025/2025. Why Do Multi-Agent LLM Systems Fail? arXiv:2503.13657 —"
+                                 },
+                                 {
+                                     "url":  "https://modelcontextprotocol.io/",
+                                     "title":  "MCP / OpenAI Tools 2025 사양 문서 (참조 형식 비교용) —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "결정론적 replay 기반 \"조용한(silent) 실패\" 검출기",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2310.01798",
+                                     "title":  "Huang et al., 2023/2024. LLMs Cannot Self-Correct Reasoning Yet. arXiv:2310.01798 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2503.13657",
+                                     "title":  "Cemri et al., 2025/2025. MAST. arXiv:2503.13657 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2512.24601",
+                                     "title":  "Zhang, Kraska, Khattab, 2025-12/2026-05. RLM (deterministic 환경에서 트레이스 re-execution 예시). arXiv:2512.24601 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2503.13657",
+                                     "title":  "[s5] Cemri et al., 2025/2025. Why Do Multi-Agent LLM Systems Fail? arXiv:2503.13657 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2310.01798",
+                                     "title":  "[s3] Huang et al., 2023/2024. LLMs Cannot Self-Correct Reasoning Yet. arXiv:2310.01798 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2605.17324",
+                                     "title":  "[s4] Sehwag et al., 2026. ASPI. arXiv:2605.17324 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "[s2] Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 },
+                                 {
+                                     "url":  "https://dspy.ai/",
+                                     "title":  "[s6] Khattab et al., 2024/2026. DSPy framework (replay 인프라) —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "작업 feature → 정책 라우팅을 학습 없이도 적응시키는 — \"feature-conditioned playbook index\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2411.02337",
+                                     "title":  "Qi et al., 2024/2025. WebRL. arXiv:2411.02337 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2310.16427",
+                                     "title":  "Wang et al., 2023. PromptAgent. arXiv:2310.16427 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2410.10762",
+                                     "title":  "Zhang et al., 2024/2025. AFlow. arXiv:2410.10762 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "Bandit-based strategy selector — \"online per-task strategy evaluator\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://tor-lattimore.com/downloads/book.pdf",
+                                     "title":  "Lattimore \u0026 Szepesvári, 2020. Bandit Algorithms (foundational textbook) —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2411.02337",
+                                     "title":  "Qi et al., 2024/2025. WebRL. arXiv:2411.02337 —"
+                                 },
+                                 {
+                                     "url":  "https://dspy.ai/",
+                                     "title":  "DSPy framework 2024/2026 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  10,
+                   "Name":  "Cross-harness \"이식 가능한 정책\" 측정 — portability metric",
+                   "Links":  [
+                                 {
+                                     "url":  "https://dspy.ai/",
+                                     "title":  "Khattab et al., 2024/2026. DSPy —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2310.16427",
+                                     "title":  "Wang et al., 2023. PromptAgent. arXiv:2310.16427 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2408.08435",
+                                     "title":  "Hu, Lu, Clune, 2024/2025. ADAS. arXiv:2408.08435 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2406.14228",
+                                     "title":  "Yuan et al., 2024/2025. EvoAgent. arXiv:2406.14228 (NAACL 2025) —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  11,
+                   "Name":  "Promptless strategy — \"도구 시퀀스 자동 라우팅\" with no prompt overrides",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2410.10762",
+                                     "title":  "Zhang et al., 2024/2025. AFlow. arXiv:2410.10762 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2408.08435",
+                                     "title":  "Hu, Lu, Clune, 2024/2025. ADAS. arXiv:2408.08435 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2310.16427",
+                                     "title":  "Wang et al., 2023. PromptAgent. arXiv:2310.16427 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2411.02337",
+                                     "title":  "Qi et al., 2024/2025. WebRL. arXiv:2411.02337 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2310.16427",
+                                     "title":  "[s7] Wang et al., 2023. PromptAgent. arXiv:2310.16427 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "[s2] Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2411.02337",
+                                     "title":  "[s1] Qi et al., 2024/2025. WebRL. arXiv:2411.02337 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2406.14228",
+                                     "title":  "[s8] Yuan et al., 2024/2025. EvoAgent. arXiv:2406.14228 (NAACL 2025) —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2410.10762",
+                                     "title":  "[s9] Zhang et al., 2024/2025. AFlow. arXiv:2410.10762 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  12,
+                   "Name":  "Retry/backtrack topology 자동 탐색 — \"에이전트 회복 정책 optimizer\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2410.10762",
+                                     "title":  "Zhang et al., 2024/2025. AFlow. arXiv:2410.10762 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2408.08435",
+                                     "title":  "Hu, Lu, Clune, 2024/2025. ADAS. arXiv:2408.08435 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2406.07496",
+                                     "title":  "Yuksekgonul et al., 2024. TextGrad. arXiv:2406.07496 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  13,
+                   "Name":  "자동 tool schema refinement — \"도구 설명·인자 자동 재작성기\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2406.11695",
+                                     "title":  "Khattab et al., 2024/2026. DSPy (MIPROv2, GEPA). https://dspy.ai/ ,"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2406.07496",
+                                     "title":  "Yuksekgonul et al., 2024. TextGrad. arXiv:2406.07496 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2408.08435",
+                                     "title":  "Hu, Lu, Clune, 2024/2025. ADAS. arXiv:2408.08435 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2605.17324",
+                                     "title":  "Sehwag et al., 2026. ASPI. arXiv:2605.17324 —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  14,
+                   "Name":  "비용·지연·안전 동시 Pareto 최적화 — \"multi-objective harness tuner\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2406.11695",
+                                     "title":  "Opsahl-Ong et al., 2024. MIPROv2. arXiv:2406.11695 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2605.17324",
+                                     "title":  "Sehwag et al., 2026. ASPI (안전 표면 정량화). arXiv:2605.17324 —"
+                                 },
+                                 {
+                                     "url":  "https://dspy.ai/",
+                                     "title":  "Khattab et al., 2024/2026. DSPy framework —"
+                                 }
+                             ]
+               },
+               {
+                   "IdeaIdx":  15,
+                   "Name":  "자동 sandbox / 권한 정책 최적화 — \"auto-narrowing capability envelope\"",
+                   "Links":  [
+                                 {
+                                     "url":  "https://arxiv.org/abs/2605.17324",
+                                     "title":  "Sehwag et al., 2026. ASPI. arXiv:2605.17324 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2503.13657",
+                                     "title":  "Cemri et al., 2025/2025. MAST. arXiv:2503.13657 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2507.19457",
+                                     "title":  "Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 —"
+                                 },
+                                 {
+                                     "url":  "https://arxiv.org/abs/2406.07496",
+                                     "title":  "Yuksekgonul et al., 2024. TextGrad. arXiv:2406.07496 —"
+                                 }
+                             ]
+               }
+           ],
+    "02":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Cross-harness guideline portability bench",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "User-correctable guideline editor",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Guideline freshness detector",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "Cross-harness atomic node schema 표준화",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "Probability isolation enforcement",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Schema-typed tool selection verification",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "Contract 보존 검증 harness",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Decision provenance envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "Heterogeneous LLM DAG cost frontier",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "Hire/fire trace provenance",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  10,
+                   "Name":  "Persona/payoff 명시 채널",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  11,
+                   "Name":  "Topology 변형 결정론성 측정",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  12,
+                   "Name":  "cross-candidate judge interaction 보존 cache 정책",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  13,
+                   "Name":  "Local-rule 기반 global safety harness-agnostic schema",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  14,
+                   "Name":  "Convergence-marker trace envelope",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "04":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Error-Depth-Aware Adaptive Decomposition (EDAD)",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "Pre-Collapse Decomposition Diagnostics",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Critical-Path-Aware Execution DAG Emitter",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "Sequential Cost-Belief Update Protocol",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "Representation-Aware Intervention Channel",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Probabilistic-Bound Ensemble Judge",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "Judge-Consistency-Aware Candidate Reuse",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Adaptive Single-vs-Multi Selector",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "08":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Cross-environment awareness oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "Environment freshness detector",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Environment freshness oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "Tool version drift detector",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "Plan reconfiguration provenance",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Cross-environment reconfiguration oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "External change adaptation envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Cross-environment adaptation oracle",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "09":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "NearMiss-Audit",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "AnswerProximity-Bench",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "META-VERIFY",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "CALIB-DRIFT",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "VERIFIER-BIAS-AUDIT",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "REFLECTOR",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "MIDTRAJ-AUDIT",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "HAPM",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "PARTIAL-CREDIT-BENCH",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "ADAPT-TESTGEN",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  10,
+                   "Name":  "PROPERTY-FUZZ-LLM",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  11,
+                   "Name":  "ADVERSARIAL-AGENT-TESTGEN",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  12,
+                   "Name":  "OVERACTION-DETECTOR",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  13,
+                   "Name":  "AGENT-STOP-BUDGET",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  14,
+                   "Name":  "LOOP-DETECTOR",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  15,
+                   "Name":  "VISITED-SEMANTIC",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  16,
+                   "Name":  "FAIL-AWARE-RETRY",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  17,
+                   "Name":  "RETRY-BUDGET-RL",
+                   "Links":  [
+
+                             ]
+               }
+           ],
+    "13":  [
+               {
+                   "IdeaIdx":  0,
+                   "Name":  "Adaptive token budget allocator",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  1,
+                   "Name":  "Compression-quality trade-off oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  2,
+                   "Name":  "Latency-aware execution DAG compiler",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  3,
+                   "Name":  "Cross-harness latency oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  4,
+                   "Name":  "Semantic cache coherence oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  5,
+                   "Name":  "Cache invalidation envelope",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  6,
+                   "Name":  "Cost-accuracy frontier oracle cross-harness",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  7,
+                   "Name":  "Cost-aware retry budget oracle",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  8,
+                   "Name":  "Dynamic compute allocator",
+                   "Links":  [
+
+                             ]
+               },
+               {
+                   "IdeaIdx":  9,
+                   "Name":  "Cross-harness dynamic resource allocation oracle",
+                   "Links":  [
+
+                             ]
+               }
+           ]
+}

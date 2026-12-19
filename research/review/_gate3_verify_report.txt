@@ -1,0 +1,41 @@
+Total projects: 114
+
+=== Tier distribution ===
+  S: 25
+  A: 61
+  B: 28
+  C: 0
+  D: 0
+
+=== Per-category ===
+  Cat 01: total=8  S=2  A=6  B=0  C=0  D=0
+  Cat 02: total=12  S=4  A=7  B=1  C=0  D=0
+  Cat 03: total=10  S=5  A=3  B=2  C=0  D=0
+  Cat 04: total=4  S=0  A=0  B=4  C=0  D=0
+  Cat 05: total=6  S=1  A=5  B=0  C=0  D=0
+  Cat 06: total=6  S=1  A=5  B=0  C=0  D=0
+  Cat 07: total=7  S=0  A=5  B=2  C=0  D=0
+  Cat 08: total=7  S=0  A=7  B=0  C=0  D=0
+  Cat 09: total=9  S=0  A=2  B=7  C=0  D=0
+  Cat 10: total=6  S=0  A=6  B=0  C=0  D=0
+  Cat 11: total=8  S=0  A=3  B=5  C=0  D=0
+  Cat 12: total=7  S=3  A=2  B=2  C=0  D=0
+  Cat 13: total=5  S=0  A=2  B=3  C=0  D=0
+  Cat 14: total=8  S=4  A=3  B=1  C=0  D=0
+  Cat 15: total=6  S=3  A=2  B=1  C=0  D=0
+  Cat 16: total=5  S=2  A=3  B=0  C=0  D=0
+
+=== Issues ===
+Formula errors: 0
+Tier mismatches: 0
+RV/UI/F range errors: 0
+E range errors: 0
+
+=== Score stats ===
+Min: 57
+Max: 97
+Mean: 76.22
+Median: 77
+
+=== VERDICT ===
+PASS

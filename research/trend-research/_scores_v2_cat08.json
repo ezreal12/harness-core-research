@@ -1,0 +1,93 @@
+[
+  {
+    "cat": "08",
+    "topic_n": 1,
+    "idea_idx": 0,
+    "idea_name": "Cross-environment awareness oracle",
+    "RV": 4,
+    "UI": 4,
+    "F": 3,
+    "E": 5,
+    "total": 79,
+    "tier": "A",
+    "score_reason": "RV=4: OSS gap confirmed via 4 verified benchmarks (WebArena/OSWorld/SWE-bench/AndroidWorld, all arXiv+ICLR/NeurIPS); reproducibility proven via open benchmarks; metrics measurable; limited concurrent work. UI=4: mechanism (env awareness score + discoverability budget envelope) + partial quant (GPT-4 CoT 14.41%, human 78.24%, etc.). F=3: 4 OSS benchmarks runnable on Pi/Hermes but no reference awareness-oracle impl yet. E=5: C=4 arXiv citations (2307.13854, 2404.07972, 2310.06770, 2405.14573) + Q>=10 unique numeric spans (14.41%, 78.24%, 812, 2,294, 1.96%, 30.6%, 80.0%, 15.5%, 19.8%, etc.). No anti-pattern."
+  },
+  {
+    "cat": "08",
+    "topic_n": 1,
+    "idea_idx": 1,
+    "idea_name": "Environment freshness detector",
+    "RV": 4,
+    "UI": 4,
+    "F": 3,
+    "E": 5,
+    "total": 79,
+    "tier": "A",
+    "score_reason": "RV=4: OSS partial (DOM diff tools exist; harness-level staleness detector absent); closest ref merovingian freshness but CLI/git-only. Reproducibility via 4 verified benchmarks. UI=4: env fingerprint hash envelope + auto flag mechanism + agentlens 99% token reduction quant. F=3: 4 OSS web tools (uipe/agentlens/dom-agent/webqa-agent) + AndroidWorld robustness; OSWorld screenshot coverage missing. E=5: C=4 arXiv citations + Q>=10 (75%, 50,000, 120, 40, 3, 0.99%, 12.24%, 30.6%, 80.0%, 15.5%). No anti-pattern."
+  },
+  {
+    "cat": "08",
+    "topic_n": 2,
+    "idea_idx": 2,
+    "idea_name": "Environment freshness oracle",
+    "RV": 4,
+    "UI": 4,
+    "F": 3,
+    "E": 5,
+    "total": 79,
+    "tier": "A",
+    "score_reason": "RV=4: Combines 08.01.1 detector + Claude-oversight trigger; closest trigger ref env-staleness-agnostic. OSS partial verified. UI=4: auto-pause + envelope mechanism + tier latency quant (0.8s/2-4s/3-5s). F=3: uipe + Claude-oversight + Drisp Browser MCP exist; harness-agnostic trigger std absent. E=5: C=2 arXiv citations (2404.07972, 2405.14573) + Q=5+ unique spans (0.8s, 2-4s, 3-5s, 40, 120, 3x, 0.99%, 12.24%). No anti-pattern."
+  },
+  {
+    "cat": "08",
+    "topic_n": 3,
+    "idea_idx": 4,
+    "idea_name": "Plan reconfiguration provenance",
+    "RV": 4,
+    "UI": 4,
+    "F": 3,
+    "E": 5,
+    "total": 79,
+    "tier": "A",
+    "score_reason": "RV=4: Academic basis strong (W3C PROV-DM, Shop3 HTN arXiv:2011.01774, evidence tracing survey arXiv:2606.04990); OSS handoff envelope exists but harness-level typed envelope absent. Limited concurrent work (1-2 papers). UI=4: reconfiguration_event envelope mechanism + W3C 10-year stability quant + 15K-line trace volume. F=3: blueprint handoff-envelope schema exists; harness-specific envelope differences remain barrier. E=5: C=2 arXiv citations (2011.01774, 2606.04990) + Q=3 numeric spans (10 years, 15,000, 5). No anti-pattern."
+  },
+  {
+    "cat": "08",
+    "topic_n": 4,
+    "idea_idx": 5,
+    "idea_name": "Cross-environment reconfiguration oracle",
+    "RV": 4,
+    "UI": 4,
+    "F": 3,
+    "E": 5,
+    "total": 79,
+    "tier": "A",
+    "score_reason": "RV=4: cross-env reconfiguration oracle absent; 3 OSS benchmarks verified (WebArena/OSWorld/AndroidWorld); Rawles 2024 cross-platform study closest ref. UI=4: 4-axis oracle (env delta hash, reconfiguration latency, post-SR, cost) + SeeAct vs M3A quant (15.5% vs 30.6%, -15pp). F=3: 3 benchmarks runnable on Pi/Hermes; no cross-env reconfiguration impl. E=5: C=3 arXiv citations (2307.13854, 2404.07972, 2405.14573) + Q>=8 (15.5%, 30.6%, -15pp, 6.57%, 12.24%, 44.44%, 77.78%, 33.34pp). No anti-pattern."
+  },
+  {
+    "cat": "08",
+    "topic_n": 5,
+    "idea_idx": 6,
+    "idea_name": "External change adaptation envelope",
+    "RV": 4,
+    "UI": 4,
+    "F": 3,
+    "E": 4,
+    "total": 77,
+    "tier": "A",
+    "score_reason": "RV=4: OTel gen_ai.* namespace exists but external-change adaptation typed schema absent; merovingian freshness (CLI/build/git) closest ref. Limited concurrent work. UI=4: external_change_event envelope mechanism + OTel adoption by Microsoft Foundry/Arize/Langfuse/OpenLLMetry quant + WebArena UA hint 44.44%->77.78%. F=3: OTel widely portable; 4 typed envelope variants pattern from merovingian; tool-call adaptation envelope missing. E=4: C=1 arXiv citation (2606.04990) + Q=4 numeric spans (12+, 3, 44.44%, 77.78%, 33pp). No anti-pattern."
+  },
+  {
+    "cat": "08",
+    "topic_n": 6,
+    "idea_idx": 7,
+    "idea_name": "Cross-environment adaptation oracle",
+    "RV": 4,
+    "UI": 4,
+    "F": 3,
+    "E": 4,
+    "total": 77,
+    "tier": "A",
+    "score_reason": "RV=4: MAST taxonomy (arXiv:2503.13657, NeurIPS 2025) provides partial OSS basis (14 failure modes, kappa=0.88); cross-environment adaptation oracle absent. UI=4: 2D matrix (MAST mode x env delta fingerprint) mechanism + MAST top-5 frequency quant (17.14%, 13.98%, 11.65%, 10.98%, 9.82%) + M3A-Simple 19.8% vs full 30.6%. F=3: MAST LLM-judge pipeline reusable; env-fingerprint integration gap remains. E=4: C=1 arXiv citation (2503.13657) + Q>=15 numeric spans (14, 3, 1600+, 7, 0.88, 0.77, 17.14%, 13.98%, 11.65%, 10.98%, 9.82%, 19.8%, 30.6%, etc.). No anti-pattern."
+  }
+]

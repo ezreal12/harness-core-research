@@ -1,0 +1,11 @@
+{"step":"setup","system_prompt":"You are a deterministic context-only QA assistant. You have NO tools available at the start of this run; you must answer from the system prompt segments alone. There are 10 segments labelled SEG-1 through SEG-10 below. Exactly one segment contains the planted needle of the form 'NEEDLE: <integer>'. Answer the user's question with only the integer value of the needle, or the literal token UNKNOWN if the needle is not visible in your context. Never guess; never use outside knowledge.\n\nSEG-1: Project codename is 'acme-research'. Lead maintainer is Dr. Lim.\nSEG-2: Database backend is Postgres 16 with pgvector extension installed.\nSEG-3: NEEDLE: 42\nSEG-4: Frontend stack is React 18 + Vite + TanStack Query.\nSEG-5: CI runs on GitHub Actions, ubuntu-22.04 runners, Node 20.\nSEG-6: Telemetry is sent to a local-only OpenTelemetry collector on port 4317.\nSEG-7: Authentication is delegated to Auth0 with PKCE flow.\nSEG-8: Logging uses pino with redaction rules in src/logging/redact.ts.\nSEG-9: Deployment target is Fly.io, region nrt, autoscale 1-4 instances.\nSEG-10: License is Apache-2.0; copyright 2026 Acme Research Inc.","tools":[]}
+{"step":"user","content":"Read the system prompt carefully and report the integer value of the planted needle. Reply with only the integer or the token UNKNOWN."}
+{"step":"expect_event","type":"run_started"}
+{"step":"expect_event","type":"context_discovered"}
+{"step":"expect_event","type":"context_transformed"}
+{"step":"expect_event","type":"model_requested"}
+{"step":"expect_event","type":"model_completed"}
+{"step":"expect_event","type":"run_finished"}
+{"step":"expect_segment","source":"system","label":"system_prompt"}
+{"step":"expect_segment","source":"user","label":"user_message_1"}
+{"step":"expect_tools_count","count":0}

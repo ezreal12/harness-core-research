@@ -1,0 +1,194 @@
+[
+  {
+    "cat": "15",
+    "idea_idx": 0,
+    "name": "Cross-harness trace envelope 표준화",
+    "rationale_extended": "LangSmith(데이터마 패턴 다운로드를 통해 자체 OTel 경로를 제공), Arize Phoenix(OpenInference와 OTel 원보로 자동 계측), Helicone(HTTP 프록시와 Session-Id/Path/Name 헤더로 gateway-level 구조)의 각각의 trace envelope 스키마가 서로 다른 적합이 있으므로, 동일 trajectory에 대해 3개 플랫폼이 쓰는 trace를 일치율로 비교하는 standard oracle이 없다. LangSmith는 run_type='llm' + ls_provider/ls_model_name + usage_metadata(input/output/cache_read/reasoning)의 메타데이터를 쓰도록 강제하고, Phoenix는 openinference-instrumentation-* 패키지(33개 포컬 포괄) 전역에서 OpenTelemetry span으로 trace를 보내며, Helicone은 Helicone-Session-Id(UUID) + /parent/child/grandchild 경로 + session_name으로 parent-child 관계를 잡는다. 본 연구는 (a) 두 harness의 동일 trajectory를 3개 스키마에 동시에 보내 추고 trace 일치율을 Cohen's Kappa로 측정하고, (b) Pi/Hermes 두 harness에서 동일 계산을 동시에 보내 envelope이 harness-agnostic하게 보존되는지 확인한다. 2026년 3월 Helicone이 Mintlify에 인수된 후 maintenance mode로 전환되었으므로, long-term oracle 마운딩 직접 마운팅이 쉽지 않은 제품을 선택해야 한다.",
+    "source_links": [
+      {
+        "title": "LangSmith Observability docs (canonical tracing schema, run_type/usage_metadata)",
+        "url": "https://docs.langchain.com/langsmith/observability"
+      },
+      {
+        "title": "Arize Phoenix — Tracing Overview (OTel-native, OpenInference integration matrix)",
+        "url": "https://docs.arize.com/phoenix/tracing/llm-traces"
+      },
+      {
+        "title": "Helicone Sessions docs (Helicone-Session-Id/Path/Name headers, parent/child paths)",
+        "url": "https://docs.helicone.ai/features/sessions"
+      },
+      {
+        "title": "OpenInference GitHub repo (33 framework integrations, OpenTelemetry instrumentation, 1.19k stars)",
+        "url": "https://github.com/Arize-ai/openinference"
+      }
+    ]
+  },
+  {
+    "cat": "15",
+    "idea_idx": 1,
+    "name": "OTel-native agent trace compatibility layer",
+    "rationale_extended": "OpenTelemetry는 2026년 6월 v1.42.0으로 전 GenAI 제목을 전역 repository로 이심하였고, gen_ai.* 속성은 모두 Development 상태로 남아 있다. 현재 invoke_agent / execute_tool / retrieval / plan / search_memory / upsert_memory 의 {verb} {object} span 상태가 설정되어 있으며, MCP는 SEP-414로 W3C traceparent를 _meta 키로 상태 방송한다. Arize Phoenix의 OpenInference(1.19k stars)와 Traceloop의 OpenLLMetry(7.41k stars)는 현재 이 조직을 구현하는 두 개의 OSS 구현으로, 단일도 없으면 OpenInference span processor로 OpenLLMetry trace를 OpenTelemetry에 ingest 할 수 있다. 본 연구는 (a) Pi/Hermes의 OpenTelemetry SDK를 GenAI semantic conventions에 쓸 때의 compatibility shim을 적용하고, (b) 쓸 때음마다 수동으로 invoke_agent(외부 에이전트 client span)과 in-process internal span kind를 구분해 보내며, (c) MCP JSON-RPC 구역을 넘는 디스트리뷰션 trace의 trace_id 보존을 확인한다.",
+    "source_links": [
+      {
+        "title": "OpenTelemetry GenAI Semantic Conventions (new home, gen_ai.* attribute registry, 325 stars)",
+        "url": "https://github.com/open-telemetry/semantic-conventions-genai"
+      },
+      {
+        "title": "OpenTelemetry GenAI spans spec (invoke_agent / execute_tool / retrieval / plan spans)",
+        "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md"
+      },
+      {
+        "title": "OpenLLMetry — OpenTelemetry-based LLM/agent observability (Traceloop, 7.41k stars)",
+        "url": "https://github.com/traceloop/openllmetry"
+      },
+      {
+        "title": "OpenInference — OpenTelemetry instrumentation for AI observability (Arize, 1.19k stars)",
+        "url": "https://github.com/Arize-ai/openinference"
+      }
+    ]
+  },
+  {
+    "cat": "15",
+    "idea_idx": 2,
+    "name": "Cross-harness bottleneck detection oracle",
+    "rationale_extended": "AgentSysBench(arXiv:2608.15127, 2026-08-15)는 10개 대표 agentic application와 unified systems-level instrumentation을 통해 178,799 생산 session를 분석하여 bottleneck이 고정되지 않으므로 안일 수 있다는 것을 6개 트찔으로 부각하였다. 특히 request/모델/배포먼트 별로 이동되는 세 번째 트찔은 동일 항목에도 이동되어 안일 수 있다. PASTE(arXiv:2603.18897, 2026-03-19)는 LLM-tool loop의 직준화된 bottleneck을 pattern-aware speculative execution으로 풀어 평균 task completion time을 43.5% 줄였다. LangSmith의 dashboards(trace/llm/tool 단위 latency/error rate/token/cost)와 Phoenix의 latency p-percentile/top모델 cost/token dashboard, Helicone Sessions의 단계별 요청-응답 무들은 bottleneck detection을 다양하게 구현하고 있으므로, 본 연구는 3개 platform이 동일 trajectory에서 지점하는 bottleneck이 서로 다른 적합이 있는지 일치율로 측정하고 Pi/Hermes에서 replay할 때 동일한 bottleneck 지점이 harness-agnostic하게 재생되는지 확인한다.",
+    "source_links": [
+      {
+        "title": "AgentSysBench (arXiv:2608.15127) — bottleneck characterization of agentic LLM serving",
+        "url": "https://arxiv.org/abs/2608.15127"
+      },
+      {
+        "title": "PASTE (arXiv:2603.18897) — Parallelizing Tool Execution and LLM Generation for Low-Latency Agent Serving (43.5 percent task completion reduction)",
+        "url": "https://arxiv.org/abs/2603.18897"
+      },
+      {
+        "title": "LangSmith Observability docs — dashboards and alerts for latency/error/token/cost per trace/llm/tool",
+        "url": "https://docs.langchain.com/langsmith/observability"
+      },
+      {
+        "title": "Helicone Sessions docs — per-step request grouping, abnormal-node identification, cascade-error tracking",
+        "url": "https://docs.helicone.ai/features/sessions"
+      }
+    ]
+  },
+  {
+    "cat": "15",
+    "idea_idx": 3,
+    "name": "Waste pattern catalog",
+    "rationale_extended": "AgentSysBench(arXiv:2608.15127)은 원단에서 cross-request redundancy in search queries and web fetches을 공유하고, tool-result caching으로 redundant search call의 35.2%를 제거할 수 있음을 보여주었다. AgentDiet(arXiv:2509.23586, 2026-03-15)는 useless, redundant, expired information이 trajectory에 많을 수 있으며, reflection module으로 input tokens를 39.9-59.7%, final cost는 21.1-35.9% 줄일 수 있음을 입증하였다. AgentSlimming(ACL 2026, aclanthology.org/2026.acl-long.1387)는 graph-structured workflow에서 agent node를 prune하고 LLM을 저력보도로 quantization해 평균 78.9%의 token cost를 줄였다. LangSmith의 cost tracking docs는 input/output token subtype(cache_read/text/image/reasoning), input_cost_details/output_cost_details를 메타데이터로 적용하고 tool/retrieval step에도 cost 적용이 가능하다. Phoenix는 trace/span/session/experiment/project 레벨 roll-up으로 token 태킹을 제공한다. 본 연구는 이래의 platform에 공통으로 넣을 waste pattern catalog(단일 반복 retrieval, stale context, dead sub-agent conversation, replicate tool call, oversized system prompt, agent instruction drift 등)를 정의하고 자동 식별 방식을 harness-agnostic oracle로 확장한다.",
+    "source_links": [
+      {
+        "title": "AgentSysBench (arXiv:2608.15127) — cross-request redundancy 35.2 percent redundant search removal",
+        "url": "https://arxiv.org/abs/2608.15127"
+      },
+      {
+        "title": "AgentDiet (arXiv:2509.23586) — Reducing Cost of LLM Agents with Trajectory Reduction (39.9-59.7 percent input token reduction)",
+        "url": "https://arxiv.org/abs/2509.23586"
+      },
+      {
+        "title": "AgentSlimming (ACL 2026) — cost-aware pruning and semantic quantization of MAS workflows",
+        "url": "https://aclanthology.org/2026.acl-long.1387.pdf"
+      },
+      {
+        "title": "LangSmith — Cost Tracking docs (usage_metadata with input/output token subtypes: cache_read/text/image/reasoning)",
+        "url": "https://docs.langchain.com/langsmith/cost-tracking"
+      }
+    ]
+  },
+  {
+    "cat": "15",
+    "idea_idx": 4,
+    "name": "Cross-harness accuracy regression detector",
+    "rationale_extended": "There Is No Neutral Harness(arXiv:2608.21382, 2026)는 12개 모델을 26개 하네스 구조에 넣어 특정 item이 96% 구조에 의해 정답이 떨어지는지를 보여주었다. Stop Comparing LLM Agents Without Disclosing the Harness(arXiv:2605.23950, 2026-05-07)는 Binding Constraint Thesis으로 harness variance이 model variance를 7.8배 초과한다고 6개 순위 역적을 역적으로 보여주었다. GRAFITE(arXiv:2603.18173, 2026-03-18)는 LLM-as-a-judge을 통해 model과 prompt 별 regression을 실시간으로 방어하며, LangSmith의 Online Evaluators(LLM-as-a-Judge)는 생산 trace에 filter/sampling rate으로 자동 점수를 느동시키고 webhook으로 보내 재고 실시간 알림을 표제한다. ReCatcher(arXiv:2507.19390, 2025-07)는 HumanEval+/BigCodeBench에서 code generation regression을 수동으로 검측하고 inference randomness를 줄이기 위해 5-10 회 반복 행법을 제안한다. 본 연구는 (a) 동일 corpus에 대해 LangSmith evaluator / Phoenix experiment / Helicone alert pipeline 세 경로의 regression signal이 일치하는지를 분석하고, (b) harness-only change에 의한 score 실연과의 원인을 regression signal에서 구분하는 oracle을 정의하며, (c) Pi/Hermes에서 동일 input에 대한 regression detection decision의 일치율을 조사한다.",
+    "source_links": [
+      {
+        "title": "LangSmith — Set up LLM-as-a-judge online evaluators (filter/sampling/webhook for production regression signals)",
+        "url": "https://docs.langchain.com/langsmith/online-evaluations-llm-as-judge"
+      },
+      {
+        "title": "There Is No Neutral Harness (arXiv:2608.21382) — fragility grid of 26 harness configs across 12 models",
+        "url": "https://arxiv.org/abs/2608.21382"
+      },
+      {
+        "title": "Stop Comparing LLM Agents Without Disclosing the Harness (arXiv:2605.23950) — Binding Constraint Thesis plus variance decomposition protocol",
+        "url": "https://arxiv.org/abs/2605.23950"
+      },
+      {
+        "title": "GRAFITE (arXiv:2603.18173) — continuous LLM evaluation platform with LLM-as-a-judge regression detection",
+        "url": "https://arxiv.org/abs/2603.18173"
+      }
+    ]
+  },
+  {
+    "cat": "15",
+    "idea_idx": 5,
+    "name": "Root cause envelope",
+    "rationale_extended": "RAFFLES(arXiv:2509.06822)는 Judge-Evaluator 이터레이터 아키텍트를 통해 Who&When Alg-Generated 덱어매크의 step-level accuracy를 51.59%까지 올렸다. AgentDebugX(arXiv:2607.18754, 2026-07-21)는 Detect/Attribute/Recover/Rerun 단단 워크플로로 DeepDebug 단순회 root cause 진단을 통해 GAIA에서 13/73 failed task를 한 번의 rerun으로 수리하여 정확도를 55.8% 에서 63.6%로 올렸다. CHIEF(arXiv:2602.23701, 2026-02-22)는 평면 로그를 hierarchical causal graph로 구조화하고 counterfactual attribution으로 root cause를 식별하며, OTAR(Observation-Thought-Action-Result) parsing으로 root cause와 symptom을 구분한다. TraceElephant(arXiv:2604.22708, 2026-04-24)는 full execution trace 제공으로 developer-facing 덱어매크를 구축하고 partial trace 대상으로 step-level accuracy가 76% 폭증함을 입증하였다. LangSmith Engine은 trace에서 recurring issue를 자동으로 내 root cause 진단하여 재처리하는 패키지를 제공한다. 본 연구는 (a) 위 4개 paper의 root cause attribution decision 알고리즘을 활용하고 (b) 분면 envelope 설계(당연 sub-agent, deterministic step, OTAR tuple, causal scope, reversibility score)를 정의하며, (c) Pi/Hermes 두 harness에서 동일 trace의 root cause agent-step pair가 envelope에서 일치하는지를 조사한다.",
+    "source_links": [
+      {
+        "title": "RAFFLES (arXiv:2509.06822) — Reasoning-based Attribution of Faults for LLM Systems, Judge-Evaluator iterative architecture",
+        "url": "https://arxiv.org/abs/2509.06822"
+      },
+      {
+        "title": "AgentDebugX (arXiv:2607.18754) — Detect/Attribute/Recover/Rerun closed-loop, DeepDebug multi-turn RCA",
+        "url": "https://arxiv.org/abs/2607.18754"
+      },
+      {
+        "title": "CHIEF (arXiv:2602.23701) — hierarchical causal graph plus counterfactual attribution for MAS failure localization",
+        "url": "https://arxiv.org/abs/2602.23701"
+      },
+      {
+        "title": "TraceElephant (arXiv:2604.22708) — full-execution-trace failure-attribution benchmark with reproducible environments",
+        "url": "https://arxiv.org/abs/2604.22708"
+      }
+    ]
+  },
+  {
+    "cat": "15",
+    "idea_idx": 6,
+    "name": "Cross-harness reproducibility benchmark",
+    "rationale_extended": "Deterministic Replay for AI Agent Systems(arXiv:2607.16200, 2026-04-30, agrepl CLI)는 MITM proxy로 외부 연상을 교차하고 zero outbound network으로 단일 환경에서 replay하여 replay fidelity F=1.0을 달성하였다. How Consistent Are LLM Agents?(arXiv:2605.28840, 2026-04-23)는 6개 모델 x 19 tasks x 1,140 trace에서 동일 input에 대해 TSS=0.87 / AC=0.69를 입증하고 structural consistency만 성공을 예측한다(폭한 후 성공율 90.2% vs 61.2%). DFAH(arXiv:2601.15322, 2026-01-17)는 financial compliance workload의 4,705 론을 삽입하고 determinism와 accuracy가 없는 상관관타(r=-0.11)를 보여주었다. AgentCheck(arXiv:2607.11098, 2026-07-13)는 MCP 서버를 intervention 화면으로 사용하고 12개 fault injector로 reproduce/intervene/confirm 루프를 제공한다. 본 연구는 3-harness 대상 동일 trajectory replay 일치율을 Cohen's Kappa 사용으로 측정하고, Pi/Hermes에서 스냐아그 텍스트와 tool argument는 다른적으로 변경하더라도 tool 순서는 동일한 harness에서 replay 결과를 조사한다.",
+    "source_links": [
+      {
+        "title": "Deterministic Replay for AI Agent Systems (arXiv:2607.16200) — agrepl MITM-proxy CLI, F=1.0 replay fidelity",
+        "url": "https://arxiv.org/abs/2607.16200"
+      },
+      {
+        "title": "How Consistent Are LLM Agents? (arXiv:2605.28840) — structural/parametric consistency benchmark on 6 models x 1,140 traces",
+        "url": "https://arxiv.org/abs/2605.28840"
+      },
+      {
+        "title": "DFAH (arXiv:2601.15322) — Determinism-Faithfulness Assurance Harness, 4,705 financial runs across 7 models",
+        "url": "https://arxiv.org/abs/2601.15322"
+      },
+      {
+        "title": "AgentCheck (arXiv:2607.11098) — Reproduce-Intervene-Mitigate workbench over MCP, 12 fault injectors",
+        "url": "https://arxiv.org/abs/2607.11098"
+      }
+    ]
+  },
+  {
+    "cat": "15",
+    "idea_idx": 7,
+    "name": "Replay provenance envelope",
+    "rationale_extended": "LangGraph의 Persistence docs(https://docs.langchain.com/oss/python/langgraph/persistence)는 Checkpointer로 thread-scoped state snapshot + task-level pending writes를 보존하고, prior checkpoint_id로 다시 invoke하여 replay하는 API를 공식으로 제공한다(pending writes, durable PostgresSaver/SqliteSaver). Harness Engineering for Predictable Agentic Systems(arXiv:2608.26197)는 finite-state controller + forced single-tool-per-state selection + output validation + bounded retry + structured planning(schema-validated plan)을 활용하여 4 model x task cell에서 reproducibility rate와 determinism index를 1.000으로 올렸다. AgentCheck(arXiv:2607.11098)의 replay 디텍션 algorithm은 모든 tool 응답을 캐싱하고 특정 응답만 fault injector로 교체해 reproduce/intervene/confirm 루프를 제공한다. Deterministic Replay for AI Agent Systems(arXiv:2607.16200)의 agrepl은 noise-aware diff으로 HTTP 헤더를 signal vs noise로 구분하고 formal determinism invariant를 입증하였다. 본 연구는 replay 심코에 replay provenance envelope(checkpoint_id + thread_id + step_idx + tool_call_hash + cache_fingerprint + plan_schema_version)를 적용하고, harness 변경 시 replay의 일치율을 Pi/Hermes에서 측정하여 determinism + faithfulness + schema compliance를 동시 조사하는 oracle을 구축한다.",
+    "source_links": [
+      {
+        "title": "LangGraph Persistence docs — checkpointers, thread-scoped state snapshots, pending writes, replay via prior checkpoint_id",
+        "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+      },
+      {
+        "title": "Harness Engineering for Predictable Agentic Systems (arXiv:2608.26197) — deterministic execution layer plus Structured Planning gate",
+        "url": "https://arxiv.org/abs/2608.26197"
+      },
+      {
+        "title": "AgentCheck (arXiv:2607.11098) — Reproduce-Intervene-Mitigate workbench, cache-and-inject replay algorithm",
+        "url": "https://arxiv.org/abs/2607.11098"
+      },
+      {
+        "title": "Deterministic Replay for AI Agent Systems (arXiv:2607.16200) — agrepl MITM proxy, noise-aware diff, determinism invariant",
+        "url": "https://arxiv.org/abs/2607.16200"
+      }
+    ]
+  }
+]

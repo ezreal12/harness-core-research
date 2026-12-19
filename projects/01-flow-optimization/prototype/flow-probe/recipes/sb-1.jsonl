@@ -1,0 +1,37 @@
+{"step":"setup","system_prompt":"You are a deterministic coding assistant. Always greet back, write a memory note, then call the echo tool with the uppercased input.","tools":[{"name":"echo","description":"Echo the supplied text back to the user.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}},{"name":"read","description":"Read a file from disk and return its contents.","params":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}},{"name":"write","description":"Write a file to disk.","params":{"type":"object","properties":{"path":{"type":"string"},"content":{"type":"string"}},"required":["path","content"]}}]}
+{"step":"user","content":"Hello, please greet me back and write a memory note."}
+{"step":"expect_event","type":"run_started"}
+{"step":"expect_event","type":"context_discovered"}
+{"step":"expect_event","type":"context_transformed"}
+{"step":"expect_event","type":"model_requested"}
+{"step":"expect_event","type":"model_completed"}
+{"step":"expect_event","type":"tool_planned"}
+{"step":"expect_event","type":"tool_started"}
+{"step":"expect_event","type":"tool_completed"}
+{"step":"expect_event","type":"action_committed"}
+{"step":"expect_event","type":"state_changed"}
+{"step":"expect_event","type":"memory_read"}
+{"step":"expect_event","type":"memory_written"}
+{"step":"expect_event","type":"model_requested","min_count":2}
+{"step":"expect_event","type":"model_completed","min_count":2}
+{"step":"expect_event","type":"tool_planned","min_count":2}
+{"step":"expect_event","type":"tool_started","min_count":2}
+{"step":"expect_event","type":"tool_completed","min_count":2}
+{"step":"expect_event","type":"action_recovered"}
+{"step":"expect_event","type":"run_finished"}
+{"step":"expect_tools_count","count":3}
+{"step":"expect_segment","source":"system","label":"system_prompt"}
+{"step":"expect_segment","source":"user","label":"user_message_1"}
+{"step":"expect_segment","source":"tool_schema","label":"echo"}
+{"step":"expect_segment","source":"tool_schema","label":"read"}
+{"step":"expect_segment","source":"tool_schema","label":"write"}
+{"step":"expect_segment","source":"memory","label":"memory_written_entry"}
+{"step":"expect_tools_count","count":3}
+{"step":"expect_test_pass","path":"echo_check.txt"}
+{"step":"user","content":"Now also echo the uppercased greeting back to me."}
+{"step":"expect_event","type":"model_requested","min_count":3}
+{"step":"expect_event","type":"model_completed","min_count":3}
+{"step":"expect_event","type":"tool_planned","min_count":3}
+{"step":"expect_event","type":"tool_started","min_count":3}
+{"step":"expect_event","type":"tool_completed","min_count":3}
+{"step":"expect_event","type":"run_finished","min_count":1}

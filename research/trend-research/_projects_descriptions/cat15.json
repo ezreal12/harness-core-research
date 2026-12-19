@@ -1,0 +1,133 @@
+{
+  "category": "15-관측",
+  "category_title_ko": "관측",
+  "category_title_en": "Observability / Trace Envelope",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "15",
+      "topic_n": 3,
+      "idea_idx": 4,
+      "tier": "S",
+      "total": 91,
+      "name": "Cross-harness accuracy regression detector",
+      "one_liner": "하네스 간 정확도 회귀 감지가 일관되는지 측정",
+      "what_is_this": "여러 LLM 하네스(에이전트 실행 환경, 예: LangSmith·Phoenix·Helicone 등 관측 도구)가 같은 작업에서 정확도가 떨어졌다고 경고를 보냈을 때, 실제로 같은 시점·같은 이유로 회귀를 잡아내는지 비교하는 도구다. 자동차 계기판 여러 개를 동시에 보고 '정비 필요' 신호가 맞는지 교차 검증한다고 비유할 수 있다.",
+      "what_to_build": "동일한 작업 묶음(테스트셋)과 동일 프롬프트로 N개 하네스를 돌린 뒤, 정확도 차이(예: 3% 이상 하락)와 회귀 판정 일치율을 자동 산출한다. 입력은 작업 셋과 하네스 목록, 출력은 하네스별 회귀 감지 결과와 그 일치도 점수다. AgentCompass·Harness-Bench·Xiaona-ai agent-eval 같은 기존 OSS를 벤치마크 기반으로 묶어 사용한다.",
+      "why_it_matters": "하네스를 바꿨는데 정확도가 떨어지면 운영 중단 결정이 필요하고, judge 모델까지 바꾸면 평가 결과 자체가 흔들린다. Xiaona-ai FaithBench 데이터만 봐도 judge 모델 5종 사이 정확도 격차가 13% 포인트, Cohen's κ(일치도 계수) 0.39까지 벌어진다. 따라서 회귀 감지를 단일 하네스·단일 judge에만 의존하면 잘못된 의사결정이 나온다.",
+      "tech_keywords": [
+        "accuracy regression",
+        "cross-harness benchmark",
+        "LLM-as-judge",
+        "Cohen's kappa",
+        "agent evaluation"
+      ],
+      "oss_competition": "AgentCompass(arxiv 2607.13705)와 Harness-Bench(arxiv 2605.27922)가 cross-harness 정확도 변동을 측정하지만, '회귀(regression)' 임계값 합의 oracle은 표준화되지 않음. 본 프로젝트가 그 임계값을 정의한다."
+    },
+    {
+      "rank": 2,
+      "cat": "15",
+      "topic_n": 3,
+      "idea_idx": 5,
+      "tier": "S",
+      "total": 86,
+      "name": "Root cause envelope",
+      "one_liner": "정확도 변화의 원인을 4-class envelope로 부착",
+      "what_is_this": "정확도가 떨어졌을 때 그 원인이 모델(훈련 데이터) 문제인지, 하네스(실행 환경) 문제인지, 제품/프롬프트 문제인지, 둘 다인지, 혹은 깨끗한지를 한 줄 라벨로 기록하는 envelope(표준 봉투)이다. 병원의 진단서에 '원인 분류'를 적어 두는 것과 비슷하다.",
+      "what_to_build": "각 trajectory(에이전트 실행 기록)에 outcome.verdict 같은 필드를 추가해 HARNESS/TRAINING/PRODUCT/BOTH/CLEAN 5개 값 중 하나를 부착한다. 입력은 trajectory JSON, 출력은 root cause 라벨과 그 신뢰도다. OpenTrajectory의 Gemini 2.5 Flash judge를 템플릿으로 쓰고, caum의 4-regime 분류(EXPLORER/WARMING_UP/GRIND/LOOP)를 보강 신호로 결합한다.",
+      "why_it_matters": "원인을 못 구분하면 수정 작업이 잘못된 곳으로 향해 시간과 비용이 폭증한다. OpenTrajectory는 24-case in-sample 24/24, 14-case held-out 13/14 안정적 분류를 보였고, caum은 LOOP 단계에서 실패 확률 88.7%를 보여 root cause 다음 단계 추천까지 정량화할 수 있음을 입증했다.",
+      "tech_keywords": [
+        "root cause analysis",
+        "provenance envelope",
+        "LLM judge",
+        "regime classification",
+        "outcome verdict"
+      ],
+      "oss_competition": "OpenTrajectory(4 adapters: Claude Code·Codex·Antigravity·LangGraph, 1 star·0 fork 2026-09 시점), AgentCompass trajectory analyzer, caum 4-regime 분류. 어느 도구도 'cross-harness root cause oracle'을 단일 표준으로 제공하지는 않아 본 프로젝트의 차별점이 있다."
+    },
+    {
+      "rank": 3,
+      "cat": "15",
+      "topic_n": 1,
+      "idea_idx": 0,
+      "tier": "S",
+      "total": 85,
+      "name": "Cross-harness trace envelope 호환성",
+      "one_liner": "LangSmith·Phoenix·Helicone trace를 동일 봉투로 비교",
+      "what_is_this": "같은 LLM 에이전트 실행을 여러 관측 하네스에서 동시에 기록했을 때, trace 데이터의 형식(envelope)이 서로 얼마나 호환되는지 측정하는 도구다. 서로 다른 우편 봉투를 표준 크기로 맞추는 작업에 비유할 수 있다.",
+      "what_to_build": "동일 trajectory를 N개 하네스(LangSmith·Phoenix·Helicone·Langfuse)에 동시 ingest(수집)한 뒤, OpenTelemetry GenAI semantic convention(업계 표준 속성 규약) 기준으로 필드 매핑률을 계산한다. 입력은 동일 trajectory와 하네스 리스트, 출력은 필드별 호환성 매트릭스와 종합 호환 점수다. OpenTelemetry GenAI의 63개 attribute key 안정성(particula.tech 2026-05)을 기준으로 사용한다.",
+      "why_it_matters": "harness migration(도구 이전), A/B 배포, vendor lock-in(공급자 종속) 완화 상황에서 동일 trace를 양쪽 하네스에서 출력·소비할 수 있어야 비교가 가능하다. 이 oracle이 없으면 '어떤 하네스를 도입해도 동일 trajectory로 비교·감사가 불가능하다'는 정량 검증이 안 되는 영역이 남는다.",
+      "tech_keywords": [
+        "trace envelope",
+        "OpenTelemetry GenAI semantic conventions",
+        "OTLP",
+        "vendor-neutral trajectory",
+        "schema mapping"
+      ],
+      "oss_competition": "OpenTrajectory(4 capture adapters, 118 SDK tests 통과), MASEval(agent-agnostic trace-first), agent-trace-analyzer(126 configs × 43 frameworks), AgentCompass(통합 trajectory schema). 어느 도구도 LangSmith·Phoenix·Helicone 3개 trace format에 대한 명시적 호환성 oracle은 제공하지 않음."
+    },
+    {
+      "rank": 4,
+      "cat": "15",
+      "topic_n": 4,
+      "idea_idx": 6,
+      "tier": "A",
+      "total": 76,
+      "name": "Cross-harness reproducibility benchmark",
+      "one_liner": "같은 trajectory를 다른 하네스에서 재생해도 같은지 측정",
+      "what_is_this": "동일 입력·동일 프롬프트·동일 모델에 대해 하네스 A와 하네스 B로 같은 작업을 실행했을 때, 결과 trajectory(에이전트의 단계별 기록)가 얼마나 일치하는지 측정하는 벤치마크다. 같은 레시피를 다른 주방에서 요리해도 같은 맛인지 비교하는 것에 비유할 수 있다.",
+      "what_to_build": "Harness-Bench의 106 sandboxed offline tasks(샌드박스 격리 작업)를 기준으로, 각 하네스에서 동일 task를 실행·재기록(replay)한 뒤 trajectory 차이를 산출한다. 입력은 task manifest와 하네스 목록, 출력은 하네스별 replay 결과와 일치율 점수다. W3C Trace Context 표준의 traceparent·tracestate 헤더를 기준으로 stitch(연결) 가능 여부를 평가한다.",
+      "why_it_matters": "이 oracle이 없으면 하네스를 바꿨을 때 회귀가 일어났는지 판단할 수 없고, regulator(규제기관)의 audit trail(감사 기록) cross-platform 일관성 요청에도 답할 수 없다. cross-tool migration cost가 3-5 engineering days라는 보고(particula.tech 2026-05)는 정확히 같은 문제에서 비롯된다.",
+      "tech_keywords": [
+        "replay benchmark",
+        "sandboxed tasks",
+        "deterministic replay",
+        "W3C trace context",
+        "audit trail"
+      ],
+      "oss_competition": "AgentCompass PreparedTask + RunResult schema, Harness-Bench 106 tasks + 5,088 trajectories, LangGraph PostgresSaver/SqliteSaver checkpointing(스냅샷 저장·복원). replay 표준은 충족하지만 cross-harness replay 결과 일치성 oracle은 별도로 부재."
+    },
+    {
+      "rank": 5,
+      "cat": "15",
+      "topic_n": 2,
+      "idea_idx": 3,
+      "tier": "A",
+      "total": 74,
+      "name": "Waste pattern catalog",
+      "one_liner": "토큰·지연·비용 낭비 패턴을 자동 분류한 카탈로그",
+      "what_is_this": "에이전트 실행에서 발생하는 낭비(retry loop, context bloat, tool fanout 등)를 패턴 단위로 자동 분류해 카탈로그로 만드는 도구다. 공장 라인의 불량 패턴 분류표처럼, 같은 낭비가 어디서 얼마나 자주 일어나는지 알려준다.",
+      "what_to_build": "trace 로그를 입력으로 받아 retry loop, empty return, model overkill, context bloat, agent loop, handoff loop, error cascade, token bloat, latency spike, redundant re-read 등 15종 이상의 결정론적 패턴 detector(자동 감지기)로 분류한다. 출력은 카탈로그(패턴명·발생 빈도·예상 비용 절감액)와 알림이다. monk·tracekit·caum의 detector set을 통합·벤치마크한다.",
+      "why_it_matters": "이미 운영 환경에서 가장 직접적인 ROI(투자 대비 절감)를 가진 관측 카테고리다. caum은 80K 세션 검증에서 10K runs/day 기준 연 170만 달러 절감을 추정했고, monk는 8 datasets 분석에서 하루 약 201달러(약 월 6,000달러) 낭비를 식별했다. arxiv:2606.01365는 경고 후(post-warning) 토큰 비율이 0.638에서 0.304로 절반 가까이 줄었다는 점도 입증했다.",
+      "tech_keywords": [
+        "cost optimization",
+        "retry loop detector",
+        "context bloat",
+        "trace pattern catalog",
+        "token waste"
+      ],
+      "oss_competition": "monk(15 detector, 8 datasets / 25,875 calls 분석), tracekit(Rust CLI, 7 detector, coding-agent 특화), caum(4-regime classifier, 80K sessions, AUC 0.814). 가장 활발한 OSS 영역이며 본 프로젝트는 cross-tool detector 합의 oracle로 차별화한다."
+    },
+    {
+      "rank": 6,
+      "cat": "15",
+      "topic_n": 2,
+      "idea_idx": 2,
+      "tier": "B",
+      "total": 68,
+      "name": "Cross-harness bottleneck detection oracle",
+      "one_liner": "같은 trace의 병목 지점 진단이 하네스마다 같은지 비교",
+      "what_is_this": "동일 trajectory를 여러 하네스에서 동시에 관측했을 때, 어디가 병목인지(LLM 호출인지, tool 호출인지, sub-agent dispatch인지) 진단 결과가 일관되는지 측정하는 도구다. 환자를 여러 병원에서 검사했을 때 진단서가 같은지 비교하는 것에 비유할 수 있다.",
+      "what_to_build": "동일 trajectory를 LangSmith·Phoenix·Helicone·Langfuse에 동시 ingest한 뒤, 각 하네스의 latency(지연 시간)·cost 보고에서 병목 span(구간)을 추출하고 비교한다. 입력은 trajectory와 하네스 목록, 출력은 병목 위치 일치율과 불일치 원인 리포트다. OpenTelemetry GenAI semantic convention의 63 attribute key 안정성을 기준으로 사용한다.",
+      "why_it_matters": "harness마다 latency 측정 위치 자체가 다르다(LangSmith의 chain/llm/tool/retriever/parser 노드, Phoenix의 OpenInference span, Langfuse의 OTel export). oracle이 없으면 multi-vendor 환경의 평균 latency, p95 비교가 사실상 불가능해서 잘못된 최적화 결정을 내릴 위험이 있다.",
+      "tech_keywords": [
+        "latency bottleneck",
+        "flame graph",
+        "OTel span",
+        "p95 latency",
+        "bottleneck oracle"
+      ],
+      "oss_competition": "monk의 latency_spike detector(단일 하네스 기준), AgentCompass의 latency spike build-in analyzer, Phoenix flame graph view. 단일 하네스 내 병목 진단은 가능하지만 동일 trajectory에 대한 cross-harness detection 일치성 oracle은 부재."
+    }
+  ]
+}

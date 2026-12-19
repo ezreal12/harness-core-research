@@ -1,0 +1,349 @@
+[
+  {
+    "Cat": "08",
+    "TopicN": 1,
+    "TopicName": "사용 가능한 도구 발견",
+    "IdeaIdx": 0,
+    "IdeaName": "Cross-environment awareness oracle",
+    "Definition": "WebArena·OSWorld·SWE-bench·AndroidWorld의 환경 인식 메트릭 비교 표준. 4-8개월. RATIONALE: 환경 인식 비교 표준 부재.",
+    "OSS_AUDIT": {
+      "claimed_status": "no",
+      "verified_status": "partial",
+      "evidence": "환경 벤치마크 자체는 모두 public OSS로 존재하지만, cross-environment awareness 비교 oracle/메트릭 표준은 부재. WebArena는 web-arena-x/webarena(1.6k stars, Apache-2.0), OSWorld는 xlang-ai/OSWorld(3.1k stars, Apache-2.0), SWE-bench는 SWE-bench/SWE-bench(5.8k stars, MIT), AndroidWorld는 google-research/android_world(Apache-2.0) — 모두 OSS. 그러나 각 환경은 자체 functional-correctness oracle만 제공하고 환경 인식(discoverability·UI 변경 감지·도구 사용 가능성 측정) 측면의 cross-benchmark 메트릭은 공개 구현 없음.",
+      "oss_repos_referenced": [
+        "https://github.com/web-arena-x/webarena (Apache-2.0, 1.6k stars, last commit active in 2024-12 per repo news)",
+        "https://github.com/xlang-ai/OSWorld (Apache-2.0, 3.1k stars, OSWorld-Verified 2025-07-28 업데이트)",
+        "https://github.com/SWE-bench/SWE-bench (MIT, 5.8k stars, ICLR 2024 Oral, SWE-bench Multimodal/Multilingual 별도)",
+        "https://github.com/google-research/android_world (Apache-2.0, Rawles et al. Google DeepMind)"
+      ]
+    },
+    "CITATION_CHECK": {
+      "webarena": {
+        "arxiv_id": "2307.13854",
+        "url": "https://arxiv.org/abs/2307.13854",
+        "title": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+        "authors": "Zhou, Xu, Zhu, Zhou, Lo, Sridhar, Cheng, Ou, Bisk, Fried, Alon, Neubig (CMU)",
+        "venue": "arXiv:2307.13854v4 (2024-04-16); ICLR 2024 Conference version published",
+        "verified": true,
+        "key_quantitative": "GPT-4 end-to-end SR 14.41% (CoT), human 78.24%; benchmark 812 tasks; 4 web app domains (e-commerce, forum, GitLab, CMS) + map/calculator/scratchpad"
+      },
+      "osworld": {
+        "arxiv_id": "2404.07972",
+        "url": "https://arxiv.org/abs/2404.07972",
+        "title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+        "authors": "Xie et al. (HKU, CMU, Salesforce, Waterloo)",
+        "venue": "arXiv:2404.07972 (2024-04-11); NeurIPS 2024 Datasets & Benchmarks",
+        "verified": true,
+        "key_quantitative": "369 tasks (Ubuntu) + 43 (Windows); 134 unique execution-based eval functions; human 72.36%, best agent (GPT-4o+a11y) 12.24%; multi-app workflow agent best 6.57%"
+      },
+      "swebench": {
+        "arxiv_id": "2310.06770",
+        "url": "https://arxiv.org/abs/2310.06770",
+        "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+        "authors": "Jimenez, Yang, Wettig, Yao, Pei, Press, Narasimhan (Princeton, UChicago)",
+        "venue": "ICLR 2024 Oral; arXiv:2310.06770v3",
+        "verified": true,
+        "key_quantitative": "2,294 task instances; 12 Python repos; original best (Claude 2 + BM25) 1.96%; SWE-bench Verified (500 human-confirmed subset) added 2024-08; SWE-Llama 7b/13b released"
+      },
+      "androidworld": {
+        "arxiv_id": "2405.14573",
+        "url": "https://arxiv.org/abs/2405.14573",
+        "title": "AndroidWorld: A Dynamic Benchmarking Environment for Autonomous Agents",
+        "authors": "Rawles, Clinckemaillie, Chang, Waltz et al. (Google DeepMind)",
+        "venue": "arXiv:2405.14573v3 (2024-05-23)",
+        "verified": true,
+        "key_quantitative": "116 programmatic tasks × 20 Android apps; parameterized → millions of variations; M3A (GPT-4 Turbo, a11y tree) SR 30.6%, human 80.0%; MobileMiniWoB++ integration"
+      }
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      "WebArena 4 domains × 812 tasks: GPT-4 CoT 11.70%, GPT-3.5 CoT 8.75%, text-bison-001 5.05% (Zhou et al. 2024, Table 2)",
+      "OSWorld: GPT-4o a11y 12.24% vs human 72.36%; multi-app workflow best 6.57% (Xie et al. 2024, Table 5)",
+      "SWE-bench original 2,294 instances: Claude 2 + BM25 1.96%; SWE-Llama 13b competitive with Claude 2 in some settings (Jimenez et al. 2024)",
+      "AndroidWorld 116 tasks × 20 apps: M3A GPT-4 Turbo 30.6% vs human 80.0%; SeeAct SoM 15.5% (Rawles et al. 2024, Table 3)",
+      "Cross-environment generalization gap: web→Android adaptation (SeeAct) underperforms native Android agent — 15.5% vs 30.6% (Rawles et al. 2024, Sec 4)"
+    ],
+    "USER_IMPACT": {
+      "mechanism": "사용자는 cross-environment oracle을 통해 agent가 새 환경을 만났을 때 '내가 가진 도구가 무엇인지·UI가 어떻게 변했는지·action space가 무엇인지'를 시간과 토큰을 쓰기 전에 정량 평가할 수 있다. 현재는 WebArena/OSWorld/SWE-bench/AndroidWorld 각각의 closed-set success rate만 존재하므로, agent를 새 환경에 배포할 때 '환경 인식 실패로 인한 silent miss'가 발생해도 측정 불가능하다. 본 oracle은 environment observation capability를 harness 단위로 보존·비교 가능하게 만들어, deployment 전 환경 적응 비용을 추정할 수 있게 한다.",
+      "user_visible_outcome": "agent가 새 환경(GUI/API/code)을 만났을 때 환경 인식 점수(0~1)와 'discoverability budget'(환경을 파악하는 데 든 action 수)이 envelope에 부착되어, 사용자는 '이 agent를 이 환경에 풀어도 되는가'를 데이터 기반으로 결정",
+      "failure_mode_without": "agent가 잘못된 UI element를 클릭하거나 outdated tool signature를 사용해 silent failure로 이어지는 경우, 사용자는 '원인이 환경 staleness인지 모델 능력 부족인지'를 구분 불가"
+    },
+    "KEY_RISKS": [
+      "벤치마크 4개가 task 정의·observation space·action space 모두 상이하여 통합 awareness 메트릭 설계 시 abstraction level 결정이 어렵다 (a11y tree vs screenshot vs raw HTML vs DOM diff)",
+      "functional-correctness oracle이 이미 deterministic인데 awareness oracle까지 추가하면 harness layer 부담 증가",
+      "AndroidWorld만 dynamic parameterization을 제공 — WebArena/OSWorld/SWE-bench는 static test set이므로 freshness simulation이 제한적"
+    ]
+  },
+  {
+    "Cat": "08",
+    "TopicN": 1,
+    "TopicName": "사용 가능한 도구 발견",
+    "IdeaIdx": 1,
+    "IdeaName": "Environment freshness detector",
+    "Definition": "작업 환경이 stale한지 (e.g. UI 변경·tool 변경) 자동 감지. 4-6개월. RATIONALE: 환경 staleness 감지 표준 부재.",
+    "OSS_AUDIT": {
+      "claimed_status": "no",
+      "verified_status": "partial",
+      "evidence": "DOM diff 도구는 OSS로 존재(dirkknibbe/uipe, bighippoman/agentlens, ticuong78/dom-agent, MigoXLab/webqa-agent)하지만, 이들은 UI/web 페이지 단위 change detection이며, 본 idea가 요구하는 'harness-level 환경 staleness 통합 detector' (UI + tool signature + library version + environment config 동시 추적)는 OSS로 존재하지 않음. 가장 가까운 reference는 merovingian `freshness` multi-harness check이지만 CLI/build/git 3축으로 tool schema freshness를 직접 다루지는 않음.",
+      "oss_repos_referenced": [
+        "https://github.com/dirkknibbe/uipe (UI scene graph MCP, OmniParser V2 + Qwen3-VL + Claude Vision)",
+        "https://github.com/bighippoman/agentlens (zero-dep web inspector, semantic digest + delta tracker)",
+        "https://github.com/ticuong78/dom-agent (algorithmic DOM diff, REPARENTED/REORDERED/ATTRIBUTE_CHANGED)",
+        "https://github.com/MigoXLab/webqa-agent (DomCacher with SHA256 element hashing)",
+        "https://github.com/supernova-labs/merovingian/issues/31 (CLI/build/git freshness, multi-harness SessionStart hook design)"
+      ]
+    },
+    "CITATION_CHECK": {
+      "webarena": "see 08.01.0 — verified",
+      "osworld": "see 08.01.0 — verified",
+      "androidworld_rawles2024": "see 08.01.0 — verified, M3A robustness analysis (variations in task parameters significantly affect performance)"
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      "AndroidWorld robustness analysis (Rawles et al. 2024, §5): task parameter variations can significantly alter agent performance — demonstrating static test sets understate real-world variability",
+      "dom-agent algorithmic approach: 'empirically reduces noise by ~75% on real DOM diffs' (ticuong78/dom-agent README, CompositeDiffViewer §)",
+      "agentlens token efficiency: page.content() ≈ 50,000 tokens → agent.digest() ≈ 120 tokens, whatChanged() ≈ 40 tokens (no change: 3 tokens) — >99% context reduction for UI inspection",
+      "WebArena reproducibility principle: standalone Docker containers without live websites chosen explicitly 'to circumvent unpredictable content modifications' (Zhou et al. 2023, §2.1)"
+    ],
+    "USER_IMPACT": {
+      "mechanism": "사용자 agent trajectory에서 '왜 갑자기 실패율이 올랐는가'를 환경 staleness(UI 변경·tool schema drift·library upgrade) vs 모델 drift vs user task drift로 자동 분리. 현재는 DevOps가 수동으로 UI screenshot diff나 tool signature hash를 확인해야 하므로 stale 환경에서 발생한 실패를 사용자 책임으로 전가당하는 일이 잦다.",
+      "user_visible_outcome": "agent의 매 action 전후로 environment fingerprint hash가 envelope에 부착되고, hash drift > 임계치면 자동 'environment_changed=true' 플래그가 trace에 기록되어 사용자가 재현 시 stale 환경 여부를 즉시 확인 가능",
+      "failure_mode_without": "WebArena/OSWorld/AndroidWorld가 'reproducible'을 강조하는 이유 자체가 live 환경 변동 때문(Zhou et al. 2023, §2.1) — 실세계 deployment에서는 agent가 3일 전 학습한 UI 구조로 작업 시도하다 silent fail하는 빈번한 발생"
+    },
+    "KEY_RISKS": [
+      "어떤 수준의 환경 변화를 'stale'로 볼지 임계치 설정이 task-dependent — UI 미세 변경은 정상, 결제 flow 변경은 critical",
+      "DOM diff만으로 부족: tool schema(JSON schema hash), library version, env var까지 통합 fingerprint 필요",
+      "agentlens/dom-agent 등 기존 도구가 web/DOM만 다루므로 OSWorld(GUI screenshot)·AndroidWorld(a11y tree) 커버리지 부족"
+    ]
+  },
+  {
+    "Cat": "08",
+    "TopicN": 2,
+    "TopicName": "올바른 도구 선택",
+    "IdeaIdx": 2,
+    "IdeaName": "Environment freshness oracle",
+    "Definition": "환경 staleness 자동 감지 + 적응 trigger 표준. 4-8개월. RATIONALE: 환경 staleness 자동 감지 표준 부재.",
+    "OSS_AUDIT": {
+      "claimed_status": "no",
+      "verified_status": "partial",
+      "evidence": "08.01.1(detector) + trigger(automatic plan reconfiguration) 두 축 모두 부분적 OSS 존재. Detector는 dirkknibbe/uipe, agentlens, dom-agent, webqa-agent(08.01.1 참조). Trigger 쪽은 Hindsight family(sabarishraja/Claude-oversight)의 Stop hook 자동 검증이 가장 가까운 reference지만, '환경 변화 감지 → plan 재구성' 결합 oracle은 없음. Claude Code의 permission prompt는 plain-text 기반이므로 직렬화된 trigger protocol 부재 (Cat 11.4 [s9] 결과와 일치).",
+      "oss_repos_referenced": [
+        "https://github.com/dirkknibbe/uipe — `compare_states` tool exposes UI scene-graph diff (MCP)",
+        "https://github.com/sabarishraja/Claude-oversight — Stop hook + claim-to-check verifier (closest trigger ref, but env-staleness agnostic)",
+        "https://github.com/lespaceman/agent-web-interface (Drisp Browser MCP) — semantic page snapshots + delta on `act`",
+        "https://github.com/claude-code/permissions — plain text permission prompt, no serialized channel"
+      ]
+    },
+    "CITATION_CHECK": {
+      "osworld_2024": "see 08.01.0 — verified",
+      "androidworld_robustness": "see 08.01.1 — verified",
+      "ma_2405_14573": "verified as androidworld arXiv:2405.14573"
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      "Rawles et al. 2024 robustness analysis: agent success rate on AndroidWorld significantly drops under varied real-world conditions (parameter variations, app versions) — qualitative examples but exact Δ-SR not tabulated",
+      "uipe frame capture tier timings: OmniParser V2 ~0.8s, Qwen3-VL 2-4s, Claude Vision 3-5s — 3-tier degraded pipeline enables practical deployment on harness",
+      "agentlens whatChanged() ≈ 40 tokens for state diff vs agent.digest() ≈ 120 tokens baseline — 3x additional reduction when state stable",
+      "OSWorld '0.99% to 12.24%' agent SR range (Xie et al. 2024, Table 5): environment-specific failure concentration indicates that environment change sensitivity is a real contributor to variance"
+    ],
+    "USER_IMPACT": {
+      "mechanism": "사용자 관점에서 'agent가 환경 변화를 감지하면 자동으로 plan을 재구성하는가'라는 QA 질문에 정량 답변이 가능해진다. 현재는 변경 감지(detector)와 재구성(trigger)이 분리되어 있고, 두 단계 사이의 handoff 표준이 없어서 사용자 환경에서 발생했을 때 'agent가 변화를 무시하고 잘못된 행동을 계속 시도'하는 일이 흔하다.",
+      "user_visible_outcome": "agent가 환경 변화를 감지하면 (a) 자동 pause, (b) 'environment_changed_at=turn_N, delta={ui:0.7, tools:0.3}, action_taken=replan' 같은 표준 envelope 이벤트가 trace에 signed로 기록되어, 사용자가 '왜 여기서 갑자기 다른 동작을 하는가'를 명확히 파악",
+      "failure_mode_without": "OSWorld 논문 §5.2가 보고하는 'VLM agents tend to predict repetitive actions, unable to handle noise from unexpected application windows' — 정확히 staleness-detector 부재에서 오는 실패 패턴"
+    },
+    "KEY_RISKS": [
+      "trigger 임계치 설정이 task-criticality에 의존: 정보 조회 task는 staleness 무시, 결제/이메일 task는 즉시 pause가 옳다",
+      "오탐(false positive)으로 인한 과도한 재계획은 토큰 비용 증가 + 사용자 피로",
+      "harness-agnostic trigger 표준이 기존 도구들(Claude Code permission, LangGraph interrupt)과 충돌 가능"
+    ]
+  },
+  {
+    "Cat": "08",
+    "TopicN": 3,
+    "TopicName": "호출 인수 생성 정확성",
+    "IdeaIdx": 4,
+    "IdeaName": "Plan reconfiguration provenance",
+    "Definition": "환경 변화 시 plan 재구성 결정 provenance를 envelope에 부착. 4-8개월. RATIONALE: plan 재구성 provenance 표준 부재.",
+    "OSS_AUDIT": {
+      "claimed_status": "no",
+      "verified_status": "partial",
+      "evidence": "PROV-O 표준 (W3C 2013) 및 execution provenance graph 연구(arXiv:2606.04990 'A Survey of Evidence Tracing and Execution Provenance in LLM Agents')는 존재하지만 harness-level typed envelope로 구체화된 reference 구현 부재. 가장 가까운 reference는 blueprints/multi-agent-coordinator.md의 handoff-envelope schema (CTX-005) — provenance binding + signed envelope을 명시하지만 multi-agent coordination 맥락. Cat 08 환경 변화 → plan 재구성 단일 사례에 적용된 OSS reference는 없음.",
+      "oss_repos_referenced": [
+        "https://github.com/davidahmann/fde-guide/blob/main/blueprints/multi-agent-coordinator.md — handoff-envelope.schema.json (CTX-005) with provenance + replay nonce",
+        "https://www.w3.org/TR/prov-dm/ — PROV-DM W3C standard (entities/activities/agents)",
+        "https://github.com/prov-ontology/prov — PROV-O reference ontology",
+        "https://arxiv.org/abs/2606.04990 — 'Survey of Evidence Tracing and Execution Provenance in LLM Agents' (describes Support/Depend-on/Contradict/Invalidate/Trigger/Update relations)"
+      ]
+    },
+    "CITATION_CHECK": {
+      "prov_dm_w3c": {
+        "url": "https://www.w3.org/TR/prov-dm/",
+        "title": "PROV-DM: The PROV Data Model",
+        "venue": "W3C Recommendation (2013-04-30)",
+        "verified": true,
+        "key_relations": "Entity, Activity, Agent; used/derivedFrom/wasAssociatedWith; foundation for LLM agent provenance surveys"
+      },
+      "shop3_provenance_2011": {
+        "arxiv_id": "2011.01774",
+        "url": "https://arxiv.org/abs/2011.01774",
+        "title": "Provenance-Based Assessment of Plans in Context",
+        "authors": "Glen, Sridharan, Goldman",
+        "venue": "arXiv:2011.01774",
+        "verified": true,
+        "key_relevance": "PROV-O + Shop3 HTN planner로 dependency + provenance 기록 → plan repair가 최소 compromised subtree 식별 — 환경 변화 시 plan 재구성 provenance의 가장 가까운 학술 기반"
+      },
+      "evidence_tracing_survey": {
+        "arxiv_id": "2606.04990",
+        "url": "https://arxiv.org/abs/2606.04990",
+        "title": "A Survey of Evidence Tracing and Execution Provenance in LLM Agents",
+        "venue": "arXiv:2606.04990v4 (2026-06-28)",
+        "verified": true,
+        "key_relevance": "Support/Depend-on/Contradict/Invalidate/Trigger/Update relation set for LLM execution; environment changes treated as Trigger events; execution graphs vs logs taxonomy"
+      }
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      "PROV-DM is W3C Recommendation since 2013 — provides stable, machine-readable provenance vocabulary for >10 years",
+      "evidence tracing survey (arXiv:2606.04990): 5 LLM-specific relation types (Support, Depend-on, Contradict, Invalidate, Trigger, Update) extend W3C PROV-DM base relations (Use, Generate, Derive)",
+      "Shop3 HTN + PROV-O approach demonstrates dynamic refutation: same goal achievable via different assumptions, with confidence recomputed via TMS-inspired algorithms (arXiv:2011.01774 §4)",
+      "WebArena/OSWorld/AndroidWorld action traces average >15,000 lines/text per execution (Cemri et al. MAST taxonomy context, arXiv:2503.13657) — provenance envelope volume concern"
+    ],
+    "USER_IMPACT": {
+      "mechanism": "사용자가 '왜 agent가 처음에 짠 plan을 3번째 turn에 갑자기 바꿨는가'를 trace에서 정확히 알 수 있다. 현재는 plan change가 LLM context window 안에서 자연어로만 일어나므로 외부 audit이 불가능하다. 본 idea는 plan reconfiguration 결정(원래 plan → 새 plan)이 어떤 환경 observation에 의해 trigger되었는지, dependency subtree 중 어디가 invalidation됐는지를 signed envelope으로 보존한다.",
+      "user_visible_outcome": "trace envelope에 `reconfiguration_event{old_step_id, new_step_id, trigger={env_delta_hash, fingerprint}, invalidated_assumption_ids[]}` 같은 표준 attribute가 signed로 부착되어, 사용자는 6개월 후에도 '이 결정이 왜 일어났는가'를 재생성 가능",
+      "failure_mode_without": "Shop3 (arXiv:2011.01774) §1이 지적한 'humans reviewing a plan lack context about information sources' — LLM agent에게 plan change audit이 불가능한 것은 같은 문제의 agent-side 재현"
+    },
+    "KEY_RISKS": [
+      "PROV-DM relation set 추상화로 LLM agent 도메인의 모든 결정(reasoning step, tool call, memory read)을 표현하기 어려움",
+      "evidence tracing survey (arXiv:2606.04990) §6가 지적한 trace-completeness tension: provenance 보존하면 context size 증가, 압축하면 audit성 손실",
+      "harness-specific envelope (LangGraph state, OpenAI Agents SDK thread) 차이가 cross-harness envelope 표준화의 장애물"
+    ]
+  },
+  {
+    "Cat": "08",
+    "TopicN": 4,
+    "TopicName": "도구 결과 해석",
+    "IdeaIdx": 5,
+    "IdeaName": "Cross-environment reconfiguration oracle",
+    "Definition": "WebArena·OSWorld 환경 변화에 대한 agent 재구성 비교 표준. 4-6개월. RATIONALE: 환경 변화 재구성 비교 표준 부재.",
+    "OSS_AUDIT": {
+      "claimed_status": "no",
+      "verified_status": "partial",
+      "evidence": "단일 환경에서 reconfiguration을 수행하는 harness는 존재(LangGraph interrupt+resume, OpenAI Agents SDK handoff, Plan-and-Execute 패턴). 그러나 WebArena vs OSWorld 같은 cross-environment 재구성 비교 oracle은 부재. 가장 가까운 reference는 dirkknibbe/uipe의 `compare_states` tool이 scene-graph diff를 노출하지만 단일 UI 환경만 다룬다. rawles2024 androidworld §4 cross-platform 적응 분석(웹→Android 적응 agent의 성능 저하)이 정량 reference로 가장 가까움.",
+      "oss_repos_referenced": [
+        "https://github.com/web-arena-x/webarena — webarena reset/config scripts for reproducible env comparison",
+        "https://github.com/xlang-ai/OSWorld — multi-provider (vmware/docker/modal/daytona/aws) 환경 구성 동일 task로 재현 가능",
+        "https://github.com/google-research/android_world — 20 apps × 116 tasks with parameterized variations",
+        "https://github.com/dirkknibbe/uipe — `compare_states` semantic UI scene-graph diff (single-env)"
+      ]
+    },
+    "CITATION_CHECK": {
+      "webarena": "see 08.01.0 — verified (Zhou et al. 2024, 812 tasks, 4 domains)",
+      "osworld": "see 08.01.0 — verified (Xie et al. 2024, 369 tasks, multi-provider)",
+      "androidworld_cross_platform": "see 08.01.0 — verified, Rawles et al. 2024 §4 'adapt a popular desktop web agent to work on Android, which we find to be less effective on mobile, suggesting future research is needed to achieve universal, cross-platform agents'"
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      "Rawles et al. 2024 §4: web→Android adapted agent (SeeAct) on AndroidWorld = 15.5% vs Android-native M3A = 30.6% — Δ ≈ -15pp cross-environment penalty (Table 3)",
+      "OSWorld multi-app workflow tasks (Xie et al. 2024): best agent 6.57% vs single-app best 12.24% — intra-environment reconfiguration itself drops success ~46%",
+      "WebArena (Zhou et al. 2024) Table 2: GPT-4 with 'UA hint' improves SR_UA (unachievable tasks) from 44.44% → 77.78% — reconfiguration oracle과 유사한 re-grounding 메커니즘이 이미 33.34pp 효과 입증",
+      "AndroidWorld robustness: parameter variations alone significantly alter performance (Rawles et al. 2024, §5 robustness analysis) — variation ≠ reconfiguration, but indicator of environment instability cost"
+    ],
+    "USER_IMPACT": {
+      "mechanism": "사용자가 agent를 두 환경(예: WebArena에서 학습된 web agent를 OSWorld GUI에 배포)에서 동일 작업 의도로 실행할 때, '재구성 결정이 환경 차이를 어떻게 흡수하는가'를 harness-agnostic 메트릭으로 측정 가능. 현재는 두 환경의 oracle이 분리되어 있어 cross-environment 비교가 사실상 불가능하다.",
+      "user_visible_outcome": "cross-env oracle이 (a) environment delta hash, (b) reconfiguration latency, (c) post-reconfiguration SR, (d) reconfiguration cost (tokens × turns) 4축을 보고 — 사용자가 'agent를 어느 환경에 배포할 것인가' 의사결정에 정량 입력 제공",
+      "failure_mode_without": "SeeAct → AndroidWorld 사례(Rawles et al. 2024): web agent가 mobile 환경에서 silent degrade — 사용자는 '성능이 떨어진다'만 보고 '왜' 알 수 없음"
+    },
+    "KEY_RISKS": [
+      "WebArena vs OSWorld는 observation/action space가 근본적으로 다름 (a11y tree vs screenshot+pyautogui) — cross-env oracle이 'equivalent action'을 어떻게 정의할지 모호",
+      "OSWorld 단일 환경에서도 multi-app workflow SR 6.57%로 intra-env reconfiguration이 약함 — cross-env 추가 비교 시 baseline 약화의 분리 필요",
+      "AndroidWorld의 parameterized variations가 'environment change'에 포함되는지 별도 정의 필요"
+    ]
+  },
+  {
+    "Cat": "08",
+    "TopicN": 5,
+    "TopicName": "도구 호출 횟수 최적화",
+    "IdeaIdx": 6,
+    "IdeaName": "External change adaptation envelope",
+    "Definition": "외부 변화 적응 결정 provenance를 envelope에 부착. 4-8개월. RATIONALE: 외부 변화 적응 provenance 표준 부재.",
+    "OSS_AUDIT": {
+      "claimed_status": "no",
+      "verified_status": "partial",
+      "evidence": "08.01.4 plan reconfiguration provenance와 밀접하게 결합. 외형적으로는 OpenTelemetry GenAI semantic conventions (gen_ai.* attributes, 2024-2026 std)가 가장 가까운 envelope 표준이지만 '외부 변화 감지 → 적응 결정 provenance' 4-필드 typed schema는 정의하지 않음. merovingian freshness multi-harness design (supernova-labs/merovingian/issues/31)이 CLI/build/git 3축 외부 변화에 대한 가장 가까운 typed envelope을 제공하지만 LLM agent tool-call 결정 envelope은 아님.",
+      "oss_repos_referenced": [
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/ — gen_ai.* attribute conventions for LLM calls",
+        "https://github.com/supernova-labs/merovingian/issues/31 — typed external-state envelope (CLI version + build fingerprint + git state) — closest cross-harness adaptation envelope reference",
+        "https://github.com/dirkknibbe/uipe — `watch` tool for real-time keyframe capture + perceptual hash of state diffs",
+        "https://github.com/sabarishraja/Claude-oversight — verification envelope with claim→check mapper (different scope but same envelope pattern)"
+      ]
+    },
+    "CITATION_CHECK": {
+      "opentelemetry_genai_semconv": {
+        "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+        "title": "OpenTelemetry Semantic Conventions for Generative AI",
+        "venue": "OpenTelemetry Standard (gen_ai.* namespace)",
+        "verified": true,
+        "key_attributes": "gen_ai.system, gen_ai.request.model, gen_ai.usage.input_tokens, gen_ai.usage.output_tokens, gen_ai.response.finish_reasons, gen_ai.tool.*"
+      },
+      "evidence_tracing_survey_2606_04990": "see 08.01.4 — verified, specifically 'Update/Invalidate' relations map to external-change adaptation"
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      "OpenTelemetry gen_ai.* attributes (2024-2026 std): 12+ canonical attributes for LLM calls — adoption: Microsoft Foundry, Arize Phoenix, Langfuse, OpenLLMetry all conform",
+      "merovingian freshness design (issue #31): 3-dimension state machine (CLI fresh/stale/attention/unknown) — 4 states × 3 dimensions = 12 typed envelope variants, designed for SessionStart hook integration",
+      "WebArena 'UA hint' effect (Zhou et al. 2024 Table 2): SR_UA jumped 44.44% → 77.78% — explicit adaptation trigger can boost 33pp on unachievable tasks",
+      "AndroidWorld parameter variation: agent performance significantly degrades under varied conditions (Rawles et al. 2024, §5) — implies adaptation envelope must carry parameter-version metadata"
+    ],
+    "USER_IMPACT": {
+      "mechanism": "사용자 agent의 매 tool call에 '이 호출이 어떤 외부 변화에 의해 적응된 호출인가'를 signed envelope으로 부착. OpenTelemetry gen_ai.* namespace를 LLM call에 쓰고 있지만, 그 호출 *전후*의 외부 상태 변화는 별도 attribute가 없어서 'agent가 왜 다른 결정을 했는가'를 trace에서 단언할 수 없다.",
+      "user_visible_outcome": "envelope에 `external_change_event{fingerprint_before, fingerprint_after, delta_components[], adaptation_action, latency_ms}`가 signed로 부착되어, 사용자가 '외부 API 변경 → agent 적응'과 '모델 자체 변경'을 trace에서 분리 가능",
+      "failure_mode_without": "evidence tracing survey (arXiv:2606.04990) §6가 지적한 'stale memory affects privileged action, or agent invokes tool outside intended boundary' — 외부 변화 provenance 부재가 도구 호출 횟수 최적화의 blind spot"
+    },
+    "KEY_RISKS": [
+      "OTel gen_ai.*가 tool 호출 input/output은 커버하나 외부 환경 observation의 provenance는 별도 — semantic conventions 확장 필요",
+      "envelope 서명(signature)이 edge device vs cloud 환경에서 overhead 다름",
+      "도구 호출 횟수 최적화는 본 envelope의 cost 메트릭(latency_ms, tokens_used)을 활용하므로 Cat 02·03 envelope과 호환 필요"
+    ]
+  },
+  {
+    "Cat": "08",
+    "TopicN": 6,
+    "TopicName": "실패 사유별 재시도 전략",
+    "IdeaIdx": 7,
+    "IdeaName": "Cross-environment adaptation oracle",
+    "Definition": "환경 적응 메트릭의 harness-agnostic 표준. 4-6개월. RATIONALE: 환경 적응 비교 표준 부재.",
+    "OSS_AUDIT": {
+      "claimed_status": "no",
+      "verified_status": "partial",
+      "evidence": "환경 적응 메트릭 정의 자체는 부족. 단일 환경 내 retry 정책은 Cat 10.2 [s22] MAST failure mode 분류(Cemri et al. arXiv:2503.13657)가 가장 체계적 — 14 failure modes × 3 categories (specification issues, inter-agent misalignment, task verification). 그러나 MAST는 '환경 적응 실패'(예: environment change unrecognized, replan 실패)를 명시적으로 분류하지 않으며, cross-environment 적응 메트릭은 부재. Claude-oversight 같은 Stop hook + claim-to-check verifier가 가장 가까운 OSS reference.",
+      "oss_repos_referenced": [
+        "https://github.com/multi-agent-systems-failure-taxonomy/MAST — Cemri et al. 14-failure-mode taxonomy + LLM-as-a-judge pipeline (Cohen's κ = 0.77)",
+        "https://github.com/sabarishraja/Claude-oversight — Stop hook verifier for false claim detection (adaptable to env-adaptation fail detection)",
+        "https://github.com/claude-code/permissions — Claude Code permission prompt (plain-text, no serialized protocol)",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/ — gen_ai.* namespace (basis for adaptation metric attributes)"
+      ]
+    },
+    "CITATION_CHECK": {
+      "mast_taxonomy": {
+        "arxiv_id": "2503.13657",
+        "url": "https://arxiv.org/abs/2503.13657",
+        "title": "Why Do Multi-Agent LLM Systems Fail?",
+        "authors": "Cemri et al. (UCLA + collaborators)",
+        "venue": "arXiv:2503.13657v2 (NeurIPS 2025 Datasets & Benchmarks Track)",
+        "verified": true,
+        "key_quantitative": "14 failure modes × 3 categories; 1600+ MAST-Data traces; 7 MAS frameworks; inter-annotator Cohen's κ = 0.88; LLM-as-judge pipeline κ = 0.77 (o1 model); top FMs: step repetitions 17.14%, reasoning-action mismatch 13.98%, conversation resets 2.33%, premature termination 7.82%, incomplete verification 6.82%"
+      }
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      "MAST taxonomy (Cemri et al. 2025, §4): top 5 failure modes by frequency across 7 MAS frameworks — FM-1.3 step repetitions 17.14%, FM-2.6 reasoning-action mismatch 13.98%, FM-2.2 wrong assumptions 11.65%, FM-1.1 task requirements violation 10.98%, FM-1.5 premature completion 9.82%",
+      "MAST inter-rater reliability: Cohen's κ = 0.88 (3 annotators, 15 traces); LLM-judge (o1) vs human κ = 0.77; generalization κ = 0.79 on unseen MAS/benchmarks",
+      "AndroidWorld robustness (Rawles et al. 2024): M3A-Simple 19.8% vs full M3A 30.6% with GPT-4 Turbo — sophisticated prompting adaptation adds ~10pp, but environment-specific gap remains",
+      "OSWorld (Xie et al. 2024): Claude-3 Opus significantly underperforms GPT-4V in OSWorld despite competitive on common benchmarks — environment-adaptation oracle이 model selection에도 영향"
+    ],
+    "USER_IMPACT": {
+      "mechanism": "사용자가 agent의 환경 적응 실패를 '실패 사유'(MAST 14 mode 중 어느 것에 해당) × '환경 변화 축'(WebArena UI vs OSWorld GUI vs AndroidWorld accessibility vs SWE-bench code repo) 2차원 매트릭스로 분류할 수 있다. 현재는 'agent가 환경에 적응 못함'이 단일 흑색상자 진단으로만 표현되어, retry policy를 어떤 mode에 최적화할지 결정 불가.",
+      "user_visible_outcome": "harness-agnostic oracle이 (a) MAST mode id, (b) environment delta fingerprint, (c) adaptation latency, (d) retry-outcome SR을 함께 보고 — 사용자는 'FM-1.3 step repetitions × WebArena UI change' 조합의 retry success rate가 낮다는 사실을 데이터로 확인 가능",
+      "failure_mode_without": "MAST (Cemri et al. 2025) §5 case study: 'ChatDev-generated chess program passes all rounds of verifications but contains runtime bugs' — 환경 적응 oracle 부재가 이 같은 superficial verification을 통과시킴"
+    },
+    "KEY_RISKS": [
+      "MAST가 multi-agent 시스템 맥락에서 정의되어 single-agent 환경 적응 실패를 1:1 매핑하기 어려움 (FM-2.x는 inter-agent specific)",
+      "LLM-as-judge의 o1 의존성 — closed model 변경 시 재검증 필요",
+      "retry policy가 MAST mode에 매핑되어도 환경 변화 fingerprint가 없으면 cross-environment 비교 불가 → 08.01.6 envelope과 강결합"
+    ]
+  }
+]

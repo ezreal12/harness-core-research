@@ -1,0 +1,20 @@
+{
+  "name": "flowprobe-replay-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Counterfactual replay: remove/replace/redact one context segment from a manifest and re-run against a mock LLM.",
+  "main": "src/index.ts",
+  "bin": {
+    "flow-probe-replay": "src/cli.ts"
+  },
+  "scripts": {
+    "test": "node --import ./scripts/register_loader.mjs --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "syntax-check": "node scripts/syntax_check.mjs",
+    "start": "node --import ./scripts/register_loader.mjs --experimental-strip-types src/cli.ts"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0"
+  }
+}

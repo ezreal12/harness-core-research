@@ -1,0 +1,95 @@
+{
+  "category": "01-goal",
+  "category_title_ko": "목표",
+  "category_title_en": "Goal / Intent Tracking",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "01", "topic_n": 4, "idea_idx": 16, "tier": "S", "total": 94,
+      "name": "Corrupt-Success 정량 분류기 + Inspect AI Scorer 통합",
+      "one_liner": "가짜 성공을 잡아내는 자동 분류기",
+      "what_is_this": "AI 에이전트가 작업을 끝냈다고 보고했지만 실제로는 절차나 정책을 어기며 '거짓 성공(corrupt success)' 으로 끝낸 경우를 자동으로 잡아내는 분류기입니다. 학생이 답은 맞혔지만 과정을 위반한 부정행위를 자동으로 탐지하는 시스템과 비슷합니다. Inspect AI 의 채점 모듈(scorer) 에 끼워 쓰는 것이 핵심입니다.",
+      "what_to_build": "PAE (절차 인지 평가) 의 4가지 축(실용성, 효율성, 상호작용 품질, 절차 정합성) 점수를 매기는 분류 모델과 Inspect AI scorer 규격의 어댑터를 만듭니다. 입력은 에이전트 실행 기록(trajectory) 이고 출력은 축별 점수와 '진짜 성공/가짜 성공' 판정입니다. 학습 데이터로 약 540개 라벨 사례가 필요합니다.",
+      "why_it_matters": "AI 평가에서 '성공' 으로 보고되는 결과의 27~78%가 실제로는 절차 위반이거나 조작된 성공이라고 측정됐습니다. 평가팀이 '70점짜리' 라고 보고했지만 실제로는 30점짜리인 경우를 자동으로 잡아내 잘못된 모델 선택을 막습니다. 에이전트를 도입하려는 모든 팀이 이점을 누립니다.",
+      "tech_keywords": ["corrupt-success classifier", "Inspect AI scorer", "trajectory-level evaluation", "procedure-aware scoring", "PAE 4축 평가"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09 — PAE (arXiv:2603.03116) 와 Trace Integrity (arXiv:2608.26036) 가 개념만 제시했고 정량 분류기를 공개한 OSS 는 없음. Inspect AI (2.7k stars, MIT) 가 통합 대상."
+    },
+    {
+      "rank": 2,
+      "cat": "01", "topic_n": 4, "idea_idx": 15, "tier": "S", "total": 91,
+      "name": "Open-Ended Completion Grading — 인간 검증 의존 탈피",
+      "one_liner": "정답 없는 작업을 자동 채점하는 척도",
+      "what_is_this": "디자인, 전략, 리서치처럼 정답이 없는 개방형(open-ended) 작업에서 AI 결과를 자동으로 평가하는 방법입니다. 글쓰기 시험에서 채점 기준표(루브릭) 를 정해 시스템이 일관되게 점수를 매기는 것과 같습니다. METR 는 내부적으로만 이런 채점을 했고 알고리즘 점수와 사람 점수 사이에 0% vs 38% 격차가 있었습니다.",
+      "what_to_build": "3~5단계 평가 기준(루브릭) 으로 구성된 채점 양식과 자동으로 채우는 채점기(scorer) 를 만듭니다. 입력은 에이전트 결과물이고 출력은 0~1 점수와 항목별 근거 설명입니다. Inspect AI 의 model-graded scorer 에 끼워 동작하도록 통합합니다.",
+      "why_it_matters": "현재 거의 모든 에이전트 벤치마크(SWE-bench, OSWorld, MLE-bench) 가 정답 있는 작업만 측정합니다. 현실의 AI 작업 대부분은 정답 없는 디자인·기획·리서치인데 측정 방법이 없었습니다. 이 프로젝트로 정성적 작업의 품질을 정량적으로 측정할 수 있습니다.",
+      "tech_keywords": ["holistic scoring", "open-ended evaluation", "rubric-based grader", "Inspect AI integration", "design/strategy metric"],
+      "oss_competition": "Inspect AI (2.7k stars, MIT) 가 model-graded scoring primitives 만 제공하고 open-ended 전용 척도는 없음. METR 의 내부 holistic scoring 은 미공개. PAE (arXiv:2603.03116) 와 Trace Integrity (arXiv:2608.26036) 가 인접 영역을 부분 다룸."
+    },
+    {
+      "rank": 3,
+      "cat": "01", "topic_n": 1, "idea_idx": 0, "tier": "A", "total": 82,
+      "name": "의도-행동 provenance 봉투 — \"intent-to-action provenance envelope\"",
+      "one_liner": "사용자 의도와 AI 행동을 잇는 서명 봉투",
+      "what_is_this": "사용자가 처음 말한 의도를 조각(intent unit) 단위로 라벨링하고, 요약·메모리·하위 에이전트·도구 호출을 거치며 어떤 행동을 만들었는지 끝까지 추적하는 서명된 봉투(envelope) 입니다. 택배 상자에 송장을 붙여 중간마다 서명 받고 '내 물건이 어디서 잘못 분기됐는가' 를 추적하는 것과 같습니다. 에이전트 안에서 의도가 어디서 사라졌는지 검증하는 감사 로그입니다.",
+      "what_to_build": "의도 조각 스키마, 서명 라이브러리, 요약/메모리/sub-agent/도구 왕복에서 봉투가 보존되는지 검증하는 검증기(verifier) 를 만듭니다. 입력은 사용자 원문이고 출력은 조각별 보존 여부와 변형 기록입니다. Pi 와 Hermes 두 하네스에서 보존율을 비교하는 cross-harness 벤치마크를 함께 공개합니다.",
+      "why_it_matters": "에이전트 공격 시 공격 성공률이 77~83%인데 모든 공격의 공통점은 의도 변질 경로를 추적 못 했다는 점입니다. 일상 사용에서도 '왜 AI 가 이 행동을 했는가' 를 원 의도로 되돌리기 어렵습니다. 금융·의료·법률처럼 감사 추적이 필수인 영역에서 AI 도입을 위해 사실상 필요합니다.",
+      "tech_keywords": ["provenance envelope", "intent unit labeling", "signed audit trail", "cross-harness preservation", "intent-to-action tracing"],
+      "oss_competition": "AgentProvenance, intentflow, llm-provenance, Pedigree 등 5개+ OSS 가 부분 기능을 제공하지만 (a) 의도 조각 단위 라벨링, (b) 왕복 보존 검증, (c) cross-harness 보존율 벤치마크를 모두 갖춘 프로젝트는 없음."
+    },
+    {
+      "rank": 4,
+      "cat": "01", "topic_n": 2, "idea_idx": 5, "tier": "A", "total": 82,
+      "name": "삼치 불확실성 기반 실행 게이트 — \"indeterminacy gate\"",
+      "one_liner": "애매한 결정은 실행 전에 멈추는 관문",
+      "what_is_this": "AI 의 결정 확실성을 참/거짓뿐 아니라 '애매함(indeterminacy)' 까지 세 값으로 점수화하고, 애매함이 임계치를 넘으면 실행을 차단하거나 사람 승인을 요청하는 정책 계층입니다. 자동 거래 시스템이 확신 부족 시 자동 보류하고 사람에게 알리는 것과 같습니다. Ibrahim (2026) 연구에 따르면 LLM 결정의 약 24.7%가 이 '애매하지만 어느 쪽이든 가능한' 영역입니다.",
+      "what_to_build": "요구사항을 참/애매/거짓(T/I/F) 으로 분류하는 분류기, 그 점수를 받아 차단/승인/실행을 결정하는 정책 훅(policy hook), 임계치별 차단 비율과 승인 비용 측정 도구를 만듭니다. 입력은 행동 후보와 요구사항 점수, 출력은 실행/차단/승인요청 중 하나입니다.",
+      "why_it_matters": "현재 AI 는 '확신' 과 '애매함' 을 구분하지 않고 행동해 결제·이메일·파일 삭제 같은 되돌리기 어려운 행동을 애매한 상태로 실행하는 사고가 가능합니다. 자동화 워크플로에서 뒷받침 정보가 모호하면 AI 가 멋대로 실행하지 않고 '확인 필요' 라고 멈춰주는 것이 안전합니다.",
+      "tech_keywords": ["three-valued logic", "indeterminacy scoring", "execution permission gate", "policy hook", "out-of-band approval"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09 — T/I/F 점수를 정책 게이트에 연결한 OSS 없음. TraceGrant (arXiv:2608.21126) 가 인접 권한 게이트를 제공하지만 T/I/F 입력을 받지 않음. Ibrahim (arXiv:2607.26220) 가 T/I/F 분류만 제공."
+    },
+    {
+      "rank": 5,
+      "cat": "01", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 79,
+      "name": "장기 세션 의도 드리프트 계측기 — \"intent drift meter\"",
+      "one_liner": "긴 대화에서 의도 어긋남을 측정하는 계기",
+      "what_is_this": "긴 대화 동안 AI 가 따라가는 의도와 사용자 진짜 의도가 어느 순간부터 얼마나 어긋나는지를 매 턴 측정하고 그래프로 보여주는 도구입니다. 자동차 계기판의 연료 게이지처럼 드리프트(drift, 표류) 가 위험 수준을 넘으면 '정비 필요' 알림을 주는 것과 같습니다. VitaBench 에서 최첨단 모델도 여러 시나리오 작업의 30%만 성공하는데, 실패의 큰 부분이 의도 드리프트입니다.",
+      "what_to_build": "매 턴 의도 집합 차이(divergence) 를 수치화하는 시계열 측정기, 임계치 초과 시 재확인(re-grounding) 요청 여부를 결정하는 트리거 정책, 절대 묻지 않음/항상 묻기/임계치 기반 정책을 비교하는 평가 실험을 만듭니다. VitaBench 슬라이딩 윈도우 평가기와 통합하면 각 턴 라벨까지 자동 생성됩니다.",
+      "why_it_matters": "장기 작업에서 AI 의 시간 범위가 약 7개월마다 2배로 늘어나(현재 약 50분), 드리프트 구간이 계속 길어지고 있습니다. 사용자가 코딩 작업을 시켰는데 30턴쯤 지나 AI 가 다른 방향으로 작업해 처음 1시간을 다시 시켜야 하는 상황이 바로 드리프트입니다. 정책이 있으면 장기 작업 성공률을 크게 끌어올립니다.",
+      "tech_keywords": ["intent drift measurement", "re-grounding trigger", "long-horizon tracking", "VitaBench integration", "per-turn divergence"],
+      "oss_competition": "shauryagangrade/intent-drift 와 Jairogelpi/northstar 등 5개+ OSS 가 부분적으로 의도 드리프트를 다룸. 본 프로젝트 차별점은 (a) cross-harness 재확인 정책 비교, (b) VitaBench 슬라이딩 윈도우 평가기 통합."
+    },
+    {
+      "rank": 6,
+      "cat": "01", "topic_n": 2, "idea_idx": 6, "tier": "A", "total": 76,
+      "name": "사양 커버리지 대 안전 커버리지 격차계 — \"spec-vs-safety coverage gap meter\"",
+      "one_liner": "기능 명세와 안전 명세 격차를 추적",
+      "what_is_this": "같은 요구사항에 대해 '기능 요구 충족률' 과 '비기능(보안·개인정보·권한) 요구 충족률' 을 쌍으로 측정해, 정제할수록 두 격차가 벌어지는지 좁혀지는지를 추적하는 계기입니다. 자동차 검사에서 '엔진 성능 점수'와 '안전장치 점수'를 따로 매기고 차이가 줄어드는지 그래프로 보여주는 것과 같습니다. 기능은 만족하지만 보안이 누락된 경우는 정제 단계에서도 그대로 남습니다.",
+      "what_to_build": "기능 커버리지와 비기능(보안·안전) 커버리지 카운터를 짝으로 추적하는 메트릭, 정제 단계마다 동시에 측정하는 프로토콜, GitHub Spec Kit 같은 사양 주도 개발 도구 위에 얹는 어댑터를 만듭니다. 입력은 사양 문서, 출력은 (기능%, 안전%, 격차%) 의 시계열입니다. Pi, Hermes, Spec Kit 에서 동일 사양으로 격차 곡선을 비교합니다.",
+      "why_it_matters": "SDD-Benchmark 실험에서 보안 조건 강화 시 치명적 실패가 50건 → 36건으로 28% 줄었는데, 정제 단계별 추이를 본 사람은 없었습니다. '요구사항을 더 자세히 쓸수록 안전해지는가?' 라는 실무 의문에 답할 데이터가 없었습니다. 보안 담당자가 '기능은 좋아지는데 보안은 그대로다' 를 즉시 알아 보안 검토 시점을 정할 근거가 됩니다.",
+      "tech_keywords": ["dual coverage meter", "functional vs non-functional requirements", "SDD instrumentation", "security gap tracking", "refinement-time coverage"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09 — GitHub Spec Kit (133k stars) 은 기능 사양만 다루고 기능/비기능 커버리지를 쌍으로 측정하는 도구 없음. OSS 검색 결과 정확히 일치 0건."
+    },
+    {
+      "rank": 7,
+      "cat": "01", "topic_n": 3, "idea_idx": 11, "tier": "A", "total": 73,
+      "name": "Discover vs Ask 사용자 경험 비대칭성 분리 평가",
+      "one_liner": "AI 의도 형성 두 방식의 효과 따로 측정",
+      "what_is_this": "사용자가 자기 의도를 잘 모를 때 AI 의 두 방식, '함께 발견하기(Discover, 후보 제시하며 의도를 정하도록 돕기)' 와 '물어서 묻기(Ask, 직접 질문해 의도 추출)' 가 사용자 행동에 미치는 영향을 분리해서 측정하는 평가 방법입니다. '가이드북 같이 읽으며 여행 계획 세우기' 와 '여행사 직원 질문으로 계획 짜기' 차이를 만족도로 따로 비교하는 것과 같습니다. 2026년 연구들은 이 두 행동을 따로 측정하지 않아 비교 근거가 없었습니다.",
+      "what_to_build": "Discover/Ask 시나리오를 나란히 실행하는 사용자 시뮬레이터(DiscoverLLM 사용자 모델 활용), '의도 형성 조기 완료 여부 / 만족도 변화 / 더 이상 다듬지 않음' 같은 행동 변화 지표, 두 시나리오를 같은 작업에서 비교하는 평가 프로토콜을 만듭니다. 입력은 사용자 시뮬레이션 설정과 작업 정의, 출력은 행동 변화 지표입니다.",
+      "why_it_matters": "현재 AI 제품 팀이 'AI 가 발견을 도와줘야 할까, 직접 물어봐야 할까?' 를 신념이나 감으로 결정합니다. DiscoverLLM 은 발견 방식이 작업 +10%, 대화 길이 -40% 를 보였지만 사용자 행동 변화는 측정하지 않았습니다. 디자이너가 두 방식의 사용자 행동 차이를 정량 비교하면 어떤 사용자에게 어떤 방식을 적용할지 명확한 정책을 세울 수 있습니다.",
+      "tech_keywords": ["Discover vs Ask", "user behavior change metric", "intent formation", "user simulator", "sycophancy vs discovery"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09 — DiscoverLLM (arXiv:2602.03429), Marozzo sycophancy (arXiv:2606.13220), Matsnev clarification (arXiv:2606.19559) 모두 인접 현상 측정하지만 '사용자 행동 변화' 를 종속 변수로 쓰는 평가 메트릭은 없음."
+    },
+    {
+      "rank": 8,
+      "cat": "01", "topic_n": 3, "idea_idx": 10, "tier": "A", "total": 73,
+      "name": "Cross-Task Metacognitive State Vector (MSV) 벤치마크",
+      "one_liner": "AI 자기인식 능력을 여러 영역에서 측정",
+      "what_is_this": "AI 가 자기 작업 상태를 인식하는 능력, 즉 메타인지(metacognition, 자기 사고에 대한 사고) 를 하나의 벡터(MSV, Metacognitive State Vector) 로 표현하고, 코딩·웹·데이터 분석·멀티모달 등 여러 작업 영역에서 동일하게 작동하는지 측정하는 벤치마크입니다. '학생의 자기 평가 능력' 을 수학·과학·역사·미술에서 동시에 시험해 특정 과목만 잘하는지 모든 과목에서 잘하는지 보는 표준 시험과 같습니다. 2026년 연구에 따르면 AI 가 '할 수 있다'고 확신하는 수준이 실제 행동 결정력과 어긋난다는 사실이 12개 최첨단 모델에서 측정됐습니다.",
+      "what_to_build": "MSV 의 5가지 차원(감정 반응, 정확성 평가, 경험 일치, 충돌 정보 인식, 문제 중요도) 을 다양한 작업에 일반화하는 어댑터, 4가지 작업 계열(코드, 웹, 데이터 분석, 멀티모달) 에서 동일 프로토콜을 돌리는 평가 프레임워크, 계열 간 메타인지 점수 일관성을 측정하는 메트릭을 만듭니다. 입력은 작업 정의와 모델 응답, 출력은 5차원 MSV 점수와 계열 간 일관성 점수입니다.",
+      "why_it_matters": "현재 AI 모델의 자기 인식 능력이 특정 작업에서만 작동하는지 일반화되는지 알려지지 않았습니다. Aggarwal (2026) 연구에 따르면 '자신이 맞다' 고 확신하는 정도가 증거에 따라 6.5% → 54.0% 로 8배 변하는데, 코딩에서만 그런 건지 웹에서도 같은 패턴인지 알 수 없습니다. 메타인지 연구자가 MSV 가 영역 일반적인지 표준 데이터로 확인할 수 있습니다.",
+      "tech_keywords": ["metacognitive state vector", "cross-task benchmark", "System 1/2 routing", "self-evaluation calibration", "ensemble agent evaluation"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09 — Courchaine (arXiv:2608.15400) 의 WWW 2026 PoC 는 단일 시스템만 가정했고 cross-task 일반화 벤치마크는 없음. GitHub 검색 결과 정확히 일치 0건."
+    }
+  ]
+}

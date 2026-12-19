@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeSubmitPrompt": [
+      { "command": "flow-probe-cursor --hook beforeSubmitPrompt" }
+    ],
+    "preCompact": [
+      { "command": "flow-probe-cursor --hook preCompact" }
+    ],
+    "stop": [
+      { "command": "flow-probe-cursor --hook stop" }
+    ],
+    "afterFileEdit": [
+      { "command": "flow-probe-cursor --hook afterFileEdit" }
+    ],
+    "beforeShellExecution": [
+      { "command": "flow-probe-cursor --hook beforeShellExecution" }
+    ],
+    "afterShellExecution": [
+      { "command": "flow-probe-cursor --hook afterShellExecution" }
+    ],
+    "beforeMCPExecution": [
+      { "command": "flow-probe-cursor --hook beforeMCPExecution" }
+    ],
+    "afterMCPExecution": [
+      { "command": "flow-probe-cursor --hook afterMCPExecution" }
+    ],
+    "afterAgentResponse": [
+      { "command": "flow-probe-cursor --hook afterAgentResponse" }
+    ],
+    "afterAgentThought": [
+      { "command": "flow-probe-cursor --hook afterAgentThought" }
+    ],
+    "subagentStart": [
+      { "command": "flow-probe-cursor --hook subagentStart" }
+    ],
+    "subagentStop": [
+      { "command": "flow-probe-cursor --hook subagentStop" }
+    ]
+  }
+}

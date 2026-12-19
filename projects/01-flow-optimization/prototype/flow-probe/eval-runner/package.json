@@ -1,0 +1,17 @@
+{
+  "name": "flowprobe-eval-runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Schema validation, 14-event coverage, byte-stable snapshot comparison, privacy verification.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "node scripts/typecheck.mjs",
+    "test": "node --test --experimental-strip-types --experimental-detect-module tests/*.test.ts",
+    "verify": "node scripts/typecheck.mjs && node --test --experimental-strip-types --experimental-detect-module tests/*.test.ts"
+  }
+}

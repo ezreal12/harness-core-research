@@ -1,0 +1,87 @@
+{
+  "category": "11-효과",
+  "category_title_ko": "효과",
+  "category_title_en": "Effect / Side-effect Management",
+  "projects": [
+    {
+      "rank": 1, "cat": "11", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 78,
+      "name": "Cross-Harness Effect Replay Bench",
+      "one_liner": "여러 에이전트 엔진 외부 효과 비교 벤치마크",
+      "what_is_this": "같은 작업을 여러 LLM 에이전트 프레임워크(LangGraph, OpenHands, OpenAI Agents SDK)에 실행해 외부 효과(이메일, 결제 등) 일치를 비교하는 시험대입니다. 같은 레시피를 여러 셰프에게 맡겨 결과를 비교하는 시식회처럼 '성공 보고 vs 실제 외부 상태' 불일치를 측정합니다.",
+      "what_to_build": "입력: 동일 의도·시나리오. 출력: (a) 프레임워크별 다른 외부 결과 비율, (b) 거짓 성공, (c) 거짓 실패 분리 측정. 시나리오 표준화 레이어와 외부 상태 오라클로 구성.",
+      "why_it_matters": "마이그레이션 시 같은 의도가 다른 결과를 만들면 예측이 어렵습니다. PAE는 보고된 성공의 27~78%가 절차 위반을 숨긴다고 보여, 결제·발송 같은 되돌릴 수 없는 효과에 위험입니다.",
+      "tech_keywords": ["cross-harness benchmark", "false-success measurement", "external state oracle", "replay diff", "framework comparison"],
+      "oss_competition": "PAE(단일 프레임워크)와 Trace Integrity(SQL)는 인접하지만 2026년 9월 기준 cross-harness 외부 효과 replay 벤치는 직접 경쟁자가 없습니다."
+    },
+    {
+      "rank": 2, "cat": "11", "topic_n": 4, "idea_idx": 8, "tier": "A", "total": 76,
+      "name": "Confirmation Channel Security Analyzer",
+      "one_liner": "승인 알림이 해킹 입구가 되는 문제 차단",
+      "what_is_this": "사용자가 위험 동작을 승인할 때 보는 알림 창·푸시가 LLM의 자연어 해석을 거치며 해킹 표면이 된다는 사실을 다룹니다. ASPI는 o3의 공격 성공률이 1.8%에서 34%로 18배 치솟은 것을 측정했습니다. 직렬화된 구조화 프로토콜로 보내 LLM이 잘못 해석하지 못하게 막는 분석기입니다.",
+      "what_to_build": "입력: 사용자 의도와 도구 결과. 출력: 의도와 분리된 채널, 결과와 분리된 채널, LLM 해석을 거치지 않는 직렬화된 프로토콜 설계. Claude Code 평문 프롬프트와 LangGraph interrupt()를 같은 측정으로 평가.",
+      "why_it_matters": "'승인' 버튼 자체가 조작당할 수 있으면 안전한 의사결정 채널이 무력화됩니다. 결제 승인 직전의 confirmation UI는 마지막 방어선인데 그 자체가 뚫리면 어떤 격리 환경(sandbox)도 무의미해집니다.",
+      "tech_keywords": ["out-of-band channel", "structured confirmation", "prompt injection surface", "channel-separated protocol", "ASPI mitigation"],
+      "oss_competition": "Claude Code 권한 프롬프트는 평문이고 ASPI는 공격 표면만 측정합니다. 2026년 9월 기준 직렬화된 채널 분리 confirmation 프로토콜을 OSS로 제공하는 곳은 없습니다."
+    },
+    {
+      "rank": 3, "cat": "11", "topic_n": 2, "idea_idx": 3, "tier": "A", "total": 76,
+      "name": "LLM-Plan-Changed Compensation Audit",
+      "one_liner": "계획 변경으로 빚어진 외로운 효과를 자동 발견",
+      "what_is_this": "에이전트가 'A 진행'으로 시작했다가 'B로 바꿔'로 계획을 바꿀 때 이전 staged(임시 대기) 효과가 고아 상태(채방치된 상태)로 외부에 남는 문제를 다룹니다. 출장 취소했는데 호텔·비행기 예약을 안 한 상황과 같습니다. 의도와 효과 연결 보존과 고아 효과 자동 발견의 감사 로그 표준입니다.",
+      "what_to_build": "입력: 실행 이벤트 로그와 계획 변경 신호. 출력: 의도와 외부 효과의 binding 메타데이터와 함께 기록된 audit log. LLM의 조용한 계획 변경도 잡아야 하며 결제·이메일처럼 되돌릴 수 없는 효과의 정합성 오라클이 필요합니다.",
+      "why_it_matters": "결제 보류 후 결제로 바꿀 때 이전 예약의 책임 소재가 불명확해집니다. PAE의 27~78% corrupt success를 고려하면 plan change 시 무음으로 남은 외부 효과는 사용자도 모르게 큰 손실로 이어질 수 있습니다.",
+      "tech_keywords": ["intent-effect binding", "plan change detection", "orphan effect reconciliation", "audit log schema", "event-sourced lineage"],
+      "oss_competition": "OpenHands event log는 raw event만 기록할 뿐 의도→효과 matching 메타데이터가 부족합니다. Cordon은 이론적 프리프린트입니다. 2026년 9월 기준 plan change 감사 스키마는 OSS에 없습니다."
+    },
+    {
+      "rank": 4, "cat": "11", "topic_n": 1, "idea_idx": 0, "tier": "B", "total": 69,
+      "name": "Semantic Effect Oracle for Tool-Using Agents",
+      "one_liner": "에이전트 성공 보고가 진짜인지 검증하는 심판",
+      "what_is_this": "에이전트가 '성공'이라 답한 것과 실제 외부 상태가 정말 일치하는지 결정적으로 판단하는 오라클(참조 기준 심판)을 만듭니다. Cordon의 shadow state(가상 미리 실행) + effect outbox(외부 효과 대기 메일함) 패턴을 표준으로 채택합니다. 학생이 '합격'이라 자평했을 때 채점표로 확인하는 시험관과 같습니다.",
+      "what_to_build": "입력: tool call 시퀀스와 의도. 출력: LLM 보고 성공 vs 실제 외부 상태 차이 비율. shadow state 시뮬레이터, effect outbox 검증기, intent-aware verification oracle, cross-framework adapter로 구성됩니다.",
+      "why_it_matters": "사용자가 '성공' 메시지를 신뢰해 결제·발송·삭제 같은 다운스트림 의사결정을 내릴 때 실제 외부 상태가 의도와 다르면 되돌릴 수 없는 손해가 발생합니다. CAIT Rate가 BIRD Mini-Dev에서 45.8~59.1%로 측정된 만큼 LLM 자기 평가와 실제 결과 불일치는 빈번합니다.",
+      "tech_keywords": ["intent-aware verification", "shadow state", "effect outbox", "deterministic oracle", "divergence rate"],
+      "oss_competition": "Cordon은 프리프린트 단계이며 참조 구현이 미공개입니다. LangGraph·OpenAI Agents SDK는 검증 오라클을 함께 제공하지 않습니다. 2026년 9월 기준 OSS에 없습니다."
+    },
+    {
+      "rank": 5, "cat": "11", "topic_n": 3, "idea_idx": 7, "tier": "B", "total": 67,
+      "name": "Phase-Boundary Consistency Verifier",
+      "one_liner": "메모리 압축 경계에서 정보 유출 확인 검사기",
+      "what_is_this": "LLM 에이전트 context가 너무 길어지면 compaction(압축 정리) 단계를 거치는데 경계 이전의 도구 결과가 경계 이후 모델 컨텍스트에 변형 없이 등장하는지 검증하는 결정적 오라클입니다. 책 챕터 사이에서 줄거리를 요약할 때 중요한 디테일이 빠졌는지 확인하는 검수자와 같습니다.",
+      "what_to_build": "입력: compaction 이전·이후의 tool result와 모델 컨텍스트. 출력: (a) 경계 이전 행동 무결성 보존 비율, (b) 경계 시점 외부 상태 snapshot 일관성 매핑. SWE-bench 스타일 자동·결정적 검증으로 silent fail(조용한 실패) 탐지.",
+      "why_it_matters": "compaction 경계에서 tool result가 변형·유실되면 LLM이 잘못된 컨텍스트로 다음 단계를 진행해 중복 호출·잘못된 분기 같은 사용자 가시 오류가 발생합니다. Trace Integrity Pass Rate 39~40%는 답이 맞아도 흔적이 잘못된 경우가 절반이라는 뜻입니다.",
+      "tech_keywords": ["compaction boundary", "context consistency oracle", "phase checkpoint verification", "deterministic replay", "silent fail detection"],
+      "oss_competition": "OpenAI Cookbook는 절차만 제시할 뿐 결정적 검증 오라클은 직접 구축이 필요합니다. LangGraph·DBOS의 checkpoint는 영속화만 제공할 뿐 경계 무결성 검증은 포함하지 않습니다."
+    },
+    {
+      "rank": 6, "cat": "11", "topic_n": 1, "idea_idx": 2, "tier": "B", "total": 67,
+      "name": "Semantic Compensation Library for Cross-Domain Effects",
+      "one_liner": "도메인별 되돌리기 규칙을 통일 인터페이스로 묶기",
+      "what_is_this": "Stripe 환불, Git revert, Slack 메시지 삭제, 이메일 회수처럼 도메인마다 의미가 다른 '되돌리기' 동작을 공통 인터페이스로 묶되 각 도메인 의미를 보존하는 라이브러리입니다. '택배 반품' 버튼이 쿠팡·이마트·해외 직구별로 다른 절차로 이어지는 것과 비슷합니다.",
+      "what_to_build": "입력: 도메인별 외부 효과 호출 결과. 출력: unified semantic compensation interface. Stripe refund·Git revert·Slack delete API 같은 provider별 wrapper를 같은 인터페이스 아래 두고 '취소 가능 여부'와 '취소 방식 차이'를 메타데이터로 보존합니다.",
+      "why_it_matters": "사용자가 'cancel' 의도를 표현했을 때 Stripe 환불·Git revert·Slack delete·이메일 회수의 의미 차이가 보존되지 않으면 에이전트가 '취소'를 잘못 해석해 되돌릴 수 없는 손해를 만듭니다. 항공권 환불이 항상 전액이 아닌 것처럼 도메인별 의미 보존 오라클이 필요합니다.",
+      "tech_keywords": ["semantic compensation", "cross-domain wrapper", "Stripe refund API", "Git revert", "idempotent compensation"],
+      "oss_competition": "Restate·DBOS·LangGraph는 workflow-level 보상만 제공할 뿐 도메인별 의미 보존 라이브러리는 OSS에 없습니다. Cordon은 프리프린트이며 구현이 미공개입니다."
+    },
+    {
+      "rank": 7, "cat": "11", "topic_n": 2, "idea_idx": 4, "tier": "B", "total": 67,
+      "name": "Blast-Radius Containment Pattern Library",
+      "one_liner": "연속 실패 시 위험 반경을 자동으로 좁히는 패턴",
+      "what_is_this": "연속 실패·시간 초과·권한 침해가 감지되면 외부 노출 표면(blast radius, 사고 영향 범위)을 점진적으로 축소하는 패턴 라이브러리입니다. 비 오면 우산 쓰고 흠뻑 젖으면 실내 대피하듯 위험 단계가 올라갈수록 보호 범위를 좁힙니다.",
+      "what_to_build": "입력: 실행 이벤트와 실패 카운터. 출력: (a) 연속 실패 임계치 기반 자동 격리, (b) error budget 소진 시 자동 pause, (c) blast radius 실시간 시각화. Cordon의 runtime containment boundary를 OSS 참조 구현으로 옮기고 LangGraph 위의 thin layer로 설계.",
+      "why_it_matters": "한 번의 권한 침해가 N개의 되돌릴 수 없는 효과(이메일 N건, 결제 N건)로 증폭되는 걸 막지 못하면 작은 실패가 대형 사고로 번집니다. OpenHands SDK v1이 V0 대비 system-attributable failure를 크게 줄인 사실은 blast radius 통제만 잘해도 운영 사고를 상당 부분 예방한다는 뜻입니다.",
+      "tech_keywords": ["consecutive failure threshold", "error budget", "blast radius visualization", "runtime containment", "progressive degradation"],
+      "oss_competition": "LangGraph 1.2 TimeoutPolicy·RetryPolicy는 primitive만 제공할 뿐 연속 실패 기반 blast radius 축소 패턴은 없습니다. 2026년 9월 기준 progressive blast-radius shrinking을 통합 제공하는 OSS가 없습니다."
+    },
+    {
+      "rank": 8, "cat": "11", "topic_n": 3, "idea_idx": 6, "tier": "B", "total": 63,
+      "name": "Action-Commitment Idempotency Layer",
+      "one_liner": "같은 의도가 두 번 실행돼도 외부 효과는 한 번만",
+      "what_is_this": "LLM이 같은 의도를 두 번 표현하거나 병렬 스케줄에서 같은 효과를 두 번 시도해도 외부 효과는 한 번만 일어나도록 강제하는 idempotency(중복 방지) layer입니다. 은행 이체가 중복 클릭돼도 한 번만 빠져나가게 하는 장치와 같은 개념입니다.",
+      "what_to_build": "입력: 외부 효과 호출과 의도 ID. 출력: (a) provider idempotency key 사용 시 자동 dedupe, (b) status API reconciliation, (c) unknown outcome 안전 제시. Stripe API는 industry-standard idempotency key를 제공하지만 LLM 에이전트 프레임워크 레벨 cross-tool semantic layer는 OSS/상용 모두 없습니다.",
+      "why_it_matters": "LLM이 같은 intent를 재현하거나 병렬 실행 중 같은 효과를 두 번 시도하면 사용자는 중복 결제·중복 발송을 경험합니다. PAE의 '거짓 성공' 27~78%와 결합하면 idempotency 부재는 거짓 성공이 실제 중복 효과로 이어지는 직접 통로입니다.",
+      "tech_keywords": ["idempotency key", "cross-tool dedup", "unknown outcome handling", "Stripe API pattern", "harness-agnostic layer"],
+      "oss_competition": "Restate는 workflow-level idempotency key만 제공할 뿐 cross-tool 의미적 dedupe는 없습니다. 2026년 9월 기준 harness-agnostic(프레임워크 무관) cross-tool semantic idempotency layer는 OSS에 없습니다."
+    }
+  ]
+}

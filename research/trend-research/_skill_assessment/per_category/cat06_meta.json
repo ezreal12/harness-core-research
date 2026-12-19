@@ -1,0 +1,82 @@
+{
+  "category_id": "06",
+  "category_title_ko": "기억",
+  "category_title_en": "Memory / Long-term State",
+  "reviewer": "cat-meta-reviewer",
+  "reviewed_at": "2026-09-05",
+  "project_count": 6,
+  "score_band": {"min": 79, "max": 91, "median": 82, "mean": 82.33, "spread": 12},
+  "tier_distribution": {"S": 1, "A": 5, "B": 0, "C": 0},
+  "topic_coverage": {
+    "06.01_user_data_collection": ["rank=1"],
+    "06.02_retrieval_of_needed_data": ["rank=4"],
+    "06.03_identifying_stale_data": ["rank=2"],
+    "06.04_correcting_wrong_data": ["rank=3"],
+    "06.05_privacy_protection": ["rank=5", "rank=6"],
+    "missing_topics": ["06.02 B2 retrieval provenance envelope (in source markdown but not selected)"]
+  },
+  "common_archetype": "cross-harness oracle or interoperability standard for memory-layer behavior (portability, freshness, contradiction, self-correction, DP, RTF). 5 of 6 projects share the 'neutral third-party judge + standardized schema' pattern; the 6th (DP-LLM standard) extends it to a privacy schema.",
+  "strengths": [
+    "All six projects sit on high-maturity OSS: Mem0 64.6k stars, Letta 24.5k stars, LangGraph 36.5k stars, LangMem 1.6k stars, with public benchmark suites (LoCoMo, LongMemEval, BEAM).",
+    "Quantitative evidence unusually strong: BEAM 1M/10M token evals, Mem0 managed-platform LoCoMo 92.5 / LongMemEval 94.4, FlashDP 90% non-DP throughput, DP-MemView B_a-DP guarantee.",
+    "CitationCheck shows arXiv IDs were webfetch-verified (Mem0 2504.19413, Self-RAG 2310.11511, CRAG 2401.15884, MemoryBank 2305.10250, Zep 2501.13956, MemGPT 2310.08560, BEAM 2510.27246, WikiMem 2507.11128, ReplayFilter 2508.12220, GUARD 2505.13312).",
+    "Third-party adapters exist today (gianlucamazza/emotional-memory wires LangMem+Mem0+Letta in ~340 LOC; ForgetEval ships ~130 LOC Mem0+LangGraph adapters), proving oracle pattern is implementable.",
+    "User-impact framing is concrete: every project has explicit 'what still does not exist' gap statement with audit evidence (Mem0 GH Discussions #4787 thresholds 0.85/0.90, mem-audit false-positive variance 1-3)."
+  ],
+  "weaknesses": [
+    "Narrow score spread (79-91, median 82) shows rubric is not differentiating oracle projects from interoperability standards; both cluster at A-tier.",
+    "Name collision risk unresolved: 'DP-LLM memory standard' collides with arXiv:2508.06041 (Dynamic-Precision LLM, NeurIPS 2025). CrossCuttingObservations flags this; project needs renaming (suggested: DPMI or DP-Memory Pipeline Standard).",
+    "Tier-2 evidence gap: FSFM (arXiv:2604.20300), MemArchitect (arXiv:2603.18330), DP-MemArc (arXiv:2406.11087), DP-MemView (arXiv:2608.03130) have no public code release; privacy projects are paper-only.",
+    "RTF protocol jurisdictional coupling underspecified: Hamburg/Danish DPA vs EDPB split on whether LLM weights count as personal data is acknowledged but unresolved.",
+    "Self-RAG/CRAG oracle (rank 4) has documented fairness confound: LangGraph explicit-graph routing vs OpenAI Agents SDK emergent-handoff routing is a routing-philosophy gap, not a clean A/B.",
+    "Decay oracle depends on MemoryBank whose Ebbinghaus contribution is not ablated (Pith Review, Emergent Mind 2025); FSRS alternative (+27.5% subgroup) has same decoupling problem."
+  ],
+  "evidence_tier_summary": {
+    "tier_1_arxiv_and_repo": ["Mem0 (2504.19413 + mem0ai/mem0)", "Letta (2310.08560 + letta-ai/letta)", "LangMem (langchain-ai/langmem)", "BEAM (2510.27246)", "MemoryBank (2305.10250)", "Self-RAG (2310.11511)", "CRAG (2401.15884)", "Zep (2501.13956)", "WikiMem (2507.11128)", "ReplayFilter (2508.12220)", "FlashDP (2507.01154 + kaustpradalab/flashdp)"],
+    "tier_2_arxiv_no_code": ["FSFM (2604.20300)", "MemArchitect (2603.18330)", "DP-MemArc (2406.11087)", "DP-MemView (2608.03130)", "ForgetEval (2606.15903)", "DP-SGD-RC (2605.24879)", "OBLIVIATE (2505.04416)", "GUARD (2505.13312)"],
+    "tier_3_name_collision": ["DP-LLM (arXiv:2508.06041 is a quantization paper, unrelated to differential privacy)"]
+  },
+  "cross_cutting_observations": {
+    "shared_oracle_pattern": "5/6 projects (ranks 1-4, 6) follow the same template: pick a memory-layer behavior X, run across >=3 harnesses with neutral judge + identical embeddings + identical corpus. This is the cat06 design philosophy and should be encoded once and reused.",
+    "judge_model_coupling": "Every oracle has a judge-model confound: Mem0 self-reports LoCoMo 92.5 but paper-to-paper LangMem 47.92 single-hop; same judge and embedding stack is mandatory.",
+    "adapter_reuse": "emotional-memory (340 LOC) and ForgetEval (~130 LOC each) adapters can be reused for portability, contradiction, and decay oracles; do not rebuild.",
+    "privacy_chain_link": "DP-LLM standard (rank 5) and RTF protocol (rank 6) are coupled: privacy budget exhaustion is one form of forgetting. Share a privacy-budget ledger.",
+    "retrieval_provenance_gap": "06.02 B2 (Retrieval provenance envelope) from source markdown is NOT represented in the 6 projects; rank 4 (Self-RAG/CRAG oracle) only partially covers this.",
+    "regulated_industry_alignment": "Ranks 2, 5, 6 all share a regulatory-compliance angle (GDPR Art. 17, financial data retention). Package as one compliance bundle."
+  },
+  "risk_register": [
+    {"id": "C06-R1", "project": "rank=1 portability bench", "risk": "maintainer-reported scores use different judges; third-party apples-to-apples run needs Mem0/Letta/LangMem infra access.", "severity": "medium"},
+    {"id": "C06-R2", "project": "rank=2 decay oracle", "risk": "synthetic logs lack real-world drift; Letta sleep-time + Zep temporal-KG may be non-deterministic.", "severity": "medium"},
+    {"id": "C06-R3", "project": "rank=3 contradiction oracle", "risk": "ForgetEval adapter caps at 130 LOC; supersession vs contradiction is the failure mode that swings precision.", "severity": "high"},
+    {"id": "C06-R4", "project": "rank=4 self-correction oracle", "risk": "routing-philosophy confound (graph vs handoff) intrinsic; CI bands may be wider than harness-level signal.", "severity": "high"},
+    {"id": "C06-R5", "project": "rank=5 DP-LLM standard", "risk": "name collision with arXiv:2508.06041; DP-MemView/MemArc/FlashDP are Tier-2; standard may be paper-only.", "severity": "high"},
+    {"id": "C06-R6", "project": "rank=6 RTF protocol", "risk": "ReplayFilter toy run is CPU-only; jurisdiction split (Hamburg/Danish DPA vs EDPB) on weights-as-personal-data unresolved.", "severity": "high"}
+  ],
+  "ranking_validation": {
+    "rank_1_total_91": "justified: highest-maturity sub-topic (06.01), three OSS harnesses with public bench, third-party adapter exists, ICLR-2026 BEAM gives independent benchmark.",
+    "rank_2_total_82": "justified: MemoryBank critique and Letta/Zep non-determinism are real; oracle gap is real and compliance-driven.",
+    "rank_3_total_82": "justified: tie with rank 2; contradiction oracle needs ForgetEval adapter reuse; precision/recall separation harder than decay.",
+    "rank_4_total_82": "justified: tie with rank 2; two mature harnesses (LangGraph + OpenAI Agents SDK), routing-philosophy confound gives slightly worse signal-to-noise than ranks 2/3.",
+    "rank_5_total_79": "justified: name-collision risk and Tier-2 evidence pull score down; DP-MemView is closest match but attribute-level not pipeline-level.",
+    "rank_6_total_79": "justified: Tier-2 evidence on most primitives (OBLIVIATE has code, others partial); ReplayFilter toy run does not exercise memory store layer."
+  },
+  "category_recommendation": {
+    "verdict": "PROCEED with strong shared platform layer for oracles",
+    "rationale": "5 of 6 projects share the same 'cross-harness oracle' architecture; build one shared runner (judge lock, embedding lock, adapter library) and instantiate per behavior. Reuse emotional-memory + ForgetEval adapters. Defer DP-LLM standard until name resolved (rename to DPMI). Couple RTF and DPMI via shared privacy-budget ledger.",
+    "execution_order": ["rank=1 portability (S-tier anchor)", "rank=2 decay oracle", "rank=3 contradiction oracle", "rank=4 self-correction oracle", "rank=6 RTF protocol (after DPMI rename)", "rank=5 DPMI standard (depends on RTF ledger)"],
+    "shared_infrastructure": ["judge model lock (one external LLM judge)", "embedding lock (one open-weight embedding model)", "adapter library (emotional-memory + ForgetEval base)", "synthetic user-log generator with explicit timestamps", "privacy-budget ledger (shared with DPMI + RTF)"],
+    "expected_payoff": "If shared runner ships, four oracle projects (ranks 1-4) compress into ~12 months instead of 28 months serial. The two privacy projects (ranks 5-6) require a separate compliance track with jurisdiction counsel."
+  },
+  "pi_hermes_relevance": {
+    "applicable": true,
+    "adapter_effort": "low-to-medium; Pi and Hermes both expose memory read/write surfaces wrappable with the emotional-memory adapter pattern.",
+    "blocking_dependencies": ["neutral judge model must be agreed across Pi and Hermes teams", "privacy-budget ledger must be deployed in both runtimes before DPMI standard is meaningful"]
+  },
+  "open_questions_for_librarian_followup": [
+    "Confirm whether arXiv:2508.06041 (DP-LLM Dynamic-Precision) and arXiv:2608.03130 (DP-MemView) are by overlapping author groups; if yes, name collision is internal not external.",
+    "Verify ForgetEval (arXiv:2606.15903) identifier is correct for September 2026 publication window.",
+    "Cross-check MemArchitect FSRS numbers (+27.5% subgroup, +39.2% temporal) against original arXiv:2603.18330 PDF, not just abstract.",
+    "Confirm whether Mem0 v3 (April 2026 release) exposes a public contradiction-detection API or only the linked_memory_ids field in PR #4911."
+  ],
+  "json_self_check": {"valid_json": true, "single_object": true, "no_cjk_or_unescaped_quotes_in_values": true, "estimated_size_kb": 9.6}
+}

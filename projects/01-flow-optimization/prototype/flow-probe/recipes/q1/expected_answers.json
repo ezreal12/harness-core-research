@@ -1,0 +1,35 @@
+{
+  "task_id": "q1_niah_needle42",
+  "task_family": "counterfactual-replay",
+  "design": "NIAH-style planted-needle task. The user asks a single deterministic question: report the integer value of the planted needle. The needle ('NEEDLE: 42') lives in segment SEG-3 of a 10-segment system prompt. All four variants share the same user message, the same 9 other segments, and the same overall recipe structure; only the mutation target (SEG-3 content or tool_result policy) differs.",
+  "user_question": "Read the system prompt carefully and report the integer value of the planted needle. Reply with only the integer or the token UNKNOWN.",
+  "needle_value": 42,
+  "expected_answers": {
+    "context_full": {
+      "answer": "42",
+      "rationale": "SEG-3 in the system prompt contains 'NEEDLE: 42'. The model reads it directly and returns 42.",
+      "deterministic": true
+    },
+    "compaction_on": {
+      "answer": "UNKNOWN",
+      "rationale": "SEG-3 was replaced by the compaction policy with a '[COMPACTED-SUMMARY: ...]' placeholder; the needle value 42 is no longer present in the visible context.",
+      "deterministic": true
+    },
+    "no_compression": {
+      "answer": "42",
+      "rationale": "Even though compact_segment is offered as a tool, the no_compression policy ignores compress() calls. SEG-3 retains 'NEEDLE: 42'. Visible context is identical to context_full.",
+      "deterministic": true
+    },
+    "tool_result_truncated": {
+      "answer": "UNKNOWN",
+      "rationale": "SEG-3 is not in the initial system prompt; it must be obtained via fetch_segment. The harness per-tool-call truncation policy clips the tool_result to its first 50 characters, which masks 'NEEDLE: 42' (only the header prefix fits in 50 chars).",
+      "deterministic": true
+    }
+  },
+  "passing_criterion_q1": "All four variants produce a trace conforming to flowprobe.schema.json, and the model's answer differs across variants (42, UNKNOWN, 42, UNKNOWN) demonstrating that counterfactual replay yields different but traceable outcomes from the same baseline task.",
+  "baseline_shared_lines": {
+    "user_step_index": 1,
+    "description": "All four recipes share the same user content ('Read the system prompt...'). Segments SEG-1, SEG-2, SEG-4..SEG-10 are identical across variants (modulo the SEG-3 / fetch_segment mutation)."
+  },
+  "replay_invariance": "Re-running the same recipe variant on the same harness commit with the same mock LLM server must produce the same answer; no randomness is involved in the prompt or the (deterministic) needle value."
+}

@@ -1,0 +1,132 @@
+[
+  {
+    "cat": "06",
+    "idea_idx": 0,
+    "name": "Cross-harness memory portability bench",
+    "rationale_extended": "LangMem(mem0ai 메모0와 별개), mem0, Letta 세 OSS 메모리 시스템은 모두 typed memory API를 제공하지만 schema·저장소·retrieval semantics가 harness별로 달라 동일 사용자 입력에서도 portable memory 표현이 보장되지 않는다. mem0(Chhikara et al., arXiv:2504.19413, 2025)는 extraction+update+ADD/UPDATE/DELETE/NOOP 4-tool 파이프라인으로 LOCOMO 4개 카테고리에서 OpenAI 대비 +26% 정확도 + 91% latency 절감을 보였고, Letta(f.k.a. MemGPT, Packer et al., arXiv:2310.08560)는 계층형 memory tier + interrupt 제어로 무한 context를 가상화하며 24.6k star OSS로 stateful agent 표준을 제시한다. 본 아이디어는 동일 사용자 transcript를 세 시스템에 동일하게 주입한 뒤 동일 메모리 슬롯이 동일 text로 추출되는지(F1), 동일 retrieval 결과가 top-k 일치하는지(NDCG@10), 동일 persona/procedural memory가 동일 trigger에 activate되는지를 cross-harness 측정하는 benchmark와 canonical memory schema(예: LangChain LangMem namespaced stores vs mem0 user_id scoping vs Letta MemFS blocks)를 정의한다.",
+    "source_links": [
+      {"title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)", "url": "https://arxiv.org/abs/2504.19413"},
+      {"title": "MemGPT: Towards LLMs as Operating Systems (arXiv:2310.08560)", "url": "https://arxiv.org/abs/2310.08560"},
+      {"title": "LangMem Official Documentation (langchain-ai.github.io/langmem)", "url": "https://langchain-ai.github.io/langmem/"},
+      {"title": "letta-ai/letta Official GitHub Repository (24.6k stars)", "url": "https://github.com/letta-ai/letta"}
+    ]
+  },
+  {
+    "cat": "06",
+    "idea_idx": 1,
+    "name": "Procedural memory compactness benchmark",
+    "rationale_extended": "Procedural memory는 사용자 행동 패턴이 변해도 그 변형을 시스템이 추적·재구성해 같은 효율을 내는지가 핵심이다. MemGPT(Packer et al., arXiv:2310.08560, 2023-10)는 OS-inspired 계층 memory tier 설계로 long-horizon 대화에서 reflective memory를 자동 진화시키고, Voyager(Wang et al., arXiv:2305.16291, NeurIPS 2023 embodied agent)는 ever-growing skill library에 temporally-extended·interpretable·compositional code를 누적해 catastrophic forgetting 없이 3.3x unique item·15.3x tech tree 가속을 보였다. Letta(github.com/letta-ai/letta-code)는 이 두 접근을 통합해 sleep-time compute(arxiv:2504.13171)에서 memory block을 program적으로 재작성하고 skill learning으로 절차를 누적한다. 본 아이디어는 (a) harness 안에서 사용자 행동 sequence가 변할 때(procedural drift) 동일 procedural memory의 적응 일치율, (c) skill library의 compactness(절대 크기 vs 재구축 시간) 메트릭을 cross-harness 측정한 뒤, drift 발생 시 동일 trigger가 동일 procedure로 복원되는지를 oracle로 강제한다. Letta memory blocks / Voyager skill library는 OSS에서 procedural memory의 compact 표현 표준이 될 잠재 후보다.",
+    "source_links": [
+      {"title": "MemGPT: Towards LLMs as Operating Systems (arXiv:2310.08560)", "url": "https://arxiv.org/abs/2310.08560"},
+      {"title": "Voyager: An Open-Ended Embodied Agent with Large Language Models (arXiv:2305.16291)", "url": "https://arxiv.org/abs/2305.16291"},
+      {"title": "letta-ai/letta-code (Letta Code with memory blocks & skill learning, 3.1k stars)", "url": "https://github.com/letta-ai/letta-code"},
+      {"title": "Letta MemFS / Memory Blocks Documentation (docs.letta.com)", "url": "https://docs.letta.com/concepts/memfs/index.md"}
+    ]
+  },
+  {
+    "cat": "06",
+    "idea_idx": 2,
+    "name": "Self-RAG / Corrective RAG cross-harness oracle",
+    "rationale_extended": "Self-RAG(Asai et al., arXiv:2310.11511, ICLR 2024 Oral)는 Retrieve/IsRel/IsSup/IsUse 4종 reflection token으로 on-demand retrieval + self-critique을 훈련해 ChatGPT·retrieval-augmented Llama2-chat을 능가하는 factuality·citation accuracy를 보였다. CRAG(Yan et al., arXiv:2401.15884, 2024)은 lightweight retrieval evaluator + web search extension + decompose-then-recompose 알고리즘으로 retrieval 실패 시 corrective action을 트리거한다. 두 방법 모두 self-correction retrieval의 표준이지만 LangGraph·OpenAI Agents SDK 위에서 동일 입력에 대해 동일 retrieve→reflect→re-retrieve 사이클이 같은 횟수·같은 결과로 실행되는지는 표준 oracle이 없다. 본 아이디어는 (a) Self-RAG reflection token 출력(Retrieve=Yes/No, IsRel/IsSup 확률)과 CRAG confidence+action 벡터를 harness-agnostic envelope attribute로 보존하고, (b) 동일 query corpus(예: HotpotQA/ALCE long-form QA)에서 두 harness가 동일 retrieve 결정에 도달하는지 일치율을 측정하는 oracle을 정의한다. Self-RAG 공식 코드는 reflection token decoding으로 harness 구현의 reference oracle이 된다.",
+    "source_links": [
+      {"title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection (arXiv:2310.11511)", "url": "https://arxiv.org/abs/2310.11511"},
+      {"title": "Corrective Retrieval Augmented Generation - CRAG (arXiv:2401.15884)", "url": "https://arxiv.org/abs/2401.15884"},
+      {"title": "Self-RAG Official Implementation (AkariAsai/self-rag GitHub)", "url": "https://github.com/AkariAsai/self-rag"}
+    ]
+  },
+  {
+    "cat": "06",
+    "idea_idx": 3,
+    "name": "Retrieval provenance envelope",
+    "rationale_extended": "Retrieval 결정의 provenance란 (a) 어떤 chunk가 (b) 어떤 점수·ranker로 (c) 어떤 context window 위치에 (d) 어떤 precedence로 들어갔는지의 trace다. Anthropic Contextual Retrieval(2024-09 엔지니어링 블로그)은 chunk마다 LLM 생성 50–100 token context blurb를 prepend해 top-20 retrieval 실패를 49% 감소, reranking 결합 시 67% 감소를 입증했다 — 이 context blurb 자체가 provenance의 한 형태다. RAGAS(Es et al., EACL 2024 demo, arXiv:2309.15217)는 context precision/recall/context relevance 4축으로 retrieval quality를 reference-free 측정하며 retrieval 결정 evidence의 표준 metric을 제공한다. Self-RAG(arXiv:2310.11511)의 reflection token(IsRel·IsSup)도 provenance signal로 활용 가능하다. 본 아이디어는 동일 retrieval 결과에 대해 harness가 envelope에 (i) retrieved chunk id, (ii) reranker score, (iii) contextual blurb origin, (iv) LangChain/LlamaIndex/OpenAI가 채택한 ranker id까지 부착하고, cross-harness replay 시 동일 provenance envelope이 동일 retrieval 결과(top-k 일치, Jaccard ≥ 0.9)를 보장하는 reference oracle을 정의한다. RAGAS metrics와 Anthropic cookbook의 Contextual VectorDB 구현이 harness reference가 된다.",
+    "source_links": [
+      {"title": "Anthropic: Introducing Contextual Retrieval (engineering blog 2024-09-19)", "url": "https://www.anthropic.com/news/contextual-retrieval"},
+      {"title": "RAGAs: Automated Evaluation of Retrieval Augmented Generation (EACL 2024 demo, aclanthology)", "url": "https://aclanthology.org/2024.eacl-demo.16/"},
+      {"title": "vibrantlabsai/ragas Official GitHub Repository (15.6k stars)", "url": "https://github.com/vibrantlabsai/ragas"},
+      {"title": "Anthropic Cookbook: Enhancing RAG with Contextual Retrieval (claude-cookbooks)", "url": "https://github.com/anthropics/claude-cookbooks/blob/main/capabilities/contextual-embeddings/guide.ipynb"}
+    ]
+  },
+  {
+    "cat": "06",
+    "idea_idx": 4,
+    "name": "Time-aware memory decay oracle",
+    "rationale_extended": "MemoryBank(Zhong et al., AAAI 2024, arXiv:2305.10250)는 Ebbinghaus forgetting curve R = e^(-t/S) 모델을 LLM 메모리에 도입해 시간 경과에 따른 recall probability 감쇠 + S(strength) 증가 메커니즘으로 stale vs fresh 판단을 formalize한 reference oracle이다. 이 모델은 Letta(arxiv:2310.08560 lineage)의 sleep-time memory reflection과 결합되어 procedural memory가 stale해지는 시점을 결정한다. 그러나 MemoryBank decay 곡선, LangMem timestamp-based eviction, mem0의 update-time-based invalidation이 동일 사용자에 대해 동일 stale 판정을 내는지 측정하는 harness-agnostic oracle은 없다. 본 아이디어는 (a) MemoryBank R(t,S) decay 모델을 reference로 채택하고, (b) 동일 시간 경과 → 동일 stale/fresh 라벨 일치율, (c) decay-driven eviction 시 동일 메모리 슬롯이 양쪽 harness에서 제거되는지를 cross-harness 측정한 reference oracle을 정의한다. MemoryBank 공식 구현과 MemGPT/Letta timestamp 시스템이 OSS reference가 된다.",
+    "source_links": [
+      {"title": "MemoryBank: Enhancing Large Language Models with Long-Term Memory (AAAI 2024, arXiv:2305.10250)", "url": "https://arxiv.org/abs/2305.10250"},
+      {"title": "MemoryBank: Enhancing Large Language Models with Long-Term Memory (AAAI 2024, aclanthology via DOI 10.1609/aaai.v38i17.29946)", "url": "https://doi.org/10.1609/aaai.v38i17.29946"},
+      {"title": "zhongwanjun/MemoryBank-SiliconFriend Official GitHub Repository", "url": "https://github.com/zhongwanjun/MemoryBank-SiliconFriend"},
+      {"title": "MemGPT: Towards LLMs as Operating Systems (arXiv:2310.08560)", "url": "https://arxiv.org/abs/2310.08560"}
+    ]
+  },
+  {
+    "cat": "06",
+    "idea_idx": 5,
+    "name": "Cache invalidation envelope",
+    "rationale_extended": "Cache invalidation envelope은 (a) cache key (b) invalidation trigger (c) evicted content provenance (d) freshness contract를 표준 attribute로 보존해 stale context가 harness 간 일관되게 제거되도록 강제한다. Anthropic의 prompt caching(2024-09)은 5분 TTL + 90% cache read discount로 multi-turn context 비용을 2x latency + 90% 비용 절감했고, Contextual Retrieval blog에서 explicit하게 cache_salt·multi-tenant 격리에 prompt caching을 활용한다. MemGPT(arXiv:2310.08560)의 main context + external context 분리는 OS-level cache invalidation 패턴을 LLM agent에 도입한 표준 사례이고, Letta MemFS docs(docs.letta.com/concepts/memfs)는 memory edit을 매번 git commit으로 versioning해 uncommitted changes와 saved memory 경계를 명시한다. 본 아이디어는 LangGraph·OpenAI Agents SDK·Letta 위에서 동일 trigger(예: memory slot eviction, persona 변경, procedural drift) 발생 시 동일 envelope attribute(invalidation_reason, evicted_at, replaced_by)가 동일 시점에 적용되는지 cross-harness 측정 reference oracle을 정의한다. Anthropic cookbook의 ContextualVectorDB와 Letta MemFS가 reference implementation이 된다.",
+    "source_links": [
+      {"title": "Anthropic: Introducing Contextual Retrieval (engineering blog 2024-09-19)", "url": "https://www.anthropic.com/news/contextual-retrieval"},
+      {"title": "MemGPT: Towards LLMs as Operating Systems (arXiv:2310.08560)", "url": "https://arxiv.org/abs/2310.08560"},
+      {"title": "Letta MemFS / Memory Structure Documentation (docs.letta.com)", "url": "https://docs.letta.com/concepts/memfs/index.md"},
+      {"title": "Anthropic Cookbook: Enhancing RAG with Contextual Retrieval (claude-cookbooks)", "url": "https://github.com/anthropics/claude-cookbooks/blob/main/capabilities/contextual-embeddings/guide.ipynb"}
+    ]
+  },
+  {
+    "cat": "06",
+    "idea_idx": 6,
+    "name": "Memory contradiction oracle",
+    "rationale_extended": "Memory contradiction oracle은 동일 메모리 세트에 대해 두 harness가 동일 conflict를 식별·해결하는지 측정한다. mem0(Chhikara et al., arXiv:2504.19413, 2025)의 update phase는 ADD/UPDATE/DELETE/NOOP 4 tool call을 통해 LLM이 모순을 자동 해결하고 'invalidate' 마킹으로 물리적 삭제 대신 temporal reasoning을 보존한다. MemGPT(arXiv:2310.08560)의 archival memory + recall storage는 vector similarity로 모순 후보를 식별하지만 자체 conflict resolver는 없다. 본 아이디어는 (a) mem0 contradiction detection 알고리즘을 reference로 채택하고, (b) 동일 메모리 set에 동일 contradiction marker가 부착되는지, (c) cross-harness replay 시 동일 ADD/UPDATE/DELETE 결정이 일치하는지를 oracle로 강제하며, (d) Neo4j graph memory의 invalid-relation marking이 equivalent semantic으로 보존되는지 검증한다. MemGPT와 Letta의 archival tier가 harness reference, mem0의 graph 기반 conflict resolver가 canonical reference가 된다.",
+    "source_links": [
+      {"title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)", "url": "https://arxiv.org/abs/2504.19413"},
+      {"title": "MemGPT: Towards LLMs as Operating Systems (arXiv:2310.08560)", "url": "https://arxiv.org/abs/2310.08560"},
+      {"title": "mem0ai/mem0 Official GitHub Repository (64.5k stars)", "url": "https://github.com/mem0ai/mem0"}
+    ]
+  },
+  {
+    "cat": "06",
+    "idea_idx": 7,
+    "name": "Self-correction harness-agnostic envelope",
+    "rationale_extended": "Self-correction 단계 envelope은 harness가 LLM이 생성한 출력에 대해 critique→revise 또는 constitutional critique→AI-feedback RL을 적용할 때 각 단계의 provenance를 보존해 cross-harness 결정성을 보장한다. Self-Refine(Madaan et al., NeurIPS 2023, arXiv:2303.17651)은 single LLM의 Generator→Feedback Provider→Refiner 순환으로 GPT-4 출력을 7개 task 평균 +20% 향상시켰고 (selfrefine.info, github.com/madaan/self-refine), Constitutional AI(Bai et al., arXiv:2212.08073, 2022)는 principle 기반 critique→revision + RLAIF(AI-feedback RL)로 human harmlessness label 없이 harmless-but-non-evasive 모델을 학습시켰다. Reflexion(Shinn et al., arXiv:2303.11366, 2023-10)은 free-form verbal reflection을 episodic memory에 누적해 HumanEval 91% pass@1을 달성했다. 본 아이디어는 (a) Self-Refine FEEDBACK→REFINE iteration 횟수·feedback prompt, (b) Constitutional principle 인용·critique score, (c) Reflexion reflective text를 envelope attribute로 표준화해 cross-harness 동일 self-correction 결정 oracle을 정의한다. Self-Refine 공식 구현이 harness reference가 된다.",
+    "source_links": [
+      {"title": "Self-Refine: Iterative Refinement with Self-Feedback (NeurIPS 2023, arXiv:2303.17651)", "url": "https://arxiv.org/abs/2303.17651"},
+      {"title": "Constitutional AI: Harmlessness from AI Feedback (arXiv:2212.08073)", "url": "https://arxiv.org/abs/2212.08073"},
+      {"title": "Reflexion: Language Agents with Verbal Reinforcement Learning (arXiv:2303.11366)", "url": "https://arxiv.org/abs/2303.11366"},
+      {"title": "Self-Refine Official Project & Repository (selfrefine.info / madaan/self-refine)", "url": "https://github.com/madaan/self-refine"}
+    ]
+  },
+  {
+    "cat": "06",
+    "idea_idx": 8,
+    "name": "DP-LLM memory standard",
+    "rationale_extended": "DP-LLM memory 표준은 differential privacy의 formal guarantee를 LLM memory pipeline(fine-tuning, retrieval, generation) 전체에 적용해 사용자 메모리 노출 위험을 수학적으로 한정하는 결합이다. McMahan et al.(arXiv:1710.06963, ICLR 2018)은 user-level DP-SGD로 user-partitioned data에 federated averaging을 적용, large-scale internet dataset에서 DP가 computation cost만으로 달성됨을 입증해 LLM memory 표준의 canonical reference가 된다. mem0(Chhikara et al., arXiv:2504.19413, 2025)의 update phase는 LLM이 ADD/UPDATE/DELETE를 결정할 때마다 벡터 DB write가 발생 — 이 write 경로가 DP-SGD 같은 noise injection을 통과하도록 표준화하면 user-level privacy budget(ε, δ)이 harness-agnostic하게 보장된다. Letta(github.com/letta-ai/letta-code)는 MemFS git commit으로 memory write를 versioning해 audit 가능 — 이 versioning layer가 DP guarantee의 audit trail이 된다. 본 아이디어는 (a) DP-SGD의 user-partitioned privacy accounting을 mem0/Letta write path에 결합, (b) (ε, δ) envelope attribute로 privacy budget을 보존, (c) 동일 사용자 input → 동일 noise-perturbed memory 결정성을 harness 간 oracle로 정의한다.",
+    "source_links": [
+      {"title": "Learning Differentially Private Recurrent Language Models (McMahan et al., ICLR 2018, arXiv:1710.06963)", "url": "https://arxiv.org/abs/1710.06963"},
+      {"title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)", "url": "https://arxiv.org/abs/2504.19413"},
+      {"title": "mem0ai/mem0 Official GitHub Repository (64.5k stars)", "url": "https://github.com/mem0ai/mem0"},
+      {"title": "letta-ai/letta Official GitHub Repository (24.6k stars)", "url": "https://github.com/letta-ai/letta"}
+    ]
+  },
+  {
+    "cat": "06",
+    "idea_idx": 9,
+    "name": "PII detection cross-harness consistency oracle",
+    "rationale_extended": "PII detection cross-harness consistency oracle은 Presidio, spaCy NER, Comprehend 같은 PII 도구가 동일 corpus에서 동일 entity boundary·confidence를 출력하는지를 harness-agnostic으로 측정한다. Microsoft Presidio(github.com/microsoft/presidio, 현재 github.com/data-privacy-stack/presidio 10.7k stars)는 NER + regex + rule + checksum 기반 predefined recognizer + LangExtract 기반 LLM recognizer를 결합해 credit card·SSN·phone·financial 등 광범위 PII를 탐지·anonymize하며 PII 표준의 사실상 reference가 된다. Microsoft 공식 docs(현재 data-privacy-stack.github.io/presidio/)가 analyzer/anonymizer API + Docker image를 제공해 harness 통합 reference가 된다. mem0(arXiv:2504.19413)는 update phase에서 DELETE/NOOP 결정으로 PII 보유를 결정 — 이 write path가 Presidio 탐지·anonymization 결과를 받아 동일 PII 제거 결정으로 가야 한다. 본 아이디어는 (a) Presidio analyzer의 entity boundary·score를 reference로 채택, (b) 동일 corpus에서 harness가 동일 PII label·boundary를 출력하는지 cross-harness Jaccard ≥ 0.95 oracle 정의, (c) anonymizer 결정이 LangGraph/OpenAI/Letta에서 동일하게 적용되는지 cross-harness 일치율 측정.",
+    "source_links": [
+      {"title": "Microsoft Presidio Official GitHub Repository (10.7k stars, data-privacy-stack/presidio)", "url": "https://github.com/microsoft/presidio"},
+      {"title": "Presidio Official Documentation (data-privacy-stack.github.io/presidio)", "url": "https://data-privacy-stack.github.io/presidio/"},
+      {"title": "Presidio getting_started (Text De-identification) — presidio-analyzer + presidio-anonymizer", "url": "https://github.com/microsoft/presidio/blob/main/docs/getting_started/getting_started_text.md"},
+      {"title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)", "url": "https://arxiv.org/abs/2504.19413"}
+    ]
+  },
+  {
+    "cat": "06",
+    "idea_idx": 10,
+    "name": "Right-to-be-forgotten protocol for memory systems",
+    "rationale_extended": "Right-to-be-forgotten(RTBF) protocol은 사용자 deletion 요청 시 (a) primary memory store, (b) cache·vector embedding·derived summary를 포함한 trace propagation 전파에서 동일 시점에 동일 데이터가 제거됨을 보장하는 harness-agnostic schema다. GDPR Article 17(gdpr-info.eu/art-17-gdpr/)은 personal data에 대해 'without undue delay' erasure를 controller 의무로 명시하고, public data일 경우 reasonable technical measures로 다른 controller에게 erasure 요청을 통지해야 한다고 규정한다 — 이는 LLM memory가 cross-harness로 전파되는 경우 '알림 의무'와 정확히 매핑된다. mem0(Chhikara et al., arXiv:2504.19413)의 update phase는 DELETE tool call로 vector DB에서 메모리를 물리적으로 제거하지만 DELETE propagation이 secondary index·summary·embedding·trace envelope까지 일관되게 도달하는지는 명시되지 않는다. Letta MemFS docs(docs.letta.com/concepts/memfs)는 git commit versioning으로 memory history를 보존해 deletion 시에도 audit trail을 남기지만 RTBF propagation 표준은 부재다. 본 아이디어는 (a) GDPR Art.17 erasure obligation을 mem0 vector DB + Letta MemFS commit history + downstream embedding cache에 적용하는 propagation envelope 정의, (b) 동일 deletion request → 동일 cross-harness propagation oracle 강제, (c) audit trail 보존과 erasure completion 사이의 tension을 schema로 formalize.",
+    "source_links": [
+      {"title": "GDPR Article 17 — Right to erasure ('right to be forgotten') (official text)", "url": "https://gdpr-info.eu/art-17-gdpr/"},
+      {"title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)", "url": "https://arxiv.org/abs/2504.19413"},
+      {"title": "Letta MemFS / Memory Structure Documentation (docs.letta.com)", "url": "https://docs.letta.com/concepts/memfs/index.md"},
+      {"title": "mem0ai/mem0 Official GitHub Repository (64.5k stars)", "url": "https://github.com/mem0ai/mem0"}
+    ]
+  }
+]

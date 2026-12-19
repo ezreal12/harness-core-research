@@ -1,0 +1,390 @@
+{
+  "category": "11",
+  "category_name": "Execution",
+  "topic_index": {
+    "11.1": "중복 행동 방지 (Preventing duplicate actions)",
+    "11.2": "실패 복구와 안전한 재개 (Failure recovery and safe resumption)",
+    "11.3": "병렬 실행과 일정 관리 (Parallel execution and scheduling)",
+    "11.4": "외부 효과의 성공 여부 확인 (Verifying success of external effects)"
+  },
+  "verification_method": "Direct arXiv/webfetch retrieval on every cited ID. No arXiv ID was inferred without an HTTP 200 retrieval of the abstract page. Cross-checked with restate.dev, langgraph docs, OpenAI cookbook, MS Learn, Claude Code docs.",
+  "shared_source_audit": {
+    "Cordon — Semantic Transactions for Tool-Using LLM Agents (arXiv:2606.17573)": {
+      "url": "https://arxiv.org/abs/2606.17573",
+      "verified": true,
+      "submit_date": "2026-06-16",
+      "subjects": ["cs.OS", "cs.CR"],
+      "authors": ["Zheng Chen", "Hanqing Liu", "Duling Xu", "Dong Dong", "Jialin Li", "Bangzheng Pu", "Jidong Zhai"],
+      "key_claims": [
+        "Introduces a task-level semantic transaction that binds tool intents + lineage + reversible shadow state + effect outbox + recovery metadata.",
+        "Runtime validates the composed flow before commit; cross-step violations detected.",
+        "Reduces irreversible-effect failures; modest approval/latency overhead."
+      ],
+      "oss_status": "Preprint only; no reference implementation found on GitHub at this time. Confirmed by CatalyzeX/Huggingface panel showing no code link."
+    },
+    "TraceGrant — Contract-Governed Security Framework (arXiv:2608.21126)": {
+      "url": "https://arxiv.org/abs/2608.21126",
+      "verified": true,
+      "submit_date": "2026-08-21",
+      "subjects": ["cs.CR"],
+      "key_claims": [
+        "949 AgentDojo + 400 Agent Security Bench cases under fixed benchmark: 0 attack successes; utility retained at 77.32% / 83.00% attack rates.",
+        "Contract binds user intent → runtime evidence → tool execution → verified task completion."
+      ]
+    },
+    "OpenHands Software Agent SDK (arXiv:2511.03690)": {
+      "url": "https://arxiv.org/abs/2511.03690",
+      "verified": true,
+      "submit_date": "2025-11-05 (v2 2026-04-22)",
+      "venue": "MLSys 2026",
+      "key_claims": [
+        "Production redesign of OpenHands agent components; native sandboxed execution, lifecycle control, model-agnostic multi-LLM routing, built-in security analysis.",
+        "V1 substantially reduces system-attributable failures vs V0 with negligible event-sourcing overhead."
+      ]
+    },
+    "Trace Integrity for LLM Data Agents (arXiv:2608.26036)": {
+      "url": "https://arxiv.org/abs/2608.26036",
+      "verified": true,
+      "submit_date": "2026-08-26",
+      "subjects": ["cs.AI", "cs.CL"],
+      "key_claims": [
+        "CAIT Rate (Correct Answer / Invalid Trace) on BIRD Mini-Dev: Direct SQL 55%, Operation Summary+SQL 59.1%, Contract-First SQL 45.8% — answer accuracy hides invalid traces.",
+        "Trace Integrity Pass Rates 39% / 43% / 40% vs answer accuracies 20% / 22% / 24% — three distinct evaluation signals."
+      ]
+    },
+    "PAE — Procedure-Aware Evaluation (arXiv:2603.03116)": {
+      "url": "https://arxiv.org/abs/2603.03116",
+      "verified": true,
+      "submit_date": "2026-03-03",
+      "key_claims": [
+        "tau-bench evaluation: 27–78% of reported successes are corrupt successes concealing interaction/integrity violations.",
+        "Multi-dimensional gating substantially collapses Pass^4 and changes model rankings."
+      ]
+    },
+    "ASPI — Ambiguous-State Prompt Injection (arXiv:2605.17324)": {
+      "url": "https://arxiv.org/abs/2605.17324",
+      "verified": true,
+      "submit_date": "2026-05-17",
+      "key_claims": [
+        "728 task-attack scenarios; clarification-seeking state amplifies attack success from 1.8% → 34.0% (o3) and 2.2% → 35.7% (Gemini-3-Flash).",
+        "State-dependent model processing shift + channel-specific effect from agent-solicited clarification interface.",
+        "Code & data: github.com/scaleapi/aspi"
+      ]
+    },
+    "SWE-bench (arXiv:2310.06770)": {
+      "url": "https://arxiv.org/abs/2310.06770",
+      "verified": true,
+      "venue": "ICLR 2024",
+      "key_claims": [
+        "2,294 real GitHub issues across 12 Python repos; Claude 2 best at 1.96% — anchors oracle-style benchmark for code agents."
+      ]
+    },
+    "LangGraph Fault Tolerance (langgraph docs)": {
+      "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance",
+      "verified": true,
+      "key_claims": [
+        "LangGraph 1.2+ ships node-level error_handler / retry_policy / timeout (TimeoutPolicy with run_timeout and idle_timeout).",
+        "error_handler runs after retry exhaustion; receives typed NodeError and may return Command(goto=...) for Saga/compensation patterns.",
+        "Subgraph defaults not inherited; handler failures bubble up; one handler per node."
+      ]
+    },
+    "OpenAI Cookbook — Memory Compaction": {
+      "url": "https://developers.openai.com/cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction",
+      "verified": true,
+      "key_claims": [
+        "SandboxAgent + Filesystem/Shell/Compaction/Memory capabilities; OpenAIResponsesCompactionSession.run_compaction({force:True}) for phase boundaries.",
+        "Memory scoped to workflow lessons, NOT case-specific facts; reviewed memo is system of record."
+      ]
+    },
+    "Microsoft Learn — Compensating Transaction Pattern": {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction",
+      "verified": true,
+      "key_claims": [
+        "Defines compensable vs irreversible steps; idempotent commands; reverse-order is not required; high-impact ambiguous cases should pause for human review."
+      ]
+    },
+    "Claude Code Permissions": {
+      "url": "https://docs.claude.com/en/docs/claude-code/permissions",
+      "verified": true,
+      "key_claims": [
+        "Permission prompts are plain-text UI in default mode; auto mode uses classifier. No structured/serialized confirmation protocol is shipped."
+      ]
+    },
+    "Restate / DBOS / Temporal — durable agent context": {
+      "url": "https://docs.restate.dev/ai/patterns/durable-agents",
+      "verified": true,
+      "key_claims": [
+        "Restate: single binary durable execution; ctx.run() journals side effects; idempotency keys dedupe external requests.",
+        "DBOS: Postgres-backed library; @DBOS.step() for retries.",
+        "Temporal/Restate/DBOS all enforce non-determinism rule — LLM/tool calls run once inside durable step and replay from journal."
+      ]
+    }
+  },
+  "projects": [
+    {
+      "project_id": "11.1-0",
+      "name": "Semantic Effect Oracle for Tool-Using Agents",
+      "topic": "11.1 중복 행동 방지",
+      "definition": "Cordon의 shadow state + effect outbox를 표준 reference로 채택하고, intent-aware verification oracle (LLM이 '성공'이라 답한 것 vs 실제 외부 상태 차이가 있는 비율)을 정의해 LangGraph·OpenHands 두 하네스에서 동일 oracle로 검증.",
+      "citation_check": {
+        "s1_Cordon_arxiv_2606_17573": "VERIFIED — https://arxiv.org/abs/2606.17573 exists; preprint only, no OSS ref implementation at this time.",
+        "s5_SWE_bench_arxiv_2310_06770": "VERIFIED — https://arxiv.org/abs/2310.06770 (ICLR 2024)."
+      },
+      "oss_audit": {
+        "exists": "no",
+        "nearest_neighbors": [
+          "Cordon (preprint only) — shadow state, effect outbox, lineage tracking, but no reference implementation.",
+          "TraceGrant (arXiv:2608.21126) — verifies task completion vs actual tool results; orthogonal but adjacent.",
+          "PAE (arXiv:2603.03116) — 27–78% corrupt success rate exposes the same gap (LLM-reports-success vs reality)."
+        ],
+        "no_oracle": true
+      },
+      "quantitative_evidence": [
+        "PAE: 27–78% of reported successes are corrupt successes on tau-bench (arXiv:2603.03116).",
+        "Trace Integrity: BIRD Mini-Dev Direct SQL 55% CAIT Rate, Contract-First SQL 45.8% (arXiv:2608.26036).",
+        "Cordon preprint: 'reduces irreversible-effect failures while preserving benign task completion with modest approval and latency overhead' (no absolute numbers in abstract)."
+      ],
+      "user_impact_mechanism": "사용자가 agent의 '성공' 메시지를 신뢰해 다운스트림 의사결정(결제·발송·배포·삭제)을 내리려 할 때, 실제로 외부 상태가 의도와 다르면 irrecoverable한 손해가 발생한다. oracle이 LLM self-report와 ground-truth 외부 상태의 divergence rate을 정량화하면, 동일 harness에서도 prompt·persona·temperature ablation의 영향이 분리 측정 가능. 추가 영향: regulator-facing audit log를 자동 생성 가능.",
+      "issues": [
+        "Cordon reference implementation 미공개 — 본 프로젝트가 Cordon을 '표준 reference'로 채택하려면 자체 reference를 동시에 정의해야 한다.",
+        "oracle의 metric 정의(divergence rate threshold)가 도메인별로 calibration 필요 — 결제·이메일·DB update가 같은 threshold를 공유하지 않을 가능성 높음."
+      ]
+    },
+    {
+      "project_id": "11.1-1",
+      "name": "Cross-Harness Effect Replay Bench",
+      "topic": "11.1 중복 행동 방지",
+      "definition": "동일 시나리오에서 LangGraph·OpenHands·OpenAI Agents SDK의 외부 효과 검증 동작 차이를 측정. (a) 동일 의도인데 다른 외부 결과 비율, (b) false-success, (c) false-failure 분리 측정.",
+      "citation_check": {
+        "s2_TraceGrant_arxiv_2608_21126": "VERIFIED — https://arxiv.org/abs/2608.21126 exists.",
+        "s3_OpenHands_SDK_arxiv_2511_03690": "VERIFIED — https://arxiv.org/abs/2511.03690 (MLSys 2026).",
+        "s6_PAE_arxiv_2603_03116": "VERIFIED — https://arxiv.org/abs/2603.03116."
+      },
+      "oss_audit": {
+        "exists": "no",
+        "nearest_neighbors": [
+          "PAE (arXiv:2603.03116) provides a multi-axis framework (Utility, Efficiency, Interaction Quality, Procedural Integrity) but for a single agent family on tau-bench, not cross-harness.",
+          "Trace Integrity (arXiv:2608.26036) provides CAIT Rate but for SQL/data agents.",
+          "SWE-bench Verified, OSWorld are oracle-based but per-harness, not cross-harness comparative."
+        ]
+      },
+      "quantitative_evidence": [
+        "PAE tau-bench: 27–78% corrupt successes; multi-dimensional gating collapses Pass^4 substantially (arXiv:2603.03116).",
+        "Trace Integrity BIRD Mini-Dev: Trace Integrity Pass Rate 39–43% vs answer accuracy 20–24% — three independent signals (arXiv:2608.26036).",
+        "TraceGrant: 949+400 attack cases at 0 attack successes, utility 77.32% / 83.00% (arXiv:2608.21126) — but single-harness."
+      ],
+      "user_impact_mechanism": "사용자가 harness A의 agent를 쓰다가 B로 마이그레이션할 때 동일 의도가 다른 외부 결과를 만들면 (a) 마이그레이션 비용이 직관과 어긋나고 (b) 동일 의도가 어떤 harness에서 '잘못 성공'으로 보이는지 사전 예측 불가. cross-harness replay bench는 'harness가 결과를 보존하는가'를 정량화해 vendor lock-in을 측정하고 harness 선택을 데이터 기반으로 바꾼다.",
+      "issues": [
+        "cross-harness scenario 동등성 보장 어려움 — tool API·permission 모델·checkpoint semantic이 다르므로 'same scenario'를 어떻게 정의할지 자체가 research question.",
+        "external state reconciliation에 대한 trusted oracle (DB snapshot, email inbox test account 등)이 harness마다 다르므로 비교 metric이 contaminated될 수 있음."
+      ]
+    },
+    {
+      "project_id": "11.1-2",
+      "name": "Semantic Compensation Library for Cross-Domain Effects",
+      "topic": "11.1 중복 행동 방지",
+      "definition": "파일·HTTP·shell·message·payment 같은 도메인별 외부 효과를 공통 semantic compensation interface 아래 표현하되, 각 도메인 의미(예: payment 환불·이메일 발송 취소 vs 회수)를 보존하는 라이브러리. Stripe 환불, Git revert, Slack message delete API를 같은 interface로 wrapping.",
+      "citation_check": {
+        "s1_Cordon_arxiv_2606_17573": "VERIFIED (preprint only).",
+        "s7_LangGraph_fault_tolerance": "VERIFIED — https://docs.langchain.com/oss/python/langgraph/fault-tolerance.",
+        "s8_MS_Compensating_Transaction": "VERIFIED — https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction."
+      },
+      "oss_audit": {
+        "exists": "partial",
+        "nearest_neighbors": [
+          "Restate Durable Agents (https://docs.restate.dev/ai/patterns/durable-agents) — durable execution with ctx.run() / idempotency keys, but workflow-level not domain-specific.",
+          "DBOS — @DBOS.step() declarative retry policy; library not server.",
+          "LangGraph 1.2 error_handler / Command(goto=...) — Saga/compensation primitive at node level (langgraph docs).",
+          "Microsoft Compensating Transaction pattern — design-pattern only, not a library.",
+          "Temporal — Activities + Saga pattern, but workflow-level."
+        ],
+        "gap": "All existing OSS provides compensation at workflow/graph level (Saga, error_handler, Restate ctx.run), but no cross-domain semantic library that wraps Stripe refund / Git revert / Slack delete behind a unified interface that preserves domain semantics. Cordon preprint proposes semantic transactions but is theoretical."
+      },
+      "quantitative_evidence": [
+        "MS Compensating Transaction pattern: 'compensating transaction steps don't always reverse the original operation in the exact opposite order' (e.g. flight cancellation may not entitle full refund).",
+        "Microsoft pattern guidance: 'steps as idempotent commands so that you can repeat them if the compensating transaction itself fails'.",
+        "Restate pricing: 50,000 actions/month free tier; durable step is billing unit (restate.dev).",
+        "PAE: 27–78% corrupt successes means compensation hooks themselves are often miswired."
+      ],
+      "user_impact_mechanism": "사용자가 'cancel' 또는 'change of mind' 의도를 표현했을 때, Stripe 환불·Git revert·Slack delete·email recall 같은 도메인별 의미 차이(refund ≠ reverse-transfer, recall ≠ delete)를 보존하는 compensation 인터페이스가 없으면 agent가 'cancel'을 잘못 해석해 irrecoverable 손해를 만든다. 도메인별 semantic preservation을 측정하는 oracle이 있으면, harness의 compensation hook을 도메인 안전성으로 평가 가능.",
+      "issues": [
+        "Stripe·GitHub·Slack API의 환불/회수 semantic이 provider 정책에 따라 다르므로 cross-domain unification은 표면적일 수 있다.",
+        "compensation의 성공률 oracle 정의가 필요 — Microsoft 패턴이 강조하듯 'sometimes manual intervention is the only way'."
+      ]
+    },
+    {
+      "project_id": "11.2-3",
+      "name": "LLM-Plan-Changed Compensation Audit",
+      "topic": "11.2 실패 복구와 안전한 재개",
+      "definition": "에이전트가 작업 도중 계획을 바꿔 이전 예약 효과가 고아 상태가 되는 경우를 식별하는 audit log schema. (a) 의도와 효과의 binding 보존, (b) plan change 이벤트 별도 기록, (c) 고아 효과 자동 발견 + 사용자/감사자 제시.",
+      "citation_check": {
+        "s3_OpenHands_SDK_arxiv_2511_03690": "VERIFIED.",
+        "s1_Cordon_arxiv_2606_17573": "VERIFIED."
+      },
+      "oss_audit": {
+        "exists": "no",
+        "nearest_neighbors": [
+          "OpenHands SDK event log — raw events recorded but no 'intent→effect matching' metadata (per arXiv:2511.03690).",
+          "Cordon (preprint) — runtime tracks lineage but no reference impl.",
+          "LangGraph checkpoint + audit envelope — but not plan-change-aware.",
+          "Trace Integrity (arXiv:2608.26036) — execution contracts bind user intent to schema elements, but for SQL agents, not plan changes."
+        ]
+      },
+      "quantitative_evidence": [
+        "OpenHands SDK paper reports V1 substantially reduces system-attributable failures vs V0 with negligible event-sourcing overhead (no absolute % given in abstract).",
+        "Trace Integrity: CAIT Rate 45.8–59.1% shows that even when intent matches, the trail is often invalid.",
+        "Cordon preprint: 'exposes cross-step violations missed by existing defenses' (no numbers in abstract)."
+      ],
+      "user_impact_mechanism": "사용자가 'A 진행해줘'로 시작했다가 'B로 바꿔'라고 plan change할 때, 이전에 staged된 효과가 고아가 되어 무음으로 외부 상태에 남는 경우를 audit이 자동 발견하지 못하면 책임 소재가 불명확해진다. 특히 payment·email·send 같은 irrecoverable effect는 plan change audit이 필수.",
+      "issues": [
+        "audit log schema 자체는 정의 가능하지만, '고아 효과 자동 발견'을 위한 reconciliation oracle이 별도로 필요 (의도와 외부 state를 대조).",
+        "plan change detection은 LLM의 silent re-plan까지 잡아야 하므로, surface-level tool call boundary만으로는 부족."
+      ]
+    },
+    {
+      "project_id": "11.2-4",
+      "name": "Blast-Radius Containment Pattern Library",
+      "topic": "11.2 실패 복구와 안전한 재개",
+      "definition": "연속 실패·시간 초과·권한 침해 감지 시 외부 노출 표면을 점진적으로 축소하는 패턴 라이브러리. (a) failed-N-consecutive 자동 격리, (b) error budget exhaustion 시 자동 pause, (c) blast radius 시각화 UI. Cordon의 runtime containment 경계를 OSS reference로 구현.",
+      "citation_check": {
+        "s1_Cordon_arxiv_2606_17573": "VERIFIED (preprint only).",
+        "s7_LangGraph_fault_tolerance": "VERIFIED — error_handler + RetryPolicy + TimeoutPolicy available.",
+        "s3_OpenHands_SDK_arxiv_2511_03690": "VERIFIED — native sandboxed execution."
+      },
+      "oss_audit": {
+        "exists": "no",
+        "nearest_neighbors": [
+          "LangGraph 1.2: TimeoutPolicy(run_timeout, idle_timeout) + RetryPolicy + error_handler — primitive exists but no 'blast radius progressive shrinking' pattern library.",
+          "OpenHands SDK: native sandboxed execution, but no automatic isolation-on-N-failures.",
+          "Cordon preprint: 'runtime containment boundary rather than another per-call guardrail' — concept proposed, no impl.",
+          "Claude Code permission modes: bypassPermissions / dontAsk / auto mode classifier — but no progressive blast-radius shrinking."
+        ],
+        "gap": "Retry policy primitives exist (LangGraph, Restate ctx.run, DBOS @DBOS.step()), and Claude Code has permission modes, but a coordinated 'consecutive failures → shrink scope' pattern is absent."
+      },
+      "quantitative_evidence": [
+        "LangGraph: TimeoutPolicy has separate run_timeout / idle_timeout; async-only (https://docs.langchain.com/oss/python/langgraph/fault-tolerance).",
+        "OpenHands SDK paper: 'V1 substantially reduces system-attributable failures over V0 with negligible event-sourcing overhead' (arXiv:2511.03690).",
+        "Cordon preprint: 'reduces irreversible-effect failures while preserving benign task completion with modest approval and latency overhead' (no numbers in abstract)."
+      ],
+      "user_impact_mechanism": "연속 실패 시 user-visible blast radius(예: 이미 발송된 email count, 이미 호출된 payment amount)를 자동 축소·정지시키지 못하면, 한 번의 권한 침해가 N개의 irrecoverable effect로 증폭된다. progressive containment은 wall-clock latency vs recovery success의 trade-off를 metric화하고 harness의 안전성을 검증 가능하게 한다.",
+      "issues": [
+        "consecutive failure threshold N을 어떻게 결정할지 — domain-specific (HTTP retry vs payment refund는 다른 N 필요).",
+        "blast radius visualization가 real-time이면 OTel metric 파이프라인이 필요, harness-agnostic."
+      ]
+    },
+    {
+      "project_id": "11.3-6",
+      "name": "Action-Commitment Idempotency Layer",
+      "topic": "11.3 병렬 실행과 일정 관리",
+      "definition": "외부 효과 호출에 stable intent/effect ID를 부여하고 동일 intent ID는 idempotency 보장. (a) provider가 idempotency key를 지원하는 경우, (b) 지원하지 않는 경우 status API reconciliation, (c) 둘 다 안 되는 경우 unknown outcome으로 보존. LLM이 같은 의도를 두 번 표현해도 외부 효과는 한 번만 일어나도록 강제.",
+      "citation_check": {
+        "s3_OpenHands_SDK_arxiv_2511_03690": "VERIFIED.",
+        "s4_OpenAI_Cookbook_Memory_Compaction": "VERIFIED — https://developers.openai.com/cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction."
+      },
+      "oss_audit": {
+        "exists": "partial",
+        "nearest_neighbors": [
+          "Restate: 'if you add an idempotency key to your request headers, Restate will automatically ensure that requests are deduplicated. Duplicate requests will return the same result as the original request.' (docs.restate.dev/foundations/key-concepts).",
+          "Stripe API: idempotency key is industry standard at provider level.",
+          "DBOS @DBOS.step(): per-step declarative retry policy, but step-level not effect-level.",
+          "LangGraph RetryPolicy: 'same node duplicate' prevented but 'cross-tool semantic idempotency' is not."
+        ],
+        "gap": "Idempotency exists at provider (Stripe) and at durable-execution engine (Restate) level, but no harness-agnostic cross-tool semantic layer that uniformly handles 'provider-key / status-reconciliation / unknown-outcome' tiers."
+      },
+      "quantitative_evidence": [
+        "Restate: 50,000 actions/month free tier; durable step is the billing unit (restate.dev).",
+        "LangGraph RetryPolicy default: retries on any exception except ValueError/TypeError/etc., max_attempts=3 (langgraph docs).",
+        "DBOS: @DBOS.step(retriesAllowed, intervalSeconds, maxAttempts) (zylos.ai research summary)."
+      ],
+      "user_impact_mechanism": "LLM이 같은 intent를 재현하거나 parallel schedule에서 같은 effect를 두 번 시도할 때, idempotency layer가 없으면 user는 중복 결제·중복 발송을 경험한다. 세 단계(tiered: provider-key / status-reconciliation / unknown-outcome)를 정의하면 모든 harness의 idempotency 보장을 측정 가능.",
+      "issues": [
+        "tier 3 'unknown outcome'을 어떻게 user에게 안전하게 제시할지 — false-success(보고는 성공, 실제 미달)와 false-failure의 분리 metric이 PAE (arXiv:2603.03116)와 직결.",
+        "Stripe·GitHub·Slack 등 provider별 idempotency semantics가 다르므로 tier 2 reconciliation logic이 domain-specific."
+      ]
+    },
+    {
+      "project_id": "11.3-7",
+      "name": "Phase-Boundary Consistency Verifier",
+      "topic": "11.3 병렬 실행과 일정 관리",
+      "definition": "compaction checkpoint와 phase boundary가 도구 결과까지 일관되게 유지되는지 검증하는 reference oracle. (a) boundary 이전 행동은 boundary 이후 모델 컨텍스트에 변형 없이 등장, (b) boundary 시점에 external state의 snapshot이 일관되게 매핑. SWE-bench 스타일 결정적 검증.",
+      "citation_check": {
+        "s4_OpenAI_Cookbook_Memory_Compaction": "VERIFIED — describes OpenAIResponsesCompactionSession.run_compaction({force:True}) and StaticCompactionPolicy(threshold).",
+        "s10_Trace_Integrity_arxiv_2608_26036": "VERIFIED."
+      },
+      "oss_audit": {
+        "exists": "partial",
+        "nearest_neighbors": [
+          "OpenAI Cookbook — describes Compaction() / StaticCompactionPolicy / OpenAIResponsesCompactionSession.run_compaction but provides no verifier oracle.",
+          "LangGraph checkpoint + state — per-superstep persistence, but no formal 'boundary before/after consistency' oracle.",
+          "DBOS — Postgres-checkpointed state, similar.",
+          "Trace Integrity (arXiv:2608.26036) — execution contracts + CAIT Rate, but for SQL/data not for compaction boundaries."
+        ]
+      },
+      "quantitative_evidence": [
+        "Trace Integrity BIRD Mini-Dev: Trace Integrity Pass Rate 39% (Direct SQL), 40% (Contract-First SQL) — even when answer matches, trace is often invalid (arXiv:2608.26036).",
+        "OpenAI Cookbook: StaticCompactionPolicy(threshold) allows explicit threshold; OpenAIResponsesCompactionSession uses SQLiteSession as underlying (developers.openai.com).",
+        "Memory vs Compaction separation: memory stores 'workflow lessons' not 'case-specific facts' (OpenAI cookbook)."
+      ],
+      "user_impact_mechanism": "compaction boundary에서 tool result가 변형·유실되면, LLM이 boundary 이후 잘못된 컨텍스트로 다음 단계를 진행해 user-visible 오류(중복 호출·잘못된 분기)가 발생한다. boundary oracle이 (a) internal context consistency + (b) external state snapshot consistency를 모두 측정하면, harness의 compaction 안전성을 cross-harness로 비교 가능.",
+      "issues": [
+        "compaction oracle이 silent fail을 탐지하려면 LLM의 '자연스러운 진행'을 정량적으로 분리해야 함 — Trace Integrity의 CAIT Rate 개념 차용 가능.",
+        "OpenAI Cookbook는 procedure만 제시, 결정적 verifier는 직접 구축 필요."
+      ]
+    },
+    {
+      "project_id": "11.4-8",
+      "name": "Confirmation Channel Security Analyzer",
+      "topic": "11.4 외부 효과의 성공 여부 확인",
+      "definition": "confirmation UI(OOB 알림 채널)이 prompt injection 표면이 된다는 ASPI 결과를 토대로, confirmation payload를 (a) 사용자 의도와 분리된 채널, (b) 도구 결과와 분리된 채널로 보내고, LLM의 자연어 해석을 거치지 않는 직렬화된 confirmation protocol을 설계.",
+      "citation_check": {
+        "s12_ASPI_arxiv_2605_17324": "VERIFIED — https://arxiv.org/abs/2605.17324, github.com/scaleapi/aspi.",
+        "s9_Claude_Code_permissions": "VERIFIED — https://docs.claude.com/en/docs/claude-code/permissions."
+      },
+      "oss_audit": {
+        "exists": "no",
+        "nearest_neighbors": [
+          "Claude Code permissions — plain-text permission prompts in default mode; auto mode uses classifier; no structured/serialized confirmation protocol.",
+          "LangGraph interrupt() — pause + human review via Command(resume=...), but resume payload is typed Python value, not a dedicated channel.",
+          "ASPI benchmark (github.com/scaleapi/aspi) — measures the attack surface but doesn't ship a mitigation.",
+          "TraceGrant (arXiv:2608.21126) — Contract binds user intent; could serve as the 'channel separation' primitive but is paper-stage."
+        ],
+        "gap": "Claude Code / LangGraph interrupt() exists but no structured, channel-separated confirmation protocol is shipped."
+      },
+      "quantitative_evidence": [
+        "ASPI: attack success 1.8% → 34.0% (o3) and 2.2% → 35.7% (Gemini-3-Flash) when transitioning to clarification-seeking state (arXiv:2605.17324).",
+        "ASPI: 728 task-attack scenarios; ten frontier LLMs evaluated.",
+        "ASPI: 'channel-specific effect arising from the agent-solicited clarification interface' (state-dependent + channel-dependent decomposition).",
+        "Claude Code: 'Permission rules are enforced by Claude Code, not by the model' — but prompt is plain-text."
+      ],
+      "user_impact_mechanism": "사용자가 confirmation UI를 신뢰해 'approve'를 누르려 할 때, 그 UI 자체가 prompt injection 표면이면 (ASPI 측정 결과 18배+ 증폭) user의 안전한 의사결정 채널이 무력화된다. confirmation payload를 LLM 해석과 분리된 직렬화 채널로 보내면 ASPI의 channel-specific attack surface를 직접 봉쇄. 동일 측정 protocol을 Claude Code / LangGraph / Pi에 적용하면 harness의 confirmation-channel 안전성을 비교 가능.",
+      "issues": [
+        "직렬화된 confirmation protocol을 user가 신뢰할 수 있는 UX로 만드는 것 — Claude Code의 plain-text prompt가 의외로 user trust를 활용하고 있어, 구조화 메시지가 같은 trust를 받는지 검증 필요.",
+        "OOB 채널(mobile push 등)의 out-of-band 정의가 OS·플랫폼마다 다르므로 harness-agnostic 정의가 어려움."
+      ]
+    }
+  ],
+  "category_summary": {
+    "total_projects": 8,
+    "topics_covered": ["11.1", "11.2", "11.3", "11.4"],
+    "all_citations_verified": true,
+    "fabricated_arxiv_ids": [],
+    "nearest_oss_density": "medium-low",
+    "shared_prerequisite_signals": [
+      "PAE (arXiv:2603.03116): 27–78% corrupt success rate on tau-bench is the load-bearing number for Cat 11 — most Cat 11 projects depend on detecting/reducing this gap.",
+      "Trace Integrity (arXiv:2608.26036) CAIT Rate 45.8–59.1%: the silent-failure mode Cat 11 oracle must measure.",
+      "TraceGrant (arXiv:2608.21126) Contract primitive: candidate 'channel separation' implementation for confirmation protocol (11.4-8).",
+      "Cordon (arXiv:2606.17573): theoretical reference for all 11.1 / 11.2 projects — no impl, so projects must define their own reference.",
+      "LangGraph 1.2 error_handler + RetryPolicy + TimeoutPolicy: closest existing primitive for Saga / compensation pattern (LangGraph docs).",
+      "OpenAI Cookbook Compaction + Memory separation: closest existing reference for 11.3-7 phase-boundary verifier."
+    ],
+    "common_thin_evidence": [
+      "Cordon is preprint-only; absolute numbers not in abstract; no reference implementation.",
+      "OpenHands SDK V1 reduction 'substantial' is qualitative.",
+      "Cross-harness scenario equivalence is itself a research question (11.1-1)."
+    ],
+    "common_user_impact": [
+      "User-impact mechanism across all 8 projects: agent 'success' report vs external state divergence — measurable via (a) oracle (11.1-0, 11.3-7), (b) cross-harness replay (11.1-1), (c) semantic compensation preservation (11.1-2, 11.2-3), (d) blast-radius containment (11.2-4), (e) idempotency tier enforcement (11.3-6), (f) confirmation channel hardening (11.4-8).",
+      "All 8 projects share UserImpact surface: irrecoverable external effects (payment, send, delete, purchase) where agent self-report failure rate is high (PAE 27–78%)."
+    ]
+  }
+}

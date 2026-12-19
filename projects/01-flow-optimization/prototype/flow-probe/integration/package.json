@@ -1,0 +1,15 @@
+{
+  "name": "flowprobe-integration",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end smoke tests that exercise all 10 FlowProbe packages together: scaffold + schema + common + mock-server + adapter (Pi) + replay-engine + eval-runner + recipes.",
+  "scripts": {
+    "test": "node --import ./scripts/register_loader.mjs --experimental-strip-types --test tests/*.test.ts",
+    "smoke": "node scripts/run-smoke.mjs",
+    "smoke:verbose": "FLOWPROBE_INTEGRATION_VERBOSE=1 node scripts/run-smoke.mjs",
+    "integration": "node --import ./scripts/register_loader.mjs --experimental-strip-types --test tests/smoke.test.ts",
+    "byte-stable": "node --import ./scripts/register_loader.mjs --experimental-strip-types --test tests/byte-stable.test.ts",
+    "cross-harness": "node --import ./scripts/register_loader.mjs --experimental-strip-types --test tests/cross-harness.test.ts"
+  }
+}

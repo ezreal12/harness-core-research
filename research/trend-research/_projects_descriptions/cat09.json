@@ -1,0 +1,196 @@
+{
+  "category": "09-품질",
+  "category_title_ko": "품질",
+  "category_title_en": "Quality / Verification",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "09",
+      "topic_n": 1,
+      "idea_idx": 0,
+      "tier": "A",
+      "total": 82,
+      "name": "NearMiss-Audit",
+      "one_liner": "정답처럼 보이지만 규칙을 어긴 흔적을 찾는 도구",
+      "what_is_this": "LLM 에이전트가 어떤 작업을 끝까지 마치면 보통 '잘 했다'고 판단합니다. 하지만 결과만 보고는 중간에 회사 규칙이나 정책을 깼는지 알 수 없습니다. NearMiss-Audit는 행동 기록 전체를 훑어서 '아슬아슬하게 실패한' 순간을 잡아내는 오픈 라이브러리입니다. 쉽게 말해 시험 답안지는 빈틈없어 보이지만 풀이 과정을 보면 빈틈이 보이는 경우를 찾아내는 탐정 같은 도구입니다.",
+      "what_to_build": "에이전트의 툴 호출 기록(trajectory)을 입력으로 받아 각 단계가 정책을 지켰는지 검증합니다. 플러그인 방식의 검증기 인터페이스를 제공해 사용자가 도메인별 규칙을 추가할 수 있습니다. 심각도를 등급화하고 위반 위치를 step 번호로 표시합니다. 항공권, 결제, 의료 등 분야를 가리지 않고 동작하도록 범용 도메인 스키마를 포함합니다.",
+      "why_it_matters": "IBM 연구팀은 frontier LLM(최신 대형 언어 모델)에서도 8~17%의 trajectory에서 잠재적 정책 위반이 발생한다고 실증했습니다. 예를 들어 골드 회원 할인을 받을 자격을 확인하지 않고 예약을 완료하는 경우, 정상이면 문제가 없지만 비정상 사용자에게는 할인 누수가 발생합니다. 이런 종류의 실패는 결과만 보는 기존 평가 방식으로는 절대 잡히지 않습니다.",
+      "tech_keywords": [
+        "trajectory audit",
+        "policy guard",
+        "severity grading",
+        "pluggable verifier",
+        "agent evaluation"
+      ],
+      "oss_competition": "toolguard-violation-analysis는 항공권 도메인에만 동작하는 IBM 참조 구현으로 severity 등급과 플러그인 검증기를 제공하지 않아 직접 대체재가 없습니다"
+    },
+    {
+      "rank": 2,
+      "cat": "09",
+      "topic_n": 2,
+      "idea_idx": 5,
+      "tier": "A",
+      "total": 80,
+      "name": "REFLECTOR",
+      "one_liner": "AI가 자기비판을 할지 말지 결정하는 똑똑한 스위치",
+      "what_is_this": "LLM 에이전트가 스스로 답을 검토하고 고치는 자기수정 루프는 흔한 기법입니다. 하지만 Advani(2026) 연구는 이 자기비판이 작은 모델(7~9B)에서는 오히려 성능을 망가뜨린다는 것을 10,734건의 추론 기록으로 증명했습니다. REFLECTOR는 '지금 자기수정을 발동해야 할까 말아야 할까'를 모델 크기와 작업 난이도에 따라 판단하는 보정된 트리거(자동 스위치)입니다. 자동차의 자동변속처럼 상황에 따라 기어를 바꾸는 장치라고 보면 됩니다.",
+      "what_to_build": "입력은 모델 종류, 작업 유형, 현재 성능 추정값입니다. 출력은 자기수정 루프를 켤지 끌지 결정하는 boolean(참/거짓) 신호입니다. Reasoning Integrity Score(RIS, 추론 품질 점수)와 작업 난이도 메타데이터를 함께 받아 임계값을 계산합니다. 7B 모델과 70B 모델에 서로 다른 기본 임계값을 적용합니다.",
+      "why_it_matters": "소형 모델로 에이전트를 배포하는 팀은 흔히 '자기비판은 무조건 좋다'고 믿고 켜둡니다. Advani의 측정으로 78% 조건에서 Cohen's d(효과 크기 지표)가 -0.14~-0.33의 음수 효과, 즉 손해가 발생합니다. 사용자는 자기수정이 활성화된 줄도 모른 채 품질이 떨어진 채로 배포하게 됩니다.",
+      "tech_keywords": [
+        "self-correction trigger",
+        "Reasoning Integrity Score",
+        "model capacity calibration",
+        "meta-cognition",
+        "agent reflection"
+      ],
+      "oss_competition": "no_direct_competitor_as_of_2026_09; LangChain SelfCritiqueChain과 Reflexion은 자기수정을 항상 유익하다고 가정하고 켜거나 끄는 선택지만 제공할 뿐입니다"
+    },
+    {
+      "rank": 3,
+      "cat": "09",
+      "topic_n": 1,
+      "idea_idx": 2,
+      "tier": "B",
+      "total": 68,
+      "name": "META-VERIFY",
+      "one_liner": "검증 AI들이 서로 몰래 맞장구치는 걸 잡아낸다",
+      "what_is_this": "두 명의 검증 AI가 서로의 답을 확인하면 안전해 보입니다. 하지만 두 검증기가 같은 모델에서 파생되거나 같은 추론 경로를 공유하면 '독립적 동의'가 아니라 '순환 의존'일 수 있습니다. META-VERIFY는 이런 검증 AI들 사이의 순환 의존(circularity)과 담합(collusion)을 탐지하는 검증-의-검증(verifier-of-verifier) 시스템입니다. 두 학생이 서로 답을 베끼지 않고 정말 독립적으로 풀었는지 교사가 감시하는 것에 비유할 수 있습니다.",
+      "what_to_build": "다중 에이전트 시스템의 호출 그래프와 모델 provenance(모델 출처 정보)를 입력으로 받습니다. 각 검증 에이전트가 공유하는 모델계보과 reasoning lineage(추론 계보)를 분석해 순환 구조를 찾아냅니다. Cemri 등이 정리한 14가지 MAS(다중 에이전트 시스템) 실패 모드를 확장해 circularity(순환 의존)라는 새로운 범주를 추가합니다. 플래그를 띄우고 검증 그래프 시각화를 출력합니다.",
+      "why_it_matters": "의료, 금융, 컴플라이언스 영역에서는 검증 에이전트 합의가 안전의 핵심입니다. 순환 의존이 숨어 있으면 진짜 오류가 합의로 가려집니다. MAST-Data(다중 에이전트 실패 모드 데이터셋)는 1,600건 이상의 트레이스를 분석해 14가지 모드를 분류했지만 순환성 검출은 따로 다룬 적이 없어 빈틈이 분명합니다.",
+      "tech_keywords": [
+        "multi-agent verification",
+        "circularity detection",
+        "collusion analytics",
+        "model lineage",
+        "MAS failure modes"
+      ],
+      "oss_competition": "MAST taxonomy(Cemri 2025)는 14가지 실패 모드를 분류한 데이터셋이지만 검증 간 순환성 검출 도구는 포함하지 않아 직접 대체재가 없습니다"
+    },
+    {
+      "rank": 4,
+      "cat": "09",
+      "topic_n": 4,
+      "idea_idx": 14,
+      "tier": "B",
+      "total": 61,
+      "name": "LOOP-DETECTOR",
+      "one_liner": "AI가 같은 행동을 반복하는 무한루프를 자동 차단",
+      "what_is_this": "LLM 에이전트가 같은 행동을 계속 반복해서 끝내지 못하는 경우가 있습니다. 결제 응답이 202 Accepted(요청 접수만 됐을 뿐)인데 결제 완료로 착각해서 같은 호출을 13번 반복한 사례가 보고된 적 있습니다. LOOP-DETECTOR는 trajectory에서 의미적으로 중복된 행동을 자동 감지하는 라이브러리입니다. 자동 길잡이처럼 같은 길로 들어서면 즉시 알려주는 내비게이션이라고 보면 됩니다.",
+      "what_to_build": "입력은 에이전트의 툴 호출 시퀀스와 각 호출의 임베딩(의미 벡터 표현)입니다. 호출 스택 분석과 의미 유사도 분석을 결합해 하이브리드 점수를 계산합니다. George et al.(2025) 논문이 검증한 F1 0.72(정밀도와 재현율의 조화 평균) 수준의 임계값을 기본값으로 제공합니다. loop 감지 시 호출 횟수 상한을 권고하는 옵션도 포함합니다.",
+      "why_it_matters": "실제 운영팀은 무한 루프로 인한 클라우드 요금 폭증과 정지된 UI(사용자 화면)를 겪고 있습니다. 한 BestHub 사례에서는 루프 감지를 추가한 후 주당 9건의 루프 사고가 0건으로 줄었습니다. George 연구의 LangGraph 주식 트레이딩 봇 1,575건 trajectory에서 구조적 분석만으로는 F1 0.08로 거의 못 잡고 의미 분석만으로는 F1 0.28인데 하이브리드는 0.72로 큰 차이를 보입니다.",
+      "tech_keywords": [
+        "cycle detection",
+        "embedding similarity",
+        "trajectory analysis",
+        "call-stack hybrid",
+        "agent monitoring"
+      ],
+      "oss_competition": "BestHub의 LoopDetector.py는 단순한 임베딩 유사도만 사용하는 장난감 구현이고, LangSmith는 폐쇄형이라 의미 유사도 기반 자동 감지를 제공하지 않아 부분적 공백입니다"
+    },
+    {
+      "rank": 5,
+      "cat": "09",
+      "topic_n": 3,
+      "idea_idx": 10,
+      "tier": "B",
+      "total": 59,
+      "name": "PROPERTY-FUZZ-LLM",
+      "one_liner": "AI가 만든 테스트가 진짜 버그를 잡나 측정하는 시험지",
+      "what_is_this": "LLM에게 '이 함수의 속성을 테스트하는 코드를 짜라'고 부탁하면 자동 회귀 테스트가 나옵니다. 그런데 그 테스트가 실제로 의미 있는 버그를 잡아내는지, 아니면 그냥 통과만 하는 무용한 테스트인지는 알기 어렵습니다. PROPERTY-FUZZ-LLM은 LLM이 생성한 속성 기반 테스트의 품질을 변종 살상률(mutant kill rate, 의도적으로 넣은 작은 버그를 얼마나 잡는지)과 거짓 양성률(false positive rate, 정상 코드를 잘못 잡는 비율)로 측정하는 벤치마크입니다. 학생이 쓴 답안지가 진짜 실력을 보여주는지 채점표로 평가하는 것에 비유할 수 있습니다.",
+      "what_to_build": "입력은 LLM이 생성한 property-based test 코드와 원본 시스템입니다. PIT나 mutmut 같은 변종 테스트 도구로 의도적 결함을 주입한 후 LLM 생성 테스트가 몇 개를 잡는지 측정합니다. PROGRESS 논문에서 검증된 58% 살상률을 기준으로 정상 여부와 결함 발견력을 점수화합니다. 에지 케이스(예외 상황) 커버리지도 별도 축으로 평가합니다.",
+      "why_it_matters": "PROGRESS 연구에 따르면 회귀 테스트 기반 검증은 주입한 변종 562개 중 0개만 잡았지만 속성 기반 검증은 58%를 잡았습니다. 즉 LLM이 만든 속성 테스트가 기존 방식보다 압도적으로 효과적일 수 있는데 그 품질을 측정하는 공개된 벤치마크가 없습니다. 팀은 LLM이 짠 테스트를 그대로 믿고 배포해야 하는 위험을 안고 있습니다.",
+      "tech_keywords": [
+        "property-based testing",
+        "mutation testing",
+        "LLM test quality",
+        "benchmark",
+        "code coverage"
+      ],
+      "oss_competition": "PROGRESS(arXiv:2607.27359)는 자바 시스템에서 속성 기반 회귀 검색을 보여주지만 LLM 에이전트 동작으로 확장하지 않아 직접 대체재가 없습니다"
+    },
+    {
+      "rank": 6,
+      "cat": "09",
+      "topic_n": 4,
+      "idea_idx": 15,
+      "tier": "B",
+      "total": 59,
+      "name": "VISITED-SEMANTIC",
+      "one_liner": "비슷한 페이지를 같은 곳으로 기억하는 똑똑한 캐시",
+      "what_is_this": "에이전트가 '방문했던 곳'을 기억할 때 정확히 같은 URL만 기억하면 작은 변경에도 같은 페이지를 계속 다시 방문합니다. 예를 들어 UI가 살짝 바뀌었을 뿐인데 '처음 보는 곳'이라 판단하고 무한 루프가 돕니다. VISITED-SEMANTIC은 임베딩 기반 의미 유사도로 '비슷한 상태'를 같은 방문으로 인정하는 캐시입니다. 친구를 얼굴로 기억하듯 생김새가 비슷하면 같은 사람으로 알아보는 것에 비유할 수 있습니다.",
+      "what_to_build": "입력은 에이전트가 방문한 상태의 텍스트나 DOM(웹페이지 구조 정보)입니다. sentence-transformer(문장 임베딩 변환 모델)로 상태를 벡터화하고 기존 visited cache와 코사인 유사도(두 벡터 간 의미적 거리)를 비교합니다. WikiRace 논문이 검증한 MiniLM 임베딩 모델과 0.88 코사인 유사도 임계값을 기본값으로 채택합니다. sliding window(슬라이딩 윈도우, 일정 길이의 최근 기억만 유지하는 기법) 크기 5를 기본으로 적용합니다.",
+      "why_it_matters": "LangGraph의 기본 visited-set은 정확히 일치하는 노드만 기억해 작은 UI 변화에도 무력합니다. WikiRace 실험에서 의미 + 루프 회피 조합은 10회 시행 100% 성공률을 보인 반면 루프 회피 없는 기본 LLM은 30%, 중심성 기준(연결 중요도 기반 선택) baseline은 0%였습니다. 미세한 UI 변경이 잦은 실제 API 환경에서 실용적 가치가 큽니다.",
+      "tech_keywords": [
+        "semantic cache",
+        "embedding similarity",
+        "visited set",
+        "state deduplication",
+        "agent memory"
+      ],
+      "oss_competition": "LangGraph의 기본 visited-set은 정확 일치만 지원하고, AutoGen 메모리는 범용 벡터 저장소라 visited-set 추상화가 없어 부분적 공백입니다"
+    },
+    {
+      "rank": 7,
+      "cat": "09",
+      "topic_n": 1,
+      "idea_idx": 1,
+      "tier": "B",
+      "total": 59,
+      "name": "AnswerProximity-Bench",
+      "one_liner": "여러 평가 AI의 답 차이를 한눈에 비교하는 성적표",
+      "what_is_this": "LLM의 답을 자동으로 채점하는 LLM-judge(평가용 AI) 모델과 reward model(보상 모델, 점수를 매기는 모델)이 여러 종류 있습니다. 하지만 어떤 평가자가 어떤 분야에 강한지 비교할 공개 표준이 없습니다. AnswerProximity-Bench는 4,000개 답 쌍을 8개 분야에서 5가지 축(의미/구조/사실/수반 관계/심각도)으로 12개 LLM-judge와 5개 reward model이 매긴 점수를 한 표에 정리한 표준입니다. 여러 심사위원 점수를 한 성적표에 모아 비교하는 것에 비유할 수 있습니다.",
+      "what_to_build": "입력은 4,000개의 질문-정답 쌍과 후보 LLM-judge·reward model 목록입니다. 각 평가자가 8개 도메인(의료, 법률, 코딩 등)의 답에 대해 5축 점수를 매긴 행렬을 출력합니다. Phillips et al.(2026) Semantic Density의 4,000개 단일 도메인 설계를 8개 도메인으로 확장합니다. 평가자 간 일치도 카파 통계도 함께 제공합니다.",
+      "why_it_matters": "운영팀은 어떤 평가자 조합이 자기 도메인에 가장 잘 맞는지를 감으로 고르고 있습니다. 평가자 간 disagreement(불일치)는 측정되지 않아 downstream 에이전트 품질이 얼마나 떨어지는지 알 수 없습니다. 단일 패스 reward proxy(한 번의 평가로 점수를 근사하는 방식)가 다중 judge 패널을 대체할 수 있는지 여부도 검증되어야 합니다.",
+      "tech_keywords": [
+        "LLM-as-judge",
+        "reward model benchmark",
+        "evaluation matrix",
+        "inter-rater agreement",
+        "cross-domain scoring"
+      ],
+      "oss_competition": "Semantic Density(Phillips 2026)는 단일 도메인 TriviaQA에서 4,000개 프롬프트로 단일 패스 proxy를 검증했지만 다중 judge 비교 매트릭스는 제공하지 않습니다"
+    },
+    {
+      "rank": 8,
+      "cat": "09",
+      "topic_n": 2,
+      "idea_idx": 6,
+      "tier": "B",
+      "total": 59,
+      "name": "MIDTRAJ-AUDIT",
+      "one_liner": "에이전트 동작 중간에 검증관을 끼우는 규격 부품",
+      "what_is_this": "에이전트가 도구를 호출할 때마다 사이에서 검증을 끼워 넣고 싶을 때가 있습니다. 현재는 하네스(에이전트 실행 프레임워크) 코드를 직접 수정해 포크(fork, 분기 버전)해야 합니다. MIDTRAJ-AUDIT은 trajectory 중간 단계에 step-level verifier(단계별 검증기)를 pluggable(플러그인 방식) 미들웨어로 주입하는 표준 인터페이스를 제공합니다. 수도관 중간에 필터를 끼우는 것처럼 동작합니다.",
+      "what_to_build": "입력은 에이전트 trajectory와 사용자 정의 검증기 콜백입니다. LangChain v1의 6-hook 모델(before_model, after_model, wrap_model_call 등 6개 단계별 끼워넣기 지점)을 따라 Pass/Warn/Block(통과/경고/차단) verdict(판정) 프로토콜을 구현합니다. SYNTHORG의 AuthorityDeferenceGuard 패턴을 참고해 권위 위임 검증 예시를 제공합니다. TrajAD의 step-level localization(Lloc)을 활용한 rollback-and-retry(되돌리고 재시도) 예시도 포함합니다.",
+      "why_it_matters": "LangChain v1, quorum-rs, SYNTHORG 등 여러 하네스가 미들웨어 후크 모델을 채택하면서 수렴하고 있습니다. 검증기 계약(contract)이 표준화되지 않은 채로 후크만 늘어나면 각자가 다른 방식으로 검증기를 만들어 호환성이 깨집니다. 표준 후크 + 참조 구현이 함께 제공되어야 fork-drift(포크로 인한 코드 분기)와 보안 패치 누락 문제를 막을 수 있습니다.",
+      "tech_keywords": [
+        "agent middleware",
+        "step-level verifier",
+        "pluggable hook",
+        "verdict protocol",
+        "trajectory injection"
+      ],
+      "oss_competition": "LangChain v1, quorum-rs, SYNTHORG가 후크 계약을 부분적으로 제공하지만 표준화된 step-level verifier 참조 구현은 부재해 부분적 공백입니다"
+    },
+    {
+      "rank": 9,
+      "cat": "09",
+      "topic_n": 3,
+      "idea_idx": 11,
+      "tier": "B",
+      "total": 59,
+      "name": "ADVERSARIAL-AGENT-TESTGEN",
+      "one_liner": "에이전트를 공격해 약점을 찾는 적대적 시험관",
+      "what_is_this": "LLM의 텍스트 응답을 공격하는 red-team(적대적 공격 테스트) 도구는 있지만 LLM 에이전트의 동작 흐름 전체를 공격하는 도구는 부재합니다. ADVERSARIAL-AGENT-TESTGEN은 에이전트의 툴 호출과 계획, 부작용까지 시험하는 적대적 테스트 케이스를 자동으로 생성하는 시스템입니다. 보안팀이 자사 건물에 침투 시뮬레이션을 돌리는 것과 비슷합니다. 고정된 시험 문제집이 아니라 매번 새로운 공격 시나리오를 만들어내는 것입니다.",
+      "what_to_build": "입력은 대상 에이전트의 툴 목록과 작업 명세입니다. CHARM 논문에서 검증된 cascade injection(연쇄 주입) 패턴을 일반화해 의미적으로 비슷한 오답 문서를 끼워 넣는 near-miss distractor(거의 정답처럼 보이는 방해물) 공격을 자동 생성합니다. Task Failure(작업 실패), Process Inefficiency(과정 비효율), Unwarranted Continuation(불필요한 계속 진행) 같은 변종 패턴을 Perturb-and-Complete(교란 후 완성) 전략으로 만듭니다. cross-harness replay(하네스 간 재실행) 형식으로 회귀 테스트를 자동화합니다.",
+      "why_it_matters": "SWE-bench나 OSWorld 같은 고정 벤치마크는 알려진 패턴만 다룹니다. CHARM 측정에서 3개 의미 근접 오답 문서를 끼우니 cascade detection rate(연쇄 오류 검출률)이 5.3%p 떨어지고 false positive rate(거짓 양성률)이 7.8%로 증가합니다. 실제 배포 환경의 새롭고 미묘한 공격 패턴을 잡으려면 고정 시험지가 아니라 자동 적대 생성기가 필수입니다.",
+      "tech_keywords": [
+        "adversarial testing",
+        "agent red-team",
+        "perturbation injection",
+        "cross-harness replay",
+        "test generation"
+      ],
+      "oss_competition": "Promptfoo·Garak·PyRIT은 LLM 텍스트 층만 공격하고, CHARM은 RAG(검색 증강 생성) 에이전트만 다루므로 일반 에이전트 trajectory 적대 생성기는 부재합니다"
+    }
+  ]
+}

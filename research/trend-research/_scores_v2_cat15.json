@@ -1,0 +1,80 @@
+[
+    {
+        "cat": "15",
+        "topic_n": 1,
+        "idea_idx": 0,
+        "idea_name": "Cross-harness trace envelope 호환성",
+        "RV": 4,
+        "UI": 4,
+        "F": 5,
+        "E": 5,
+        "total": 85.0,
+        "tier": "S",
+        "score_reason": "C=2 (arxiv 2605.27922, 2607.13705), Q≥10 (5088, 6×8×106, 64380, 118+15 tests, 20+5, 63 attrs, 34.1k stars) → E=5. OSS gap partial-confirmed (3-way LangSmith/Phoenix/Helicone compatibility oracle absent; OpenTrajectory/MASEval closest matches). Reproducibility harness-agnostic via OpenTelemetry GenAI mapping. Metrics measurable. Novelty limited (1-2 concurrent) → RV=4. UI mechanism cross-harness migration + vendor lock-in mitigation; quantified via $39/seat pricing + cross-tool migration 3-5 days + 63 OTel attrs → UI=4 (partial quantification across 2 metrics but not all benchmarked). F: OpenTrajectory provides 4 adapters (Claude Code, Codex, Antigravity, LangGraph) + MASEval multi-harness → Pi+Hermes+2+ → F=5. No anti-patterns."
+    },
+    {
+        "cat": "15",
+        "topic_n": 2,
+        "idea_idx": 2,
+        "idea_name": "Cross-harness bottleneck detection oracle",
+        "RV": 4,
+        "UI": 3,
+        "F": 2,
+        "E": 4,
+        "total": 68.0,
+        "tier": "B",
+        "score_reason": "C=1 (arxiv 2607.13705), Q≥4 (25875 calls, 15 detectors, $201/day, 34.1k stars, 63 attrs, $125M) → (1, 4+) → E=4 (Q≥2 trigger, not score-5 since C<2). OSS gap confirmed (Phoenix flame graph + Langfuse OTel + LangSmith each single-vendor; cross-vendor detection consistency oracle absent). Reproducibility partial. Novelty limited → RV=4. UI mechanism described (latency/p95/MTTR across vendors) with partial quantification via vendor docs but no oracle benchmark result → UI=3. F: Phoenix/Langfuse/LangSmith each single-harness; monk single-harness → F=2. No anti-patterns but limited cross-harness feasibility pulls tier to B."
+    },
+    {
+        "cat": "15",
+        "topic_n": 2,
+        "idea_idx": 3,
+        "idea_name": "Waste pattern catalog",
+        "RV": 3,
+        "UI": 5,
+        "F": 3,
+        "E": 4,
+        "total": 74.0,
+        "tier": "A",
+        "score_reason": "C=1 (arxiv 2606.01365), Q≥15 (8892 findings, 583K tokens, 26x median, 87% runs, 80036 sessions, AUC 0.741/0.814, P(failure)=88.7%, $1.7M/year, 31 vs 15 steps, 0.638→0.304, F1 0.742, Cohen's d 0.977) → E=4. ANTI-PATTERN: original claim 'OSS_EXISTS: no' is FALSE per librarian audit ('YES — waste pattern catalog already OSS-active in 2026 Q2 with monk/tracekit/caum'). Per §4 'OSS_EXISTS unverified' → RV cap=3 → RV=3. UI quantified with multiple metrics: cost ($1.7M/year, $201/day), safety (P(failure)=88.7%, prompt-injection vector), success (post-warning 0.638→0.304 reduction) → ≥2 of (success/cost/safety) → UI=5. F: monk/tracekit/caum each single-harness but multiple OSS tools exist; cross-harness catalog oracle not yet built → F=3 (Pi OR Hermes + 1 additional via tracekit's OpenCode/Claude Code/Codex support)."
+    },
+    {
+        "cat": "15",
+        "topic_n": 3,
+        "idea_idx": 4,
+        "idea_name": "Cross-harness accuracy regression detector",
+        "RV": 4,
+        "UI": 5,
+        "F": 5,
+        "E": 5,
+        "total": 91.0,
+        "tier": "S",
+        "score_reason": "C=2 (arxiv 2607.13705, 2605.27922), Q≥12 (5194 trajectories, 6 harnesses, 8 backends, 126 configs, 43 frameworks, 64380 trajectories, 2.47M turns, 83%/77%/70%/70% accuracy, κ 0.68/0.55/0.31/0.29, 13%pts gap, κ 0.39 gap) → (2, 12+) → E=5. OSS gap confirmed (cross-harness regression oracle absent; AgentCompass+Harness-Bench closest). Reproducibility demonstrated via 5194 trajectories + 126 configs. Metrics measurable (Cohen's κ, %pts gap). Novelty limited → RV=4. UI multi-metric: success (13%pts accuracy gap across judges), cost (production pause decision), safety (release gate reliability) → ≥2 of (success/cost/safety) → UI=5. F: AgentCompass TrajectoryAnalyzer + Harness-Bench multi-harness + agent-trace-analyzer (43 frameworks) + xiaona-ai agent-eval → Pi+Hermes+2+ → F=5. No anti-patterns."
+    },
+    {
+        "cat": "15",
+        "topic_n": 3,
+        "idea_idx": 5,
+        "idea_name": "Root cause envelope",
+        "RV": 4,
+        "UI": 5,
+        "F": 4,
+        "E": 4,
+        "total": 86.0,
+        "tier": "S",
+        "score_reason": "C=1 (arxiv 2607.13705), Q≥13 (4-point diagnosis classes, 24/24 in-sample, 13/14 held-out, 4 adapters, 336 sessions, 88.1% detection, AUC 0.741/0.814, Cohen's d 0.977, F1 0.742, UDS<0.55, P(failure)=88.7%, 1 star/0 fork, $1.7M/year, 10K runs/day) → (1, 13+) → E=4. OSS gap partial (OpenTrajectory has outcome.verdict but 1-star maturity; cross-harness root cause oracle absent). Reproducibility demonstrated (24/24 + 13/14 held-out). Metrics measurable. Novelty limited → RV=4. UI multi-metric: success (88.1% detection rate, 92.9% held-out), cost ($1.7M/year savings, MTTR reduction), safety (P(failure|LOOP)=88.7%) → ≥2 of (success/cost/safety) → UI=5. F: OpenTrajectory provides 4 adapters (Claude Code, Codex, Antigravity, LangGraph) → Hermes+Pi+1+ → F=4 (maturity caveat: 1 star/0 fork). No anti-patterns."
+    },
+    {
+        "cat": "15",
+        "topic_n": 4,
+        "idea_idx": 6,
+        "idea_name": "Cross-harness reproducibility benchmark",
+        "RV": 4,
+        "UI": 3,
+        "F": 4,
+        "E": 5,
+        "total": 76.0,
+        "tier": "A",
+        "score_reason": "C=2 (arxiv 2607.13705, 2605.27922), Q≥5 (106 tasks, 5194 trajectories, 6 harnesses, 142 configs, ~12GB, 3-5 engineering days) → (2, 5) → E=5. OSS gap confirmed (cross-harness replay consistency oracle absent; AgentCompass PreparedTask/RunResult + LangGraph checkpointer closest, but not oracle). Reproducibility demonstrated via Harness-Bench 106 sandboxed offline tasks. Metrics measurable (drift scores). Novelty limited → RV=4. UI mechanism described (harness migration, regulator audit, A/B testing) with partial quantification via '3-5 engineering days' migration cost citation but no direct oracle result → UI=3. F: LangGraph checkpointer (Postgres/SQLite) + AgentCompass cross-harness + Harness-Bench fixtures → Pi+Hermes+1 → F=4. No anti-patterns."
+    }
+]

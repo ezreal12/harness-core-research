@@ -1,0 +1,122 @@
+[
+  {
+    "cat": "16",
+    "idea_idx": 0,
+    "name": "Multi-modal success criteria oracle",
+    "rationale_extended": "다중 modality 성공 기준 통합 oracle은 텍스트/이미지/오디오/도구 호출을 동시에 평가할 수 있는 통합 reference oracle이 부재하다는 문제를 다룬다. 2025-2026에 등장한 multi-modal benchmark들은 modality-aware alignment와 process-verified oracle을 결합해 모달리티별 partial success와 tool call fidelity를 분리 측정하기 시작했다. M3-Bench(MCP multimodal tool use, Hungarian matching 기반 deterministic alignment)와 AgentVista(7개 카테고리·25개 sub-domain의 long-horizon tool use, 27.3% 최고 정확도)는 외부 효과 검증 oracle의 modality 확장을 실증했고, Agentic-MME는 418개의 6개 도메인 task와 2,000+ stepwise checkpoint(S-axis·V-axis·Overthink metric)로 process-level 검증을 구현했다. 본 프로젝트의 harness-agnostic oracle은 이 modality-aware deterministic alignment 패턴을 cross-harness에서 표준화할 수 있다.",
+    "source_links": [
+      {"title": "M3-Bench: Multi-Modal, Multi-Hop, Multi-Threaded Tool-Using MLLM Agent Benchmark (arXiv:2511.17729)", "url": "https://arxiv.org/html/2511.17729v3"},
+      {"title": "AgentVista: Evaluating Multimodal Agents in Ultra-Challenging Realistic Visual Scenarios", "url": "https://arxiv.org/html/2602.23166v2"},
+      {"title": "Agentic-MME: What Agentic Capability Really Brings to Multimodal Intelligence?", "url": "https://arxiv.org/html/2604.03016v1"},
+      {"title": "Agent-X: Evaluating Deep Multimodal Reasoning in Vision-Centric Agentic Tasks (arXiv:2505.24876)", "url": "https://arxiv.org/html/2505.24876"}
+    ]
+  },
+  {
+    "cat": "16",
+    "idea_idx": 1,
+    "name": "Domain-specific success criteria library",
+    "rationale_extended": "도메인별(의료·법률·금융) 성공 기준을 표준화하는 라이브러리/벤치마크. HealthBench는 262명의 의사가 작성한 48,562개의 rubric criterion을 5,000 multi-turn 의료 대화 평가에 사용(소스: openai/simple-evals, arXiv:2505.08775)해 rubric-based domain eval의 reference가 됐다. FrontierFinance는 220 expert-crafted queries × 11,543 source-attributed rubrics로 금융 분석 6개 use case를 다루고 majority-vote LLM judge grading pipeline을 공개했다. Trident-Bench(arXiv:2507.21134)는 AMA·ABA·CFA 윤리원칙 기반의 의료·법률·금융 안전성 평가 benchmark를 제시하고, DeCE(arXiv:2509.16093)는 법률 QA에서 precision-recall 분해 evaluator(r=0.78 vs GPTScore 0.48)를 구현했다. 본 연구는 이 4축 패턴(의사소통·정확성·안전성·법적 의무)을 harness-agnostic schema로 통합해 의료·법률·금융 cross-domain oracle을 구축할 수 있다.",
+    "source_links": [
+      {"title": "HealthBench: Evaluating Large Language Models Towards Improved Human Health (arXiv:2505.08775)", "url": "https://arxiv.org/abs/2505.08775"},
+      {"title": "FrontierFinance: A Challenging Benchmark for Measuring Frontier Intelligence of Finance Agents (arXiv:2608.11683)", "url": "https://arxiv.org/abs/2608.11683"},
+      {"title": "Trident-Bench: A Benchmark for LLM Safety in High-Stakes Domains (arXiv:2507.21134)", "url": "https://arxiv.org/pdf/2507.21134"},
+      {"title": "OpenAI simple-evals repository (HealthBench code)", "url": "https://github.com/openai/simple-evals"}
+    ]
+  },
+  {
+    "cat": "16",
+    "idea_idx": 2,
+    "name": "Cross-domain accuracy benchmark",
+    "rationale_extended": "8개 이상 도메인 × 5개 이상 모델 × 다중 LLM-judge 비교 표준. MMLU-Pro(arXiv:2406.01574)는 14개 도메인 12,032문제로 CoT 시 16-33% 정확도 하락을 보이며 multi-domain reasoning benchmark 표준이 됐고, BIG-bench(arXiv:2206.04615)는 204 task × 450 authors × 132 institutions의 200k+ 문제 풀을 제공해 cross-domain 일반 평가의 reference 역할을 한다. HELM(arXiv:2211.09110)은 16 core scenarios × 7 metrics × 30 models로 multi-metric·multi-domain 표준을 확립했고, GitHub star 2,891의 헬름 프레임워크(stanford-crfm/helm)가 이를 재현 가능한 인프라로 구현한다. GAIA(arXiv:2311.12983)는 multi-modality + web browsing + tool use의 cross-domain general AI assistant benchmark로 466 questions를 제공한다. 본 연구는 이 4개 표준의 (도메인 coverage, metric 다축성, cross-judge 일치율)을 결합한 cross-harness 측정 corpus로 확장할 수 있다.",
+    "source_links": [
+      {"title": "MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark (arXiv:2406.01574)", "url": "https://arxiv.org/html/2406.01574v1"},
+      {"title": "Beyond the Imitation Game: BIG-bench (arXiv:2206.04615)", "url": "https://arxiv.org/abs/2206.04615"},
+      {"title": "Holistic Evaluation of Language Models (HELM) - arXiv:2211.09110", "url": "https://arxiv.org/pdf/2211.09110"},
+      {"title": "GAIA: a benchmark for General AI Assistants (arXiv:2311.12983)", "url": "https://arxiv.org/abs/2311.12983"}
+    ]
+  },
+  {
+    "cat": "16",
+    "idea_idx": 3,
+    "name": "Process supervision metric oracle",
+    "rationale_extended": "PRM800K-style process supervision을 harness-agnostic하게 측정하는 oracle. PRM800K(arXiv:2305.20050)는 OpenAI가 공개한 800,000 step-level human feedback label 데이터셋으로 MATH 데이터셋 기반 process-supervised PRM이 78% test set 문제 해결을 보였다. openai/prm800k GitHub 저장소는 step-by-step verifier 학습·평가를 위한 reference data와 eval script를 제공한다. ThinkPRM(arXiv:2504.16828)은 PRM800K의 1%만으로 discriminative PRM보다 8% (GPQA)·4.5% (LiveCodeBench) 향상된 long-CoT generative PRM을 제시해 process supervision의 효율성 frontier를 넓혔다. 본 연구는 PRM score를 harness trace envelope에 부착해 cross-harness 동일 reasoning step에 대한 보정된 verifier score를 노출할 수 있다.",
+    "source_links": [
+      {"title": "Let's Verify Step by Step (PRM800K paper, arXiv:2305.20050)", "url": "https://arxiv.org/abs/2305.20050"},
+      {"title": "openai/prm800k - PRM800K dataset repository", "url": "https://github.com/openai/prm800k"},
+      {"title": "ThinkPRM: Process Reward Models That Think (arXiv:2504.16828)", "url": "https://doi.org/10.48550/arxiv.2504.16828"},
+      {"title": "Lightman et al. ICLR 2024 paper (PRM800K official)", "url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/aca97732e30bcf1303bc22ac3924fd16-Paper-Conference.pdf"}
+    ]
+  },
+  {
+    "cat": "16",
+    "idea_idx": 4,
+    "name": "Pareto frontier oracle",
+    "rationale_extended": "정확성 × 효율성 × 비용 × latency 4축 Pareto frontier 표준화. Multi-Agent Reasoning Improves Compute Efficiency(ACL 2026 SRW)는 self-consistency·debate·MoA·self-refinement 34개 구성에서 MMLU-Pro·BBH에 대해 정확도-비용 Pareto frontier를 측정해 MoA가 동일 비용에서 +2.7pp 정확도를 달성함을 보였다. Capability Frontier(arXiv:2606.26836)는 21 LLM × 16 benchmark에서 single-model/single-run bias를 보정한 Pareto surface를 제시하며 matched cost에서 54%, multi-run 고려 시 82% 오류 감소를 보였다. Economic Evaluation of LLMs(arXiv:2507.03834)는 Pareto frontier의 한계를 짚고 price of error·latency·abstention을 달러 단위로 통합한 economic framework을 제안한다. 본 연구는 이 4개 결과를 결합해 cross-harness에서 (정확도, 비용, latency, 토큰) 4축 Pareto oracle을 정의할 수 있다.",
+    "source_links": [
+      {"title": "Multi-Agent Reasoning Improves Compute Efficiency (ACL 2026 SRW)", "url": "https://aclanthology.org/2026.acl-srw.1.pdf"},
+      {"title": "The Capability Frontier: Benchmarks Miss 82% of Model Performance (arXiv:2606.26836)", "url": "https://ar5iv.labs.arxiv.org/html/2606.26836"},
+      {"title": "Economic Evaluation of LLMs (arXiv:2507.03834)", "url": "https://arxiv.org/html/2507.03834v1"},
+      {"title": "AgentOpt: Client-Side Optimization for LLM-Based Agents (arXiv:2604.06296)", "url": "https://arxiv.org/html/2604.06296v2"}
+    ]
+  },
+  {
+    "cat": "16",
+    "idea_idx": 5,
+    "name": "Cross-harness efficiency-accuracy comparison",
+    "rationale_extended": "harness 간 효율성·정확성 비교 표준. Holistic Agent Leaderboard(HAL, arXiv:2510.11977, ICLR 2026)는 21,730 agent rollouts × 9 models × 9 benchmarks × cost-aware Pareto frontier를 표준화한 leaderboard(hal.cs.princeton.edu)로, github.com/princeton-pli/hal-harness에서 reproducible harness를 공개한다. AI Agents That Matter(arXiv:2407.01502)는 비용·accuracy 비교 표준 부재 문제를 최초로 제기한 논문으로 HAL의 이론적 토대가 됐다. AgentOpt(arXiv:2604.06296)는 harness-agnostic model combination selection으로 BFCL에서 Opus 4.6 vs Qwen3 Next 80B 동일 정확도, 32배 비용 차이를 정량화했다. 본 연구는 HAL harness 위에서 동일 task를 Pi/Hermes 양쪽 harness에서 실행해 cross-harness efficiency-accuracy frontier를 직접 측정할 수 있다.",
+    "source_links": [
+      {"title": "HAL: Holistic Agent Leaderboard (arXiv:2510.11977, ICLR 2026)", "url": "https://arxiv.org/abs/2510.11977"},
+      {"title": "HAL leaderboard - Princeton HAL", "url": "https://hal.cs.princeton.edu/"},
+      {"title": "AI Agents That Matter (arXiv:2407.01502)", "url": "https://arxiv.org/abs/2407.01502"},
+      {"title": "princeton-pli/hal-harness - HAL evaluation harness", "url": "https://github.com/princeton-pli/hal-harness"}
+    ]
+  },
+  {
+    "cat": "16",
+    "idea_idx": 6,
+    "name": "Long-horizon cross-domain benchmark",
+    "rationale_extended": "SWE·ML·보안·UI·API 도메인별 long-horizon 작업 표준화. METR Time Horizons(arXiv:2503.14499)는 RE-Bench·HCAST·SWAA 170 task에 대해 인간 전문가 시간을 gold label로 사용해 50% time horizon이 2019~2025년 7개월마다 doubling하는 추세를 정량화했다. metr.org/time-horizons/는 2026-05 시점까지 48+ frontier 모델의 p50·p80 horizon을 공개하고 있다. GAIA(arXiv:2311.12983)는 multi-modal web browsing·tool use·reasoning이 결합된 long-horizon general assistant benchmark로 인간 92% vs GPT-4 plugin 15%의 격차를 보였다. TheAgentCompany(arXiv:2412.14161, NeurIPS 2025)는 self-hostable software company 환경에서 175개 professional long-horizon task를 제시하며, GitHub TheAgentCompany/TheAgentCompany에서 환경·evaluator·baseline을 공개한다. 본 연구는 4개 도메인 long-horizon 표준의 공통 메트릭(완료 시간·체크포인트 통과율)을 cross-harness env에 노출할 수 있다.",
+    "source_links": [
+      {"title": "Measuring AI Ability to Complete Long Tasks - METR Time Horizons (arXiv:2503.14499)", "url": "https://arxiv.org/abs/2503.14499"},
+      {"title": "METR Time-Horizons leaderboard (live updates)", "url": "https://metr.org/time-horizons/"},
+      {"title": "TheAgentCompany: Benchmarking LLM Agents on Consequential Real World Tasks (arXiv:2412.14161)", "url": "https://arxiv.org/abs/2412.14161"},
+      {"title": "GAIA: a benchmark for General AI Assistants (arXiv:2311.12983)", "url": "https://arxiv.org/abs/2311.12983"}
+    ]
+  },
+  {
+    "cat": "16",
+    "idea_idx": 7,
+    "name": "Time horizon normalization standard",
+    "rationale_extended": "작업 시간을 정규화하는 cross-domain 표준. METR Time Horizons(arXiv:2503.14499)는 인간 전문가가 걸린 시간을 gold standard로 사용해 logistic curve로 P(success)를 log₂(human_minutes)에 fit해 50%/80% time horizon을 추출하는 표준 절차를 확립했다. METR의 github.com/METR/eval-analysis-public은 위 분석 코드·task data·bootstrap 신뢰구간을 모두 공개하며, 결과 재현 reference가 된다. Capability Frontier(arXiv:2606.26836)는 task duration을 cost 축으로 두고 동일 시간 예산에서 가능한 정확도 frontier를 도출하며, 16개 benchmark에서 82% 오류 감소를 보였다. 본 연구는 METR의 human-time 정규화 절차를 (a) harness-agnostic하게 적용하고, (b) sub-task 단위 시간 누적·원자화 표준으로 확장할 수 있다.",
+    "source_links": [
+      {"title": "Measuring AI Ability to Complete Long Tasks (arXiv:2503.14499)", "url": "https://arxiv.org/abs/2503.14499"},
+      {"title": "METR eval-analysis-public (github)", "url": "https://github.com/METR/eval-analysis-public"},
+      {"title": "The Capability Frontier: Benchmarks Miss 82% of Model Performance (arXiv:2606.26836)", "url": "https://ar5iv.labs.arxiv.org/html/2606.26836"},
+      {"title": "METR Time-Horizons live leaderboard", "url": "https://metr.org/time-horizons/"}
+    ]
+  },
+  {
+    "cat": "16",
+    "idea_idx": 8,
+    "name": "Cross-harness real-user evaluation oracle",
+    "rationale_extended": "LMArena·WildBench의 harness 간 비교 표준. Chatbot Arena(LMSYS, arXiv:2403.04132, ICML 2024)는 익명 pairwise battle + Bradley-Terry ranking으로 240K+ human votes를 수집한 real-user preference oracle로, chat.lmsys.org와 lm-sys/FastChat GitHub에서 live 데이터·평가 인프라를 공개한다. WildBench(arXiv:2406.04770, AI2)는 WildChat 100만 대화에서 1,024 task를 선별해 task-specific checklist + GPT-4 judge로 human Arena Elo와 Pearson 0.98 상관을 보이는 자동 평가를 제시한다(github.com/allenai/WildBench, allenai.github.io/WildBench/). Judging LLM-as-a-Judge(arXiv:2306.05685)는 MT-Bench·Arena를 정의해 GPT-4 judge가 인간과 80% 이상 일치함을 보였다. τ-bench(arXiv:2406.12045, github.com/sierra-research/tau-bench)는 시뮬레이션 user + tool call로 real-user interaction oracle을 정의하고 pass^k reliability metric을 도입했다. 본 연구는 이 4개 표준의 (human preference + task-specific judge + tool user simulation)을 결합한 cross-harness real-user oracle을 설계할 수 있다.",
+    "source_links": [
+      {"title": "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference (arXiv:2403.04132, ICML 2024)", "url": "https://arxiv.org/abs/2403.04132"},
+      {"title": "WildBench: Benchmarking LLMs with Challenging Tasks from Real Users in the Wild (arXiv:2406.04770)", "url": "https://arxiv.org/abs/2406.04770"},
+      {"title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (arXiv:2306.05685)", "url": "https://arxiv.org/abs/2306.05685"},
+      {"title": "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (arXiv:2406.12045)", "url": "https://arxiv.org/abs/2406.12045"}
+    ]
+  },
+  {
+    "cat": "16",
+    "idea_idx": 9,
+    "name": "Cost-aware user preference oracle",
+    "rationale_extended": "비용·정확성·환각을 통합한 user preference oracle. Economic Evaluation of LLMs(arXiv:2507.03834)은 Pareto frontier의 한계를 짚고 price of error·price of latency·price of abstention을 달러로 통합한 economic framework을 제안한다 — 동일 정확도라도 비용·latency profile이 다르면 사용자 효용이 다르다는 사실을 정량화했다. Capability Frontier(arXiv:2606.26836)는 21 LLM × 16 benchmark에서 matched cost에서 단일 모델 평가 대비 54% 오류 감소, SOTA 정확도와 matched cost에서 85% 비용 절감을 보였다. HAL(arXiv:2510.11977, ICLR 2026)는 21,730 rollout × cost-aware Pareto를 표준화하고 github.com/princeton-pli/hal-harness로 reproducible harness를 공개한다. Compute-Accuracy Pareto Frontiers(arXiv:2512.24776)는 5개 math/reasoning benchmark에서 FLOPs-정확도 Pareto를 측정해 MoE 모델이 dense 대비 frontier를 지배함을 보였다. 본 연구는 이 4개 결과를 통합한 (사용자 효용 가중) cost-aware preference oracle을 Pi/Hermes harness 위에 얹을 수 있다.",
+    "source_links": [
+      {"title": "Economic Evaluation of LLMs (arXiv:2507.03834)", "url": "https://arxiv.org/html/2507.03834v1"},
+      {"title": "The Capability Frontier: Benchmarks Miss 82% of Model Performance (arXiv:2606.26836)", "url": "https://ar5iv.labs.arxiv.org/html/2606.26836"},
+      {"title": "HAL: Holistic Agent Leaderboard (arXiv:2510.11977, ICLR 2026)", "url": "https://arxiv.org/abs/2510.11977"},
+      {"title": "Compute-Accuracy Pareto Frontiers for Open-Source Reasoning LLMs (arXiv:2512.24776)", "url": "https://doi.org/10.48550/arxiv.2512.24776"}
+    ]
+  }
+]

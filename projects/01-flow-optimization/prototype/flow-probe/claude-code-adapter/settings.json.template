@@ -1,0 +1,34 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "flow-probe-claude-code", "timeout": 5000 }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "flow-probe-claude-code", "timeout": 5000 }] }
+    ],
+    "PreToolUse": [
+      { "hooks": [{ "type": "command", "command": "flow-probe-claude-code", "timeout": 10000, "async": true }] }
+    ],
+    "PostToolUse": [
+      { "hooks": [{ "type": "command", "command": "flow-probe-claude-code", "timeout": 10000, "async": true }] }
+    ],
+    "PostToolUseFailure": [
+      { "hooks": [{ "type": "command", "command": "flow-probe-claude-code", "timeout": 10000, "async": true }] }
+    ],
+    "PreCompact": [
+      { "hooks": [{ "type": "command", "command": "flow-probe-claude-code", "timeout": 5000 }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "flow-probe-claude-code", "timeout": 5000 }] }
+    ],
+    "Notification": [
+      { "hooks": [{ "type": "command", "command": "flow-probe-claude-code", "timeout": 3000, "async": true }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "flow-probe-claude-code", "timeout": 5000 }] }
+    ],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": "flow-probe-claude-code", "timeout": 5000 }] }
+    ]
+  }
+}

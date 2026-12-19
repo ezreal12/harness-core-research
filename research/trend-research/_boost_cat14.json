@@ -1,0 +1,98 @@
+[
+  {
+    "cat": "14",
+    "idea_idx": 78,
+    "name": "실행 가능한 postmortem — replayable failure case library",
+    "rationale_extended": "Voyager·Reflexion은 trajectory를 재생성 가능한 형태로 보존하지 않고, MAST(Cemri et al., 2025, arXiv:2503.13657)는 1,600 trace의 14개 실패 mode를 분류만 했다. ASPI(Sehwag et al., 2026, arXiv:2605.17324)는 ambiguity clarification이 prompt injection 표면을 1.8%→34.0%로 확장하며 결정론적 replay 인프라 부재를 강조했다. 본 연구는 (a) 실패 trajectory를 executable script + Docker snapshot + MAST 라벨 triple로 저장하고, (b) Reflexion(arXiv:2303.11366)의 verbal self-feedback을 postmortem 입력으로 흡수해 재생 시 동일 self-feedback을 보장하며, (c) DSPy(dspy.ai)의 deterministic replay 인프라로 Pi/Hermes 양쪽에서 재현 성공률·라벨 일치율·replay 결정성을 검증한다.",
+    "source_links": [
+      {"title": "Cemri et al., 2025. Why Do Multi-Agent LLM Systems Fail? (MAST-Data & taxonomy). arXiv:2503.13657", "url": "https://arxiv.org/abs/2503.13657"},
+      {"title": "Shinn et al., 2023. Reflexion: Language Agents with Verbal Reinforcement Learning. arXiv:2303.11366", "url": "https://arxiv.org/abs/2303.11366"},
+      {"title": "Sehwag et al., 2026. ASPI: Seeking Ambiguity Clarification Amplifies Prompt Injection Vulnerability. arXiv:2605.17324", "url": "https://arxiv.org/abs/2605.17324"},
+      {"title": "Khattab et al., 2024/2026. DSPy framework — deterministic replay 가능한 평가 인프라", "url": "https://dspy.ai/"}
+    ]
+  },
+  {
+    "cat": "14",
+    "idea_idx": 74,
+    "name": "자기 강건성(self-grounded) 반성 품질 측정기",
+    "rationale_extended": "Reflexion(Shinn et al., 2023, arXiv:2303.11366)은 반성=좋음을 가정하지만 품질을 독립 측정하지 못한다. Huang et al.(ICLR 2024, arXiv:2310.01798)은 intrinsic self-correction이 외부 feedback 없이 일관되게 실패함을 실증해 그 가정을 부정했다. ExpeL(arXiv:2308.10144)은 successful trajectory에서만 insight를 추출해 self-confirming 편향에 빠지고, GEPA(ICLR 2026 oral, arXiv:2507.19457)는 Pareto frontier를 최적화하지만 반성 text의 사실성을 분리 평가하지 않는다. WebRL(ICLR 2025, arXiv:2411.02337)은 LLM judge를 RL 학습시켰다. 본 메트릭은 (a) 반성이 다음 시도 success 향상에 기여한 비율, (b) 반성 모순 검출률, (c) 자기 확증 패턴 비율 3축으로 trajectory-level 품질 점수를 자동 산출한다.",
+    "source_links": [
+      {"title": "Huang et al., 2024. Large Language Models Cannot Self-Correct Reasoning Yet (ICLR 2024). arXiv:2310.01798", "url": "https://arxiv.org/abs/2310.01798"},
+      {"title": "Shinn et al., 2023. Reflexion: Language Agents with Verbal Reinforcement Learning. arXiv:2303.11366", "url": "https://arxiv.org/abs/2303.11366"},
+      {"title": "Agrawal et al., 2026. GEPA: Reflective Prompt Evolution Can Outperform RL (ICLR 2026 oral). arXiv:2507.19457", "url": "https://arxiv.org/abs/2507.19457"},
+      {"title": "Qi et al., 2025. WebRL: Self-Evolving Online Curriculum RL for Web Agents (ICLR 2025). arXiv:2411.02337", "url": "https://arxiv.org/abs/2411.02337"}
+    ]
+  },
+  {
+    "cat": "14",
+    "idea_idx": 75,
+    "name": "Cross-harness 경험 이식성 측정 — skill library portability bench",
+    "rationale_extended": "Voyager(Wang et al., 2023, arXiv:2305.16291)는 Minecraft skill을 code+embedding으로 저장하지만 harness-specific 자료구조에 갇혀 cross-harness 이식이 안 된다. OS-Copilot(Wu et al., 2024, arXiv:2402.07456)은 Python-centric storage로 이식이 안 되고, DSPy(dspy.ai)는 JSON-serializable 모듈로 가장 portable하지만 explicit skill abstraction은 아니다. Recursive Language Models(Zhang, Kraska, Khattab, 2025-12, arXiv:2512.24601)는 tool-call을 재귀 위임으로 분해해 harness 무관 호출 그래프를 제시하며 GPT-5 대비 +130% 정확도를 보였다. 본 벤치는 동일 task set을 Voyager/DSPy/LangChain/AutoGen 4개 harness에서 실행해 skill 재생 성공률·정확도 손실률·schema round-trip fidelity·cross-harness 일치율을 측정한다.",
+    "source_links": [
+      {"title": "Wang et al., 2023. Voyager: An Open-Ended Embodied Agent with Large Language Models. arXiv:2305.16291", "url": "https://arxiv.org/abs/2305.16291"},
+      {"title": "Wu et al., 2024. OS-Copilot: Towards Generalist Computer Agents with Self-Improvement. arXiv:2402.07456", "url": "https://arxiv.org/abs/2402.07456"},
+      {"title": "Khattab et al., 2024/2026. DSPy framework — portable JSON-serializable program module baseline", "url": "https://dspy.ai/"},
+      {"title": "Zhang, Kraska, Khattab, 2026. Recursive Language Models. arXiv:2512.24601", "url": "https://arxiv.org/abs/2512.24601"}
+    ]
+  },
+  {
+    "cat": "14",
+    "idea_idx": 83,
+    "name": "Bandit-based strategy selector — online per-task strategy evaluator",
+    "rationale_extended": "WebRL(Qi et al., ICLR 2025, arXiv:2411.02337)은 curriculum RL로 web agent를 학습하지만 per-task online strategy selection은 다루지 않고, GEPA(ICLR 2026 oral, arXiv:2507.19457)는 reflective prompt evolution으로 GRPO 대비 35x 적은 rollout으로 Pareto frontier를 최적화하지만 streaming 작업 분포에 즉시 적응하지 못한다. Lattimore & Szepesvári(2020) textbook은 LinUCB·Thompson Sampling의 regret bound를 정형화했고 DSPy(dspy.ai)는 reference prompt strategy pool을 bootstrap하는 표준을 제공한다. 본 bandit selector는 (a) 작업 feature별 prompt 전략 reward를 online 추정하고, (b) cold-start warmup으로 결정성을 보장하며, (c) 누적 regret과 routing latency를 joint 측정한다.",
+    "source_links": [
+      {"title": "Lattimore & Szepesvári, 2020. Bandit Algorithms (foundational textbook, Cambridge UP)", "url": "https://tor-lattimore.com/downloads/book.pdf"},
+      {"title": "Agrawal et al., 2026. GEPA: Reflective Prompt Evolution Can Outperform RL (ICLR 2026 oral). arXiv:2507.19457", "url": "https://arxiv.org/abs/2507.19457"},
+      {"title": "Qi et al., 2025. WebRL: Self-Evolving Online Curriculum RL for Web Agents (ICLR 2025). arXiv:2411.02337", "url": "https://arxiv.org/abs/2411.02337"},
+      {"title": "Khattab et al., 2024/2026. DSPy framework — reference prompt strategy pool bootstrap baseline", "url": "https://dspy.ai/"}
+    ]
+  },
+  {
+    "cat": "14",
+    "idea_idx": 87,
+    "name": "자동 tool schema refinement — 도구 설명·인자 자동 재작성기",
+    "rationale_extended": "DSPy의 MIPROv2(Khattab et al., 2024, arXiv:2406.11695)는 prompt instruction만 자동 최적화하고 tool description은 손대지 않으며, GEPA(ICLR 2026 oral, arXiv:2507.19457)는 AIME-2025 +12% 정확도를 보이지만 schema 모호성은 다루지 않는다. TextGrad(arXiv:2406.07496)는 textual gradient로 prompt·code를 공동 최적화하지만 schema는 fixed input으로 가정한다. ADAS(Hu, Lu, Clune, 2024/2025, arXiv:2408.08435)는 automated design of agentic systems로 노드 search를 수행하지만 도구 metadata rewriting은 다루지 않는다. ASPI(arXiv:2605.17324)는 schema 모호성이 prompt injection 표면을 1.8%→34.0%로 확장함을 실증했다. 본 연구는 도구 description·parameter 이름·예시를 자동 재작성하고 호출 정확도 향상률을 ToolBench·SWE-bench에서 측정한다.",
+    "source_links": [
+      {"title": "Khattab et al., 2024/2026. DSPy (MIPROv2 optimizer). arXiv:2406.11695 + https://dspy.ai/", "url": "https://arxiv.org/abs/2406.11695"},
+      {"title": "Yuksekgonul et al., 2024. TextGrad: Automatic Differentiation via Text. arXiv:2406.07496", "url": "https://arxiv.org/abs/2406.07496"},
+      {"title": "Hu, Lu, Clune, 2025. ADAS: Automated Design of Agentic Systems. arXiv:2408.08435", "url": "https://arxiv.org/abs/2408.08435"},
+      {"title": "Sehwag et al., 2026. ASPI: Seeking Ambiguity Clarification Amplifies Prompt Injection. arXiv:2605.17324", "url": "https://arxiv.org/abs/2605.17324"}
+    ]
+  },
+  {
+    "cat": "14",
+    "idea_idx": 79,
+    "name": "Anti-pattern injection을 막는 실패 카드뭉치 — negative skill library",
+    "rationale_extended": "Voyager(arXiv:2305.16291)는 positive skill만 누적하고 negative skill library는 부재하며, Reflexion(Shinn et al., 2023, arXiv:2303.11366)은 verbal self-reflection을 trajectory에 부착하지만 별도 negative library로 인덱싱하지 않는다. ExpeL(arXiv:2308.10144)은 successful trajectories에서만 insight를 추출해 실패 패턴 인덱싱이 없고, GEPA(ICLR 2026 oral, arXiv:2507.19457)는 prompt 최적화에 집중할 뿐 회수 동작은 학습하지 않는다. 본 negative skill library는 (a) failed trajectory에서 action·tool·state triple을 추출해 positive library와 쌍으로 저장하고, (b) embedding search로 cosine similarity 비교 후 임계치 초과 시 action 회수 + 우회 경로 추천, (c) 회수 정확도·재발 방지율을 ALFWorld·Minecraft에서 측정한다.",
+    "source_links": [
+      {"title": "Wang et al., 2023. Voyager: An Open-Ended Embodied Agent with Large Language Models. arXiv:2305.16291", "url": "https://arxiv.org/abs/2305.16291"},
+      {"title": "Shinn et al., 2023. Reflexion: Language Agents with Verbal Reinforcement Learning. arXiv:2303.11366", "url": "https://arxiv.org/abs/2303.11366"},
+      {"title": "Agrawal et al., 2026. GEPA: Reflective Prompt Evolution Can Outperform RL (ICLR 2026 oral). arXiv:2507.19457", "url": "https://arxiv.org/abs/2507.19457"},
+      {"title": "Zhao et al., 2024. ExpeL: LLM Agents Experience Evolution. arXiv:2308.10144", "url": "https://arxiv.org/abs/2308.10144"}
+    ]
+  },
+  {
+    "cat": "14",
+    "idea_idx": 82,
+    "name": "feature-conditioned playbook index",
+    "rationale_extended": "WebRL(Qi et al., ICLR 2025, arXiv:2411.02337)은 curriculum RL로 web agent를 online 학습시키지만 training-free 적응 라우터는 부재하고, PromptAgent(Wang et al., 2023, arXiv:2310.16427)는 expert-written prompt를 MCTS로 발견하지만 training cost가 크다. GEPA(ICLR 2026 oral, arXiv:2507.19457)는 reflective prompt evolution으로 training-free 진화를 보이지만 작업 feature→module mapping이 명시적이지 않다. AFlow(Zhang et al., 2024/2025, arXiv:2410.10762)는 operator-level workflow를 MCTS로 search해 +5.7% 향상을 입증했지만 playbook 인덱스 형태는 아니다. 본 인덱스는 작업 feature(도메인·깊이·위험도·도구 의존성)를 라벨링 후 lookup으로 no-train 적응을 수행해 비용 절감률을 WebArena·SWE-bench Verified·HotpotQA에서 측정한다.",
+    "source_links": [
+      {"title": "Qi et al., 2025. WebRL: Self-Evolving Online Curriculum RL for Web Agents (ICLR 2025). arXiv:2411.02337", "url": "https://arxiv.org/abs/2411.02337"},
+      {"title": "Wang et al., 2023. PromptAgent: Strategic Planning with Language Models Enables Expert-level Prompt Optimization. arXiv:2310.16427", "url": "https://arxiv.org/abs/2310.16427"},
+      {"title": "Agrawal et al., 2026. GEPA: Reflective Prompt Evolution Can Outperform RL (ICLR 2026 oral). arXiv:2507.19457", "url": "https://arxiv.org/abs/2507.19457"},
+      {"title": "Zhang et al., 2025. AFlow: Automating Agentic Workflow Generation. arXiv:2410.10762", "url": "https://arxiv.org/abs/2410.10762"}
+    ]
+  },
+  {
+    "cat": "14",
+    "idea_idx": 86,
+    "name": "Retry/backtrack topology 자동 탐색 — 에이전트 회복 정책 optimizer",
+    "rationale_extended": "AFlow(Zhang et al., 2024/2025, arXiv:2410.10762)는 forward graph를 MCTS로 search해 +5.7% 개선을 입증했지만 backtrack edge는 자동 탐색하지 않는다. ADAS(Hu, Lu, Clune, 2024/2025, arXiv:2408.08435)는 노드 단위 search를 수행하지만 회복 동작은 forward execution 가정으로 통합되지 않는다. TextGrad(arXiv:2406.07496)는 textual gradient로 prompt를 최적화하지만 retry/backtrack topology는 고려하지 않고, GEPA(ICLR 2026 oral, arXiv:2507.19457)는 reflective prompt evolution으로 forward 성능만 개선한다. 본 optimizer는 노드 + 백트래킹 엣지 + 메타 노드로 그래프를 표현해 MCTS로 최적 회복 정책을 탐색하고 회복 후 성공률·평균 retry 횟수·토큰 비용 대비 정확도 향상을 SWE-bench·TheAgentCompany·HotpotQA에서 측정한다.",
+    "source_links": [
+      {"title": "Zhang et al., 2025. AFlow: Automating Agentic Workflow Generation. arXiv:2410.10762", "url": "https://arxiv.org/abs/2410.10762"},
+      {"title": "Hu, Lu, Clune, 2025. ADAS: Automated Design of Agentic Systems. arXiv:2408.08435", "url": "https://arxiv.org/abs/2408.08435"},
+      {"title": "Yuksekgonul et al., 2024. TextGrad: Automatic Differentiation via Text. arXiv:2406.07496", "url": "https://arxiv.org/abs/2406.07496"},
+      {"title": "Agrawal et al., 2026. GEPA: Reflective Prompt Evolution Can Outperform RL (ICLR 2026 oral). arXiv:2507.19457", "url": "https://arxiv.org/abs/2507.19457"}
+    ]
+  }
+]

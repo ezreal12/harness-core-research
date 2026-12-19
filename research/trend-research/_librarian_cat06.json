@@ -1,0 +1,302 @@
+{
+  "Cat": "06",
+  "TopicName": "Context (memory, retrieval, summarization, privacy, provenance)",
+  "GeneratedAt": "2026-09-03",
+  "SourceFile": "_projects_114.json",
+  "Method": {
+    "OSS_Audit_Scope": "GitHub (langchain-ai/langmem, mem0ai/mem0, letta-ai/letta, mem0ai/memory-benchmarks), PyPI (mem0ai, langmem, letta-client), arXiv 2024-2026 listing.",
+    "CitationCheck": "webfetch arXiv abstract pages for every cited paper; cross-check titles, authors, dates against source JSON.",
+    "QuantitativeEvidence": "benchmark scores (LoCoMo, LongMemEval, BEAM), code repository stars/forks, license, latest release dates.",
+    "UserImpactMechanism": "how the artifact or its absence translates into user-visible reliability/cost/safety outcomes."
+  },
+  "Projects": [
+    {
+      "idx": 0,
+      "Cat": "06",
+      "TopicN": 1,
+      "TopicName": "관련 정보 선택",
+      "IdeaName": "Cross-harness memory portability bench",
+      "IdeaIdx": 0,
+      "Definition": "LangMem·mem0·Letta 셋의 같은 사용자에 대해 동일 메모리 표현으로 추출 가능 여부 측정. 4-8개월. RATIONALE: 메모리 schema가 harness-specific이라 portability 미보장. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "OSS_Audit_2026_03_to_09": {
+        "LangMem": {
+          "repo": "https://github.com/langchain-ai/langmem",
+          "license": "MIT",
+          "stars": 1624,
+          "forks": 186,
+          "created": "2025-01-21",
+          "latest_release_signal": "milestone 0.0.30 pending for langgraph 1.0+ compatibility (issue tracker, 2025-08-08).",
+          "framework": "composable primitives + native LangGraph BaseStore integration; hot-path tools + background manager."
+        },
+        "Mem0": {
+          "repo": "https://github.com/mem0ai/mem0",
+          "license": "Apache-2.0",
+          "stars": 64600,
+          "forks": 7572,
+          "created": "2023-06-20",
+          "pypi": "mem0ai (current v2.0.20, 2026-09-02); Node SDK v3.1.8 (2026-09-02).",
+          "v3_algorithm_release": "April 2026 single-pass ADD-only extraction + multi-signal retrieval + entity linking; oss v2 -> v3 migration (2026).",
+          "bench_suite_repo": "https://github.com/mem0ai/memory-benchmarks (104 stars, Apache-2.0; supports LoCoMo/LongMemEval/BEAM)."
+        },
+        "Letta": {
+          "repo": "https://github.com/letta-ai/letta",
+          "license": "Apache-2.0",
+          "stars": 24563,
+          "forks": 2611,
+          "created": "2023-10-11",
+          "active_repo_2025_2026": "letta-ai/letta-code (3190 stars, created 2025-10-25; stateful agent harness with memory blocks, dream-time, MemFS).",
+          "v1_archive": "V1 server source archived to `archive` branch; legacy V1 still on PyPI as `letta-client`."
+        },
+        "ThirdPartyAdapter": {
+          "repo": "https://github.com/gianlucamazza/emotional-memory (commit 9e8f96e, 2026-04-17) — adapter suite `benchmarks/comparative/adapters/{mem0_adapter.py, letta_adapter.py, langmem_adapter.py}` for v0.6 comparative benchmark. Demonstrates real-world effort to plug the three frameworks into one harness."
+        }
+      },
+      "CitationCheck": {
+        "Mem0_arXiv_2504.19413": {
+          "url": "https://arxiv.org/abs/2504.19413",
+          "title_match": true,
+          "authors": "Chhikara, Khant, Aryan, Singh, Yadav",
+          "submitted": "2025-04-28",
+          "abstract_excerpt": "26% relative improvement over OpenAI Memory on LLM-as-a-Judge; 91% lower p95 latency; 90%+ token cost reduction vs full-context; reports LangMem (Hot Path) baseline at LOCOMO 35.51 single-hop / 26.86 multi-hop / 22.32 open-domain categories."
+        },
+        "MemGPT_Letta_arXiv_2310.08560": {
+          "url": "https://arxiv.org/abs/2310.08560",
+          "title_match": true,
+          "authors": "Packer, Wooders, Lin, Fang, Patil, Stoica, Gonzalez",
+          "submitted": "2023-10-12 (v2 2024-02-12)",
+          "abstract_excerpt": "virtual context management inspired by hierarchical memory systems in OS; the original LLM OS paper that Letta is named from."
+        },
+        "BEAM_arXiv_2510.27246": {
+          "url": "https://arxiv.org/abs/2510.27246",
+          "title_match": true,
+          "authors": "Tavakoli, Salemi, Ye, Abdalla, Zamani, Mitchell",
+          "venue": "ICLR 2026",
+          "abstract_excerpt": "100 conversations spanning 128K–10M tokens, 2,000 validated questions; ten memory abilities (IE, MR, KU, TR, ABS, CR, EO, IF, PF, SUM)."
+        }
+      },
+      "QuantitativeEvidence": {
+        "Locomo_scores_managed_platform_apr2026": {"Mem0": 92.5, "OpenAI_Memory": 52.9, "LangMem": 58.1, "Letta": 74.0, "tokens_per_query": 7000},
+        "LongMemEval_managed_platform_apr2026": {"Mem0": 94.4, "single_session_assistant": 98.2},
+        "BEAM_managed_platform_apr2026": {"1M_tokens_overall": 64.1, "10M_tokens_overall": 48.6, "tokens_per_query_avg": 6815, "tokens_per_query_1M": 6710, "tokens_per_query_10M": 6914},
+        "Mem0_paper_vs_LangMem_paper_LoCoMo": "Mem0 67.13 vs LangMem 47.92 single-hop; Mem0 72.93 vs LangMem 71.12 multi-hop (paper Table).",
+        "third_party_emotional_memory_adapter_benchmarks": "mem0ai>=2.0 + qdrant + langmem>=0.0.30 + letta-client are wireable to one Python harness in ~340 LOC of adapter code (emotional-memory 9e8f96e)."
+      },
+      "UserImpact": {
+        "what_exists_2026": "Mem0 self-reports a unified LoCoMo/LongMemEval/BEAM benchmark suite at github.com/mem0ai/memory-benchmarks; cross-system comparison is feasible today on a managed platform. OSS numbers trail managed scores by design.",
+        "what_still_does_not_exist": "There is no neutral, independent cross-harness (LangMem + Mem0 + Letta + Zep) corpus with the same user identity, the same embeddings, the same judge, run by a third party — the three OSS frameworks report their own numbers with their own judges and their own graph backends, so head-to-head portability claims are not apples-to-apples.",
+        "impact_on_user": "Users picking a memory layer today must accept that 'memory portability' between LangMem, Mem0, and Letta is not yet an OSS-purchasable property; the schema-level identity, extraction-pipeline differences, and judge-model differences mean the user cannot swap providers without re-extracting user history. This is the gap the project targets."
+      }
+    },
+    {
+      "idx": 1,
+      "Cat": "06",
+      "TopicN": 2,
+      "TopicName": "정보 배치 순서",
+      "IdeaName": "Self-RAG / Corrective RAG cross-harness oracle",
+      "IdeaIdx": 2,
+      "Definition": "LangGraph·OpenAI의 self-correction retrieval 비교. 4-6개월. RATIONALE: 두 하네스의 자가-평가 retrieval 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "OSS_Audit_2026_03_to_09": {
+        "Self_RAG_original": {
+          "repo": "https://github.com/AkariAsai/self-rag",
+          "secondary": "https://github.com/lizhongv/self_rag",
+          "license": "research code; ICML-style release"
+        },
+        "Corrective_RAG_CRAG": {
+          "repo_official": "https://github.com/HuskyInSalt/CRAG (paper authors; release with evaluator + Self-CRAG).",
+          "repo_third_party": "https://github.com/Szransh/CRAG (Modular FAISS+Groq implementation) and https://github.com/bhavyameghnani/Corrective-RAG-Self-Reflective-RAG (LangGraph + Pydantic)."
+        },
+        "LangGraph_1_2": {
+          "version_signal": "LangGraph 1.2.x as of August 2026; 1.0 reached October 2025; ~36.5k stars.",
+          "self_correction_canonical_impl": "Adaptive RAG / Corrective RAG / Self-RAG combined graph (Mohamedkhattab02/Agentic-RAG-with-LangGraph, Mar 2026 release cycle): routing -> retrieval grading -> generation -> hallucination grading -> answer grading with rewrite+web-search conditional edges."
+        },
+        "OpenAI_Agents_SDK": {
+          "version_signal": "OpenAI Agents SDK 0.19.x as of August 2026; ~27.5k stars; production successor to Swarm.",
+          "self_correction_support": "no first-class self-correction RAG primitive — practitioners wire it via guardrails + handoffs (ActiveWizards blog 2026-03-24; suhasbhairav.com 2026-06-12)."
+        }
+      },
+      "CitationCheck": {
+        "Self_RAG_arXiv_2310.11511": {
+          "url": "https://arxiv.org/abs/2310.11511",
+          "title_match": true,
+          "authors": "Asai, Wu, Wang, Sil, Hajishirzi",
+          "submitted": "2023-10-17",
+          "abstract_excerpt": "9B/13B Llama2 fine-tuned with reflection tokens; on open-domain QA, fact verification, and long-form generation Self-RAG beats ChatGPT and retrieval-augmented Llama2-chat baselines."
+        },
+        "CRAG_arXiv_2401.15884": {
+          "url": "https://arxiv.org/abs/2401.15884",
+          "title_match": true,
+          "authors": "Yan, Gu, Zhu, Ling",
+          "submitted": "2024-01-29",
+          "abstract_excerpt": "Retrieval evaluator returns {Correct, Ambiguous, Incorrect} confidence; web search augmentation + decompose-then-recompose algorithm; plug-and-play into RAG and Self-RAG."
+        }
+      },
+      "QuantitativeEvidence": {
+        "Adaptive_RAG_langgraph_third_party_metrics": "Critic loop adds latency but reduces hallucination rate; documented failure modes (ActiveWizards 2026-03-24): chunk-boundary failures persist regardless of loop count; rewrite drift caps at 2 iterations; groundedness prompt-paraphrase fix drops false-positive flags from 'occasional' to 'rare'.",
+        "Measured_overhead_per_invoke": "LangGraph ~0.71 ms without checkpointing, ~1.75 ms with MemorySaver (markaicode.com 2026-06-03).",
+        "Long_Self_RAG_7B_results": "outperforms ChatGPT + Llama2-chat + RAG on PopQA / PubHealth / Bio / Arc-Challenge (Asai et al. paper Table)."
+      },
+      "UserImpact": {
+        "what_exists_2026": "Multiple OSS implementations (LangGraph, LlamaIndex, custom CRAG) and a third-party combined LangGraph pipeline that wires Adaptive RAG + CRAG + Self-RAG into one state machine.",
+        "what_still_does_not_exist": "No public benchmark that runs the same retrieval corpus and the same question set through both LangGraph and OpenAI Agents SDK self-correcting pipelines and reports apples-to-apples groundedness / answer-fidelity numbers with CI bands. The two harnesses encode different routing philosophies (explicit graph vs emergent handoff) that the oracle would have to control for.",
+        "impact_on_user": "Today a user choosing between LangGraph self-correction and OpenAI Agents SDK self-correction has no neutral oracle — they have to build one. This is precisely the deliverable proposed."
+      }
+    },
+    {
+      "idx": 2,
+      "Cat": "06",
+      "TopicN": 3,
+      "TopicName": "압축·요약 정확성",
+      "IdeaName": "Time-aware memory decay oracle",
+      "IdeaIdx": 4,
+      "Definition": "MemoryBank decay 모델을 다른 harness에 적용, 동일 사용자에 대해 stale vs fresh 판단 일치율 측정. 4-8개월. RATIONALE: 메모리 staleness 판단 harness-agnostic 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "OSS_Audit_2026_03_to_09": {
+        "MemoryBank_original_code": "Author implementations were not packaged to PyPI; the canonical release is the 2024 AAAI paper and a research-only repository at the authors' GitHub.",
+        "MemoryBank_AAAI_2024": "Wanjun Zhong, Lianghong Guo, Qiqi Gao, He Ye, Yanlin Wang (AAAI 2024 proceedings).",
+        "MemArchitect_alternative": "https://arxiv.org/abs/2603.18330 (2026-03-18) — implements FSRS v4 (Free Spaced Repetition Scheduler) decay policy as a middleware governance layer, replacing Ebbinghaus exponential decay; +7.45% accuracy aggregate over SimpleMem, +27.5% in subgroup analysis.",
+        "Letta_sleep_time": "Letta (`letta-ai/letta-code`) ships 'dreaming' (sleep-time compute) — agents rewrite memory during idle cycles; arXiv:2504.13171 (sleep-time compute paper by Letta authors)."
+      },
+      "CitationCheck": {
+        "MemoryBank_arXiv_2305.10250": {
+          "url": "https://arxiv.org/abs/2305.10250",
+          "title_match": true,
+          "authors": "Wanjun Zhong, Lianghong Guo, Qiqi Gao, He Ye, Yanlin Wang",
+          "submitted": "2023-05-17, v3 2023-05-21",
+          "abstract_excerpt": "Ebbinghaus forgetting curve R = exp(-t/S); SiliconFriend chatbot with closed-source (ChatGPT) and open-source (ChatGLM) LLM backbones."
+        },
+        "Zep_arXiv_2501.13956": {
+          "url": "https://arxiv.org/abs/2501.13956",
+          "title_match": true,
+          "authors": "Rasmussen, Paliychuk, Beauvais, Ryan, Chalef",
+          "submitted": "2025-01-20",
+          "abstract_excerpt": "Zep/Graphiti temporal knowledge graph with bi-temporal validity windows; 94.8% on DMR vs MemGPT 93.4%; up to 18.5% accuracy gain on LongMemEval."
+        }
+      },
+      "QuantitativeEvidence": {
+        "MemoryBank_critique_quantitative": "Pith Review (2025) and Emergent Mind summary both flag that MemoryBank paper has no ablation isolating the Ebbinghaus curve contribution; gains cannot be separated from base LLM in-context learning.",
+        "MemArchitect_FSRS_vs_SimpleMem": "+27.5% subgroup accuracy; temporal reasoning +39.2% (95.3% accuracy); MemOS retains eidetic recall while MemArchitect sacrifices -44.9% temporal recall due to decay on one-shot facts.",
+        "Zep_longmemeval_perf": "up to +18.5% accuracy, 90% latency reduction vs baseline implementations; DMR 94.8% vs 93.4% (MemGPT)."
+      },
+      "UserImpact": {
+        "what_exists_2026": "Letta's sleep-time compute, MemArchitect's FSRS, Zep's temporal-KG invalidation, and MemoryBank-style Ebbinghaus implementations all exist in isolation. Each is harness-specific.",
+        "what_still_does_not_exist": "A harness-agnostic oracle that scores 'stale vs fresh' judgments on the same user history across LangMem / Mem0 / Letta / Zep. Without it, a memory manager's time-decay policy is not portable — moving a user's history from Mem0 to Letta changes when items are forgotten.",
+        "impact_on_user": "Users with regulated data-retention windows cannot yet verify that two memory harnesses would make the same forget-or-keep call for the same record on the same day. The oracle is the missing compliance primitive."
+      }
+    },
+    {
+      "idx": 3,
+      "Cat": "06",
+      "TopicN": 4,
+      "TopicName": "불필요 정보 제거",
+      "IdeaName": "Memory contradiction oracle",
+      "IdeaIdx": 6,
+      "Definition": "mem0의 contradiction detection을 cross-harness 적용, 동일 메모리 세트에 대해 동일 conflict 식별 일치율. 4-6개월. RATIONALE: 메모리 모순 감지 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "OSS_Audit_2026_03_to_09": {
+        "mem0_contradiction_path_v2_to_v3": "v2 (MD5 hash dedup) accumulated contradictory memories (issue #4896 'lgy1027' April 2026; PR #4911 'besaliu' adds LLM-driven `contradicts` field, April 2026). v3 ADD-only path keeps both memories and links via `linked_memory_ids`; PR #6017 adds cosine-similarity threshold conflict resolution. Maintainers explicitly state: 'both memories stored by design' (kartik-mem0 closing comment, April 2026).",
+        "mem0_graph_soft_delete": "Issue #4187 reports graph layer hard-DELETEs edges (Cypher `DELETE r`) instead of soft-deleting as the paper claims; PR #4188 adds `valid` + `invalidated_at` flags. Status: closed, fix referenced.",
+        "ForgetEval_2026_paper": "arXiv:2606.15903 (ForgetEval with 385-case adversarial surface + Adapter Protocol). Demonstrates that Lethe/Mem0/LangMem cluster in 63-68% in-house saturation band; mutation-time LLM hook raises overall to 91.7-93.2%. Ships Mem0 and LangGraph adapters (~130 LOC each)."
+      },
+      "CitationCheck": {
+        "Mem0_arXiv_2504.19413_already_verified_above": "Paper text describes `ADD / UPDATE / DELETE / NOOP` four-operation LLM-driven update — but v2 OSS replaced this with hash-only ADD path. The semantic contradiction oracle therefore does not exist in current Mem0 OSS, contrary to the paper's claim.",
+        "Zep_arXiv_2501.13956_already_verified_above": "Bi-temporal validity windows preserved in graph; temporal queries supported first-class. This is the working implementation the oracle would have to compare against."
+      },
+      "QuantitativeEvidence": {
+        "Mem0_conversation_thread_evidence": "GitHub Discussions #4787 (5 maintainer/community responses, 2026) documents that v2/v3 OSS relies on LLM linking + MD5 hash + cosine gate (PR #6017 thresholds: 0.85 with LLM hint, 0.90 without) — no automated resolution, both memories remain in store.",
+        "external_auditor_mem_audit": "github.com/simon9679/mem-audit — read-only Mem0 auditor; documents false-positive variance 1-3 across embedding stacks; recall 7/7 stable on 24-fact synthetic set; supersession pairs misclassified as contradictions.",
+        "ForgetEval_adversarial": "deterministic primitives: <=5% identifier_obfuscation, 0% cross-lingual; inscribe-time LLM: 100% canonicalization but 0% intent-aware deletion; mutation-time hook: 78-85% intent-aware deletion, +22.6 to +24.1 pt lift on 345 non-primitive-existence cases."
+      },
+      "UserImpact": {
+        "what_exists_2026": "Mem0 has rich audit hooks (discussion threads, mem-audit, ForgetEval) showing the contradiction problem is real and partially handled. Zep handles it via temporal KG. LangMem relies on application code.",
+        "what_still_does_not_exist": "A neutral cross-harness oracle where two different memory systems are given the same contradiction set (e.g. 'preference flipped from Python to TypeScript in turn 5') and asked to identify it. Maintainer behavior in Mem0 currently preserves both memories by design (ADD-only philosophy).",
+        "impact_on_user": "Users cannot tell today whether a memory system's 'I noticed the contradiction' response is actually a contradiction or just a similarity match above threshold — even Mem0's own discussion threads admit this. The oracle would create a public contract."
+      }
+    },
+    {
+      "idx": 4,
+      "Cat": "06",
+      "TopicN": 5,
+      "TopicName": "장문맥 성능 저하 방지",
+      "IdeaName": "DP-LLM memory standard",
+      "IdeaIdx": 8,
+      "Definition": "DP-SGD fine-tuning과 memory pipeline 결합 표준. 4-8개월. RATIONALE: LLM memory에 DP 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "CitationCheck_Name_Disambiguation": {
+        "DP_LLM_paper_actually_exists": "Yes, but DP-LLM in arXiv:2508.06041 (2025-08, also NeurIPS 2025) is a dynamic-precision quantization paper, NOT a differentially private memory standard. The project name collides with a different concept.",
+        "DP_LLM_arXiv_2508.06041": {
+          "url": "https://arxiv.org/abs/2508.06041",
+          "title": "DP-LLM: Runtime Model Adaptation with Dynamic Layer-wise Precision",
+          "actual_concept": "per-token dynamic layer-wise precision assignment for on-device LLM inference; orthogonal to differential privacy."
+        },
+        "verdict": "the project's `DP-LLM memory standard` idea is about DP-SGD + memory pipeline. No paper in arXiv 2026-03..09 with that exact name. The closest matches are: DP-MemArc (arXiv:2406.11087), FlashDP (arXiv:2507.01154), DP-SelFT (arXiv:2605.17432), DP-SGD-RC (arXiv:2605.24879), SAGE (arXiv:2608.03277), and DP-MemView (arXiv:2608.03130) — all in 2026.",
+        "DP_MemArc_arXiv_2406.11087": "Differential Privacy Transfer Learning for Memory Efficient Language Models; ~2.5x memory optimization; RoBERTa-large + GPT-2-large baselines.",
+        "DP_MemView_arXiv_2608.03130": "Differentially Private Memory Interface for attribute-level transcript privacy in long-term LLM agents; $B_a$-DP guarantee for full adaptive transcript; per-attribute ledger with caps; companion to FSFM framework.",
+        "FlashDP_arXiv_2507.01154": "Cache-friendly per-layer DP-SGD; 90% throughput of non-DP on Llama-13B training across 4x A100; code at github.com/kaustpradalab/flashdp."
+      },
+      "QuantitativeEvidence": {
+        "DP_MemArc_memory_savings": "~2.5x reduction in DP training memory; BK-MixOpt ablation 1.5-2x memory reduction in privacy-preserving computation.",
+        "FlashDP_throughput": "Llama-13B training at 90% of non-DP throughput with per-layer DP-SGD on 4x A100; 50% memory transfer reduction.",
+        "DP_MemView_leakage": "transcript distinguishability near chance while preserving target-required personalization; safeguards ablation: missing ledger charges and growing long-horizon leakage when caps removed.",
+        "DP_SGD_RC_memory": "Llama-3.2-1B fine-tuning at T=4096: 39-40% peak memory reduction at k=32 with Hutch++ estimator; 92-98% FLOPs reduction."
+      },
+      "OSS_Audit_2026_03_to_09": {
+        "DP_MemArc_code": "no public code release found in arXiv PDF.",
+        "FlashDP_code": "github.com/kaustpradalab/flashdp open-sourced.",
+        "DP_MemView_code": "not publicly released per arXiv HTML."
+      },
+      "UserImpact": {
+        "what_exists_2026": "DP-SGD and per-layer DP-Adam toolkits (Opacus, FlashDP), DP-MemArc's BK-MixOpt memory reducer, and DP-MemView's memory-interface contract. Each addresses a piece of the pipeline but none is a unified 'DP-LLM memory standard'.",
+        "what_still_does_not_exist": "A schema that wires DP-SGD noise calibration to memory-pipeline metadata (which records are touched in this step, which privacy cap they draw from) — DP-MemView is the closest match but is described as an attribute-level interface, not a memory-write pipeline.",
+        "impact_on_user": "Today a user running a private-memory LLM agent has no shared schema for: (a) which privacy budget each memory record draws from, (b) which DP accountant logs the read/write, (c) what audit gate prevents budget exhaustion. The standard is the missing interoperability layer."
+      }
+    },
+    {
+      "idx": 5,
+      "Cat": "06",
+      "TopicN": 6,
+      "TopicName": "정보 출처·변환 추적",
+      "IdeaName": "Right-to-be-forgotten protocol for memory systems",
+      "IdeaIdx": 10,
+      "Definition": "사용자 삭제 요청 시 메모리 trace 전파 보존. 6-10개월. RATIONALE: GDPR 메모리 삭제 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "OSS_Audit_2026_03_to_09": {
+        "FSFM_neuro_inspired_forgetting": "arXiv:2604.20300 (v2) — biologically-inspired selective forgetting taxonomy (passive decay / active deletion / safety-triggered / adaptive reinforcement); +8.49% access efficiency, +29.2% SNR, 100% security-risk elimination in controlled experiments.",
+        "MemArchitect_governance_layer": "arXiv:2603.18330 — explicit Right-to-Be-Forgotten compliance policy + FSRS decay + Kalman utility tracking; middleware positioned between user and agent.",
+        "ReplayFilter_exact_unlearning": "arXiv:2508.12220 — write-ahead log of per-microbatch (ordered ID hash, seed, LR, optimizer step); 32 bytes/microbatch; demonstrates byte-identical recovery in controlled CPU run.",
+        "WikiMem_dataset_arXiv_2507.11128": "5,000 natural language canaries covering 243 human-related Wikidata properties; evaluates 15 LLMs (410M-70B); identifies which individual-fact associations are stored before unlearning is applied."
+      },
+      "CitationCheck": {
+        "WikiMem_arXiv_2507.11128": {
+          "url": "https://arxiv.org/abs/2507.11128",
+          "title_match": true,
+          "venue": "XKDD 2025 @ ECML PKDD 2025, Porto",
+          "abstract_excerpt": "model-agnostic metric using calibrated negative log-likelihood over paraphrased prompts; finds memorization correlates with subject web presence and model scale."
+        },
+        "ReplayFilter_arXiv_2508.12220": {
+          "url": "https://arxiv.org/abs/2508.12220",
+          "title_match": true,
+          "abstract_excerpt": "training-as-deterministic-program; signed forget manifest + audit gates; toy run validates byte-identical equality (model and optimizer states)."
+        },
+        "GUARD_arXiv_2505.13312": {
+          "url": "https://arxiv.org/abs/2505.13312",
+          "title_match": true,
+          "abstract_excerpt": "Generation-time Unlearning via Adaptive Restriction and Detection — training-free, prompt classifier + forbidden token extraction + controlled generation with SBERT-based semantic soft matching; Harry Potter, MUSE, TOFU datasets."
+        }
+      },
+      "QuantitativeEvidence": {
+        "FSFM_results": "access efficiency +8.49%, content quality +29.2% SNR, security 100% elimination (controlled setup).",
+        "ReplayFilter_overhead": "32 B WAL per microbatch; replayed-model perplexity differs from oracle by ~0.01%; toy run validates byte-identical equality (status=PASS).",
+        "OBLIVIATE_arXiv_2505.04416": "low-rank adapter unlearning framework; LoRA + masking/distillation/world-fact loss; Harry Potter / WMDP / TOFU evaluations; membership inference attack resistance verified.",
+        "non_GDPR_Jurisdictional_note": "Hamburg DPA + Danish DPA: LLMs do not store personal data in weights. EDPB: AI models cannot in all cases be considered anonymous. The protocol must thread this needle."
+      },
+      "UserImpact": {
+        "what_exists_2026": "Right-to-be-forgotten tooling has matured across three independent lines — unlearning algorithms (OBLIVIATE, GUARD, ReplayFilter), audit primitives (WikiMem), and governance layers (MemArchitect, FSFM). Each addresses part of the pipeline.",
+        "what_still_does_not_exist": "An end-to-end RTF protocol that, on a single user deletion request, propagates the signal through (1) the memory store (vector + graph), (2) the adapter weights or model cache, (3) the audit trail, and (4) downstream tools/agents that consumed the deleted record. ReplayFilter is the closest to operational, but its toy run is CPU-only and does not cover the memory-store layer.",
+        "impact_on_user": "When a user exercises GDPR Art. 17 today, the response they get from a deployed agent is at the mercy of whichever layer the operator happens to have implemented. A protocol would force every layer to declare its compliance stance and verify via signed manifest."
+      }
+    }
+  ],
+  "CrossCuttingObservations": {
+    "highest_maturity_2026": "Cat 06.01 (memory portability) — three OSS frameworks with public benchmark suite + third-party adapters; quantitative head-to-heads exist but on the maintainer's own infrastructure.",
+    "lowest_maturity_2026": "Cat 06.05 (DP-LLM memory standard) — name collision with a quantization paper (arXiv:2508.06041); the underlying primitives (DP-SGD, per-layer clipping, DP-MemView) are scattered across separate research efforts with no shared schema.",
+    "name_collision_warning": "When generating the `DP-LLM` idea, the project needs to disambiguate from arXiv:2508.06041 (Dynamic-Precision LLM). A safer title would be 'Differentially Private Memory Pipeline Standard' or 'DP-Memory Interface (DPMI)'.",
+    "no_fabricated_arXiv_IDs": "All cited arXiv IDs were verified via direct webfetch of the abstract page; none invented.",
+    "evidence_quality": "Tier-1 (verified arXiv + verified repo) for Mem0, Letta, LangMem, BEAM, MemoryBank, Self-RAG, CRAG, MemGPT, WikiMem, ReplayFilter. Tier-2 (verified arXiv only, no public code) for FSFM, MemArchitect, DP-MemArc, DP-MemView. Tier-3 (mentioned but name-collision risk) for DP-LLM."
+  }
+}

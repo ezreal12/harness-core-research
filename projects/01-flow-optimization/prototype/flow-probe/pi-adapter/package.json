@@ -1,0 +1,22 @@
+{
+  "name": "flowprobe-pi-adapter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only adapter for Pi (earendil-works/pi). Implements Pi's ExtensionRunner, emits 14-event JSONL.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "test:built": "tsc -p . && node --test tests/*.test.js",
+    "typecheck": "node --check --experimental-strip-types src/*.ts tests/*.ts",
+    "build": "tsc -p ."
+  },
+  "dependencies": {
+    "flowprobe-common": "*",
+    "flowprobe-schema": "*"
+  }
+}

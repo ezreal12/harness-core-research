@@ -1,0 +1,139 @@
+{
+  "category": "02-계획",
+  "category_title_ko": "계획",
+  "category_title_en": "Planning / Cross-harness Contract",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "02", "topic_n": 2, "idea_idx": 3, "tier": "S", "total": 91,
+      "name": "Cross-harness atomic node schema 표준화",
+      "one_liner": "여러 하네스가 공유할 원자 노드 규격 만들기",
+      "what_is_this": "서로 다른 LLM 에이전트 프레임워크(하네스)가 각자 다른 방식으로 작업 단위를 표현하고 있어 통합이 어렵습니다. 이 프로젝트는 모든 하네스가 공통으로 이해하는 4-필드 표준 노드 규격(node_id, schema_ref, deterministic_primitive, llm_intent_translation)을 제안합니다. 마치 USB-C처럼 한 가지 규격만 맞으면 어떤 기기든 연결되는 것처럼, 한 가지 노드 형식만 따르면 어떤 하네스든 호환되도록 만드는 표준화 작업입니다.",
+      "what_to_build": "4개 필드를 가진 JSON Schema 정의서와 Pi, Hermes, LangGraph, DSPy, OpenAI Agents SDK용 어댑터 라이브러리를 만듭니다. 입력은 각 하네스의 기존 노드 표현이고, 출력은 공통 규격 노드입니다. 핵심 구성 요소는 (1) 스키마 정의, (2) 양방향 변환 어댑터, (3) 결정성 검증 테스트 스위트입니다. SGA-MCTS의 State-Goal-Action 원자(atom) 개념을 통합할 수 있는 구조를 포함합니다.",
+      "why_it_matters": "GraphFlow(ICML 2026)와 SGA-MCTS(ACL Findings 2026)가 같은 시기에 비슷한 원자 노드 개념을 제안했지만, 각자 다른 이름과 필드를 사용합니다. 개발자가 Pi에서 만든 워크플로우를 Hermes로 옮기려면 매번 손으로 다시 만들어야 합니다. 표준 노드 규격이 있으면 한 번 만든 워크플로우를 모든 하네스에서 재사용할 수 있어 시간과 비용이 크게 줄어듭니다.",
+      "tech_keywords": ["JSON Schema", "deterministic primitive", "adapter library", "LLM workflow DAG", "cross-harness"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09. GraphFlow와 SGA-MCTS는 각각 자기 노드 규격을 만들었지만 둘을 잇는 공통 표준은 없습니다."
+    },
+    {
+      "rank": 2,
+      "cat": "02", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 91,
+      "name": "Cross-harness guideline portability bench",
+      "one_liner": "같은 작업에 하네스별 가이드 품질 비교하기",
+      "what_is_this": "LLM 에이전트에게 작업 지시(guideline)를 자동으로 만들도록 하는 도구가 여러 개 있습니다(DSPy, LangGraph, OpenAI Agents SDK 등). 그런데 이 도구들이 만든 지시가 서로 다른 하네스에서도 똑같이 잘 작동하는지 측정하는 기준은 없습니다. 이 프로젝트는 동일한 작업에 대해 각 하네스가 만든 지시의 품질을 공정하게 비교하는 벤치마크(표준 시험)를 만드는 일입니다.",
+      "what_to_build": "테스트 작업 묶음(태스크 셋), 각 하네스(DSPy, LangGraph, OpenAI Agents SDK)에 동일한 지시를 생성시키는 실행기, 그리고 점수 매기는 평가기를 만듭니다. 입력은 작업 설명과 목표, 출력은 하네스별 성공률·비용·품질 점수입니다. AFlow(ICLR 2025 Oral)의 5.7% 개선과 PromptAgent(ICLR 2024)의 +6~9% 개선 같은 검증된 수치를 기준으로 사용합니다.",
+      "why_it_matters": "실제로 개발자가 LangGraph에서 만든 작업 지시를 DSPy로 옮기면 성능이 떨어지거나 비용이 달라집니다. 어느 하네스가 어떤 작업에 강한지 알려면 공정한 비교가 필수입니다. 이 벤치마크가 있으면 하네스 선택 비용이 줄고, 새 하네스 등장 시 즉시 검증할 수 있습니다.",
+      "tech_keywords": ["benchmark suite", "DSPy", "LangGraph", "OpenAI Agents SDK", "guideline evaluation"],
+      "oss_competition": "가장 가까운 OSS는 github.com/aarora79/agentic-coding-harness-benchmarks지만, 이건 코딩 작업만 측정하고 가이드 생성 품질은 다루지 않습니다. 가이드 이식성을 직접 비교하는 OSS는 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 3,
+      "cat": "02", "topic_n": 3, "idea_idx": 6, "tier": "S", "total": 89,
+      "name": "Contract 보존 검증 harness",
+      "one_liner": "자원 한도가 깨지지 않게 자동 감시하는 장치",
+      "what_is_this": "LLM 에이전트에게 자원 한도(예: 토큰 1,000개, 시간 30초)를 계약(contract)으로 주고 일을 시키면, 에이전트가 이 한도를 지키지 않고 초과하는 사고가 자주 일어납니다. Ye & Tan의 연구(arXiv:2601.08815)에 따르면, 계약 없는 경우 토큰이 90% 더 쓰이고 변동성이 525배 커집니다. 이 프로젝트는 그 계약이 깨지는 순간을 자동으로 잡아내는 검증 하네스(시험 장치)를 만듭니다.",
+      "what_to_build": "자원 계약 정의(입력·출력·토큰 한도·시간·성공 기준), Pi와 Hermes 양쪽에 부착 가능한 어댑터, 그리고 50개 시나리오의 위반 경계 테스트 묶음을 만듭니다. 입력은 계약서와 작업, 출력은 매 단계별 잔여 자원·위반 경고·최종 보고서입니다. Google ADK용으로 이미 검증된 보존 법칙(conservation law)을 Pi와 Hermes로 이식합니다.",
+      "why_it_matters": "실제 멀티 에이전트 시스템에서 한 에이전트가 토큰을 다 쓰면 다른 에이전트의 예산까지 잠식당합니다. 50번 시험에서 0건의 위반을 보였다는 결과처럼, 계약 보존 검증이 있으면 무한 루프·예산 폭주 같은 $47K짜리 사고를 예방할 수 있습니다.",
+      "tech_keywords": ["resource contract", "conservation law", "budget enforcement", "multi-agent safety", "violation boundary"],
+      "oss_competition": "가장 가까운 OSS는 github.com/flyersworder/agent-contracts(논문 저자 본인의 참고 구현)지만 Google ADK와 LiteLLM 전용입니다. Pi와 Hermes에서 같은 검증을 재현하는 OSS는 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 4,
+      "cat": "02", "topic_n": 4, "idea_idx": 10, "tier": "S", "total": 89,
+      "name": "Persona/payoff 명시 채널",
+      "one_liner": "캐릭터와 보상을 분리해 다루는 API 만들기",
+      "what_is_this": "멀티 에이전트 시스템에서 각 에이전트에게 '너는 박사님이다' 같은 페르소나(persona)와 '보상을 받으려면 X를 해야 한다' 같은 보상 규칙(payoff)을 동시에 부여합니다. 그런데 이 둘이 한 문장에 섞여 있으면 페르소나를 바꿀 때 보상 규칙도 같이 바뀌어버립니다. Manoranjan & Gaikwad(FAccT 2026) 연구에 따르면, 페르소나의 존재 여부만으로 시스템 균형이 90퍼센트포인트까지 달라집니다. 이 프로젝트는 페르소나와 보상을 독립된 두 통로로 분리하는 API를 만듭니다.",
+      "what_to_build": "페르소나 입력 채널과 보상 입력 채널을 분리한 typed API, 그리고 두 채널이 직교(서로 독립)임을 보장하는 테스트 도구를 만듭니다. 입력은 페르소나 문자열과 보상 구조체(각각 따로), 출력은 두 채널이 결합된 에이전트 동작입니다. Pi와 Hermes의 AGENTS.md 같은 리소스 적재 경계에 어댑터를 붙여 페르소나와 보상이 섞이지 않게 합니다.",
+      "why_it_matters": "거버넌스가 중요한 시스템(예: 법률·금융·의료)에서 페르소나 변경이 보상 체계를 흔들면 예측 불가능한 위험이 생깁니다. 페르소나와 보상을 분리해두면 감사할 때 어느 쪽이 영향을 줬는지 정확히 추적할 수 있고, 의도하지 않은 페르소나 누출도 차단할 수 있습니다.",
+      "tech_keywords": ["persona channel", "payoff structure", "orthogonal API", "multi-agent governance", "typed input"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09. AutoGen이나 ApexRelay은 역할 템플릿을 제공하지만 페르소나와 보상이 섞여 있고, 둘을 분리한 OSS는 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 5,
+      "cat": "02", "topic_n": 5, "idea_idx": 12, "tier": "A", "total": 83,
+      "name": "cross-candidate judge interaction 보존 cache 정책",
+      "one_liner": "심판 단계 캐시 재사용 안전 규칙 만들기",
+      "what_is_this": "LLM 에이전트가 여러 답안 중 최고를 고르는 '심판(judge)' 단계를 거칠 때, 이전 답안의 계산 결과(KV cache)를 재사용하면 비용을 아낄 수 있습니다. 그런데 Liang et al.(arXiv:2601.08343) 연구에 따르면, 이 캐시 재사용을 단순하게 하면 심판 일관성(Judge Consistency Rate, JCR)이 100%에서 66%로 떨어집니다. 마치 시험 채점자가 다른 학생 답안지를 흘깃 보고 점수를 매리면 일관성이 무너지는 것과 같습니다. 이 프로젝트는 심판 단계에서 캐시를 어떻게 다룰지 안전 규칙을 만듭니다.",
+      "what_to_build": "JCR 측정 모듈, dense prefill(전부 다시 읽기) 강제 게이트, 그리고 이 규칙을 어떤 하네스에서도 적용할 수 있게 trace envelope(추적 봉투)에 JCR 속성을 부착합니다. 입력은 심판 단계의 캐시 상태, 출력은 캐시 재사용 허용 여부와 JCR 점수입니다. INV-15 안전 규약(Suarez, 2026-05)을 따라 JCR 위험도가 0.7을 넘으면 dense prefill을 강제합니다.",
+      "why_it_matters": "멀티 에이전트 시스템에서 심판이 잘못된 답을 고르면 시스템 전체 품질이 무너집니다. 캐시 재사용은 비용 절감에 필수지만, 안전하게 묶어두지 않으면 정확성을 잃습니다. 이 정책이 있으면 비용을 아끼면서도 심판 일관성을 보장할 수 있습니다.",
+      "tech_keywords": ["KV cache reuse", "JCR metric", "dense prefill", "judge pipeline", "safety invariant"],
+      "oss_competition": "가장 가까운 OSS는 gitlab.com/fars-a/judge-disagreement-gated-kv-reuse(DG-JKR, 2026-02 출시)입니다. 하지만 이건 실험 코드이고, INV-15 안전 규약을 trace envelope로 통합한 harness-agnostic 라이브러리는 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 6,
+      "cat": "02", "topic_n": 2, "idea_idx": 4, "tier": "A", "total": 82,
+      "name": "Probability isolation enforcement",
+      "one_liner": "확률성을 특정 지점에만 가두는 경계 강제",
+      "what_is_this": "LLM은 기본적으로 확률적(같은 입력에도 매번 다른 출력)입니다. 그런데 워크플로우의 구조(노드 연결, 시간 흐름, 인과 관계)는 결정론적이어야 안전합니다. de Martim(SAT-Graph API, 2026)과 GxP-Agent(임상 시험용, 2026-08) 연구에 따르면, 구조는 100% 결정적으로 만들고 LLM은 의도 번역·의미 고정·최종 서술에만 쓰는 '확률 격리(Probability Isolation)' 원칙을 따르면 정확도가 100%에 가깝게 올라갑니다. 이 프로젝트는 이 격리 원칙을 하네스 경계에서 강제하는 라이브러리를 만듭니다.",
+      "what_to_build": "결정론적 primitive(원자 작업) 타입 정의, LLM 호출과 결정론적 작업을 구분하는 경계 검사기, 그리고 위반 시 즉시 멈추게 하는 enforcement layer를 만듭니다. 입력은 하네스의 워크플로우 정의, 출력은 격리 위반 보고서입니다. GxP-Agent는 임상 시험 데이터에서 0%였던 구조 일치율을 100%로 끌어올렸습니다.",
+      "why_it_matters": "임상·법률·금융 같은 고위험 영역에서는 같은 입력이 항상 같은 결과를 내야 합니다. 확률성이 구조 영역으로 새들어오면 매번 다른 답이 나와 사고가 납니다. 격리 원칙을 강제하면 같은 입력이 항상 같은 결과를 보장할 수 있어, 규제가 있는 영역에서도 LLM을 안전하게 쓸 수 있습니다.",
+      "tech_keywords": ["deterministic primitive", "probability boundary", "typed schema", "enforcement layer", "GxP compliance"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09. SAT-Graph API(OpenAPI 명세만 공개)와 GxP-Agent(논문만 공개, 저장소 없음)는 개념을 제안했지만 harness-agnostic enforcement 라이브러리는 없습니다."
+    },
+    {
+      "rank": 7,
+      "cat": "02", "topic_n": 4, "idea_idx": 9, "tier": "A", "total": 79,
+      "name": "Hire/fire trace provenance",
+      "one_liner": "하위 에이전트 고용·해고 기록 남기기",
+      "what_is_this": "멀티 에이전트 시스템은 필요에 따라 새로운 하위 에이전트를 고용(hire)하거나 잘 안 쓰는 에이전트를 해고(fire)합니다. Adaptive Orchestration(arXiv:2601.09742)은 이런 동적 고용·해고를 제안했지만, 왜 그 시점에 그 에이전트를 골랐는지에 대한 기록을 남기지 않습니다. 이 프로젝트는 고용·해고 결정의 근거(누가, 왜, 언제, 어떤 능력 갭 때문에)를 trace envelope(추적 봉투)에 표준 형식으로 부착합니다.",
+      "what_to_build": "고용·해고 이벤트 스키마, 결정 근거 필드(상황·후보·선택·사유), 그리고 Pi·Hermes·AutoGen·MetaGPT에서 동일 결정을 재현하는 replay corpus(테스트 묶음)를 만듭니다. 입력은 시스템 상태와 후보 에이전트 풀, 출력은 고용·해고 이벤트 trace입니다. Manoranjan & Gaikwad(FAccT 2026) 연구는 페르소나·보상 선택이 시스템 행동을 90퍼센트포인트까지 바꾼다고 입증했습니다.",
+      "why_it_matters": "거버넌스가 필요한 시스템에서는 왜 그 에이전트를 골랐는지 설명할 수 있어야 합니다. 기록이 없으면 시스템이 누구를 왜 뽑았는지 알 수 없어 감사가 불가능합니다. 고용·해고 trace가 있으면 의사결정을 사후에 추적하고 재생할 수 있어 책임 소재를 명확히 할 수 있습니다.",
+      "tech_keywords": ["sub-agent lifecycle", "decision envelope", "replay corpus", "multi-agent governance", "capability gap"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09. Adaptive Orchestration은 저장소 없는 proof-of-concept이고, AutoGen·MetaGPT·ChatDev는 역할 풀을 제공하지만 고용·해고 결정 provenance는 기록하지 않습니다."
+    },
+    {
+      "rank": 8,
+      "cat": "02", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 70,
+      "name": "User-correctable guideline editor",
+      "one_liner": "자동 생성 가이드를 사용자가 직접 고치는 도구",
+      "what_is_this": "PromptAgent나 AFlow 같은 최신 도구는 MCTS(몬테카를로 트리 탐색) 알고리즘으로 작업 지시(가이드)를 자동으로 만듭니다. 그런데 한 줄만 잘못 만들어도 전체를 다시 돌려야 하는 불편함이 있습니다. 마치 자동 번역기가 만든 문장을 한 단어만 고치고 싶은데 처음부터 다시 번역해야 하는 상황과 같습니다. 이 프로젝트는 자동 생성된 가이드를 사용자가 한 줄 단위로 직접 편집하고, 그 편집 패턴을 학습해 다음 생성에 반영하는 편집기를 만듭니다.",
+      "what_to_build": "라인 단위 편집 인터페이스, 편집 이력 저장소, 편집 패턴 학습 모듈을 만듭니다. 입력은 자동 생성된 가이드 텍스트, 출력은 사용자가 고친 가이드와 학습된 편집 패턴입니다. AFlow의 코드 표현 워크플로우(ICLR 2025 Oral)에 라인 편집기를 붙이는 형태로, 4~8개월 안에 구현 가능합니다.",
+      "why_it_matters": "프롬프트 엔지니어는 도구가 자꾸 같은 실수를 반복하면 직접 한 줄을 고치고 싶어 합니다. PromptAgent가 APE 대비 GPT-3.5에서 +9.1%, GPT-4에서 +7.7% 개선한 것처럼, 자동 생성의 구조적 통찰과 사용자의 도메인 지식을 결합하면 성능이 더 올라갑니다.",
+      "tech_keywords": ["line editor", "MCTS workflow", "edit pattern learning", "human-in-the-loop", "prompt correction"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09. DSPy·AFlow·PromptAgent은 optimizer(최적화기)만 제공하고 라인 편집 단계는 없습니다. Cursor나 Continue.dev는 사용자 편집 가능 프롬프트를 지원하지만 MCTS 백엔드가 없습니다."
+    },
+    {
+      "rank": 9,
+      "cat": "02", "topic_n": 3, "idea_idx": 7, "tier": "A", "total": 70,
+      "name": "Decision provenance envelope",
+      "one_liner": "결정의 이유와 뒷받침을 함께 봉투에 담기",
+      "what_is_this": "LLM 에이전트가 어떤 결정을 내렸을 때, '왜 그 결정을 내렸는지'를 알 수 있어야 시스템을 신뢰할 수 있습니다. HyperAgent(arXiv:2608.02650), SkillZip(arXiv:2608.05604), Grade(arXiv:2606.22741) 같은 연구들은 의존 그래프(어떤 정보가 어떤 결정에 영향을 줬는지)를 표현하는 방법을 제안했지만, 결정의 의도(rationale)와 뒷받침 그래프(support graph)를 typed schema link로 묶는 표준 봉투는 없습니다. 이 프로젝트는 결정·근거·뒷받침 의존 그래프를 하나의 봉투에 담아 어떤 하네스에서도 읽을 수 있게 합니다.",
+      "what_to_build": "결정 provenance envelope 스키마(decision_id, rationale, support_graph link), 디지털 서명 모듈(HMAC-SHA256 또는 Ed25519), 그리고 Pi·Hermes·LangGraph·OpenAI Agents SDK용 어댑터를 만듭니다. 입력은 에이전트의 결정과 그때 사용한 컨텍스트, 출력은 서명된 envelope입니다. SkillZip은 의존성 보존율 99.2%로 그래프 압축을 입증했습니다.",
+      "why_it_matters": "규제 산업(금융·의료·법률)에서는 LLM 결정을 감사할 때 '왜 그렇게 했는지' 설명해야 합니다. 결정과 뒷받침 그래프가 분리되어 있으면 추적이 어렵습니다. 봉투에 함께 담으면 누가, 어떤 근거로 결정했는지 사후에 재현하고 검증할 수 있습니다.",
+      "tech_keywords": ["provenance envelope", "support graph", "decision rationale", "signed receipt", "dependency link"],
+      "oss_competition": "가장 가까운 OSS는 github.com/provenex/core(signed receipt 봉투, 2026-05 출시)입니다. 하지만 결정과 뒷받침 그래프를 typed schema link로 묶는 통합 envelope는 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 10,
+      "cat": "02", "topic_n": 5, "idea_idx": 14, "tier": "A", "total": 70,
+      "name": "Convergence-marker trace envelope",
+      "one_liner": "답이 수렴한 순간을 봉투에 기록하기",
+      "what_is_this": "LLM이 여러 시도를 거쳐 답을 찾을 때, 언제부터 답이 더 이상 안 바뀌는지(수렴 시점)를 알면 쓸데없는 추가 시도를 멈출 수 있습니다. Agent Forest(다수결 방식)는 통신 비용 없이 여러 에이전트 답을 모으지만, 언제 답이 충분히 모였는지 판단하는 기준이 없습니다. 이 프로젝트는 여러 답이 수렴하는 순간을 trace envelope에 marker로 부착해, 과도한 사고(overthinking)·탐색·잊힘 같은 메트릭을 표준화합니다.",
+      "what_to_build": "수렴 감지 알고리즘, 수렴 marker envelope 스키마, 그리고 작업별 수렴 시간·품질·비용을 기록하는 측정 도구를 만듭니다. 입력은 여러 시도의 답 stream, 출력은 수렴 marker가 찍힌 envelope입니다. Li et al.(Agent Forest, arXiv:2402.05120)의 sampling-and-voting(샘플링 후 다수결) 방식을 기반으로 합니다.",
+      "why_it_matters": "LLM이 답을 찾았는데도 계속 다듬으려 하면 비용만 늘어가고 품질은 그대로입니다. 수렴 시점을 알면 비용을 크게 줄이면서도 품질은 유지할 수 있습니다. 여러 작업의 일관성도 수렴 marker로 정량화할 수 있어 시스템 안정성 평가가 쉬워집니다.",
+      "tech_keywords": ["convergence marker", "trace envelope", "voting ensemble", "overthinking metric", "consistency metric"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09. Agent Forest와 iAgents InfoNav은 다수결·정보 선택을 연구했지만, 수렴 marker를 envelope 표준으로 부착하는 라이브러리는 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 11,
+      "cat": "02", "topic_n": 4, "idea_idx": 11, "tier": "A", "total": 70,
+      "name": "Topology 변형 결정론성 측정",
+      "one_liner": "같은 입력에서 같은 토폴로지 나오는지 측정",
+      "what_is_this": "멀티 에이전트 시스템의 토폴로지(에이전트 배치와 연결 구조)는 시스템 성능에 큰 영향을 줍니다. TopoDIM(ACL Findings 2026, arXiv:2601.10120)은 토큰을 46.41% 줄이고 정확도를 1.5% 높였으며, Pressure Field(arXiv:2601.08129)는 풀 문제를 48.5% 해결해 30배 개선을 보였습니다. 그런데 같은 입력을 Pi에 넣었을 때와 Hermes에 넣었을 때 같은 토폴로지가 나오는지는 측정된 적이 없습니다. 이 프로젝트는 cross-harness 토폴로지 결정론성(같은 입력에 같은 구조)을 측정하는 프로토콜을 만듭니다.",
+      "what_to_build": "동일 입력 테스트 묶음, Pi와 Hermes 양쪽에서 토폴로지를 캡처하는 어댑터, 그리고 토폴로지 일치율(같은 노드·같은 연결·같은 순서를 갖는 비율)을 계산하는 측정기를 만듭니다. 입력은 작업 설명과 초기 에이전트 풀, 출력은 하네스별 토폴로지 그래프와 일치율 점수입니다. TopoDIM과 Pressure Field의 reference implementation을 cross-harness 비교 기준으로 사용합니다.",
+      "why_it_matters": "토폴로지는 성능과 직결되지만, 하네스가 다르면 토폴로지가 달라질 수 있어 결과를 하네스 간 비교하기 어렵습니다. 결정론성을 측정하면 어느 하네스에서 만든 토폴로지가 다른 하네스에서도 재현되는지 알 수 있어, 연구 결과의 일반화 가능성을 검증할 수 있습니다.",
+      "tech_keywords": ["topology determinism", "cross-harness measurement", "TopoDIM", "Pressure Field", "structural equivalence"],
+      "oss_competition": "가장 가까운 OSS는 github.com/Sundiasy/TopoDIM(TopoDIM 공식 구현)과 github.com/Govcraft/pressure-field-experiment(Pressure Field 참고 구현)입니다. 하지만 두 토폴로지를 cross-harness에서 비교하는 측정 프로토콜은 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 12,
+      "cat": "02", "topic_n": 5, "idea_idx": 13, "tier": "B", "total": 68,
+      "name": "Local-rule 기반 global safety harness-agnostic schema",
+      "one_liner": "각자 규칙 검증으로 전체 안전을 보장하는 스키마",
+      "what_is_this": "분산 멀티 에이전트 시스템은 중앙 관리자 없이 돌아갑니다. Zaichyk(Semantic Fusion, arXiv:2601.12580, ACM TAAS 2026)은 각 에이전트가 자기 규칙(local rule)만 잘 지키면 전체 시스템(global)이 안전하다는 수학 정리(bisimulation theorem)를 증명했고, 250 에이전트·11,325번 업데이트에서 실제로 작동함을 보였습니다. 이 프로젝트는 그 정리를 Pi와 Hermes의 typed context/event schema에 적용해, 각 에이전트가 규칙을 통과할 때마다 자동으로 전역 감사 봉투(global audit envelope)에 기록되게 합니다.",
+      "what_to_build": "local rule 검증 모듈, global audit envelope 스키마, bisimulation(행동 동등성) 검사기, 그리고 Pi와 Hermes용 어댑터를 만듭니다. 입력은 각 에이전트의 행동과 컨텍스트, 출력은 검증 결과와 자동 기록된 감사 entry입니다. SAR_MAS_sim(fiazaich/SAR_MAS_sim)에서 bisimulation 점수 1.0을 확인했습니다.",
+      "why_it_matters": "중앙 통제 없이 100개 넘는 에이전트가 돌아가는 시스템에서는 안전을 어떻게 보장할지가 핵심 문제입니다. 각자 작은 규칙만 지키면 전체가 안전하다는 정리가 있으면, 시스템 운영자는 적은 비용으로 전체 안전성을 보장할 수 있습니다. 감사 로그도 자동으로 쌓이므로 사고 추적이 쉬워집니다.",
+      "tech_keywords": ["bisimulation theorem", "local validation", "global audit envelope", "decentralized safety", "typed event schema"],
+      "oss_competition": "가장 가까운 OSS는 github.com/fiazaich/SAR_MAS_sim(Semantic Fusion 참고 구현)입니다. 하지만 local rule 검증을 자동으로 global audit envelope에 기록하는 harness-agnostic typed schema는 2026년 9월 기준 없습니다."
+    }
+  ]
+}

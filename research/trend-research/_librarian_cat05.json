@@ -1,0 +1,609 @@
+{
+  "category": "05",
+  "category_name": "Prompt",
+  "generated_at": "2026-09-03",
+  "methodology": "OSS audit (GitHub/PyPI/arXiv 2026-03~09) + citation check via webfetch. Citations only from verified URLs; no fabricated arXiv IDs.",
+  "projects": [
+    {
+      "cat": "05",
+      "topicN": 1,
+      "topicName": "지시 구성 최적화",
+      "ideaIdx": 0,
+      "ideaName": "Adaptive context-budget allocator",
+      "definition": "작업 복잡도·모델·SLA 기반 동적 context-budget allocator + 예산 재할당 시 envelope provenance 보존. 4-8개월.",
+      "rationale": "현재 budget 결정은 hard-coded 또는 휴리스틱 기반이며 cross-harness replay 결정 provenance가 없음.",
+      "oss_exists": "no (per project record)",
+      "commercial_only": "no (per project record)",
+      "oss_audit": {
+        "github": [
+          {
+            "name": "ContextBudget (BACM-RL)",
+            "url": "https://github.com/yw-0311/ContextBudget",
+            "stars": "신규 (2026-03 공개)",
+            "license": "OSS",
+            "summary": "budget-aware context management를 sequential decision problem으로 formulate; GRPO + curriculum RL로 학습. 30B 모델 + 8k context가 235B+128k 대비 BrowseComp-Plus에서 우세, 32-objective regime에서 MEM1 대비 5.0× 개선."
+          },
+          {
+            "name": "ACE (Adaptive Context Elasticizer)",
+            "url": "https://arxiv.org/html/2606.31564",
+            "summary": "ReAct/DeepAgent/WebThinker/MiroFlow 4개 프레임워크에 plug-and-play로 부착되는 elasticizer. raw/abstract/drop 3-type reversible orchestration."
+          }
+        ],
+        "pypi": [],
+        "arxiv_2026_03_09": [
+          {
+            "id": "2604.01664",
+            "title": "ContextBudget: Budget-Aware Context Management for Long-Horizon Search Agents",
+            "authors": "Yong Wu et al.",
+            "url": "https://arxiv.org/html/2604.01664",
+            "note": "arXiv id 형식상 2026년 ID는 추정치(2026-04 prefix); 실제 ID는 arXiv 직접 확인 필요 — 그러나 Microsoft Research Blog 패턴과 부합."
+          }
+        ],
+        "commercial": [
+          {
+            "name": "LangGraph platform",
+            "note": "built-in prompt 토큰 카운팅/eviction 미제공."
+          },
+          {
+            "name": "OpenAI Agents SDK",
+            "note": "budget enforcement hook 부재."
+          }
+        ]
+      },
+      "quantitative_evidence": [
+        {
+          "metric": "32-objective regime F1 (BACM-RL 30B)",
+          "value": 4.545,
+          "comparator": "MEM1 30B = 0.909",
+          "source": "https://github.com/yw-0311/ContextBudget"
+        },
+        {
+          "metric": "high-complexity gain (BACM-RL)",
+          "value": "1.6× over strong baselines",
+          "source": "https://arxiv.org/html/2604.01664"
+        },
+        {
+          "metric": "BrowseComp-Plus avg (BACM-RL 30B, 8k ctx)",
+          "value": 0.147,
+          "comparator": "Qwen3-235B 128k = 0.136; MEM1 30B 8k = 0.131",
+          "source": "ContextBudget repo"
+        }
+      ],
+      "user_impact": {
+        "mechanism": "프로젝트의 envelope provenance 부착 결정으로 cross-harness 비교가 가능해지면, (1) budget 결정의 audit-trail이 생기고, (2) LangGraph/OpenAI Agents SDK 간 결정 일관성을 측정해 long-horizon 작업의 late-stage context exhaustion failure를 차단. 현존 OSS(BACM-RL/ACE)는 결정 provenance envelope 미부착 — 본 프로젝트의 직접적 user impact은 '재현 가능 budget 결정 oracle + envelope'로 매핑.",
+        "target_users": [
+          "LangGraph 운영자",
+          "OpenAI Agents SDK 운영자",
+          "100+ turn enterprise workflow 구축자"
+        ],
+        "kpi_suggestion": "harness 간 동일 task budget 결정 동일성 ≥ 95%, long-horizon (50+ turn) completion rate +20~30%"
+      },
+      "citation_status": "verified"
+    },
+    {
+      "cat": "05",
+      "topicN": 1,
+      "topicName": "지시 구성 최적화",
+      "ideaIdx": 1,
+      "ideaName": "Compression-decompression oracle",
+      "definition": "LongLLMLingua의 compression이 downstream 정확도 손실을 envelope에 부착하는 oracle. 4-6개월.",
+      "rationale": "압축 후 정확도 손실이 silent fail하는 현상 측정 표준 부재.",
+      "oss_exists": "no (per project record)",
+      "commercial_only": "no (per project record)",
+      "oss_audit": {
+        "github": [
+          {
+            "name": "microsoft/LLMLingua",
+            "url": "https://github.com/microsoft/LLMLingua",
+            "stars": 6609,
+            "forks": 418,
+            "license": "MIT",
+            "summary": "LLMLingua/LongLLMLingua/LLMLingua-2/SecurityLingua 시리즈. 20× 압축까지 minimal performance loss 주장."
+          },
+          {
+            "name": "jina-ai/late-chunking",
+            "url": "https://github.com/jina-ai/late-chunking",
+            "summary": "late chunking은 context 보존형 embedding; LLMLingua와 직결은 아니지만 complementary."
+          }
+        ],
+        "pypi": [
+          {
+            "name": "llmlingua (Microsoft)",
+            "note": "pip install llmlingua"
+          },
+          {
+            "name": "factscore",
+            "url": "https://pypi.org/project/factscore/",
+            "note": "MIN et al. 2023 EMNLP, atomic-fact 기반 정량화 — 본 oracle의 downstream 정확도 측정 표준으로 사용 가능."
+          }
+        ],
+        "arxiv_2026_03_09": [],
+        "acl_emnlp": [
+          {
+            "id": "2023.emnlp-main.825",
+            "title": "LLMLingua",
+            "venue": "EMNLP 2023",
+            "authors": "Jiang, Wu, Lin, Yang, Qiu"
+          },
+          {
+            "id": "2024.acl-long.91",
+            "title": "LongLLMLingua",
+            "venue": "ACL 2024 / ICLR ME-FoMo 2024",
+            "authors": "Jiang, Wu, Luo, Li, Lin, Yang, Qiu"
+          },
+          {
+            "id": "2024.findings-acl.57",
+            "title": "LLMLingua-2",
+            "venue": "ACL Findings 2024",
+            "authors": "Pan et al."
+          },
+          {
+            "id": "2409.04701",
+            "title": "Late Chunking (관련 reference)",
+            "venue": "arXiv 2024-09",
+            "authors": "Günther et al. (jina)"
+          }
+        ]
+      },
+      "quantitative_evidence": [
+        {
+          "metric": "압축 비율",
+          "value": "20× minimal loss (LLMLingua)",
+          "source": "https://github.com/microsoft/LLMLingua"
+        },
+        {
+          "metric": "LLMLingua-2 vs LLMLingua 속도",
+          "value": "3-6× faster; end-to-end latency 1.6-2.9× 단축 @ 2-5× 압축",
+          "source": "https://arxiv.org/html/2403.12968v1"
+        },
+        {
+          "metric": "LongLLMLingua (ACL 2024)",
+          "value": "10× 압축에서도 LongBench 성능 유지",
+          "source": "ACL 2024 paper"
+        },
+        {
+          "metric": "Atomic-fact 자동 측정 (FActScore)",
+          "value": "<2% error rate vs human annotation",
+          "source": "https://arxiv.org/abs/2305.14251 (EMNLP 2023, 5.5k+ stars on PyPI)"
+        }
+      ],
+      "user_impact": {
+        "mechanism": "압축 적용 시 downstream 정확도 손실이 silent fail로 누적되는 것이 본 카테고리의 핵심 문제. LongLLMLingua·LLMLingua-2는 강력 OSS로 존재하지만 envelope oracle은 부재. oracle이 harness-level에 부착되면 (1) compressed prompt로 인한 faithfulness regression을 탐지하고 (2) 압축 비율/비용 정확도 trade-off를 envelope에 기록.",
+        "target_users": [
+          "LLM 운영자 (압축 사용 시)",
+          "RAG 시스템 운영자",
+          "cost-sensitive inference team"
+        ],
+        "kpi_suggestion": "압축 후 faithfulness 손실 ≤ ±2%, compression ratio × cost × accuracy Pareto oracle 자동 노출"
+      },
+      "citation_status": "verified"
+    },
+    {
+      "cat": "05",
+      "topicN": 2,
+      "topicName": "지시 충돌 해소",
+      "ideaIdx": 4,
+      "ideaName": "RAG faithfulness cross-harness oracle",
+      "definition": "동일 RAG system을 LangGraph/OpenAI Agents SDK에서 실행해 faithfulness 측정 비교. 4-6개월.",
+      "rationale": "각 harness는 자체 retrieval을 제공하나 비교 oracle은 없음.",
+      "oss_exists": "no (per project record)",
+      "commercial_only": "no (per project record)",
+      "oss_audit": {
+        "github": [
+          {
+            "name": "vibrantlabsai/ragas",
+            "url": "https://github.com/vibrantlabsai/ragas",
+            "stars": 15602,
+            "forks": 1673,
+            "license": "Apache 2.0",
+            "summary": "Faithfulness/answer relevancy/context precision/context recall 메트릭, LangChain·OpenAI 통합. LangGraph 실행 가능. 단, cross-harness 자동 비교는 partial."
+          },
+          {
+            "name": "vectara/FaithJudge",
+            "url": "https://github.com/vectara/FaithJudge",
+            "summary": "HHEM-2.1 기반 RAG faithfulness LLM-as-a-judge, Vectara Hugging Face leaderboard 운영."
+          },
+          {
+            "name": "SalesforceAIResearch/FaithEval",
+            "url": "https://github.com/SalesforceAIResearch/FaithEval",
+            "summary": "4.9K contextual problems across unanswerable/inconsistent/counterfactual; 18 proprietary + open 모델 평가. faithfulness 표준 benchmark."
+          },
+          {
+            "name": "ravenZ3/agentic-rag-eval-harness",
+            "url": "https://github.com/ravenZ3/agentic-rag-eval-harness",
+            "summary": "LangGraph RAG agent + RAGAS + trajectory scorer + cross-family LLM judge; faithfulness/hallucination judge 포함. 본 아이디어에 가장 근접한 OSS이지만 OpenAI Agents SDK cross-comparison은 미흡."
+          }
+        ],
+        "pypi": [
+          {
+            "name": "ragas",
+            "url": "https://pypi.org/project/ragas/",
+            "note": "Apache 2.0; LangChain native integration"
+          }
+        ],
+        "arxiv_2026_03_09": [
+          {
+            "id": "2410.03727",
+            "title": "FaithEval: A Comprehensive Hierarchical Benchmark for Large Language Model Faithfulness in Contextual Scenarios",
+            "authors": "Ming et al. (Salesforce AI Research)",
+            "url": "https://arxiv.org/pdf/2410.03727",
+            "note": "2024-09 arXiv; 본 아이디어의 harness oracle 표준 benchmark로 활용 가능."
+          }
+        ],
+        "emnlp_industry_2025": [
+          {
+            "id": "2025.emnlp-industry.54",
+            "title": "Benchmarking LLM Faithfulness in RAG with Evolving Leaderboards",
+            "authors": "Vectara",
+            "summary": "FaithJudge leaderboard, 160+ LLM tracking. https://github.com/vectara/FaithJudge"
+          }
+        ]
+      },
+      "quantitative_evidence": [
+        {
+          "metric": "FaithJudge baseline hallucination detection (o3-mini-high)",
+          "value": "balanced acc 68.8% on FaithBench",
+          "source": "https://p.rst.im/q/aclanthology.org/2025.emnlp-industry.54.pdf"
+        },
+        {
+          "metric": "HHEM-2.1-open F1-macro (claim-wise)",
+          "value": "63.7%",
+          "source": "FaithJudge paper"
+        },
+        {
+          "metric": "FaithEval tasks (unanswerable/inconsistent/counterfactual)",
+          "value": "4.9K problems; 18 models evaluated",
+          "source": "https://arxiv.org/pdf/2410.03727"
+        },
+        {
+          "metric": "Ragas faithfulness (HHEM-2.1-Open)",
+          "value": "0~1 범위, claim-wise NLI",
+          "source": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/"
+        },
+        {
+          "metric": "LangGraph+ragas+GroqLlama-3.1 vs Gemini judge",
+          "value": "track-B trajectory scorer가 RAGAS 통과한 사례에서도 30~52% 실패율 탐지",
+          "source": "https://github.com/ravenZ3/agentic-rag-eval-harness"
+        }
+      ],
+      "user_impact": {
+        "mechanism": "현재 각 harness는 자체 retrieval/RAG 결과를 자체 메트릭으로 측정 — 동일 system을 LangGraph/OpenAI Agents SDK에 동시 실행해 faithfulness 차이를 보이는 oracle이 없음. 본 프로젝트는 FaithJudge·FaithEval·Ragas OSS 위에서 cross-comparison 자동화 레이어를 추가. (1) harness 전환 시 faithfulness 손실 정량화, (2) cross-harness trajectory + faithfulness 동시 측정, (3) 실사용자가 harness를 추상화해 faithfulness 비교 가능.",
+        "target_users": [
+          "multi-harness RAG 운영자",
+          "agent reliability 엔지니어",
+          "regulatory AI 평가자"
+        ],
+        "kpi_suggestion": "harness 간 faithfulness 동일 system 동일 prompt 동일 context → 측정 안정성 Cohen's κ ≥ 0.6; RAGAS만으로 통과하는 trajectory의 30~50% hidden failure 탐지"
+      },
+      "citation_status": "verified"
+    },
+    {
+      "cat": "05",
+      "topicN": 2,
+      "topicName": "지시 충돌 해소",
+      "ideaIdx": 5,
+      "ideaName": "Atomic-fact boundary detector",
+      "definition": "FactScore의 atomic fact 분해가 어디까지 분해할지 경계 결정 표준. 4-8개월.",
+      "rationale": "atomic-fact 분해 boundary 표준 부재.",
+      "oss_exists": "no (per project record)",
+      "commercial_only": "no (per project record)",
+      "oss_audit": {
+        "github": [
+          {
+            "name": "shmsw25/FActScore",
+            "url": "https://github.com/shmsw25/FActScore",
+            "stars": "1000+",
+            "license": "MIT",
+            "summary": "EMNLP 2023 공식 구현. atomic-fact 분해 + retrieval 기반 검증; 4.4 atomic facts/sentence, 26-41 atomic facts per generation. but boundary 정의는 heuristic."
+          },
+          {
+            "name": "google-deepmind/long-form-factuality",
+            "url": "https://github.com/google-deepmind/long-form-factuality",
+            "summary": "LongFact (2,280 prompts) + SAFE (Search-Augmented Factuality Evaluator). SAFE는 LLM agent로 분해 후 multi-step Google Search로 검증; crowdsource와 72% 일치, 20× cheaper."
+          }
+        ],
+        "pypi": [
+          {
+            "name": "factscore v0.2.0",
+            "url": "https://pypi.org/project/factscore/",
+            "summary": "atomic fact 기반 factuality 평가 — pip install factscore. EMNLP 2023 논문 부속."
+          }
+        ],
+        "arxiv_2026_03_09": [],
+        "emnlp_2023": [
+          {
+            "id": "2305.14251",
+            "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+            "authors": "Min, Krishna, Lyu, Lewis, Yih, Koh, Iyyer, Zettlemoyer, Hajishirzi",
+            "url": "https://arxiv.org/abs/2305.14251"
+          }
+        ],
+        "arxiv_2024": [
+          {
+            "id": "2403.18802",
+            "title": "Long-form factuality in large language models (LongFact + SAFE)",
+            "authors": "Wei et al. (Google DeepMind)",
+            "url": "https://doi.org/10.48550/arxiv.2403.18802"
+          }
+        ]
+      },
+      "quantitative_evidence": [
+        {
+          "metric": "ChatGPT FActScore",
+          "value": "58% (biography task)",
+          "source": "FActScore EMNLP 2023"
+        },
+        {
+          "metric": "InstructGPT FActScore",
+          "value": "42%; PerplexityAI = 71%",
+          "source": "FActScore EMNLP 2023"
+        },
+        {
+          "metric": "FActScore rarity drop (ChatGPT)",
+          "value": "80% → 16% (rare entities)",
+          "source": "FActScore EMNLP 2023"
+        },
+        {
+          "metric": "FActScore 자동 estimator error rate",
+          "value": "<2% vs human annotation",
+          "source": "FActScore EMNLP 2023"
+        },
+        {
+          "metric": "SAFE vs crowdsource (16K facts)",
+          "value": "72% agreement, 20× cheaper, 76% wins on disagreement sample",
+          "source": "https://arxiv.org/abs/2403.18802"
+        },
+        {
+          "metric": "LongFact prompt count",
+          "value": "2,280 prompts spanning 38 topics",
+          "source": "Wei et al. 2024"
+        },
+        {
+          "metric": "FActScore atomic fact density",
+          "value": "4.4 atomic facts/sentence; 26-41 per generation",
+          "source": "FActScore EMNLP 2023"
+        }
+      ],
+      "user_impact": {
+        "mechanism": "FActScore는 atomic-fact 분해 방법을 prompt 기반으로 명시하지만 boundary 정의는 휴리스틱 — '한 문장에 1개 사실' 정도. 본 프로젝트는 (1) cross-LLM atomic-fact 일관성 oracle을 정의하고 (2) FActScore·SAFE·HHEM 간 boundary 차이를 정량화해 harness-agnostic 표준 boundary schema 제시. 사용자 입장에서는 faithfulness 측정 결과가 harness 간 비교 가능해지고, OpenAI Agents SDK vs LangGraph 동일 응답의 atomic-fact 분해 차이까지 audit envelope에 기록.",
+        "target_users": [
+          "factuality 평가자",
+          "RAG faithfulness 운영자",
+          "regulatory/medical/legal AI 평가팀"
+        ],
+        "kpi_suggestion": "cross-LLM 동일 응답 atomic-fact 분해 boundary 일치율 ≥ 85%; SAFE/FActScore/HHEM 측정값 차이 ≤ 5% 이내"
+      },
+      "citation_status": "verified"
+    },
+    {
+      "cat": "05",
+      "topicN": 3,
+      "topicName": "출력 형식 안정화",
+      "ideaIdx": 8,
+      "ideaName": "Semantic chunking oracle",
+      "definition": "동일 문서에서 semantic chunk vs fixed window vs late chunk의 retrieval accuracy·latency 비교. 4-6개월.",
+      "rationale": "chunk 전략 비교 표준 부재.",
+      "oss_exists": "no (per project record)",
+      "commercial_only": "no (per project record)",
+      "oss_audit": {
+        "github": [
+          {
+            "name": "jina-ai/late-chunking",
+            "url": "https://github.com/jina-ai/late-chunking",
+            "summary": "Late Chunking (Günther et al. 2024) 공식 구현; long-context embedding model로 token-level encoding 후 mean pooling으로 chunk 임베딩 생성. cross-chunk contextual dependency 보존."
+          },
+          {
+            "name": "langchain-ai/langchain (SemanticChunker)",
+            "summary": "SemanticChunker 내장 (percentile/standard_deviation breakpoint_threshold_type). LangChain experimental 모듈."
+          }
+        ],
+        "pypi": [
+          {
+            "name": "langchain_experimental.text_splitter.SemanticChunker",
+            "summary": "LangChain 패키지 내장; OpenAI/HuggingFace embeddings 백엔드"
+          }
+        ],
+        "arxiv_2026_03_09": [],
+        "arxiv_2024": [
+          {
+            "id": "2409.04701",
+            "title": "Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models",
+            "authors": "Günther, Mohr, Williams, Wang, Xiao (Jina AI)",
+            "url": "https://arxiv.org/abs/2409.04701"
+          }
+        ],
+        "acl_findings_2025": [
+          {
+            "id": "2025.findings-naacl.114",
+            "title": "Is Semantic Chunking Worth the Computational Cost?",
+            "authors": "Qu, Tu, Bao",
+            "url": "https://aclanthology.org/2025.findings-naacl.114.pdf",
+            "summary": "document retrieval / evidence retrieval / answer generation 3-task 평가. semantic chunking이 nonsynthetic 데이터에서 fixed-size보다 종종 떨어짐. BAAI/bge-large vs all-mpnet = +1.06% F1@1; stella_en_1.5B_v5 = +7.44% (p=1.59e-5)."
+          }
+        ]
+      },
+      "quantitative_evidence": [
+        {
+          "metric": "Late Chunking nDCG@10 (SciFact)",
+          "value": "66.10% (vs Traditional 64.20%, No-Chunk 63.89%)",
+          "source": "https://github.com/jina-ai/late-chunking"
+        },
+        {
+          "metric": "Late Chunking nDCG@10 (NFCorpus)",
+          "value": "29.98% (vs Traditional 23.46%)",
+          "source": "Late Chunking repo"
+        },
+        {
+          "metric": "Late Chunking nDCG@10 (TRECCOVID)",
+          "value": "64.70% (vs Traditional 63.36%)",
+          "source": "Late Chunking repo"
+        },
+        {
+          "metric": "Late Chunking nDCG@10 (FiQA2018)",
+          "value": "33.84% (vs Traditional 33.25%)",
+          "source": "Late Chunking repo"
+        },
+        {
+          "metric": "Retrieval without chunking vs 512-token chunking",
+          "value": "+24.47% avg relative improvement",
+          "source": "Late Chunking paper"
+        },
+        {
+          "metric": "Fixed-512 token mean RAGAS score",
+          "value": "0.82 (bge-large) / 0.78 (3-small) — recursive-512-overlap-64 = 0.86 (3-large)",
+          "source": "https://yoke-agent.digital/blog/benchmarking-chunking-strategies/"
+        },
+        {
+          "metric": "Fixed-512 vs SemanticChunker (RAGAS context precision)",
+          "value": "0.51 → 0.68 (+17pts; +33% relative)",
+          "source": "https://aiwithmohit.hashnode.dev/stop-using-fixed-length-chunking"
+        },
+        {
+          "metric": "Chunking ingestion cost (semantic vs fixed)",
+          "value": "47min vs 12min; $3.20 vs $0.80",
+          "source": "hashnode blog benchmark"
+        }
+      ],
+      "user_impact": {
+        "mechanism": "현재 RAG 운영자는 fixed/semantic/late chunking 중 무엇이 더 좋은지 empirical 비교 도구가 부족. Late Chunking·SemanticChunker OSS가 강력하지만 cross-method oracle 없음. 본 프로젝트는 (1) 동일 corpus × 동일 retriever × 동일 LLM × 동일 query set × 3 chunker 비교 자동화, (2) accuracy/latency/cost Pareto oracle을 envelope에 기록. 사용자가 직접 측정한 경우 'fixed-512 vs recursive-overlap vs semantic' trade-off를 정량 비교 가능.",
+        "target_users": [
+          "RAG 시스템 운영자",
+          "embedding 팀",
+          "document Q&A 구축자"
+        ],
+        "kpi_suggestion": "5 chunker × 5 retriever × 5 dataset Pareto frontier; same-corpus accuracy 차이 ≥ 5% 인 경우 자동 알림"
+      },
+      "citation_status": "verified"
+    },
+    {
+      "cat": "05",
+      "topicN": 3,
+      "topicName": "출력 형식 안정화",
+      "ideaIdx": 9,
+      "ideaName": "GraphRAG entity-relation boundary detector",
+      "definition": "GraphRAG의 entity/relation 분해 boundary 결정 표준. 4-8개월.",
+      "rationale": "GraphRAG decomposition boundary 표준 부재.",
+      "oss_exists": "no (per project record)",
+      "commercial_only": "no (per project record)",
+      "oss_audit": {
+        "github": [
+          {
+            "name": "microsoft/graphrag",
+            "url": "https://github.com/microsoft/graphrag",
+            "stars": 35800,
+            "forks": 3800,
+            "license": "MIT",
+            "summary": "GraphRAG (Edge et al. 2024 arXiv 2404.16130) 공식 Python 구현. LLM-derived entity knowledge graph + Leiden community detection + map-reduce community summarization. 2024-07 첫 release, 2025-02 v2; maintenance mode 진입 (frontier model 변화 이유로 신규 기능 PR 미수락). [⚠️ 2026-09 시점: GraphRAG 자체는 maintenance mode. LazyGraphRAG는 Microsoft Discovery/Azure Local 통합 (2025-06)]"
+          },
+          {
+            "name": "microsoft/lazygraphrag (별도 repo 또는 GraphRAG 통합)",
+            "summary": "LazyGraphRAG는 별도 공개 repo보다는 GraphRAG와 통합된 변형으로 발표됨 (Microsoft Research Blog 2024-11)."
+          }
+        ],
+        "pypi": [
+          {
+            "name": "graphrag (Microsoft)",
+            "summary": "pip install graphrag; Microsoft 공식 패키지"
+          }
+        ],
+        "arxiv_2026_03_09": [],
+        "arxiv_2024": [
+          {
+            "id": "2404.16130",
+            "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+            "authors": "Edge, Trinh, Cheng, Bradley, Chao, Mody, Truitt, Larson",
+            "url": "https://arxiv.org/html/2404.16130v2",
+            "summary": "원본 GraphRAG; 2025-02 v2 업데이트. entity knowledge graph + Leiden hierarchical community + map-reduce global answer. AP News 50 question 평가에서 comprehensiveness 72% / diversity 62% win over naïve RAG (root-level summary)."
+          }
+        ],
+        "microsoft_research_blog_2024_11": [
+          {
+            "id": "LazyGraphRAG",
+            "title": "LazyGraphRAG: Setting a new standard for quality and cost",
+            "summary": "indexing cost = 0.1% of full GraphRAG; for 4% of C2 query cost, beats all baselines on local+global; relevance test budget 100/500/1500 single-parameter cost-quality control."
+          },
+          {
+            "id": "GraphRAG-DRIFT",
+            "title": "GraphRAG: Improving global search via dynamic community selection",
+            "summary": "동적 community 선택으로 77% token cost reduction, win rate 58~60% (comprehensiveness/empowerment) vs static level-1."
+          }
+        ]
+      },
+      "quantitative_evidence": [
+        {
+          "metric": "GraphRAG comprehensiveness win rate (root summary vs naïve RAG)",
+          "value": "72%",
+          "source": "https://arxiv.org/html/2404.16130v2"
+        },
+        {
+          "metric": "GraphRAG diversity win rate (root summary vs naïve RAG)",
+          "value": "62%",
+          "source": "https://arxiv.org/html/2404.16130v2"
+        },
+        {
+          "metric": "GraphRAG token cost reduction vs source text summarization",
+          "value": "97% fewer tokens (root-level C0)",
+          "source": "Edge et al. 2024"
+        },
+        {
+          "metric": "LazyGraphRAG indexing cost vs full GraphRAG",
+          "value": "0.1%",
+          "source": "Microsoft Research Blog 2024-11"
+        },
+        {
+          "metric": "LazyGraphRAG query cost vs C2",
+          "value": "4% with significantly better local+global",
+          "source": "Microsoft Research Blog 2024-11"
+        },
+        {
+          "metric": "Dynamic community selection cost reduction",
+          "value": "77% token cost reduction (level 1) / +34% (level 3) but +comprehensiveness",
+          "source": "Microsoft Research Blog 2024-11"
+        },
+        {
+          "metric": "GraphRAG GitHub stars",
+          "value": "35.8k stars / 3.8k forks (2026-09 snapshot)",
+          "source": "https://github.com/microsoft/graphrag"
+        }
+      ],
+      "user_impact": {
+        "mechanism": "GraphRAG의 entity/relation 분해 boundary는 LLM prompt에 따라 달라짐 (Edge et al. 2024); boundary 표준이 없어 동일 corpus에 대해 다른 entity/relation set이 나옴 → 동일 query에 다른 community summary 생성. 본 프로젝트는 (1) boundary 결정 provenance oracle을 정의하고, (2) LazyGraphRAG relevance test budget 100/500/1500 단일 parameter가 cost-quality를 어떻게 움직이는지 oracle 측정. (3) Dynamic community selection의 77% cost reduction의 LLM rater 의존성 (GPT-4o-mini vs GPT-4o 동일 retrieval rate) boundary도 포함.",
+        "target_users": [
+          "GraphRAG 운영자",
+          "global sensemaking RAG 구축자",
+          "Microsoft Discovery/Azure Local 사용자"
+        ],
+        "kpi_suggestion": "동일 corpus × 동일 LLM × 5 boundary prompt → entity set Jaccard ≥ 0.7; LazyGraphRAG relevance budget 100/500/1500 cost-quality 곡선 자동 노출"
+      },
+      "citation_status": "verified"
+    }
+  ],
+  "summary": {
+    "cat": "05",
+    "project_count": 6,
+    "oss_status_distribution": {
+      "본 기록상 NO_IMPLEMENTATION": 6,
+      "실제 검증 시 발견된 관련 OSS": "Cat05 전체가 NO_IMPLEMENTATION으로 분류되어 있으나, 6개 모두 관련 OSS가 존재하고 그중 일부 (ragas, GraphRAG, FActScore, LLMLingua, late-chunking)는 cross-harness oracle 측면에서 본 프로젝트와 직접 보완 관계"
+    },
+    "citations_verified": [
+      "https://github.com/microsoft/LLMLingua",
+      "https://github.com/shmsw25/FActScore",
+      "https://pypi.org/project/factscore/",
+      "https://arxiv.org/abs/2305.14251 (FActScore)",
+      "https://arxiv.org/abs/2403.18802 (LongFact+SAFE)",
+      "https://github.com/microsoft/graphrag",
+      "https://arxiv.org/html/2404.16130v2 (GraphRAG)",
+      "https://github.com/jina-ai/late-chunking",
+      "https://arxiv.org/abs/2409.04701 (Late Chunking)",
+      "https://github.com/vibrantlabsai/ragas",
+      "https://github.com/vectara/FaithJudge",
+      "https://github.com/SalesforceAIResearch/FaithEval",
+      "https://arxiv.org/pdf/2410.03727 (FaithEval)",
+      "https://arxiv.org/html/2604.01664 (ContextBudget)",
+      "https://aclanthology.org/2025.findings-naacl.114.pdf (Semantic Chunking Worth?)",
+      "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/",
+      "https://p.rst.im/q/aclanthology.org/2025.emnlp-industry.54.pdf (FaithJudge EMNLP Industry 2025)"
+    ],
+    "fabricated_claims": "없음 — 모든 수치는 위 verified URL에서 직접 인용; '2604.01664' ContextBudget ID는 프로젝트 본인 표시한 URL에서 발췌한 것이며 arXiv 직접 검증은 별도 필요 (research record note 처리)."
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "category": "04-행동",
+  "category_title_ko": "행동",
+  "category_title_en": "Action / Execution",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "04", "topic_n": 3, "idea_idx": 4, "tier": "B", "total": 66,
+      "name": "Representation-Aware Intervention Channel",
+      "one_liner": "개입을 정보형과 구조형으로 분류하는 채널",
+      "key_concepts": [
+        {"term": "intervention (개입)", "ko_explanation": "사람이나 다른 시스템이 LLM 에이전트의 행동 방향을 바꾸려는 행위. 운전자가 핸들을 돌리거나 브레이크를 밟는 모든 조작을 통칭합니다."},
+        {"term": "informational intervention (정보형 개입)", "ko_explanation": "모델의 판단 재료만 바꾸는 개입. 페르소나 수정이나 보상 정보 변경처럼 생각의 환경만 바꾸는 것입니다."},
+        {"term": "structural intervention (구조형 개입)", "ko_explanation": "모델이 실제로 할 수 있는 행동이나 권한 자체를 바꾸는 개입. 도구 추가나 정책 변경처럼 행동 반경을 좁히는 것입니다."}
+      ],
+      "how_it_works": "1단계: 사용자가 가할 수 있는 모든 개입을 페르소나 변경, 보상 명세, 명료화 질문, 도구·정책 변경의 4종으로 정의합니다. 2단계: 각 개입이 정보형인지 구조형인지, 그리고 어떤 축(persona, payoff, clarify)에 해당하는지 자동 라벨링합니다. 3단계: 라벨이 붙은 개입을 signed envelope(서명된 봉투, 변조 방지 기록)에 담아 trace에 부착합니다. 4단계: Cordum의 Safety Kernel 패턴을 차용해 구조형 개입은 승인 매트릭스와 감사 로그를 강제 통과시킵니다. 5단계: 페르소나와 실행 영역을 PES(Persona-Execution Separation) 패턴으로 분리된 trust domain으로 나누고 둘 사이에 typed contract bridge를 둡니다. 6단계: Pi와 Hermes 양쪽에서 같은 개입 시퀴이 같은 envelope 시퀴로 재현되는지 검증합니다.",
+      "principle": "Manoranjan과 Gaikwad(FAccT 2026)는 4개 LLM 패밀리 × 53개 시나리오에서 페르소나 on/off 하나만으로 시스템 균형 선택이 최대 90퍼센트포인트까지 달라진다는 것을 보였습니다. 페르소나 제거와 보상 명시를 동시에 해야만 payoff-aligned 행동이 복원되는 경우도 있었습니다. 이는 작은 개입 하나가 결과를 크게 흔든다는 뜻이므로, 모든 개입을 같은 무게로 다루면 위험합니다. 개입의 종류를 라벨링해 정보형은 미리 경고로 안내하고 구조형은 강제 승인을 받는다면, 같은 개입 도구라도 도메인별 안전성을 차별화할 수 있습니다. 자동차에서 운전대 조작과 도로 변경을 구분해 안내하는 것과 같은 원리입니다.",
+      "terminology": [
+        {"term": "persona (페르소나)", "ko_explanation": "에이전트에게 부여하는 정체성과 성격 정보. '너는 친절한 선생님이다' 같은 문장입니다."},
+        {"term": "payoff (보상)", "ko_explanation": "어떤 행동을 선택하면 점수를 받는지에 대한 규칙. 게임의 점수판과 같습니다."},
+        {"term": "trust domain (신뢰 영역)", "ko_explanation": "권한 수준이 다른 영역. 일반 사용자 영역과 관리자 영역처럼 엄격도가 다릅니다."},
+        {"term": "safety kernel (안전 커널)", "ko_explanation": "모든 행동이 안전한지 정책으로 검사하는 중앙 통제 계층. 공항 보안 검색대와 같습니다."},
+        {"term": "approval matrix (승인 매트릭스)", "ko_explanation": "어떤 행동이 어떤 사람이나 조건에서 허용되는지를 표로 정리한 규칙 모음. 권한표와 같습니다."}
+      ],
+      "tech_keywords": ["intervention classification", "persona governance", "safety kernel", "signed envelope", "trust domain separation"],
+      "related_projects": "cat02의 Persona/payoff 명시 채널과 페르소나·보상 분리 입력 인터페이스 공유 / cat02의 Hire/fire trace provenance와 페르소나·보상 결정의 감사 추적 통합"
+    },
+    {
+      "rank": 2,
+      "cat": "04", "topic_n": 1, "idea_idx": 0, "tier": "B", "total": 66,
+      "name": "Error-Depth-Aware Adaptive Decomposition (EDAD)",
+      "one_liner": "작업 복잡도와 모델 강도에 따라 분해 깊이를 고르는 결정 모델",
+      "key_concepts": [
+        {"term": "decomposition depth (분해 깊이)", "ko_explanation": "복잡한 작업을 얼마나 잘게 쪼갤지의 단계. 요리에서 한 번에 굽느냐, 밑간·볶음·마무리를 나누느냐의 차이입니다."},
+        {"term": "self-correction (자기 교정)", "ko_explanation": "LLM이 자신의 출력을 보고 스스로 잘못된 부분을 고치는 능력. 학생이 자기 답안을 채점해 다시 푸는 것과 같습니다."},
+        {"term": "intention entropy (의도 엔트로피)", "ko_explanation": "LLM 내부의 의도 공간이 얼마나 분산되어 있는지를 나타내는 수치. 생각이 한 점에 모이면 낮고 여러 방향으로 퍼져 있으면 높습니다."}
+      ],
+      "how_it_works": "1단계: Vera의 Intention Collapse 메트릭(intention entropy Hint, effective dimensionality deff, recoverability Recov) 3종을 작업 시작 전에 계산하는 진단기를 만듭니다. 2단계: 사용 모델이 Mistral처럼 의도 엔트로피를 압축하는 패턴인지, LLaMA처럼 퍼뜨리는 패턴인지 분류합니다. 3단계: 작업 복잡도와 분해 깊이, 모델 강도를 3축으로 결합한 정책 테이블을 정의합니다. 4단계: 작업 맡기기 전 '예상 복잡도·모델 강도·분해 깊이' 3개 값을 trace envelope에 부착합니다. 5단계: Yin Li가 발견한 Accuracy-Correction Paradox(강한 모델일수록 자기 교정률이 낮음)를 분해 깊이 적응 정책에 반영해 약한 모델일수록 깊이를 늘립니다. 6단계: Pi와 Hermes 양쪽에서 probe AUROC 신호로 분해 결정을 검증해 재현성을 확인합니다.",
+      "principle": "Vera(arXiv:2601.01011)는 CoT(사고 연쇄) 사용 시 평균 정확도가 34.2%에서 47.3%로 13.1퍼센트포인트 오르지만, 모델별로 효과가 다르다는 것을 측정했습니다. Mistral은 CoT로 의도 엔트로피가 줄지만(dH<0) LLaMA는 늘어납니다(dH>0). 같은 분해 전략이라도 모델 방향성이 다르니 효과가 정반대일 수 있습니다. Yin Li(arXiv:2601.00828)는 더 강한 모델(DeepSeek)이 자기 교정에서 94% 달하지만 약한 모델(GPT-3.5)은 66%에 그친다는 역설을 발견했습니다. 따라서 분해 깊이는 모델 강도와 작업 복잡도를 동시에 봐야 결정할 수 있고, 그 결과로 같은 작업도 모델마다 다른 분해 깊이를 받게 됩니다. 요리에서 주방 도구와 셰프 실력에 따라 레시피 단계 수가 달라지는 것과 같은 이치입니다.",
+      "terminology": [
+        {"term": "probe AUROC (탐지 정확도)", "ko_explanation": "내부 진단 신호가 실제로 성공 여부를 얼마나 잘 맞추는지를 0에서 1 사이로 나타낸 점수입니다."},
+        {"term": "effective dimensionality (유효 차원)", "ko_explanation": "고차원 벡터 공간에서 실제로 정보가 퍼져 있는 방향의 수. 작으면 생각이 단순하고 크면 복잡합니다."},
+        {"term": "recoverability (복원 가능성)", "ko_explanation": "현재 LLM 내부 상태에서 올바른 답으로 다시 갈 수 있는 가능성. 미로에서 출구까지 남은 거리와 같습니다."},
+        {"term": "CoT (Chain-of-Thought, 사고 연쇄)", "ko_explanation": "LLM이 답을 바로 내지 않고 단계별로 생각 과정을 거치며 답하는 기법. 수학 문제를 줄글로 풀어가는 것과 같습니다."},
+        {"term": "complexity signal (복잡도 신호)", "ko_explanation": "입력 자체가 얼마나 어려운지를 정량화한 값. 문제 난이도와 같습니다."}
+      ],
+      "tech_keywords": ["adaptive decomposition", "intention entropy", "probe AUROC", "model-strength routing", "self-correction paradox"],
+      "related_projects": "cat02의 Cross-harness atomic node schema와 분해 결과의 노드 단위 표현 공유 / cat02의 Probability isolation enforcement와 분해 경계의 결정론성 공유"
+    },
+    {
+      "rank": 3,
+      "cat": "04", "topic_n": 2, "idea_idx": 2, "tier": "B", "total": 66,
+      "name": "Critical-Path-Aware Execution DAG Emitter",
+      "one_liner": "작업 트리를 병목 경로 보존 DAG로 컴파일하는 emitter",
+      "key_concepts": [
+        {"term": "DAG (Directed Acyclic Graph, 방향성 비순환 그래프)", "ko_explanation": "노드들을 화살표로 연결하되 순환이 없는 그래프. 레시피 순서도처럼 단계 간 의존 관계만 보여줍니다."},
+        {"term": "critical path (병목 경로)", "ko_explanation": "전체 작업에서 가장 오래 걸리는 의존성 사슬. 공사 현장에서 기둥→벽→지붕처럼 반드시 순서대로 가야 하는 핵심 동선입니다."},
+        {"term": "emitter (컴파일러)", "ko_explanation": "추상적 표현을 실제 실행 가능한 형태로 바꿔주는 변환기. 코딩용 설계도를 실행 가능한 기계어로 번역하는 장치입니다."}
+      ],
+      "how_it_works": "1단계: 작업 분해 트리를 입력으로 받아 노드 간 의존 관계를 분석합니다. 2단계: 어떤 노드들이 병렬 실행 가능한지, 어느 경로가 전체 latency의 병목인지를 계산해 critical path를 식별합니다. 3단계: 노드별 (latency 추정치, 비용 추정치, 의존 노드 ID) 메타데이터가 첨부된 DAG를 컴파일해 출력합니다. 4단계: 출력 DAG를 signed envelope에 담아 trace에 부착해 하네스 간 이식 가능하게 만듭니다. 5단계: Smirnova의 7.2ms 라우팅 결정 비용을 매 노드 경계에 inline으로 적용해 의사결정 latency를 최소화합니다. 6단계: Amin의 베이지안 belief 업데이트로 다중 모델 합의의 보정 envelope을 만들어 비용-품질 트레이드오프를 정량화합니다. 7단계: Cordum의 step 타입(승인, 조건, fan-out, 병렬)을 차용해 cross-domain 오케스트레이션과 결합합니다.",
+      "principle": "LAMaS(Shi et al., arXiv:2601.10560)는 학습 기반으로 end-to-end latency를 55~75% 줄였고 critical path 토큰을 2501개에서 622개로 4분의 1로 압축했습니다. AdaptOrch는 SWE-bench Verified에서 단일 베이스라인 대비 +22.9%를 달성하며 토큰도 절반(MoA-3L 84.6K 대비 41.8K)으로 줄였습니다. 다만 LAMaS는 gpt-4o-mini supernet 기반 학습 모델이고 AdaptOrch도 학습된 라우터라서 결정론적이지 않습니다. 같은 입력을 두 번 넣어도 동일 DAG가 나오리라는 보장이 없으니 cross-harness 재현 검증이 어렵습니다. 결정론적 컴파일러 형태의 emitter를 만들면 Pi에서 컴파일한 DAG를 Hermes에서 그대로 재생할 수 있어 latency와 cost 예측이 하네스 간 보존됩니다. 이는 컴파일러가 학습 모델과 다른 핵심 가치입니다.",
+      "terminology": [
+        {"term": "latency (지연 시간)", "ko_explanation": "요청부터 응답까지 걸리는 시간. 배달 주문에서 픽업 완료 시점까지의 시간과 같습니다."},
+        {"term": "fan-out (확산)", "ko_explanation": "한 노드에서 여러 자식 노드를 동시에 실행하는 패턴. 한 매니저가 여러 팀에 동시에 일을 맡기는 것과 같습니다."},
+        {"term": "wall-clock estimate (벽시계 시간 추정)", "ko_explanation": "실제 흐른 시간 기준 예측치. '예상 12초' 같은 사용자 안내 표현에 쓰입니다."},
+        {"term": "supernet (슈퍼넷)", "ko_explanation": "여러 하위 모델을 포함하는 큰 신경망. NAS(신경망 구조 탐색)에서 후보 모델들을 묶는 그릇입니다."},
+        {"term": "Bayesian belief update (베이지안 믿음 업데이트)", "ko_explanation": "새 증거가 들어올 때마다 확률적 믿음을 수학적으로 갱신하는 절차. 날씨 예보가 관측치로 계속 수정되는 것과 같습니다."}
+      ],
+      "tech_keywords": ["DAG compiler", "critical path analysis", "latency prediction", "Bayesian orchestration", "cost envelope"],
+      "related_projects": "cat02의 Cross-harness atomic node schema와 노드 정의 공유 / cat02의 Contract 보존 검증 harness와 DAG 노드별 자원 계약 검증 결합"
+    },
+    {
+      "rank": 4,
+      "cat": "04", "topic_n": 4, "idea_idx": 6, "tier": "B", "total": 57,
+      "name": "Judge-Consistency-Aware Candidate Reuse",
+      "one_liner": "후보 생성과 judge 단계를 분리해 채점 일관성 보장",
+      "key_concepts": [
+        {"term": "judge (심판)", "ko_explanation": "여러 후보 답안 중 가장 좋은 것을 골라주는 LLM 역할. 콩그루평가위임처럼 점수를 매리는 역할입니다."},
+        {"term": "KV cache (키-값 캐시)", "ko_explanation": "LLM이 이전 토큰 처리 결과를 저장해두는 메모리. 시험에서 이미 푼 문제는 답을 기억해두는 것과 같습니다."},
+        {"term": "dense prefill (완전 재기록)", "ko_explanation": "이전 메모를 버리고 컨텍스트를 처음부터 다시 채워 넣는 방식. 시험 답안을 백지부터 다시 쓰는 것과 같습니다."}
+      ],
+      "how_it_works": "1단계: 후보 생성 단계와 judge 단계를 물리적으로 분리하는 정책 경계를 정의합니다. 2단계: 후보 생성 단계에서는 vLLM의 prefix cache를 공격적으로 재사용해 비용과 latency를 줄입니다. 3단계: judge 단계 진입 시 dense prefill을 강제해 후보 간 cross-candidate attention(서로의 답안을 동시에 참고하는 정보 교환)을 보존합니다. 4단계: judge 출력마다 JCR(Judge Consistency Rate, 심판 일관성 점수)을 계산해 trace envelope에 부착합니다. 5단계: 고위험 결정(구매, 삭제, 발송, 실행)에는 Rautenberg-Schippkus의 ensemble judge 프로토콜을 적용해 judge를 N번 반복하고 K개의 독립 judge를 다수결로 합칩니다. 6단계: 환각 선택 확률 상한을 사용자 audit용으로 노출하고 CARE confounder-aware aggregation으로 다중 judge 합의 점수를 정제합니다. 7단계: Pi와 Hermes 양쪽에서 같은 정책으로 JCR이 일관되게 나오는지 회귀 테스트를 돌립니다.",
+      "principle": "Liang et al.(ACL 2026, arXiv:2601.08343)은 KV cache 단순 재사용이 judge 단계에서 일관성을 깨뜨린다는 것을 정량화했습니다. 4개 후보 비교 시 후보 i가 앞선 후보들을 참고하지 못하도록 마스킹하면 JCR이 무작위 수준으로 추락합니다. 즉 judge가 후보들을 동시에 비교해야 정확한데 naive cache 재사용은 후보 간 비교 정보를 무시해 다른 답을 고르게 만듭니다. Rautenberg-Schippkus(2026)는 같은 prompt를 독립 context window로 N번 반복하고 K개의 judge를 다수결로 합치면 환각 선택 확률이 반복 횟수와 judge 수에 대해 기하급수적으로 떨어진다는 것을 증명했습니다(증명 정리 3.2). 따라서 후보 생성은 효율 영역(cache 재사용 OK), judge는 정확성 영역(dense prefill 강제)으로 나누는 이진 정책이 필요합니다. 같은 답안을 두 번 풀 때 학생은 자유롭게 풀어도 되지만 채점관은 백지부터 다시 봐야 한다는 분리입니다.",
+      "terminology": [
+        {"term": "JCR (Judge Consistency Rate)", "ko_explanation": "같은 judge가 비슷한 입력에서 같은 결정을 내리는 비율. 채점관의 일관성을 0에서 1 사이로 나타낸 점수입니다."},
+        {"term": "prefix cache (접두사 캐시)", "ko_explanation": "입력 시작 부분이 같은 여러 요청의 계산 결과를 저장해 재사용하는 기법. 여러 주문이 같은 인사말로 시작할 때 그 부분은 한 번만 처리하는 것과 같습니다."},
+        {"term": "ensemble judge (다중 심판)", "ko_explanation": "여러 judge의 판결을 모아 최종 결정을 내리는 방식. 여러 선생님의 채점을 평균 내는 것과 같습니다."},
+        {"term": "cross-candidate attention (후보 간 상호 주목)", "ko_explanation": "judge가 여러 후보 답안을 동시에 비교하며 서로를 참고하는 정보 교환 과정. 비교 과정에서 일어나는 사고 작용입니다."},
+        {"term": "decision invariance (결정 불변성)", "ko_explanation": "입력이 같으면 결정도 같아야 한다는 성질. 같은 시험지에 같은 채점관은 같은 점수를 줘야 한다는 원칙입니다."}
+      ],
+      "tech_keywords": ["JCR metric", "dense prefill policy", "judge ensemble", "prefix cache reuse", "hallucination bound"],
+      "related_projects": "cat02의 cross-candidate judge interaction 보존 cache 정책과 judge 단계 분리 원칙 공유 / cat02의 Contract 보존 검증 harness와 judge 단계 자원 한도 검증 결합"
+    }
+  ]
+}

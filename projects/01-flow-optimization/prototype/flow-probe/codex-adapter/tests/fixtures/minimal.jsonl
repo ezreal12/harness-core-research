@@ -1,0 +1,3 @@
+{"type":"thread.started","thread_id":"th-1","model":"codex-mini"}
+{"type":"turn.started","turn_id":"t-1"}
+{"type":"turn.completed","turn_id":"t-1","usage":{"input_tokens":1,"output_tokens":1},"finish_reason":"stop"}

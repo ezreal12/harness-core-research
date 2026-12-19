@@ -1,0 +1,80 @@
+[
+  {
+    "cat": "05",
+    "topic_n": 1,
+    "idea_idx": 0,
+    "idea_name": "Adaptive context-budget allocator",
+    "RV": 5,
+    "UI": 3,
+    "F": 4,
+    "E": 5,
+    "total": 85.0,
+    "tier": "S",
+    "score_reason": "RV=5: OSS gap confirmed by librarian audit (BACM-RL/ACE exist; LangGraph+OpenAI Agents SDK lack budget enforcement); cross-harness repro defined; measurable (Cohen kappa, completion rate); first-of-kind cross-harness budget-decision envelope. UI=3: mechanism described (audit-trail + decision consistency + completion-rate blocking) with KPI suggestion (>=95% decision identity, +20~30% long-horizon completion) but no own benchmark citation. F=4: LangGraph + OpenAI Agents SDK explicitly targeted as comparative harnesses per librarian. E=5: C=2 primary citations (arXiv 2604.01664 ContextBudget, arXiv 2606.31564 ACE), Q>=6 unique numeric spans (5.0x, 1.6x, 0.147, 0.136, 0.131, 4.545, 30B/235B/128k/8k). total=(0.45*5+0.30*3+0.15*4+0.10*5)*20=85.0."
+  },
+  {
+    "cat": "05",
+    "topic_n": 1,
+    "idea_idx": 1,
+    "idea_name": "Compression-decompression oracle",
+    "RV": 5,
+    "UI": 3,
+    "F": 3,
+    "E": 5,
+    "total": 82.0,
+    "tier": "A",
+    "score_reason": "RV=5: OSS gap confirmed (LLMLingua 6.6k stars strong but envelope oracle absent); cross-harness repro via open datasets; measurable (<=+/-2% faithfulness, Pareto); first-of-kind compression-decompression envelope. UI=3: mechanism described (faithfulness regression detection + Pareto record) with KPI (<=+/-2%) but no own benchmark citation. F=3: RAGAS+LLMLingua via LangChain integration is primary evidence; cross-harness not explicit multi-platform. E=5: C>=4 primary citations (EMNLP 2023 LLMLingua, ACL 2024 LongLLMLingua, ACL Findings 2024 LLMLingua-2, EMNLP 2023 FActScore, arXiv 2409.04701, arXiv 2403.12968), Q>=7 unique numeric spans (20x, 3-6x, 1.6-2.9x, 2-5x, 10x, <2%, 5.5k+). total=(0.45*5+0.30*3+0.15*3+0.10*5)*20=82.0."
+  },
+  {
+    "cat": "05",
+    "topic_n": 2,
+    "idea_idx": 4,
+    "idea_name": "RAG faithfulness cross-harness oracle",
+    "RV": 4,
+    "UI": 3,
+    "F": 4,
+    "E": 5,
+    "total": 76.0,
+    "tier": "A",
+    "score_reason": "RV=4: OSS gap partial (ragas/agentic-rag-eval-harness cross-LLM-judge exists but OpenAI Agents SDK cross-comparison missing); repro defined via FaithEval/RAGAS datasets; measurable (Cohen kappa, hidden failure rate); concurrent work limits novelty. UI=3: mechanism described (cross-harness faithfulness comparator) with quantified KPIs (kappa>=0.6, 30~50% hidden failure detection) but no own benchmark. F=4: ragas-LangGraph + OpenAI Agents SDK explicit per definition; Pi/Hermes via project scope. E=5: C=2 primary citations (arXiv 2410.03727 FaithEval, EMNLP-Industry 2025 FaithJudge), Q>=7 unique numeric spans (68.8%, 63.7%, 4.9K, 18, 30~52, 0.6, 160+). total=(0.45*4+0.30*3+0.15*4+0.10*5)*20=76.0."
+  },
+  {
+    "cat": "05",
+    "topic_n": 2,
+    "idea_idx": 5,
+    "idea_name": "Atomic-fact boundary detector",
+    "RV": 4,
+    "UI": 3,
+    "F": 3,
+    "E": 5,
+    "total": 73.0,
+    "tier": "A",
+    "score_reason": "RV=4: OSS gap confirmed (FActScore 1000+ stars but boundary heuristic-only); repro via FActScore/LongFact datasets; measurable (cross-LLM boundary match rate); concurrent work (FActScore/SAFE/HHEM) caps novelty at 4. UI=3: mechanism described (cross-LLM atomic-fact boundary oracle) with quantified KPIs (>=85% match, <=5% SAFE/FActScore/HHEM gap) but no own benchmark. F=3: FActScore+SAFE both OSS available; cross-harness not explicit. E=5: C=2 primary citations (arXiv 2305.14251 FActScore, arXiv 2403.18802 LongFact+SAFE), Q>=12 unique numeric spans (58%, 42%, 71%, 80%, 16%, 2%, 72%, 20x, 76%, 2280, 38, 4.4, 26-41). total=(0.45*4+0.30*3+0.15*3+0.10*5)*20=73.0."
+  },
+  {
+    "cat": "05",
+    "topic_n": 3,
+    "idea_idx": 8,
+    "idea_name": "Semantic chunking oracle",
+    "RV": 4,
+    "UI": 3,
+    "F": 3,
+    "E": 5,
+    "total": 73.0,
+    "tier": "A",
+    "score_reason": "RV=4: OSS gap partial (Late Chunking + SemanticChunker strong but no cross-method oracle); repro defined via RAGAS benchmarks; measurable (nDCG, RAGAS); novelty bounded by concurrent work (NAACL 2025 findings paper). UI=3: mechanism described (cross-chunker Pareto oracle) with quantified KPIs (5x5x5 frontier, >=5% auto-alert) but no own benchmark. F=3: LangChain SemanticChunker + jina late-chunking available; cross-harness via RAG not explicit multi-platform. E=5: C=2 primary citations (arXiv 2409.04701 Late Chunking, NAACL Findings 2025 'Is Semantic Chunking Worth'), Q>=20 unique numeric spans (66.10%, 64.20%, 63.89%, 29.98%, 23.46%, 64.70%, 63.36%, 33.84%, 33.25%, +24.47%, 0.82, 0.78, 0.86, 0.51, 0.68, +17pts, +33%, 47min, 12min, $3.20, $0.80, +1.06%, +7.44%, p=1.59e-5). total=(0.45*4+0.30*3+0.15*3+0.10*5)*20=73.0."
+  },
+  {
+    "cat": "05",
+    "topic_n": 3,
+    "idea_idx": 9,
+    "idea_name": "GraphRAG entity-relation boundary detector",
+    "RV": 4,
+    "UI": 3,
+    "F": 3,
+    "E": 4,
+    "total": 71.0,
+    "tier": "A",
+    "score_reason": "RV=4: OSS gap confirmed (GraphRAG 35.8k stars but boundary standard absent; maintenance mode strengthens case); repro via open GraphRAG + LazyGraphRAG; measurable (entity Jaccard, cost-quality curve); novelty bounded by concurrent LazyGraphRAG/DRIFT work. UI=3: mechanism described (boundary provenance oracle + cost-quality exposure) with quantified KPIs (Jaccard>=0.7) but no own benchmark. F=3: GraphRAG/LangChain + Microsoft Discovery/Azure Local; cross-harness via graphrag integration not explicit multi-platform. E=4: C=1 primary citation (arXiv 2404.16130 GraphRAG; Microsoft Research Blog is secondary), Q>=9 unique numeric spans (72%, 62%, 97%, 0.1%, 4%, 77%, +34%, 35.8k, 3.8k). total=(0.45*4+0.30*3+0.15*3+0.10*4)*20=71.0."
+  }
+]

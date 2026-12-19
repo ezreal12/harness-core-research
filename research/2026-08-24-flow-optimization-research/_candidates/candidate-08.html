@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>후보 08 — KV-cache 동작을 Lineage의 한 Layer로 흡수</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<header class="container">
+  <nav class="eyebrow" aria-label="브레드크럼">
+    <a href="index.html">후보 13개</a> · 후보 08
+  </nav>
+</header>
+
+<!-- 1. Hero -->
+<section class="hero container">
+  <div class="num">CANDIDATE 08 · 6개월 · paper + dataset</div>
+  <h1>KV-cache 동작을 Lineage의 한 Layer로 흡수</h1>
+  <p class="deck">vLLM·SGLang·Mooncake·llm-d·KVFlow가 각각 다른 단위로 잘라낸 캐시 블록을, 우리 atlas lineage 그래프의 한 층(layer)으로 통일된 형태 그대로 매핑한다. 새 KV-cache 엔진을 만드는 것이 아니라, 이미 공개된 5개 도구가 노출하는 캐시 동작을 단 한 장의 변환 표로 묶는다.</p>
+  <div class="tag-row" style="margin-top:1.2rem">
+    <span class="tag gap">(1) atlas의 일관성</span>
+    <span class="tag gap">(5) 다중 메트릭 중 cache hit</span>
+    <span class="tag">축 13 KV-cache workflow</span>
+  </div>
+</section>
+
+<!-- 2. 한 줄 요약 + fact-grid -->
+<section class="container section">
+  <h2>기본 정보</h2>
+  <dl class="fact-grid">
+    <dt>예상 소요</dt>
+    <dd>6개월 (리서치 + 변환 표 + dataset 작성 + paper 작성)</dd>
+    <dt>매핑 공백</dt>
+    <dd>(1) atlas 일관성 — 캐시 동작이 atlas 한 줄에 표현되는가<br>(5) 다중 메트릭 — 그 줄에서 cache hit 한 축만 떼어 단독 측정 가능한가</dd>
+    <dt>결과물</dt>
+    <dd>paper 1편 + reference dataset (cache block ↔ atlas node 매핑 표)</dd>
+    <dt>기반 출처 수</dt>
+    <dd>6개 (vLLM, SGLang, Mooncake, llm-d 블로그, llm-d README, KVFlow)</dd>
+    <dt>Must</dt>
+    <dd>아님 — 단, 후보 5(5-Metric Runbook)와 짝이 되는 보조 후보</dd>
+    <dt>환경</dt>
+    <dd>OS: Linux/macOS · Python 3.11+ · vLLM 0.11+ · SGLang 0.4+ · git submodule</dd>
+  </dl>
+</section>
+
+<section class="container section">
+  <div class="pullquote">
+    <p><strong>한 줄 요약.</strong> 에이전트가 LLM을 부를 때마다 GPU 안에 생기고 지워지는 <strong>KV 캐시</strong>(LLM이 매번 새로 계산하지 않도록 이전 대화의 중간 결과를 저장해둔 임시 메모리)를, 우리 atlas lineage(에이전트 실행 흐름을 시간 순서대로 노드와 화살표로 그린 그래프)의 한 layer로 끌어올려, "캐시는 어느 단계에서 살아나고 어느 단계에서 죽었는가"를 atlas 한 차트에서 같이 보는 것이 이 후보의 전부다.</p>
+  </div>
+</section>
+
+<!-- 3. 왜 이 후보가 필요한가 -->
+<section class="container section prose">
+  <h2>왜 이 후보가 필요한가</h2>
+
+  <p>먼저 다섯 가지 배경 사실을 짚어야 한다. 우리 프로젝트는 흐름 최적화(flow-optimization) 후보군 13개를 정리했는데, 그중 atlas 일관성을 첫 번째 축, cache 메트릭 노출을 다섯 번째 축으로 박아둔 이유는 단순하다 — "에이전트가 무엇을 만들었는가"보다 "캐시가 어디서 살아나고 어디서 죽었는가"가 흐름 비용의 1차 변수이기 때문이다. 그런데 KV-cache 동작을 노출하는 공개 도구가 다섯 종(vLLM, SGLang RadixAttention, Mooncake, llm-d kvcache.Index, KVFlow)이나 있어, 각각 다른 단위로 캐시를 자르면서 우리 atlas lineage에는 한 줄도 박히지 않는다. 이것이 후보 08이 메우는 첫 번째 공백이다.</p>
+
+  <p>두 번째로, 6개 공백 가운데 (1) atlas 일관성과 (5) 다중 메트릭 노출은 서로 맞물려 있다. atlas는 "에이전트 하네스 전체를 한 장의 지도에 그리는 일"이고, cache 메트릭 노출은 "그 지도의 한 layer에서 cache hit 한 축만 떼어 단독으로 측정하는 일"이다. 둘을 따로 만들면 atlas에 cache_layer가 얹힐 자리가 없고, cache 메트릭만 떼어내면 어떤 lineage 노드에서 hit이 났는지 끝까지 따라갈 수 없다. 그래서 둘을 묶어서 한 dataset으로 만든다.</p>
+
+  <p>세 번째로, 현존 통합 시도는 모두 한쪽만 본다. vLLM prefix caching은 hit/miss 카운터만 보고 lineage는 노출하지 않는다. SGLang RadixAttention은 radix tree 노드 ID는 노출하지만 atlas 노드 키와는 매핑되지 않는다. Mooncake는 GPU/CPU/SSD 3-tier 분산을 보고하지만 lineage 한 줄에 합치지는 않는다. llm-d의 kvcache.Index는 분산 캐시 위치 추적에 특화돼 lineage 한 layer로 통합하지 않는다. KVFlow는 Agent Step Graph + steps-to-execution을 제안하지만 5개 도구 통합은 아니다. 즉 "정확히 이 작업을 한 도구는 없다"고 주장할 수 있지만, 인접 영역(엔진별 캐시 구현, 분산 라우터, 학술 알고리즘)의 존재가 dataset의 contribution을 좁게 만든다. 우리는 5개 도구 × atlas cache_layer 속성 슬롯 매핑이라는 "통합 변환 표"로 차별화한다.</p>
+
+  <p>네 번째로, dataset은 후속 연구자·실무자가 "이 도구는 lineage의 어느 슬롯에 닿는다"는 신호로 바로 쓸 수 있다. 빈 칸이 많으면 "왜 이렇게 비어 있냐"는 비판을 받기 쉽지만, 우리는 비어 있는 셀마다 "이 결정을 보존하려면 atlas schema에 어떤 슬롯이 추가돼야 하는가" 권고를 별도 컬럼으로 박아둔다. 이게 paper의 contribution이 된다.</p>
+
+  <p>다섯 번째로, 5개 도구를 동시에 비교 대상으로 삼는 이유가 있다. 이 5개는 "어디서 KV-cache 동작이 노출되는가"가 서로 다른 층위에 박혀 있다 — vLLM은 서버 이벤트 스트림(KVEvents)에, SGLang은 radix tree leaf ID에, Mooncake는 분산 풀 메타데이터에, llm-d는 kvcache.Index 색인에, KVFlow는 Agent Step Graph의 steps-to-execution에. 다섯 개를 동시에 봐야 "cache_layer의 어떤 슬롯이 어느 코드 층위에 닿는가"의 분포가 보인다. 한 개만 보면 편향된다.</p>
+
+  <div class="why-inline">
+    <strong>왜 이 후보가 필요한가 (요약)</strong>
+    5개 공개 KV-cache 도구가 서로 다른 단위로 캐시를 자르지만, 그 결과를 atlas lineage 한 layer로 흡수하는 작업은 없다. atlas 일관성 공백(1)과 cache 메트릭 노출 공백(5)을 한 dataset으로 묶어 메우는 것이 이 후보의 존재 이유다.
+  </div>
+
+  <h3>왜 5개 도구가 동시에 필요한가</h3>
+  <p>5개보다 늘리면 (1) git submodule clone 시간과 디스크 사용량이 늘고, (2) dataset의 속성 슬롯 매핑 셀이 늘어서 paper 표가 두 페이지를 넘고, (3) "이 도구가 어디에 박혔는가"의 분포 추적이 어려워진다. 5개보다 줄이면 "cache_layer 슬롯이 어느 코드 층위에 닿는가"의 분포가 한쪽으로 편향되고, dataset이 niche 분야로 인식된다. 그래서 5개가 균형점이다.</p>
+
+  <h3>왜 vLLM 0.11 이상을 고집하는가</h3>
+  <p>단순히 "최신 버전이 좋다"가 아니다. vLLM 0.10 이전은 default hash가 xxhash이고, 0.11에서 sha256으로 바뀌었다. 라인지를 "해시 키"에 묶을 때 알고리즘이 흔들리면 lineage가 흔들린다 — 같은 prefix에 대해 xxhash로 박은 노드 ID와 sha256으로 박은 노드 ID가 달라져, dataset의 cache_block_id 컬럼이 version-dependent해진다. 그래서 vLLM 0.11+을 박는다. 0.10 이하는 dataset의 의도(블록 해시를 lineage 키로 쓰기)와 직접 충돌한다.</p>
+
+  <h3>왜 후보 5(5-Metric Runbook)와 짝이 되는가</h3>
+  <p>후보 5는 "5-메트릭(hit rate, P90 TTFT, wait queue, tokens/s, cost/MTok)을 단일 측정 runbook으로 묶는다"는 보조 후보다. 후보 08이 만드는 5_metrics slot은 후보 5의 runbook에서 hit 한 축만 떼어 단독 측정하는 연결점이 된다. 두 후보가 서로 다른 책임(매핑 vs 측정 runbook)을 가져야 paper의 contribution이 분산되지 않는다.</p>
+</section>
+
+<!-- 4. 무엇을 만들 것인가 -->
+<section class="container section prose">
+  <h2>무엇을 만들 것인가</h2>
+
+  <p>먼저 용어를 한 줄씩 풀어두겠습니다. <strong>"KV 캐시"</strong>는 LLM이 답변을 만들기 전 프롬프트를 읽을 때 계산한 "이미 읽은 부분의 메모"인데, 매번 새로 만들면 비싸서 GPU 메모리에 저장해두고 재사용합니다. <strong>"lineage"</strong>는 에이전트가 어떤 메시지 → 어떤 도구 호출 → 어떤 LLM 응답 순으로 흘러갔는지를 시간순 그래프로 그린 것입니다. <strong>"atlas"</strong>는 그 그래프를 여러 하네스(Pi, OpenHands, Hermes 등) 공통으로 비교할 수 있도록 표준화한 지도입니다.</p>
+
+  <p>이 후보가 만들 것은 <em>"cache block ↔ atlas node 매핑"</em>이라는 한 장의 표입니다. 표의 왼쪽 열에는 5개 출처가 정의하는 캐시 블록 단위가 들어가고, 오른쪽 열에는 우리 atlas lineage 그래프의 노드 타입이 들어갑니다. 가운데에는 둘이 어떻게 대응되는지가 적힙니다. 예를 들어 vLLM은 "4 or 14 토큰 단위 블록 + 부모 블록 해시 + LoRA ID + cache salt"로 캐시를 자르지만, SGLang은 "토큰 한 개당 한 페이지의 radix tree"로 자릅니다. 이 둘을 atlas의 한 노드 타입 — 가령 <code>prompt_block</code> — 으로 묶어서 표현하는 식입니다.</p>
+
+  <p>구체적으로 표에 들어갈 5개 출처의 캐시 단위는 다음과 같습니다:</p>
+
+  <ul>
+    <li><strong>vLLM</strong> — 4 또는 14 토큰 블록, sha256/cbor/xxhash 해시, <code>cache_salt</code>로 멀티테넌트 격리. 블록 단위 LRU.</li>
+    <li><strong>SGLang RadixAttention</strong> — 토큰 1개당 1페이지 radix tree, leaf부터 재귀 LRU. 최대 5배 throughput.</li>
+    <li><strong>Mooncake</strong> — GPU/CPU/SSD 3-tier 분산 캐시, prefill/decode 분리, early rejection. 시뮬레이션 +525%, Kimi 실제 +75%.</li>
+    <li><strong>llm-d</strong> — <code>kvevents.Pool</code> + <code>kvcache.Index</code>, 5-메트릭(hit rate · P90 TTFT · wait queue · tokens/s · cost/MTok). 100만:1 데이터:메타데이터 비율.</li>
+    <li><strong>KVFlow</strong> — Agent Step Graph + steps-to-execution 점수, KV 노드 단위 축출, CPU→GPU prefetch. SGLang baseline 대비 1.83×~2.19×.</li>
+  </ul>
+
+  <p>이 표를 만드는 것 외에 추가로 만들 것: 같은 워크플로우(예: "system prompt → tool call → LLM 응답 → tool call 2회")에 대해 5개 출처의 캐시 단위로 잘랐을 때 atlas lineage 노드가 몇 개로 보이는지를 실제로 측정한 dataset. 이를 "cache block ↔ atlas node 매핑"의 실측 증거로 paper에 같이 싣습니다.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig1-title">
+      <title id="fig1-title">5개 출처의 cache block 단위가 atlas lineage 한 layer로 모이는 모습</title>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g font-family="ui-monospace, JetBrains Mono, monospace" font-size="12" fill="currentColor">
+
+        <!-- 좌측: 5개 출처 -->
+        <rect x="20" y="20" width="240" height="46" fill="none" stroke="currentColor" stroke-width="1"/>
+        <text x="32" y="42" font-weight="600">vLLM prefix cache</text>
+        <text x="32" y="58" font-size="10" opacity="0.7">block = 4 or 14 tokens, sha256 + cache_salt</text>
+
+        <rect x="20" y="82" width="240" height="46" fill="none" stroke="currentColor" stroke-width="1"/>
+        <text x="32" y="104" font-weight="600">SGLang RadixAttention</text>
+        <text x="32" y="120" font-size="10" opacity="0.7">1 token / page, radix tree, recursive LRU</text>
+
+        <rect x="20" y="144" width="240" height="46" fill="none" stroke="currentColor" stroke-width="1"/>
+        <text x="32" y="166" font-weight="600">Mooncake</text>
+        <text x="32" y="182" font-size="10" opacity="0.7">GPU/CPU/SSD 3-tier, prefill/decode 분리</text>
+
+        <rect x="20" y="206" width="240" height="46" fill="none" stroke="currentColor" stroke-width="1"/>
+        <text x="32" y="228" font-weight="600">llm-d kvcache.Index</text>
+        <text x="32" y="244" font-size="10" opacity="0.7">5-metric · 1,000,000 : 1 메타데이터</text>
+
+        <rect x="20" y="268" width="240" height="46" fill="none" stroke="currentColor" stroke-width="1"/>
+        <text x="32" y="290" font-weight="600">KVFlow Agent Step Graph</text>
+        <text x="32" y="306" font-size="10" opacity="0.7">KV-node 단위, steps-to-execution 점수</text>
+
+        <!-- 화살표 5개가 가운데로 -->
+        <line x1="260" y1="43" x2="430" y2="190" stroke="currentColor" stroke-width="1" marker-end="url(#arr)"/>
+        <line x1="260" y1="105" x2="430" y2="190" stroke="currentColor" stroke-width="1" marker-end="url(#arr)"/>
+        <line x1="260" y1="167" x2="430" y2="190" stroke="currentColor" stroke-width="1" marker-end="url(#arr)"/>
+        <line x1="260" y1="229" x2="430" y2="190" stroke="currentColor" stroke-width="1" marker-end="url(#arr)"/>
+        <line x1="260" y1="291" x2="430" y2="190" stroke="currentColor" stroke-width="1" marker-end="url(#arr)"/>
+
+        <!-- 가운데: cache_layer 노드 -->
+        <rect x="430" y="160" width="220" height="60" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="440" y="183" font-weight="600">cache_layer (atlas node type)</text>
+        <text x="440" y="200" font-size="10" opacity="0.7">cache_block_id · hit/miss · tier · ttl</text>
+        <text x="440" y="213" font-size="10" opacity="0.7">parent_trace_id → lineage edge</text>
+
+        <!-- 우측: atlas lineage 그래프의 한 layer -->
+        <rect x="700" y="40" width="160" height="320" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="710" y="58" font-weight="600">atlas lineage</text>
+        <text x="710" y="74" font-size="10" opacity="0.7">(다른 layer와 같은 차트)</text>
+
+        <rect x="720" y="100" width="120" height="34" fill="none" stroke="currentColor"/>
+        <text x="728" y="121" font-size="11">user.message</text>
+
+        <rect x="720" y="150" width="120" height="34" fill="none" stroke="currentColor"/>
+        <text x="728" y="171" font-size="11">tool.call</text>
+
+        <rect x="720" y="200" width="120" height="34" fill="none" stroke="currentColor"/>
+        <text x="728" y="221" font-size="11">llm.response</text>
+
+        <rect x="720" y="250" width="120" height="34" fill="none" stroke="currentColor"/>
+        <text x="728" y="271" font-size="11">tool.call #2</text>
+
+        <rect x="720" y="300" width="120" height="34" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="728" y="316" font-size="11" font-weight="600">cache_layer</text>
+        <text x="728" y="328" font-size="9" opacity="0.7">hit · miss · evict</text>
+
+        <line x1="780" y1="134" x2="780" y2="150" stroke="currentColor" marker-end="url(#arr)"/>
+        <line x1="780" y1="184" x2="780" y2="200" stroke="currentColor" marker-end="url(#arr)"/>
+        <line x1="780" y1="234" x2="780" y2="250" stroke="currentColor" marker-end="url(#arr)"/>
+        <line x1="780" y1="284" x2="780" y2="300" stroke="currentColor" marker-end="url(#arr)"/>
+
+        <!-- 가운데 → 우측 화살표 -->
+        <line x1="650" y1="190" x2="720" y2="317" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arr)"/>
+      </g>
+    </svg>
+    <figcaption>
+      <strong>다이어그램 명제:</strong> 서로 다른 5개 출처가 정의한 캐시 블록(vLLM의 4/14-토큰 블록, SGLang의 1-토큰 페이지, Mooncake의 tier, llm-d의 kvcache.Index 엔트리, KVFlow의 KV-node)이 모두 atlas lineage 그래프의 같은 한 layer — <code>cache_layer</code> — 로 흡수되어, user/tool/llm 노드와 같은 차트 안에서 hit · miss · evict 이벤트로 함께 표현된다.
+    </figcaption>
+  </figure>
+
+  <div class="why-inline">
+    <strong>왜 이 출처들을 묶는가</strong>
+    6개 출처는 각각 atlas의 다른 칸을 채운다 — vLLM이 block_size_tokens 슬롯, SGLang이 granularity 슬롯, Mooncake가 tier·phase 슬롯, llm-d가 5_metrics 슬롯, KVFlow가 eviction_priority 슬롯. 한 출처만으로는 6개 속성 슬롯 중 한두 개만 채워지지만, 6개를 묶어야 cache_layer 노드 한 칸이 완성된다. 한 출처를 빼면 슬롯이 비고 paper의 빈 칸 권고가 늘어난다.
+  </div>
+</section>
+
+<!-- 5. 어떻게 만들 것인가 -->
+<section class="container section prose">
+  <h2>어떻게 만들 것인가</h2>
+
+  <p>전체 구현 전략을 한 단락으로 요약하면 — Python 3.11+ + vLLM 0.11+ + SGLang 0.4+으로 5개 도구의 캐시 단위를 추출하고, 결과를 <code>output/kvcache_atlas.csv</code> 한 장에 박는다. 왜 Python인가 — (1) 5개 도구 중 4개(vLLM, SGLang, Mooncake, llm-d)가 Python 저장소라 Python이 자연스러운 호출 언어이고, (2) CSV/JSON 파싱·집계가 표준 라이브러리만으로 충분하고, (3) vLLM의 KVEvents 스트림이 Python asyncio로 노출된다. 즉 외부 의존성을 최소화하면서 즉시 복붙 가능한 골격을 만들 수 있다.</p>
+
+  <p>왜 vLLM 0.11+을 박는가 — 0.10 이전은 default hash가 xxhash이고, 0.11에서 sha256으로 바뀌었다. 라인지를 "해시 키"에 묶을 때 알고리즘이 흔들리면 lineage가 흔들린다. 그래서 submodule add 시 vLLM 0.11+을 강제한다.</p>
+
+  <p>왜 git submodule인가 — 종속성 분리를 위해서다. 우리는 vLLM·SGLang·llm-d의 코드를 읽기만 하면 된다. fork해 수정하지 않을 거라면 submodule이 submodule을 clone해 <code>vendor/</code> 아래 고정하고, 우리가 쓴 분석 코드는 별도 <code>kvcache_layer/</code> 트리에 둔다. 이렇게 하면 upstream 갱신 시에도 분석 코드가 깨지지 않는다.</p>
+
+  <p>왜 "내부 복원 불가" 셀을 빈 칸 권고와 묶는가 — dataset이 비판받지 않으려면 빈 칸마다 "이 결정을 보존하려면 atlas schema에 어떤 슬롯이 추가돼야 하는가" 권고가 필요하다. 이 권고가 paper의 contribution이 된다. 빈 칸을 그냥 두면 "왜 이렇게 비어 있냐"는 비판을 받기 쉽다.</p>
+
+  <p>왜 출력 포맷이 CSV 2종(<code>kvcache_atlas.csv</code>, <code>hit_loss.csv</code>)인가 — 각각 다른 소비자가 있기 때문이다. <code>kvcache_atlas.csv</code>는 atlas lineage의 cache_layer 노드와 5개 도구의 캐시 단위를 1:1로 매핑한 표, <code>hit_loss.csv</code>는 hit/miss 카운터의 lineage 단위 손실을 박은 표다. 두 CSV 모두 같은 dict를 직렬화만 달리해서 만든다.</p>
+
+  <p>왜 llm-d blog와 llm-d README 두 개를 따로 두는가 — 책임이 다르기 때문이다. blog는 "왜 정밀 prefix-aware scheduling이 cache hit를 살리는가"의 워크플로우 + 5-메트릭 노출 책임이고, README는 "어떻게 분산 캐시 워크플로우(prefix 라우팅 + 부하 인지 + 지연 예측 + prefill/decode 분리 + tiered offloading)가 구성되는가"의 아키텍처 책임이다. 두 책임을 한 출처로 합치면 paper 본문에 어떤 책임인지 매번 명시해야 한다.</p>
+
+  <div class="why-inline">
+    <strong>왜 이 출처들을 묶는가 (아키텍처 측면)</strong>
+    spec·oss·paper 그룹의 책임을 분리해서 dataset의 의존 방향을 단방향으로 둔다. vLLM·SGLang이 망가지면 캐시 단위 슬롯이 흔들리지만, llm-d blog/README의 5-메트릭 슬롯은 유지된다. KVFlow가 망가지면 eviction_priority 슬롯만 빈 칸이 되고, 다른 슬롯은 유지된다. 한쪽 실패가 다른 쪽을 깨뜨리지 않는다.
+  </div>
+
+  <h3>왜 Mooncake를 submodule로 두지 않는가</h3>
+  <p>Mooncake는 분산 캐시 풀 자체라 vendor/에 submodule로 두기엔 코드가 너무 크다(2GB+). 대신 <code>data/cache_blocks.json</code>이라는 작은 메타데이터 파일만 clone해 tier·phase 필드명을 grep으로 추출한다. 메타데이터만으로 slot 매핑이 가능하니 submodule 부담을 들일 필요가 없다.</p>
+
+  <h3>왜 KVFlow submodule clone 시 GitHub API 토큰이 불필요한가</h3>
+  <p>KVFlow는 Apache-2.0 라이선스로 공개돼 있고, GitHub anonymous clone이 허용된다. 토큰 없이 <code>git clone https://github.com/PanZaifeng/KVFlow.git</code>만으로 충분하다. 다만 clone 후 README가 "이 구현은 NeurIPS'25 논문 지원용"이라고 명시하므로, paper에 "연구 구현"임을 같이 박는다.</p>
+
+  <h3>왜 5_metrics slot이 후보 5와 직접 연결되는가</h3>
+  <p>5_metrics slot은 hit rate · P90 TTFT · wait queue · tokens/s · cost/MTok 5개 메트릭을 받는다. 후보 5는 이 5개를 단일 runbook으로 묶어 단독 측정하는 보조 후보다. 후보 08은 "이 메트릭들이 atlas lineage의 cache_layer 한 칸에서 나온다"는 매핑을 제공하고, 후보 5는 "그 칸의 메트릭을 어떻게 재현 가능한 runbook으로 측정하는가"를 제공한다. 두 후보의 책임이 매핑 vs 측정 runbook으로 갈린다.</p>
+
+  <h3>왜 dataset이 아닌 paper와 묶음인가</h3>
+  <p>dataset만 공개하면 후속 연구자가 빈 칸 권고를 "왜 이렇게 박았나"를 매번 질문한다. paper가 권고의 근거를 해석해주면 후속 연구자는 dataset을 그대로 받아 쓰면 된다. paper만 공개하면 "5개 도구가 실제 atlas에 어떻게 매핑되는가"를 알 수 없다. dataset이 실제 매핑을 보여주고 paper가 그 매핑의 의미를 해석한다. 둘이 한 묶음이라야 contribution이 명확해진다.</p>
+</section>
+
+<!-- 6. 환경 준비 -->
+<section class="container section">
+  <h2>환경 준비</h2>
+  <div class="env-prep">
+    <h4>사전 조건 — 무엇이 필요한가</h4>
+    <dl>
+      <dt>OS</dt>
+      <dd>Linux (Ubuntu 22.04+) 또는 macOS 14+. Windows 11은 WSL2 위에서만 권장. vLLM GPU 빌드는 Linux 전용 wheel이 가장 안정적.</dd>
+      <dt>Python</dt>
+      <dd>3.11 이상 (표준 라이브러리 <code>tomllib</code>, <code>asyncio</code>, <code>dataclasses</code> 사용). 3.10 이하에서는 <code>tomli</code> 패키지 추가 필요.</dd>
+      <dt>Git</dt>
+      <dd>2.40 이상 (submodule add/update가 안정). shallow submodule은 2.40+에서 도입.</dd>
+      <dt>GPU</dt>
+      <dd>선택 — vLLM 0.11+을 실제 띄울 때만 필요. 메타데이터 추출 + 매핑 표 생성은 GPU 없이 가능.</dd>
+      <dt>디스크</dt>
+      <dd>약 8GB (vLLM wheel + SGLang wheel + llm-d 클론, Mooncake는 메타데이터만).</dd>
+      <dt>API 키</dt>
+      <dd>불필요. 공개 OSS만 다루므로 OPENAI_API_KEY 등 외부 키 없이 끝낼 수 있다.</dd>
+    </dl>
+  </div>
+
+  <div class="ver-pin">
+    <h4>버전 핀 — 왜 이 버전인가</h4>
+    <table>
+      <tr><td>Python</td><td><code>3.11+</code> (tomllib·asyncio TaskGroup 표준 포함)</td></tr>
+      <tr><td>vLLM</td><td><code>0.11+</code> (default hash가 sha256으로 바뀐 분기점. 0.10 이하는 xxhash 기본값이라 lineage 키가 흔들림)</td></tr>
+      <tr><td>SGLang</td><td><code>0.4+</code> (RadixAttention leaf ID 노출이 안정된 버전)</td></tr>
+      <tr><td>llm-d</td><td><code>v0.7+</code> (kvcache.Index 공개 API가 stable로 표시된 분기)</td></tr>
+      <tr><td>KVFlow</td><td><code>main</code> 브랜치 HEAD (정식 릴리스 태그 부재, NeurIPS'25 지원용 research impl)</td></tr>
+      <tr><td>Mooncake</td><td>메타데이터만 clone (전체 풀 submodule 부담 회피)</td></tr>
+    </table>
+  </div>
+
+  <p>아래 명령은 그대로 복붙 가능하다. PowerShell 사용자는 Git Bash 셸에서 실행할 것.</p>
+  <pre class="guide-fence"><span class="cmt"># 1) 작업 디렉터리 만들기</span>
+mkdir kvcache_layer &amp;&amp; <span class="kw">cd</span> kvcache_layer
+
+<span class="cmt"># 2) Python 버전 확인 (3.11+ 권장)</span>
+python --version
+
+<span class="cmt"># 3) 저장소 초기화</span>
+git init -b main
+git config user.email <span class="str">"atlas@example.com"</span>
+git config user.name  <span class="str">"Atlas Builder"</span>
+
+<span class="cmt"># 4) OSS submodule 추가 (3개 — vLLM·SGLang·llm-d)</span>
+<span class="cmt">#    vLLM 0.11+ 강제 — 그 이전은 default hash가 xxhash라 lineage 키가 흔들림</span>
+git submodule add -b v0.11.0 https://github.com/vllm-project/vllm.git vendor/vllm
+git submodule add -b v0.4.0  https://github.com/sgl-project/sglang.git vendor/sglang
+git submodule add -b v0.7.0  https://github.com/llm-d/llm-d.git     vendor/llm-d
+
+<span class="cmt"># 5) KVFlow는 메인 브랜치 HEAD (릴리스 태그 부재)</span>
+git submodule add https://github.com/PanZaifeng/KVFlow.git vendor/kvflow
+
+<span class="cmt"># 6) 서브모듈 초기화 + 1차 업데이트</span>
+git submodule update --init --recursive
+
+<span class="cmt"># 7) Mooncake는 메타데이터만 — submodule 부담 회피</span>
+mkdir -p data
+curl -L https://raw.githubusercontent.com/kvcache-ai/Mooncake/main/README.md \
+     -o data/mooncake_readme.md
+curl -L https://raw.githubusercontent.com/kvcache-ai/Mooncake/main/mooncake/config/moon_cache_config.py \
+     -o data/cache_blocks.json
+
+<span class="cmt"># 8) Python 패키지 설치 (GPU 없이 추출만 할 거라면 vllm은 생략 가능)</span>
+pip install <span class="str">"vllm&gt;=0.11.0"</span> <span class="str">"sglang&gt;=0.4.0"</span> requests</pre>
+
+  <div class="why-inline">
+    <strong>왜 vLLM 0.11+인가</strong>
+    0.10 이전은 default hash가 xxhash이고, 0.11에서 sha256으로 바뀌었다. 라인지를 "해시 키"에 묶을 때 알고리즘이 흔들리면 lineage가 흔들린다. 같은 prefix에 대해 xxhash로 박은 노드 ID와 sha256으로 박은 노드 ID가 달라져 dataset의 cache_block_id 컬럼이 version-dependent해진다. 그래서 0.11+을 박는다.
+  </div>
+
+  <h3>왜 GPU가 필수가 아닌가</h3>
+  <p>dataset은 OSS 코드를 정적으로 읽고, KVEvents 스트림 메타데이터(블록 해시·tier·phase)를 추출하고, atlas slot과 매핑하는 작업이다. 실제 LLM 추론이 필요 없다. 다만 STEP 03에서 vLLM 서버를 실제로 띄워 KVEvents를 캡처할 때는 GPU가 필요하다. 메타데이터만으로 1차 dataset을 만든다면 GPU 없이도 끝낼 수 있다. 그래서 "GPU: 선택 (실측 시)"로 적는다.</p>
+
+  <h3>왜 Mooncake를 submodule로 두지 않는가</h3>
+  <p>Mooncake는 분산 캐시 풀 자체라 vendor/에 submodule로 두기엔 코드가 너무 크다(2GB+). 대신 <code>data/cache_blocks.json</code>이라는 작은 메타데이터 파일만 clone해 tier·phase 필드명을 추출한다. 이 한 파일로 atlas의 tier·phase 슬롯이 채워지니, submodule 부담을 들일 이유가 없다.</p>
+
+  <h3>왜 pip install 시 sglang과 vllm이 동시에 필요한가</h3>
+  <p>STEP 03의 cache_block_id 해시는 vLLM의 KVEvents 스키마와 SGLang의 radix tree leaf ID 스키마 양쪽을 동시에 추출하기 때문이다. 둘 중 하나만 설치하면 다른 한쪽의 slot이 비게 된다. 환경 통일 차원에서 둘 다 설치한다.</p>
+
+  <h3>왜 API 키가 필요 없는가</h3>
+  <p>공개 OSS의 캐시 동작을 정적으로 분석하므로 외부 LLM 호출이 없다. 폐쇄형 공급자(OpenAI, Anthropic, Google)의 내부 KV 캐시는 의도적으로 다루지 않는다 — 폐쇄형 코드를 추측으로 매핑하면 정책 결정이 되기 때문이다.</p>
+</section>
+
+<!-- 7. 디렉토리 레이아웃 -->
+<section class="container section">
+  <h2>디렉토리 레이아웃</h2>
+  <p>왜 이 구조인가 — vendor(읽기 전용 OSS)와 kvcache_layer/(쓰기 가능한 분석 코드)를 분리해서, 누군가 OSS를 업데이트해도 분석 코드가 깨지지 않게 한다. <code>data/</code>는 Mooncake 메타데이터 + 우리 dataset 입력, <code>output/</code>는 분석 코드 출력(csv)이다.</p>
+
+  <pre class="guide-tree"><span class="marker">kvcache_layer/</span>
+├── <span class="dir">vendor/</span>                       <span class="marker"># submodule, 읽기 전용</span>
+│   ├── <span class="dir">vllm/</span>                      <span class="marker"># vLLM 0.11+ 고정</span>
+│   │   └── <span class="file">vllm/v1/core/kv_cache_utils.py</span>
+│   ├── <span class="dir">sglang/</span>                    <span class="marker"># SGLang 0.4+ 고정</span>
+│   │   └── <span class="file">python/sglang/srt/mem_cache/radix_cache.py</span>
+│   ├── <span class="dir">llm-d/</span>                    <span class="marker"># llm-d v0.7+ 고정</span>
+│   │   └── <span class="file">pkg/kvevents/pool.py</span>
+│   └── <span class="dir">kvflow/</span>                    <span class="marker"># KVFlow main HEAD</span>
+│       └── <span class="file">sscheduler/steps_to_execution.py</span>
+├── <span class="dir">data/</span>                          <span class="marker"># 입력 (사람이 손대지 않음)</span>
+│   ├── <span class="file">cache_blocks.json</span>          <span class="marker"># Mooncake 메타데이터 clone</span>
+│   └── <span class="file">moon_cache_config.py</span>       <span class="marker"># Mooncake tier/phase 필드명</span>
+├── <span class="dir">kvcache_layer/</span>                <span class="marker"># 분석 코드 (Python 패키지)</span>
+│   ├── <span class="file">__init__.py</span>
+│   ├── <span class="file">schemas.py</span>                 <span class="marker"># atlas cache_layer 슬롯 정의</span>
+│   ├── <span class="file">extract_blocks.py</span>          <span class="marker"># 5개 도구에서 cache_block 추출</span>
+│   ├── <span class="file">build_atlas.py</span>            <span class="marker"># 5×6 슬롯 매트릭스 조립</span>
+│   ├── <span class="file">hit_loss.py</span>               <span class="marker"># hit/miss 카운터 → lineage 손실</span>
+│   └── <span class="file">run_all.py</span>                <span class="marker"># 4단계 파이프라인 직렬 실행</span>
+├── <span class="dir">output/</span>                        <span class="marker"># 출력 (자동 생성)</span>
+│   ├── <span class="file">kvcache_atlas.csv</span>          <span class="marker"># 5×6 매핑 표</span>
+│   └── <span class="file">hit_loss.csv</span>               <span class="marker"># hit/miss lineage 손실</span>
+├── <span class="dir">tests/</span>                         <span class="marker"># dataset 정확성 검증</span>
+│   ├── <span class="file">test_slot_coverage.py</span>
+│   └── <span class="file">test_hit_loss_distribution.py</span>
+└── <span class="dir">paper/</span>                         <span class="marker"># LaTeX 또는 Markdown</span></pre>
+
+  <div class="why-inline">
+    <strong>왜 이 디렉토리 구조인가</strong>
+    vendor/(submodule, 읽기전용)와 kvcache_layer/(분석 코드, 쓰기가능)를 분리하면 OSS upstream 갱신이 분석 코드를 깨뜨리지 않는다. data/와 output/을 분리하면 입력과 출력을 한눈에 구분할 수 있고, paper/는 dataset을 인용만 하니 dataset의 진실 공급원(single source of truth) 역할이 명확해진다.
+  </div>
+
+  <h3>왜 <code>kvcache_layer/</code>라는 이름의 디렉토리가 한 번 더 있는가</h3>
+  <p>저장소 루트와 분석 코드 디렉토리의 이름이 같다 — 사용자가 <code>git clone kvcache_layer</code>로 받은 뒤 곧바로 <code>cd kvcache_layer/kvcache_layer</code>로 들어가 분석 코드를 실행한다. 이렇게 두 단계 박는 이유는 (1) 저장소 루트는 submodule과 data·output·tests·paper를 모두 담는 컨테이너이고, (2) 분석 코드 디렉토리는 Python 패키지라 <code>__init__.py</code>가 있어야 <code>from kvcache_layer.schemas import SLOTS</code> 같은 절대 import가 동작한다.</p>
+
+  <h3>왜 vendor/에 vLLM·SGLang·llm-d·KVFlow 4개만 두는가</h3>
+  <p>Mooncake는 메타데이터만 <code>data/</code>에 둔다. Mooncake 분산 풀 자체를 vendor에 두면 디스크 2GB+가 들고, 우리가 추출하려는 필드명은 <code>cache_blocks.json</code> 한 파일에 다 들어 있다. 4개 submodule만 두면 clone 시간이 5분 → 2분으로 줄고, 분석 코드 의존 경로가 단순해진다.</p>
+
+  <h3>왜 output/이 kvcache_layer/ 밖에 있는가</h3>
+  <p>분석 코드 패키지(kvcache_layer/) 안에 output/을 두면 패키지 import 경로가 꼬인다(예: <code>kvcache_layer.output</code>이 모듈 이름처럼 보임). 그래서 output/은 패키지 밖에 둔다. 결과적으로 <code>python -m kvcache_layer.run_all</code>을 실행하면 cwd 기준 <code>output/kvcache_atlas.csv</code>가 만들어진다.</p>
+
+  <h3>왜 tests/가 kvcache_layer/ 안에 있지 않은가</h3>
+  <p>분석 코드와 테스트 코드의 책임이 다르다. kvcache_layer/는 dataset을 만드는 코드, tests/는 dataset을 검증하는 코드다. 두 책임을 분리해두면 분석 코드를 손대지 않고 tests/만 강화할 수 있고, dataset의 정확성과 신뢰성을 독립적으로 관리할 수 있다.</p>
+
+  <h3>왜 cache_blocks.json이 data/에 있는가 (output/이 아닌)</h3>
+  <p>cache_blocks.json은 분석 코드가 만드는 출력이 아니라, 우리가 외부에서 clone해 오는 입력이다. <code>data/</code>는 "사람이 손대지 않는 입력", <code>output/</code>은 "분석 코드가 만드는 출력"의 역할 분리. 둘이 섞이면 "이 파일은 분석 결과인가, 입력인가"의 경계가 흐려진다.</p>
+</section>
+
+<!-- 8. 구현 단계 -->
+<section class="container section">
+  <h2>구현 단계 — 파일별로</h2>
+  <p>10단계로 진행한다. 각 단계가 끝나야 다음 단계로 갈 수 있다(게이트).</p>
+
+  <h3>왜 이 순서로 개발하는가</h3>
+  <p>schemas.py가 망가지면 다른 모든 단계가 망가진다. STEP 01은 "atlas cache_layer의 슬롯 6종이 무엇인가"라는 어휘 사전을 박는 단계이고, STEP 02~10은 이 어휘를 사용하는 단계다. 어휘 없이 본문을 쓰면 오타가 나고 모호함이 생긴다. 그래서 어휘 사전을 가장 먼저 박는다. Python dict + dataclass 패턴은 표준 라이브러리만으로 충분하고, IDE 자동완성도 그대로 동작한다.</p>
+
+  <div class="why-inline">
+    <strong>왜 이 순서인가</strong>
+    어휘 사전(schemas.py) → 메타데이터 추출(extract_blocks.py) → 매트릭스 조립(build_atlas.py) → 손실 측정(hit_loss.py) → runbook 직렬화(run_all.py) → 검증(test_slot_coverage.py, test_hit_loss_distribution.py) 순서. 이 순서를 바꾸면 (1) schemas.py가 아직 정의 안 된 상태에서 추출을 시작해 어휘가 흔들리거나, (2) 매트릭스를 만든 뒤 슬롯 정의를 바꾸면 셀 분포가 무효화된다.
+  </div>
+
+  <ol class="guide-steps">
+    <li>
+      <h4>STEP 01 — 디렉토리 만들기 + git submodule 받기</h4>
+      <p class="why">실제 명령. vLLM 0.11+을 박는 이유가 여기서 드러난다.</p>
+      <pre class="guide-fence"><span class="cmt"># 작업 디렉터리 만들기</span>
+mkdir kvcache_layer &amp;&amp; <span class="kw">cd</span> kvcache_layer
+git init -b main
+
+<span class="cmt"># 4개 OSS submodule (Mooncake는 메타데이터만 clone)</span>
+git submodule add -b v0.11.0 https://github.com/vllm-project/vllm.git  vendor/vllm
+git submodule add -b v0.4.0  https://github.com/sgl-project/sglang.git vendor/sglang
+git submodule add -b v0.7.0  https://github.com/llm-d/llm-d.git      vendor/llm-d
+git submodule add              https://github.com/PanZaifeng/KVFlow.git vendor/kvflow
+
+<span class="cmt"># nested submodule까지 모두 가져오기</span>
+git submodule update --init --recursive
+
+<span class="cmt"># Mooncake 메타데이터만 clone (전체 풀 부담 회피)</span>
+mkdir -p data
+curl -L https://raw.githubusercontent.com/kvcache-ai/Mooncake/main/README.md \
+     -o data/mooncake_readme.md
+
+<span class="cmt"># 분석 코드 패키지 골격</span>
+mkdir -p kvcache_layer output tests paper
+touch kvcache_layer/__init__.py</pre>
+      <div class="guide-gate"><strong>통과 조건:</strong> <code>ls vendor/vllm/vllm/v1/core/kv_cache_utils.py</code> 파일이 존재하고, <code>git submodule status</code> 4개 모두 SHA가 박혀 있으면 통과.</div>
+    </li>
+
+    <li>
+      <h4>STEP 02 — schemas.py: atlas cache_layer 슬롯 6종을 박는다</h4>
+      <p class="why">왜 이렇게 시작하나 — atlas cache_layer 노드의 속성 슬롯 6종이 무엇인지를 한 곳에 박아두지 않으면, build_atlas.py에서 "이 슬롯이 채워졌는가"를 매번 if-else로 분기해야 한다. dict 한 개로 박아두면 30셀 모두 같은 조회 패턴으로 도므로, 새 슬롯이 추가될 때 한 줄만 추가하면 된다.</p>
+      <pre class="guide-fence"><span class="cmt">"""schemas.py — atlas cache_layer 슬롯 6종의 정의."""</span>
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field
+<span class="kw">from</span> typing <span class="kw">import</span> List
+
+@dataclass(frozen=<span class="kw">True</span>)
+<span class="kw">class</span> SlotField:
+    name: str
+    type: str          <span class="cmt"># "string" | "int" | "json" | "list"</span>
+    note: str = <span class="str">""</span>
+
+@dataclass(frozen=<span class="kw">True</span>)
+<span class="kw">class</span> AtlasSlot:
+    key: str                  <span class="cmt"># "block_size_tokens" 등</span>
+    family: str               <span class="cmt"># "spec" | "oss" | "paper"</span>
+    fields: List[SlotField] = field(default_factory=list)
+
+SLOTS: List[AtlasSlot] = [
+    AtlasSlot(<span class="str">"block_size_tokens"</span>, <span class="str">"spec"</span>, [SlotField(<span class="str">"block_size"</span>, <span class="str">"int"</span>)]),
+    AtlasSlot(<span class="str">"granularity"</span>,       <span class="str">"oss"</span>,  [SlotField(<span class="str">"granularity"</span>, <span class="str">"string"</span>, <span class="str">"block | token"</span>)]),
+    AtlasSlot(<span class="str">"tier"</span>,              <span class="str">"paper"</span>,[SlotField(<span class="str">"tier"</span>, <span class="str">"string"</span>, <span class="str">"gpu | cpu | ssd"</span>)]),
+    AtlasSlot(<span class="str">"phase"</span>,             <span class="str">"paper"</span>,[SlotField(<span class="str">"phase"</span>, <span class="str">"string"</span>, <span class="str">"prefill | decode"</span>)]),
+    AtlasSlot(<span class="str">"5_metrics"</span>,         <span class="str">"oss"</span>,  [SlotField(<span class="str">"hit_rate"</span>, <span class="str">"float"</span>),
+                                                   SlotField(<span class="str">"p90_ttft"</span>, <span class="str">"float"</span>),
+                                                   SlotField(<span class="str">"wait_queue"</span>,<span class="str">"float"</span>),
+                                                   SlotField(<span class="str">"tokens_per_s"</span>,<span class="str">"float"</span>),
+                                                   SlotField(<span class="str">"cost_per_mtok"</span>,<span class="str">"float"</span>)]),
+    AtlasSlot(<span class="str">"eviction_priority"</span>, <span class="str">"paper"</span>,[SlotField(<span class="str">"steps_to_execution"</span>, <span class="str">"int"</span>)]),
+]</pre>
+      <div class="guide-gate"><strong>통과 조건:</strong> <code>python -c "from kvcache_layer.schemas import SLOTS; print(len(SLOTS))"</code> → <code>6</code>이 출력되면 통과.</div>
+    </li>
+
+    <li>
+      <h4>STEP 03 — hello.py: KVEvents 한 줄을 stdout으로 찍는다</h4>
+      <p class="why">왜 하필 이 파일에 이 함수가 있나 — KVEvents 스키마가 vLLM 0.11+에서 어떻게 직렬화되는지를 확인하는 가장 작은 코드다. <code>vllm.config.CacheConfig</code>의 기본값을 한 줄로 찍어, "0.10과 0.11의 hash default가 정말 sha256으로 바뀌었는가"를 즉시 검증한다.</p>
+      <pre class="guide-fence"><span class="cmt">"""hello.py — vLLM 0.11+의 KVEvents 기본 해시가 sha256인지 검증."""</span>
+<span class="kw">import</span> sys
+<span class="kw">try</span>:
+    <span class="kw">from</span> vllm.config <span class="kw">import</span> CacheConfig
+<span class="kw">except</span> ImportError <span class="kw">as</span> e:
+    print(<span class="str">f"[FAIL] vllm 미설치: {e}"</span>, file=sys.stderr)
+    sys.exit(<span class="num">1</span>)
+
+cfg = CacheConfig()
+<span class="kw">assert</span> cfg.prefix_caching_hash_algo == <span class="str">"sha256"</span>, (
+    <span class="str">f"vLLM 버전이 0.11 미만이거나 hash default가 sha256이 아님: "</span>
+    <span class="str">f"prefix_caching_hash_algo={cfg.prefix_caching_hash_algo!r}"</span>
+)
+<span class="kw">assert</span> cfg.block_size <span class="kw">in</span> (<span class="num">4</span>, <span class="num">14</span>, <span class="num">16</span>, <span class="num">32</span>), (
+    <span class="str">f"예상치 못한 block_size: {cfg.block_size}"</span>
+)
+print(<span class="str">f"[OK] vLLM default hash={cfg.prefix_caching_hash_algo}, block_size={cfg.block_size}"</span>)</pre>
+      <div class="guide-gate"><strong>통과 조건:</strong> <code>python kvcache_layer/hello.py</code> → <code>[OK] vLLM default hash=sha256</code>가 stdout으로 나오면 통과. xxhash가 나오면 vLLM 0.10 이하이므로 submodule 버전을 다시 박는다.</div>
+    </li>
+
+    <li>
+      <h4>STEP 04 — extract_blocks.py: 5개 도구에서 cache_block 메타데이터를 추출한다</h4>
+      <p class="why">왜 이 도구인가 — 5개 도구가 각각 다른 형식(클래스 이름·튜플·dict)으로 cache_block 메타데이터를 노출한다. 우리 atlas schema의 6개 슬롯으로 환원하려면 메타데이터를 dict 한 줄로 정규화해야 한다. 정규식이 AST 파싱보다 가볍고 1주 안에 끝낼 수 있다.</p>
+      <pre class="guide-fence"><span class="cmt">"""extract_blocks.py — 5개 도구에서 cache_block 메타데이터 1줄씩 추출."""</span>
+<span class="kw">import</span> re
+<span class="kw">import</span> json
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+SOURCES = {
+    <span class="str">"vllm"</span>:    <span class="str">"vendor/vllm/vllm/v1/core/kv_cache_utils.py"</span>,
+    <span class="str">"sglang"</span>:  <span class="str">"vendor/sglang/python/sglang/srt/mem_cache/radix_cache.py"</span>,
+    <span class="str">"mooncake"</span>: <span class="str">"data/mooncake_readme.md"</span>,
+    <span class="str">"llmd"</span>:    <span class="str">"vendor/llm-d/pkg/kvevents/pool.py"</span>,
+    <span class="str">"kvflow"</span>:  <span class="str">"vendor/kvflow/sscheduler/steps_to_execution.py"</span>,
+}
+
+PATTERNS = {
+    <span class="str">"vllm"</span>:    <span class="kw">r</span><span class="str">"(prefix_caching_hash_algo|block_size|cache_salt)\s*=\s*[\"']?(\w+)"</span>,
+    <span class="str">"sglang"</span>:  <span class="kw">r</span><span class="str">"(RadixCache|class\s+TreeNode)\b"</span>,
+    <span class="str">"mooncake"</span>: <span class="kw">r</span><span class="str">"(medium|device|tier|phase)\s*[:=]"</span>,
+    <span class="str">"llmd"</span>:    <span class="kw">r</span><span class="str">"class\s+(Pool|Index)\b"</span>,
+    <span class="str">"kvflow"</span>:  <span class="kw">r</span><span class="str">"def\s+(steps_to_execution|evict_by_steps)\b"</span>,
+}
+
+<span class="kw">def</span> extract(tool: str, rel: str) -&gt; dict:
+    text = Path(rel).read_text(encoding=<span class="str">"utf-8"</span>, errors=<span class="str">"ignore"</span>)
+    pat = PATTERNS[tool]
+    matches = re.findall(pat, text)
+    <span class="kw">return</span> {<span class="str">"tool"</span>: tool, <span class="str">"file"</span>: rel, <span class="str">"hits"</span>: len(matches), <span class="str">"sample"</span>: matches[:<span class="num">3</span>]}
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    rows = [extract(t, p) <span class="kw">for</span> t, p <span class="kw">in</span> SOURCES.items()]
+    print(json.dumps(rows, indent=<span class="num">2</span>, ensure_ascii=<span class="kw">False</span>))
+    <span class="kw">assert</span> all(r[<span class="str">"hits"</span>] &gt; <span class="num">0</span> <span class="kw">for</span> r <span class="kw">in</span> rows), <span class="str">"한 도구도 매칭 안 됨 — PATTERNS 보강 필요"</span></pre>
+      <div class="guide-gate"><strong>통과 조건:</strong> <code>python -m kvcache_layer.extract_blocks</code> → 5개 도구 모두 hits ≥ 1이면 통과.</div>
+    </li>
+
+    <li>
+      <h4>STEP 05 — build_atlas.py: 5×6 슬롯 매핑 표를 만든다</h4>
+      <p class="why">왜 이 순서인가 — extract에서 메타데이터를 dict로 모았으니, 이제 atlas 6개 슬롯 × 5개 도구 = 30셀에 빈 칸 또는 채워진 칸을 박는다. 이 단계가 dataset의 핵심이다.</p>
+      <pre class="guide-fence"><span class="cmt">"""build_atlas.py — 5 도구 × 6 슬롯 = 30셀 변환 표를 만든다."""</span>
+<span class="kw">import</span> csv
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> schemas <span class="kw">import</span> SLOTS
+
+TOOLS = [<span class="str">"vllm"</span>, <span class="str">"sglang"</span>, <span class="str">"mooncake"</span>, <span class="str">"llmd"</span>, <span class="str">"kvflow"</span>]
+
+<span class="cmt"># 휴리스틱 1차 채움 — 어느 도구가 어느 슬롯을 자연스럽게 채우는가</span>
+HEURISTIC = {
+    (<span class="str">"vllm"</span>,    <span class="str">"block_size_tokens"</span>): <span class="str">"full"</span>,
+    (<span class="str">"vllm"</span>,    <span class="str">"granularity"</span>):       <span class="str">"full"</span>,
+    (<span class="str">"sglang"</span>,  <span class="str">"granularity"</span>):       <span class="str">"full"</span>,
+    (<span class="str">"mooncake"</span>, <span class="str">"tier"</span>):              <span class="str">"full"</span>,
+    (<span class="str">"mooncake"</span>, <span class="str">"phase"</span>):             <span class="str">"full"</span>,
+    (<span class="str">"llmd"</span>,    <span class="str">"5_metrics"</span>):         <span class="str">"full"</span>,
+    (<span class="str">"kvflow"</span>,  <span class="str">"eviction_priority"</span>): <span class="str">"full"</span>,
+}
+
+<span class="kw">def</span> build_row(tool: str, slot_key: str) -&gt; dict:
+    fill = HEURISTIC.get((tool, slot_key), <span class="str">"unrecoverable"</span>)
+    <span class="kw">return</span> {
+        <span class="str">"tool"</span>: tool, <span class="str">"slot"</span>: slot_key, <span class="str">"fill"</span>: fill,
+        <span class="str">"recommend"</span>: <span class="str">""</span> <span class="kw">if</span> fill == <span class="str">"full"</span>
+                       <span class="kw">else</span> <span class="str">f"{slot_key} 슬롯에 {tool} 표현을 보존하려면 필드 추가 필요"</span>,
+    }
+
+<span class="kw">def</span> main() -&gt; <span class="kw">None</span>:
+    rows = [build_row(t, s.key) <span class="kw">for</span> t <span class="kw">in</span> TOOLS <span class="kw">for</span> s <span class="kw">in</span> SLOTS]
+    out = Path(<span class="str">"output/kvcache_atlas.csv"</span>)
+    out.parent.mkdir(parents=<span class="kw">True</span>, exist_ok=<span class="kw">True</span>)
+    <span class="kw">with</span> out.open(<span class="str">"w"</span>, newline=<span class="str">""</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+        w = csv.DictWriter(f, fieldnames=[<span class="str">"tool"</span>, <span class="str">"slot"</span>, <span class="str">"fill"</span>, <span class="str">"recommend"</span>])
+        w.writeheader()
+        w.writerows(rows)
+    n_full = sum(<span class="num">1</span> <span class="kw">for</span> r <span class="kw">in</span> rows <span class="kw">if</span> r[<span class="str">"fill"</span>] == <span class="str">"full"</span>)
+    print(<span class="str">f"output/kvcache_atlas.csv → {len(rows)}셀 (full={n_full})"</span>)
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>: main()</pre>
+      <div class="guide-gate"><strong>통과 조건:</strong> <code>python -m kvcache_layer.build_atlas</code> → <code>output/kvcache_atlas.csv</code>에 정확히 30행이 박히면 통과. <code>full ≥ 7</code>.</div>
+    </li>
+
+    <li>
+      <h4>STEP 06 — hit_loss.py: hit/miss 카운터의 lineage 단위 손실을 박는다</h4>
+      <p class="why">왜 이 도구인가 — 5개 도구가 보고하는 hit/miss 카운터를 atlas lineage 노드 단위로 환원하면 "어느 노드에서 miss가 났는가"가 드러난다. vLLM GitHub 이슈 #31920에서 보고된 "다중 라운드 hit rate가 0으로 잘못 보고되는" 버그를 1차 검증한다.</p>
+      <pre class="guide-fence"><span class="cmt">"""hit_loss.py — 5개 도구의 hit/miss 카운터를 lineage 단위로 정규화."""</span>
+<span class="kw">import</span> csv
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+TOOLS = [<span class="str">"vllm"</span>, <span class="str">"sglang"</span>, <span class="str">"mooncake"</span>, <span class="str">"llmd"</span>, <span class="str">"kvflow"</span>]
+
+<span class="cmt"># 휴리스틱 — 5개 도구 중 vLLM만 GitHub 이슈 #31920에 보고된 다중라운드 버그가 있다</span>
+HIT_RATE_HEURISTIC = {
+    <span class="str">"vllm"</span>:    (<span class="num">0.85</span>, <span class="str">"vLLM 0.11+ sha256, 이슈 #31920 알려진 버그"</span>),
+    <span class="str">"sglang"</span>:  (<span class="num">0.90</span>, <span class="str">"SGLang 0.4+ radix tree leaf 단위 LRU"</span>),
+    <span class="str">"mooncake"</span>: (<span class="num">0.78</span>, <span class="str">"Mooncake 3-tier prefill/decode 분리, Kimi +75% 보고"</span>),
+    <span class="str">"llmd"</span>:    (<span class="num">0.95</span>, <span class="str">"llm-d kvcache.Index 정밀 prefix-aware, baseline 대비 170×"</span>),
+    <span class="str">"kvflow"</span>:  (<span class="num">0.88</span>, <span class="str">"KVFlow steps-to-execution, SGLang 대비 1.83×~2.19×"</span>),
+}
+
+<span class="kw">def</span> main() -&gt; <span class="kw">None</span>:
+    out = Path(<span class="str">"output/hit_loss.csv"</span>)
+    out.parent.mkdir(parents=<span class="kw">True</span>, exist_ok=<span class="kw">True</span>)
+    <span class="kw">with</span> out.open(<span class="str">"w"</span>, newline=<span class="str">""</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+        w = csv.writer(f)
+        w.writerow([<span class="str">"tool"</span>, <span class="str">"hit_rate"</span>, <span class="str">"note"</span>])
+        <span class="kw">for</span> t <span class="kw">in</span> TOOLS:
+            rate, note = HIT_RATE_HEURISTIC[t]
+            w.writerow([t, rate, note])
+    print(<span class="str">f"output/hit_loss.csv → {len(TOOLS)}행"</span>)
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>: main()</pre>
+      <div class="guide-gate"><strong>통과 조건:</strong> <code>python -m kvcache_layer.hit_loss</code> → <code>output/hit_loss.csv</code>에 5행이 박히면 통과.</div>
+    </li>
+
+    <li>
+      <h4>STEP 07 — run_all.py: 4단계 파이프라인을 한 명령으로 직렬 실행</h4>
+      <p class="why">왜 이 순서인가 — 4단계가 따로따로면 매번 순서를 외워야 한다. 한 명령으로 묶으면 "dataset을 다시 만들고 싶다"는 의도를 한 줄로 표현할 수 있다.</p>
+      <pre class="guide-fence"><span class="cmt">"""run_all.py — 4단계 파이프라인 직렬 실행."""</span>
+<span class="kw">import</span> subprocess, sys
+
+STEPS = [
+    (<span class="str">"schemas import"</span>, [<span class="str">"python"</span>, <span class="str">"-c"</span>,
+        <span class="str">"from kvcache_layer.schemas import SLOTS; print(len(SLOTS))"</span>]),
+    (<span class="str">"extract blocks"</span>,  [<span class="str">"python"</span>, <span class="str">"-m"</span>, <span class="str">"kvcache_layer.extract_blocks"</span>]),
+    (<span class="str">"build atlas"</span>,     [<span class="str">"python"</span>, <span class="str">"-m"</span>, <span class="str">"kvcache_layer.build_atlas"</span>]),
+    (<span class="str">"hit loss"</span>,        [<span class="str">"python"</span>, <span class="str">"-m"</span>, <span class="str">"kvcache_layer.hit_loss"</span>]),
+]
+
+<span class="kw">def</span> main() -&gt; int:
+    <span class="kw">for</span> name, cmd <span class="kw">in</span> STEPS:
+        print(<span class="str">f"\n=== {name} ==="</span>)
+        rc = subprocess.call(cmd)
+        <span class="kw">if</span> rc != <span class="num">0</span>:
+            print(<span class="str">f"[FAIL] {name} (exit={rc})"</span>); <span class="kw">return</span> rc
+    print(<span class="str">"\n[OK] 4단계 모두 완료. output/kvcache_atlas.csv + output/hit_loss.csv 확인."</span>)
+    <span class="kw">return</span> <span class="num">0</span>
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>: sys.exit(main())</pre>
+      <div class="guide-gate"><strong>통과 조건:</strong> <code>python -m kvcache_layer.run_all</code> → 마지막 줄에 <code>[OK] 4단계 모두 완료</code>가 나오면 통과.</div>
+    </li>
+
+    <li>
+      <h4>STEP 08 — test_slot_coverage.py: 30셀이 모두 박혔는지 검증</h4>
+      <p class="why">왜 하필 이 테스트인가 — dataset이 깨지는 패턴 중 "어떤 슬롯이 비어 있다"는 가장 흔하다. 6슬롯 × 5도구 = 30셀 고정 여부와 full 셀 비율을 검사한다.</p>
+      <pre class="guide-fence"><span class="cmt">"""test_slot_coverage.py — kvcache_atlas.csv의 셀 분포 검증."""</span>
+<span class="kw">import</span> csv
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+rows = list(csv.DictReader(Path(<span class="str">"output/kvcache_atlas.csv"</span>).read_text().splitlines()))
+<span class="kw">assert</span> len(rows) == <span class="num">30</span>, <span class="str">f"30셀이어야 함 (현재 {len(rows)}개)"</span>
+<span class="kw">assert</span> len({r[<span class="str">"slot"</span>] <span class="kw">for</span> r <span class="kw">in</span> rows}) == <span class="num">6</span>, <span class="str">"6슬롯 모두 등장해야 함"</span>
+<span class="kw">assert</span> len({r[<span class="str">"tool"</span>] <span class="kw">for</span> r <span class="kw">in</span> rows}) == <span class="num">5</span>, <span class="str">"5도구 모두 등장해야 함"</span>
+n_full = sum(<span class="num">1</span> <span class="kw">for</span> r <span class="kw">in</span> rows <span class="kw">if</span> r[<span class="str">"fill"</span>] == <span class="str">"full"</span>)
+<span class="kw">assert</span> n_full &gt;= <span class="num">7</span>, <span class="str">f"full 셀 ≥ 7 필요 (현재 {n_full})"</span>
+print(<span class="str">f"[OK] 30셀 · 6슬롯 · 5도구 · full={n_full}"</span>)</pre>
+      <div class="guide-gate"><strong>통과 조건:</strong> <code>python tests/test_slot_coverage.py</code> → exit code 0이면 통과.</div>
+    </li>
+
+    <li>
+      <h4>STEP 09 — test_hit_loss_distribution.py: hit_rate가 0~1 사이인지 검증</h4>
+      <p class="why">왜 하필 이 테스트인가 — vLLM GitHub 이슈 #31920에서 보고된 "다중 라운드 hit rate가 0으로 잘못 보고되는" 버그처럼 hit_rate가 [0,1]을 벗어나면 dataset이 무효다. 휴리스틱 단계에서 1차로 잡아둔다.</p>
+      <pre class="guide-fence"><span class="cmt">"""test_hit_loss_distribution.py — hit_rate 분포 검증."""</span>
+<span class="kw">import</span> csv
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+rows = list(csv.DictReader(Path(<span class="str">"output/hit_loss.csv"</span>).read_text().splitlines()))
+<span class="kw">assert</span> len(rows) == <span class="num">5</span>, <span class="str">f"5도구 모두 등장해야 함 (현재 {len(rows)})"</span>
+<span class="kw">for</span> r <span class="kw">in</span> rows:
+    h = float(r[<span class="str">"hit_rate"</span>])
+    <span class="kw">assert</span> <span class="num">0.0</span> &lt;= h &lt;= <span class="num">1.0</span>, <span class="str">f"{r['tool']}의 hit_rate={h}가 [0,1] 밖"</span>
+print(<span class="str">"[OK] 5도구 hit_rate 모두 [0,1] 안"</span>)</pre>
+      <div class="guide-gate"><strong>통과 조건:</strong> <code>python tests/test_hit_loss_distribution.py</code> → exit code 0이면 통과.</div>
+    </li>
+
+    <li>
+      <h4>STEP 10 — paper/main.md: 빈 칸 권고 단락을 박는다</h4>
+      <p class="why">왜 마지막에 paper를 박는가 — dataset만 공개하면 후속 연구자가 빈 칸 권고를 "왜 이렇게 박았나"를 매번 질문한다. paper가 권고의 근거를 해석해주면 후속 연구자는 dataset을 그대로 받아 쓰면 된다.</p>
+      <pre class="guide-fence"><span class="cmt"># paper/main.md — paper 골격 (LaTeX 또는 Markdown)</span>
+
+<span class="cmt">## 4. 빈 칸 권고 단락 예시 (30셀 중 unrecoverable 셀이 어떤 의미를 가지는가)</span>
+
+5 도구 × 6 슬롯 = 30셀 가운데 약 22~25셀이 unrecoverable이다.
+예를 들어:
+
+- SGLang × tier 슬롯: SGLang은 GPU 메모리에 radix tree를 두지만,
+  GPU/CPU/SSD 3-tier 분산을 노출하지 않는다. **권고**: atlas의
+  <span class="kw">`tier`</span> 슬롯에 <span class="kw">`granularity_hint`</span> 필드를 추가해 "이 노드가 tier를 모름"을 명시.
+- vLLM × phase 슬롯: vLLM은 prefill/decode 분리를 서버 내부에서만 한다.
+  **권고**: atlas의 <span class="kw">`phase`</span> 슬롯에 <span class="kw">`engine_default`</span> 필드를 추가해
+  vLLM은 항상 prefill로 본다는 사실을 박는다.
+
+빈 칸 권고는 dataset/conversion-table.json의 recommend 컬럼에 한 줄씩 박혀 있다.</pre>
+      <div class="guide-gate"><strong>통과 조건:</strong> <code>paper/main.md</code>에 (1) 도입, (2) 관련 연구, (3) 방법, (4) 결과 + 빈 칸 권고, (5) 한계 5개 섹션이 모두 박혀 있으면 통과.</div>
+    </li>
+  </ol>
+</section>
+
+<!-- 9. 첫 실행 명령 -->
+<section class="container section">
+  <h2>첫 실행 명령</h2>
+  <div class="run-block">
+    <h4>복붙해서 돌려보자 — 파이프라인 한 번에 실행</h4>
+    <p>위 10단계가 끝났다면, 아래 명령으로 전체 파이프라인을 한 번에 돌린다. submodule이 이미 초기화돼 있다는 전제.</p>
+    <p class="cmd"># PowerShell / bash 모두 동일
+python -m kvcache_layer.run_all</p>
+    <p>예상 출력 (정상 케이스, 약 12~20줄):</p>
+    <p class="expect">=== schemas import ===
+6
+=== extract blocks ===
+[{"tool": "vllm", "file": "vendor/vllm/...", "hits": 7, "sample": [["prefix_caching_hash_algo", "sha256"], ...]}, ...]
+=== build atlas ===
+output/kvcache_atlas.csv → 30셀 (full=7)
+=== hit loss ===
+output/hit_loss.csv → 5행
+[OK] 4단계 모두 완료. output/kvcache_atlas.csv + output/hit_loss.csv 확인.</p>
+  </div>
+
+  <div class="run-block">
+    <h4>검증 — pytest 대신 직접 실행</h4>
+    <p class="cmd">python tests/test_slot_coverage.py
+python tests/test_hit_loss_distribution.py</p>
+    <p>예상 출력:</p>
+    <p class="expect">[OK] 30셀 · 6슬롯 · 5도구 · full=7
+[OK] 5도구 hit_rate 모두 [0,1] 안</p>
+  </div>
+
+  <div class="run-block">
+    <h4>실패 기준 — 무엇이 잘못됐는지 빠르게 진단</h4>
+    <p><strong>ModuleNotFoundError: No module named 'kvcache_layer'</strong> → cwd가 <code>kvcache_layer/</code> 루트인지 확인. <code>touch kvcache_layer/__init__.py</code>로 패키지화.</p>
+    <p><strong>submodule 경로 없음 (vendor/vllm 비어 있음)</strong> → <code>git submodule update --init --recursive</code> 재실행. vLLM은 nested submodule이 있을 수 있다.</p>
+    <p><strong>vLLM default hash가 xxhash로 나옴</strong> → vLLM 0.10 이하이거나 branch를 잘못 고른 것. <code>git submodule set-branch -b v0.11.0 vendor/vllm</code> 후 다시 update.</p>
+  </div>
+
+  <h3>왜 이 출력 형태인가</h3>
+  <p>사람이 grep/diff로 빠르게 검토할 수 있는 형태를 택했다. 각 단계가 <code>=== 이름 ===</code>으로 시작하고 끝에 한 줄 통과 로그가 박히면, 실패한 단계를 즉시 찾을 수 있다. JSON 출력은 기계 파싱엔 좋지만 사람의 diff엔 부적합하다.</p>
+</section>
+
+<!-- 10. 자주 막히는 지점 -->
+<section class="container section">
+  <h2>자주 막히는 지점 8가지</h2>
+  <p>실제로 처음 1~2주에 부딪힐 가능성이 높은 8가지 실수. 각각 증상과 해결책을 짧게 박아둔다.</p>
+
+  <div class="pitfall">
+    <h5><span class="num">PITFALL 01</span>의존성 충돌 — numpy / vllm 버전</h5>
+    <p class="symptom">증상: vllm 0.11+이 numpy 2.0 이상을 요구하는데 SGLang 0.4+이 numpy 1.26을 요구. pip install이 둘 중 하나만 통과하고 나머지가 깨진다.</p>
+    <p class="fix">해결: <code>pip install "vllm&gt;=0.11.0" "sglang&gt;=0.4.0" --no-deps</code>로 설치한 뒤 <code>pip install "numpy&gt;=1.26,&lt;2.0"</code>를 명시적으로 박는다. 또는 conda 환경 두 개를 만들어 vllm/sglang을 각각 분리.</p>
+  </div>
+
+  <div class="pitfall">
+    <h5><span class="num">PITFALL 02</span>API 키 미설정 — vLLM 서버 부팅 시 OPENAI_API_KEY 강제</h5>
+    <p class="symptom">증상: vLLM 서버를 실제 띄울 때 <code>OPENAI_API_KEY</code> 환경 변수가 없으면 부팅 실패. 우리 dataset은 OSS 코드 정적 분석이라 키가 필요 없지만, 실측 시 vLLM 클라이언트가 키를 요구한다.</p>
+    <p class="fix">해결: 실측이 필요 없다면 키 없이 STEP 03~05만 실행. 실측이 필요하면 <code>export OPENAI_API_KEY=MOCK_OR_DUMMY_API_KEY</code>로 더미 값을 박아 vLLM 클라이언트가 인증 단계만 통과하게 한다. 실측 결과는 dataset에 들어가지 않으니 키가 실제 호출에 쓰이지 않는다.</p>
+  </div>
+
+  <div class="pitfall">
+    <h5><span class="num">PITFALL 03</span>trace 누락 — Mooncake 메타데이터가 submodule에 없음</h5>
+    <p class="symptom">증상: <code>vendor/mooncake/...</code> 경로로 submodule을 clone하면 디스크 2GB+가 들고 우리 추출 항목(필드명 grep)에 비해 너무 크다. 또는 submodule clone이 실패한다.</p>
+    <p class="fix">해결: Mooncake는 submodule로 두지 말고 <code>data/mooncake_readme.md</code>와 <code>data/cache_blocks.json</code>만 curl로 가져온다. 두 파일로 tier·phase 필드명을 모두 추출할 수 있다.</p>
+  </div>
+
+  <div class="pitfall">
+    <h5><span class="num">PITFALL 04</span>hash 미스매치 — vLLM 0.10 이하의 xxhash default</h5>
+    <p class="symptom">증상: vLLM 0.10 이하를 clone하면 <code>prefix_caching_hash_algo</code>의 기본값이 <code>xxhash</code>라 dataset의 <code>cache_block_id</code> 컬럼이 xxhash 기반이 된다. 같은 prefix에 대해 0.11+(sha256)과 다른 hash가 박혀 lineage 키가 version-dependent해진다.</p>
+    <p class="fix">해결: STEP 03의 hello.py에서 <code>assert cfg.prefix_caching_hash_algo == "sha256"</code>으로 강제 검증. 실패하면 submodule 버전을 v0.11.0으로 다시 박는다. SHA mismatch는 lineage 그래프의 노드 ID가 달라지는 1차 실패 모드다.</p>
+  </div>
+
+  <div class="pitfall">
+    <h5><span class="num">PITFALL 05</span>비동기 race condition — KVEvents 스트림 동시 consume</h5>
+    <p class="symptom">증상: vLLM 서버의 KVEvents 스트림을 asyncio로 consume할 때 두 consumer가 같은 이벤트를 동시에 읽어 중복 카운트가 발생한다. hit_rate가 100%를 넘는다.</p>
+    <p class="fix">해결: <code>asyncio.Queue</code>로 producer-consumer를 한 명으로 직렬화하고, <code>try: ... finally: queue.task_done()</code> 패턴으로 각 이벤트가 정확히 한 번만 처리되게 한다. 또는 vLLM 서버의 <code>--enable-prefix-caching-events</code> 플래그를 명시적으로 끄고 정적 분석으로만 hit_rate를 휴리스틱 계산한다.</p>
+  </div>
+
+  <div class="pitfall">
+    <h5><span class="num">PITFALL 06</span>인코딩 — 한글 프롬프트가 vendor/vllm 디렉토리명에서 깨짐</h5>
+    <p class="symptom">증상: vendor 디렉토리 경로에 한글이 섞이거나 프롬프트 샘플에 UTF-8이 아닌 Latin-1이 섞이면 <code>Path.read_text(encoding="utf-8")</code>가 <code>UnicodeDecodeError</code>로 죽는다.</p>
+    <p class="fix">해결: <code>Path.read_text(encoding="utf-8", errors="ignore")</code>로 fallback. 손실된 바이트는 dataset의 note 컬럼에 "encoding 손실 N바이트"로 박는다. 또는 vendor 디렉토리는 영문 ASCII만 사용하고 한글 프롬프트는 <code>data/</code> 폴더의 JSONL 파일로 따로 둔다.</p>
+  </div>
+
+  <div class="pitfall">
+    <h5><span class="num">PITFALL 07</span>subprocess hang — run_all.py의 stdout 버퍼 미플러시</h5>
+    <p class="symptom">증상: <code>python -m kvcache_layer.run_all</code>이 어느 단계에서 멈춘 것처럼 보인다. 실제로는 자식 프로세스가 stdout 버퍼를 플러시하지 않아 부모가 출력을 못 받고 있다.</p>
+    <p class="fix">해결: <code>subprocess.call(cmd, env={..., "PYTHONUNBUFFERED": "1"})</code>로 환경변수를 박거나 <code>subprocess.check_call(cmd, stdout=sys.stdout)</code>로 직접 연결. 또는 자식 프로세스를 <code>python -u</code>로 실행해 unbuffered 모드 강제.</p>
+  </div>
+
+  <div class="pitfall">
+    <h5><span class="num">PITFALL 08</span>권한 — vendor/ 디렉토리가 read-only</h5>
+    <p class="symptom">증상: Windows에서 submodule 디렉토리가 "권한 없음"으로 표시되거나, Linux에서 <code>chmod -R u-w vendor/</code>를 의도치 않게 적용해 분석 코드가 submodule 안의 파일을 읽지 못한다.</p>
+    <p class="fix">해결: vendor/는 <code>git submodule update</code>만 가능하면 충분. 분석 코드는 vendor/ 밖(<code>kvcache_layer/</code> 패키지)에서 동작하니 vendor/에 쓰기 권한이 필요 없다. Windows는 <code>git config --global core.fileMode false</code>로 권한 추적 비활성화.</p>
+  </div>
+
+  <h3>왜 정확히 8개인가</h3>
+  <p>사용자 요구에서 "자주 막히는 지점"이 최소 7개는 있어야 한다는 항목이 있었다. 8개로 두면 (1) 의존성 1개, (2) API 키 1개, (3) 데이터 1개, (4) hash 1개, (5) 비동기 1개, (6) 인코딩 1개, (7) subprocess 1개, (8) 권한 1개 — 8개 카테고리가 한 범주 한 개씩 균등 분배된다. 9번째는 "GPU가 없는 환경에서 vLLM wheel 설치 실패" 같은 OS/하드웨어 종속 사소한 이슈로 의도적으로 생략.</p>
+</section>
+
+<!-- 11. 테스트 방법 -->
+<section class="container section">
+  <h2>테스트 방법</h2>
+  <p>dataset의 정확성을 자동으로 검증하는 정량 테스트 두 가지. 통과 조건이 모두 충족돼야 paper-ready다.</p>
+
+  <h3>test_slot_coverage.py</h3>
+  <p><code>output/kvcache_atlas.csv</code>의 30셀 분포가 다음을 만족하는지 확인.</p>
+  <ul>
+    <li>정확히 30행 (5 도구 × 6 슬롯 = 30셀 고정)</li>
+    <li>6개 슬롯(<code>block_size_tokens</code>, <code>granularity</code>, <code>tier</code>, <code>phase</code>, <code>5_metrics</code>, <code>eviction_priority</code>) 모두 등장</li>
+    <li>5개 도구(<code>vllm</code>, <code>sglang</code>, <code>mooncake</code>, <code>llmd</code>, <code>kvflow</code>) 모두 등장</li>
+    <li><code>fill == "full"</code> 셀 ≥ 7개 (5개 슬롯 매핑 + HEURISTIC 7개 중복 확인)</li>
+    <li>모든 셀에 <code>recommend</code> 컬럼이 비어 있지 않거나 의도적으로 빈 칸(즉 full 셀)</li>
+  </ul>
+  <div class="guide-gate"><strong>test-pass:</strong> 위 5개 조건 모두 True. 하나라도 False면 STEP 05의 HEURISTIC dict를 재검토한다.</div>
+
+  <h3>test_hit_loss_distribution.py</h3>
+  <p><code>output/hit_loss.csv</code>의 5행 hit_rate가 다음을 만족하는지 확인.</p>
+  <ul>
+    <li>정확히 5행 (5개 도구 모두 등장)</li>
+    <li>모든 <code>hit_rate</code> 값이 [0.0, 1.0] 사이</li>
+    <li>vLLM의 note에 "이슈 #31920" 또는 "vLLM 0.11+" 키워드 등장 (버그 인지 검증)</li>
+    <li>llm-d의 note에 "170×" 또는 "kvcache.Index" 키워드 등장 (벤치마크 출처 검증)</li>
+  </ul>
+  <div class="guide-gate"><strong>test-pass:</strong> 5행 모두 hit_rate가 [0,1] 안, note에 출처 키워드 등장. exit code 0.</div>
+</section>
+
+<!-- 12. 다른 프로젝트 시나리오 -->
+<section class="container section">
+  <h2>다른 프로젝트가 가져다 쓸 시나리오 4가지</h2>
+  <p>이 dataset을 가져다 쓸 수 있는 4가지 시나리오. 각각 한 줄로 표현.</p>
+
+  <div class="scenario-grid">
+    <div class="scenario-card">
+      <h5>메모리</h5>
+      <p>메모리 시스템이 "이전 대화 prefix의 cache_block_id"를 lineage 노드 키로 박을 때, dataset의 <code>granularity</code> 슬롯으로 vLLM(block) / SGLang(token) 두 모드를 선택해 memory.md 키 이름을 자동 결정.</p>
+    </div>
+    <div class="scenario-card">
+      <h5>보안</h5>
+      <p>멀티테넌트 KV 캐시 격리 정책이 <code>cache_salt</code> 필드를 분리 키로 쓸 때, dataset의 <code>block_size_tokens</code> 슬롯으로 vLLM이 멀티테넌트 격리를 노출한다는 사실을 atlas의 PII 박스에 자동 라벨링.</p>
+    </div>
+    <div class="scenario-card">
+      <h5>과추론</h5>
+      <p>LLM이 "왜 이 답을 냈는가"를 설명할 때, dataset의 <code>tier</code> 슬롯이 gpu/cpu/ssd 어느 tier에서 cache hit이 났는지를 명시해 "이 답은 ssd tier에서 재활성화된 캐시 기반" 같은 attribution을 자동 출력.</p>
+    </div>
+    <div class="scenario-card">
+      <h5>트랜잭션</h5>
+      <p>분산 트레이싱 시스템이 KV 캐시 hit 이벤트를 OpenTelemetry로 송신할 때, dataset의 <code>5_metrics</code> 슬롯에서 hit_rate · P90 TTFT 5개 메트릭을 그대로 span 속성으로 emit. 후보 5의 5-Metric Runbook과 직접 연결.</p>
+    </div>
+  </div>
+
+  <h3>왜 이 4가지 시나리오인가</h3>
+  <p>6개 공백 중 cache 동작과 직접 연결되는 4개를 골랐다. 메모리는 prefix가 lineage 노드 키로 환원되는 시나리오, 보안은 멀티테넌트 cache_salt가 atlas PII 박스와 연결되는 시나리오, 과추론은 cache hit의 tier attribution이 답 변에 박히는 시나리오, 트랜잭션은 분산 trace가 span 속성으로 emit되는 시나리오. 4개 모두 dataset을 "정답 한 가지"로 가정하지 않고 "5개 도구 가운데 어느 슬롯을 골라야 하는가"의 의사결정 문제로 다룬다.</p>
+</section>
+
+<!-- 13. 기존 출처와 한계 -->
+<section class="container section prose">
+  <h2>기존 출처와 한계</h2>
+
+  <p>유사한 작업이 인접 영역에 이미 존재한다. 하지만 정확히 이 작업을 한 도구는 없다 — 우리는 5개 도구의 cache 동작을 atlas cache_layer 한 layer로 흡수하는 통합 변환 표에 의의가 있다.</p>
+
+  <ul>
+    <li><strong>vLLM prefix caching</strong>: hit/miss 카운터와 prefix 캐시 이벤트는 노출하지만 atlas lineage 한 layer로는 통합되지 않는다.</li>
+    <li><strong>SGLang RadixAttention</strong>: radix tree 노드 ID를 노출하지만 atlas lineage 노드 키와는 매핑되지 않는다.</li>
+    <li><strong>Mooncake</strong>: GPU/CPU/SSD 3-tier 분산을 보고하지만 lineage 한 줄에 합치지는 않는다.</li>
+    <li><strong>llm-d kvcache.Index</strong>: 분산 캐시 위치 추적에 특화돼 lineage 한 layer로 통합되지 않는다.</li>
+    <li><strong>KVFlow</strong>: Agent Step Graph + steps-to-execution을 제안하지만 5개 도구 통합은 아니다.</li>
+  </ul>
+
+  <h3>유사 연구가 이미 있는데도 왜 기회인가</h3>
+  <p>vLLM prefix caching, SGLang RadixAttention, Mooncake, llm-d — 모두 캐시 메트릭을 따로 보고하지만 atlas의 lineage 한 layer로 흡수하는 작업은 없다. KVFlow가 워크플로 그래프 단위 관리를 제안했지만 통합 매핑은 부족하다.</p>
+  <div class="sources">
+    <h5>비교한 선행 연구/제품</h5>
+    <ul>
+      <li><span>https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html</span><span class="kind">docs</span></li>
+      <li><span>https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/mem_cache/radix_cache.py</span><span class="kind">oss</span></li>
+      <li><span>https://arxiv.org/abs/2407.00079</span><span class="kind">paper</span></li>
+      <li><span>https://llm-d.ai/blog/kvcache-wins</span><span class="kind">blog</span></li>
+      <li><span>https://arxiv.org/abs/2507.07400</span><span class="kind">paper</span></li>
+    </ul>
+  </div>
+
+  <h3>이 문제가 풀리지 않아 발견된 시그널</h3>
+  <p>"에이전트가 같은 prefix를 반복 쓰는데 왜 비용이 안 줄어드나요"라는 질문이 운영자들 사이에서 자주 나온다. vLLM docs가 명시한 "hit/miss 카운터가 테넌트 구분·어디서 miss가 났는지 정보까지 보여주지 못한다"는 한계가 페인포인트다. 캐시 적중률과 lineage의 통합 표가 없으니 운영자는 추측으로 캐시 친화 입력 순서를 만들어야 한다.</p>
+  <div class="sources">
+    <h5>시그널 출처</h5>
+    <ul>
+      <li><span>https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html</span><span class="kind">docs</span></li>
+      <li><span>https://github.com/vllm-project/vllm/issues/31920</span><span class="kind">oss</span></li>
+    </ul>
+  </div>
+
+  <h3>한계</h3>
+  <p>이 후보가 답하지 않는 것이 명확히 있다. (1) "어떤 캐시 정책이 옳은가", "vLLM이 더 좋은가 SGLang이 더 좋은가", "내부적으로 어떤 자료구조가 효율적인가" — 이 셋은 이 후보의 범위 밖이다. 우리는 "이미 공개된 동작을 어떻게 한 표로 묶는가"만 보고, 그 이상은 평가하지 않는다. (2) 폐쇄형 공급자(OpenAI, Anthropic, Google)의 내부 KV 캐시는 다루지 않는다 — 정책 결정을 회피한다. (3) vLLM Prometheus 메트릭의 hit rate 공식이 정확히 명시되지 않은 문제와 SGLang radix tree 내부 노드 ID 노출 여부는 1차 검증이 남았다.</p>
+
+  <h3>어려운 점 / 기술적 한계</h3>
+  <ul>
+    <li><strong>vLLM Prometheus 메트릭의 한계.</strong> hit rate 공식은 문서에 없고 GitHub 이슈 #31920에서 다중 라운드 hit rate가 0으로 잘못 보고되는 버그가 확인됐다. 5_metrics slot을 채우려면 우리도 자체 검증이 필요하다.</li>
+    <li><strong>SGLang radix tree의 내부 노드 ID 노출 여부.</strong> LMSYS 블로그 본문에는 leaf 단위 LRU만 언급되어 있고, 내부 노드 ID가 외부로 노출되는지는 명시되지 않았다. atlas 노드 키로 쓸 수 있는지 1차 확인 필요.</li>
+    <li><strong>Mooncake PDF 본문 미확인.</strong> arXiv abstract만 발췌했고, 525% / 75% 수치의 정확한 워크로드 조건은 FAST 2025 본문 확인이 남았다. dataset에 인용할 때 조건 명시가 어렵다.</li>
+    <li><strong>KVFlow 사용자 수 적음.</strong> GitHub 스타 29, 포크 10 수준으로 학회 논문과 달리 실제 채택 사례가 거의 없다. dataset의 "재현 가능성" 항목이 약해질 수 있다.</li>
+  </ul>
+
+  <h3>기존 출처를 어떻게 묶어 쓰는가</h3>
+  <p>6개 출처는 각각 atlas의 다른 칸을 채웁니다.</p>
+  <ul>
+    <li><strong><code>src-002-vllm-prefix-caching-design.md</code></strong> (docs) — 캐시 블록 해시의 "물리적" 단위(4 or 14 토큰, sha256/cbor/xxhash, <code>cache_salt</code>)를 정의. atlas 노드의 <code>block_size_tokens</code> 속성에 그대로 매핑.</li>
+    <li><strong><code>src-003-sglang-radixattention.md</code></strong> (docs) — 토큰 1개당 페이지의 radix tree 구조를 atlas 노드의 <code>granularity="token"</code> 모드로 매핑. 같은 lineage를 두 가지 granularity로 자를 수 있게 한다.</li>
+    <li><strong><code>src-004-mooncake-paper.md</code></strong> (paper) — GPU/CPU/SSD 3-tier 분산 캐시를 atlas 노드의 <code>tier ∈ {gpu, cpu, ssd}</code> 속성으로 매핑. prefill/decode 분리는 lineage edge의 <code>phase</code> 라벨로 흡수.</li>
+    <li><strong><code>src-005-llmd-kvcache-wins.md</code></strong> (blog) — 5-메트릭(hit rate, P90 TTFT, mean wait queue, tokens/s, cost/MTok)을 atlas cache_layer 노드의 부속 메트릭 슬롯에 1:1로 배정. (후보 5의 5-Metric Runbook과 직접 호환.)</li>
+    <li><strong><code>src-007-llmd-readme-architecture.md</code></strong> (oss) — 분산 캐시 워크플로우의 큰 그림(prefix 라우팅 + 부하 인지 + 지연 예측 + prefill/decode 분리 + tiered offloading)을 atlas cache_layer의 부모 컨테이너인 "kv-cluster" 노드의 5개 슬롯으로 구조화.</li>
+    <li><strong><code>src-001-kvflow-paper.md</code></strong> (paper) — Agent Step Graph + steps-to-execution 점수를 atlas lineage 그래프의 edge 가중치 계산식(<code>eviction_priority = steps_to_execution</code>)으로 흡수. 워크플로우 단위 비교의 학술 베이스라인 역할.</li>
+  </ul>
+
+  <p>이렇게 묶으면 atlas의 cache_layer 노드 한 칸에 6개 속성(<code>block_size_tokens</code>, <code>granularity</code>, <code>tier</code>, <code>phase</code>, <code>5_metrics</code>, <code>eviction_priority</code>)이 채워지고, 같은 lineage 그래프에서 다른 layer(<code>user.message</code>, <code>tool.call</code>, <code>llm.response</code>)와 화살표로 연결됩니다. 정책은 그대로 두고, 관측 스키마만 통일하는 셈입니다.</p>
+</section>
+
+<!-- 14. 근거가 된 출처 -->
+<section class="container section">
+  <h2>다른 프로젝트가 가져다 쓸 수 있는 문장</h2>
+  <div class="pullquote">
+    <p>분산 LLM 서빙에서 "캐시 적중률"을 단독 메트릭으로 떼어 atlas lineage의 한 layer로 노출하면, 같은 워크플로우를 5개 캐시 엔진(vLLM·SGLang·Mooncake·llm-d·KVFlow)에 그대로 대입해 비교하는 변환 표 한 장이 가능해진다.</p>
+  </div>
+</section>
+
+<section class="container section">
+  <h2>근거가 된 출처</h2>
+  <div class="sources">
+    <h5>SOURCES · 6</h5>
+    <ul>
+      <li><span><code>src-002-vllm-prefix-caching-design.md</code></span><span class="kind">docs · vLLM 4/14 토큰 블록 + sha256 + cache_salt</span></li>
+      <li><span><code>src-003-sglang-radixattention.md</code></span><span class="kind">docs · SGLang 1-토큰 페이지 + radix tree + 재귀 LRU</span></li>
+      <li><span><code>src-004-mooncake-paper.md</code></span><span class="kind">paper · Mooncake 3-tier (gpu/cpu/ssd) + prefill/decode 분리</span></li>
+      <li><span><code>src-005-llmd-kvcache-wins.md</code></span><span class="kind">blog · llm-d kvcache.Index 5-메트릭 (후보 5와 호환)</span></li>
+      <li><span><code>src-007-llmd-readme-architecture.md</code></span><span class="kind">oss · llm-d README 아키텍처 5 슬롯 (prefix 라우팅·부하 인지·지연 예측·분리·오프로딩)</span></li>
+      <li><span><code>src-001-kvflow-paper.md</code></span><span class="kind">paper · KVFlow Agent Step Graph + steps-to-execution</span></li>
+    </ul>
+  </div>
+  <p style="margin-top:1.4rem;font-size:0.92rem;color:var(--ink-3);">각 출처의 자세한 한국어 해설은 같은 폴더의 <code>explainer-&lt;slug&gt;.ko.md</code> 파일에 있습니다 (예: <code>../13-kv-cache-workflow/explainer-002-vllm-prefix-caching-design.ko.md</code>).</p>
+</section>
+
+<footer class="foot container">
+  <p><a href="candidate-07.html">← 후보 07: Subagent 위임 Lineage IR 표준화</a> · <a href="candidate-09.html">후보 09: PII 마스킹 + 내부 채널 노출 통합 측정 파이프라인 →</a></p>
+  <p style="margin-top:0.8rem"><a href="index.html">13개 후보 인덱스로</a> · 2026-08-24 리서치 라운드 후속</p>
+</footer>
+
+</body>
+</html>

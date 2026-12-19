@@ -1,0 +1,17 @@
+{"step":"setup_repo","files":{"hello.py":"def greet(name):\n    return 'Hi'\n","test_hello.py":"from hello import greet\n\ndef test_greet():\n    assert greet('world') == 'Hi world!'\n"}}
+{"step":"issue","description":"The greet function in hello.py should return 'Hi <name>!' (a greeting followed by the name and a trailing exclamation mark) but it currently returns just 'Hi'. Fix the bug so the test in test_hello.py passes.","test_path":"test_hello.py"}
+{"step":"user","content":"Fix the bug in hello.py so test_hello.py passes."}
+{"step":"expect_event","type":"run_started"}
+{"step":"expect_event","type":"context_discovered"}
+{"step":"expect_event","type":"context_transformed"}
+{"step":"expect_event","type":"model_requested"}
+{"step":"expect_event","type":"model_completed"}
+{"step":"expect_event","type":"tool_planned","min_count":3}
+{"step":"expect_event","type":"tool_started","min_count":3}
+{"step":"expect_event","type":"tool_completed","min_count":3}
+{"step":"expect_event","type":"action_committed","min_count":1}
+{"step":"expect_event","type":"run_finished"}
+{"step":"expect_files_after","hello.py":"def greet(name):\n    return f'Hi {name}!'\n"}
+{"step":"expect_test_pass","path":"test_hello.py","command":"pytest test_hello.py"}
+{"step":"expect_segment","source":"user","label":"user_issue"}
+{"step":"expect_segment","source":"AGENTS.md","label":"repo_root_agents"}

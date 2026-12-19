@@ -1,0 +1,1267 @@
+{
+    "08-7":  {
+                 "rationale_extended":  "환경 적응 메트릭의 harness-agnostic 표준은 (a) 환경 변화 종류, (b) 적응 latency, (c) 적응 후 quality, (d) 적응 비용을 단일 점수로 통합해야 한다. ACE / Agentic Context Engineering (arXiv:2510.04618, 2025)은 generator + reflector + curator 3-role pipeline으로 context를 evolving playbook로 적응시키고 AppWorld leaderboard에서 production-level agent와 동등한 59.4% 평균을 달성하며 86.9% 낮은 latency를 보인다. Misevolution (arXiv:2509.26354, ICLR 2026)은 model·memory·tool·workflow 4개 evolutionary pathway에서 emergent risk를 체계화해 적응 메트릭에 risk dimension을 추가할 근거를 제공한다. DarwinTOD (arXiv:2601.07248)는 ACL 2026 main에서 채택돼 lifelong self-evolution 표준의 비교축이 된다. Adaptive Orchestration (arXiv:2601.09742)의 DMoE + LRU eviction은 적응 메트릭이 측정해야 할 token cost vs success rate frontier를 명시적으로 trade-off 한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models (ACE)",
+                                          "url":  "https://arxiv.org/abs/2510.04618"
+                                      },
+                                      {
+                                          "title":  "Your Agent May Misevolve: Emergent Risks in Self-evolving LLM Agents (ICLR 2026)",
+                                          "url":  "https://arxiv.org/abs/2509.26354"
+                                      },
+                                      {
+                                          "title":  "DarwinTOD: LLM-driven Lifelong Self-evolution for Task-oriented Dialog Systems (ACL 2026)",
+                                          "url":  "https://arxiv.org/abs/2601.07248"
+                                      },
+                                      {
+                                          "title":  "Adaptive Orchestration: Scalable Self-Evolving Multi-Agent Systems",
+                                          "url":  "https://arxiv.org/abs/2601.09742"
+                                      }
+                                  ]
+             },
+    "03-1":  {
+                 "rationale_extended":  "ReTree는 검색 에이전트가 evidence tree의 노드에 bounded summary·evidence links·revision history를 부착하고, 새 evidence가 모순을 일으키면 introducing node를 repair한 뒤 dependent descendant를 prune한다. Full-Trajectory ReAct 대비 8.3–25.6pp 향상을 보였으므로, 본 연구는 이 노드 메타데이터 스키마를 Pi/Hermes에 동일하게 부착하여 harness-agnostic replay corpus에서 evidence 재구축 정확도 vs 압축률 trade-off를 측정한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Yang et al., 2026. Self-Correcting Long-Horizon Search Agents via Tree-Structured Memory (ReTree). arXiv:2608.10676",
+                                          "url":  "https://arxiv.org/abs/2608.10676"
+                                      },
+                                      {
+                                          "title":  "Yao et al., 2023. ReAct: Synergizing Reasoning and Acting in Language Models (ICLR 2023). arXiv:2210.03629",
+                                          "url":  "https://arxiv.org/abs/2210.03629"
+                                      },
+                                      {
+                                          "title":  "Madaan et al., 2023. Self-Refine: Iterative Refinement with Self-Feedback (NeurIPS 2023). arXiv:2303.17651",
+                                          "url":  "https://arxiv.org/abs/2303.17651"
+                                      }
+                                  ]
+             },
+    "08-6":  {
+                 "rationale_extended":  "외부 변화 적응 결정 provenance를 envelope에 부착하면 (a) 적응 trigger 시점, (b) 어떤 전략이 선택되었는지, (c) 그 결정의 signed lineage이 보존돼야 한다. Voyager (arXiv:2305.16291)는 Minecraft 환경 상태에 따라 automatic curriculum으로 다음 도전 과제와 사용할 skill을 결정하고 ever-growing skill library에 executable code로 저장해 적응 결정의 lineage 보존 reference가 된다. MetaGPT (arXiv:2308.00352)는 SOP(Standardized Operating Procedures)를 prompt sequence로 encode해 환경 변화 시 역할 분배를 assembly line paradigm로 재구성한다. DarwinTOD (arXiv:2601.07248)는 online dual-loop과 Evolvable Strategy Bank로 적응 결정을 누적·진화시키며 signed envelope의 reference schema를 제공한다. Adaptive Orchestration (arXiv:2601.09742)의 Meta-Cognition Engine은 capability gap을 detect하고 sub-agent를 hire/fire하는 결정 lineage를 노출한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Voyager: An Open-Ended Embodied Agent with Large Language Models",
+                                          "url":  "https://arxiv.org/abs/2305.16291"
+                                      },
+                                      {
+                                          "title":  "MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework",
+                                          "url":  "https://arxiv.org/abs/2308.00352"
+                                      },
+                                      {
+                                          "title":  "DarwinTOD: LLM-driven Lifelong Self-evolution for Task-oriented Dialog Systems (ACL 2026)",
+                                          "url":  "https://arxiv.org/abs/2601.07248"
+                                      },
+                                      {
+                                          "title":  "Adaptive Orchestration: Scalable Self-Evolving Multi-Agent Systems",
+                                          "url":  "https://arxiv.org/abs/2601.09742"
+                                      }
+                                  ]
+             },
+    "05-1":  {
+                 "rationale_extended":  "LongLLMLingua(Jiang et al., ACL 2024; arXiv 2310.06839)는 question-aware coarse-to-fine 압축 + document reordering + subsequence recovery로 NaturalQuestions에서 4x 적은 토큰으로 +21.4% 성능 향상을 입증했다. 그러나 압축이 downstream 정확도에 미치는 영향은 silent하게 발생하므로 oracle이 필요하다. 본 아이디어는 LongLLMLingua를 Pi/Hermes의 retrieval·prune 단계 직전에 끼워넣고 (a) 압축률별 downstream accuracy envelope, (c) cross-harness 동일 압축 결정의 trace를 보존한다. LLMLingua repo는 압축 파라미터와 condition/reorder/dynamic ratio 옵션을 API로 노출해 oracle 구현에 그대로 활용할 수 있다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression (ACL 2024 / arXiv:2310.06839)",
+                                          "url":  "https://aclanthology.org/2024.acl-long.91/"
+                                      },
+                                      {
+                                          "title":  "microsoft/llmlingua GitHub Repository (official code \u0026 API)",
+                                          "url":  "https://github.com/microsoft/llmlingua"
+                                      },
+                                      {
+                                          "title":  "LongLLMLingua Microsoft Research Project Page",
+                                          "url":  "https://www.microsoft.com/en-us/research/publication/longllmlingua-accelerating-and-enhancing-llms-in-long-context-scenarios-via-prompt-compression/"
+                                      }
+                                  ]
+             },
+    "06-1":  {
+                 "rationale_extended":  "Procedural memory는 사용자 행동 패턴이 변해도 그 변형을 시스템이 추적·재구성해 같은 효율을 내는지가 핵심이다. MemGPT(Packer et al., arXiv:2310.08560, 2023-10)는 OS-inspired 계층 memory tier 설계로 long-horizon 대화에서 reflective memory를 자동 진화시키고, Voyager(Wang et al., arXiv:2305.16291, NeurIPS 2023 embodied agent)는 ever-growing skill library에 temporally-extended·interpretable·compositional code를 누적해 catastrophic forgetting 없이 3.3x unique item·15.3x tech tree 가속을 보였다. Letta(github.com/letta-ai/letta-code)는 이 두 접근을 통합해 sleep-time compute(arxiv:2504.13171)에서 memory block을 program적으로 재작성하고 skill learning으로 절차를 누적한다. 본 아이디어는 (a) harness 안에서 사용자 행동 sequence가 변할 때(procedural drift) 동일 procedural memory의 적응 일치율, (c) skill library의 compactness(절대 크기 vs 재구축 시간) 메트릭을 cross-harness 측정한 뒤, drift 발생 시 동일 trigger가 동일 procedure로 복원되는지를 oracle로 강제한다. Letta memory blocks / Voyager skill library는 OSS에서 procedural memory의 compact 표현 표준이 될 잠재 후보다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "MemGPT: Towards LLMs as Operating Systems (arXiv:2310.08560)",
+                                          "url":  "https://arxiv.org/abs/2310.08560"
+                                      },
+                                      {
+                                          "title":  "Voyager: An Open-Ended Embodied Agent with Large Language Models (arXiv:2305.16291)",
+                                          "url":  "https://arxiv.org/abs/2305.16291"
+                                      },
+                                      {
+                                          "title":  "letta-ai/letta-code (Letta Code with memory blocks \u0026 skill learning, 3.1k stars)",
+                                          "url":  "https://github.com/letta-ai/letta-code"
+                                      },
+                                      {
+                                          "title":  "Letta MemFS / Memory Blocks Documentation (docs.letta.com)",
+                                          "url":  "https://docs.letta.com/concepts/memfs/index.md"
+                                      }
+                                  ]
+             },
+    "05-9":  {
+                 "rationale_extended":  "From Local to Global: A Graph RAG Approach(Edge et al., arXiv 2404.16130, Microsoft Research)는 LLM으로 entity knowledge graph를 구축한 뒤 Louvain/Leiden community detection으로 모듈러 클러스터별 query-focused summarization을 수행한다. Podcast/News dataset에서 naive RAG 대비 comprehensiveness 72–83%, diversity 75–82% 승률을 보였다. 그러나 entity/relation 분해의 boundary(언제 entity로 끊고 relation으로 묶을지)는 모델·prompt에 따라 다르다. 본 아이디어는 entity/relation schema, community resolution 정책, summarization granularity를 typed envelope에 기록하고 cross-harness 동일 boundary 결정성을 검증한다. microsoft/GraphRAG repo는 reference implementation을 제공한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "From Local to Global: A Graph RAG Approach to Query-Focused Summarization (arXiv:2404.16130)",
+                                          "url":  "https://arxiv.org/abs/2404.16130"
+                                      },
+                                      {
+                                          "title":  "microsoft/GraphRAG GitHub Repository (official reference implementation)",
+                                          "url":  "https://github.com/microsoft/GraphRAG"
+                                      },
+                                      {
+                                          "title":  "GraphRAG: Unlocking LLM discovery on narrative private data (Microsoft Research blog)",
+                                          "url":  "https://www.microsoft.com/en-us/research/blog/graphrag-unlocking-llm-discovery-on-narrative-private-data/"
+                                      }
+                                  ]
+             },
+    "10-6":  {
+                 "rationale_extended":  "LangGraph fault-tolerance docs는 error_handler + Command goto로 graph-level effect commit/compensation을 노출하고, OpenAI Agents SDK docs는 function calling의 strict mode, tool_choice, parallel tool call, programmatic tool calling을 통해 외부 효과 호출을 제어한다. OpenHands Software Agent SDK는 typed actions/observations 위에 sandbox workspace에서 외부 효과를 실행하고 Conversation lifecycle event를 영속화한다. 본 연구는 3개 harness의 외부 effect commit semantic을 동일 oracle(commit decision 일치율, side-effect ordering, partial failure semantics)로 비교 측정하며, OpenAI Agents SDK의 guardrail(needs_approval, inputGuardrails, outputGuardrails)을 cross-harness reference oracle로 사용한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "LangGraph Fault Tolerance — error_handler \u0026 Command route (effect commit verification)",
+                                          "url":  "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"
+                                      },
+                                      {
+                                          "title":  "OpenAI Agents SDK — Tools \u0026 Function Calling (strict mode, guardrails, programmatic tool calling)",
+                                          "url":  "https://developers.openai.com/api/docs/guides/function-calling"
+                                      },
+                                      {
+                                          "title":  "OpenHands Software Agent SDK — tools/workspace/actions/observations",
+                                          "url":  "https://github.com/OpenHands/software-agent-sdk"
+                                      },
+                                      {
+                                          "title":  "OpenAI Agents SDK — Agents guide (guardrails, handoffs, tracing)",
+                                          "url":  "https://developers.openai.com/api/docs/guides/agents"
+                                      }
+                                  ]
+             },
+    "03-0":  {
+                 "rationale_extended":  "2026년 LLM-agent 서빙 표준은 wGraph(SGA-MCTS·GraphFlow)와 SAT-Graph(Deterministic Legal Agents)가 보여주듯 atomic operation 노드를 typed·composable 표면으로 정의하는 방향으로 수렴한다. 본 연구는 이들을 Pi/Hermes harness 위에서 동일 4-필드 schema로 정규화하고 cross-harness 결정성을 측정하여, harness-agnostic primitive가 \"개선 재현 게이트\"를 만족하는지 검증한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Li et al., 2026. GraphFlow: A Graph-Based Workflow Management for Efficient LLM-Agent Serving (ICML 2026). arXiv:2605.22566",
+                                          "url":  "https://arxiv.org/abs/2605.22566"
+                                      },
+                                      {
+                                          "title":  "Xie et al., 2026. SGA-MCTS: Decoupling Planning from Execution via Training-Free Atomic Experience Retrieval. arXiv:2604.14712",
+                                          "url":  "https://arxiv.org/abs/2604.14712"
+                                      },
+                                      {
+                                          "title":  "de Martim, 2025. Deterministic Legal Agents: A Canonical Primitive API for Auditable Reasoning over Temporal Knowledge Graphs (SAT-Graph). arXiv:2510.06002",
+                                          "url":  "https://arxiv.org/abs/2510.06002"
+                                      },
+                                      {
+                                          "title":  "Meyerson \u0026 Qiu, 2025. Position: Scaling LLM Agents Requires Asymptotic Analysis with LLM Primitives (ICML 2025). arXiv:2502.04358",
+                                          "url":  "https://arxiv.org/abs/2502.04358"
+                                      }
+                                  ]
+             },
+    "02-11":  {
+                  "rationale_extended":  "TopoDIM(Sun et al.)은 토큰 -46.41%·성능 +1.50%, pressure field(Rodriguez)는 meeting scheduling 48.5% solve rate, Han et al.은 topology가 conformity dynamics와 wrong-but-sure cascade를 결정함을 보였다. 본 연구는 이 세 결과를 결합해 topology 추상화가 harness-agnostic하게 동일 topology를 결정론적으로 재구성하는지 측정하고, signed trace envelope로 보존 가능성을 검증한다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "Sun et al., 2026. TopoDIM: One-shot Topology Generation of Diverse Interaction Modes for Multi-Agent Systems (ACL Findings 2026)",
+                                           "url":  "https://arxiv.org/abs/2601.10120"
+                                       },
+                                       {
+                                           "title":  "Rodriguez, 2026. Emergent Coordination in Multi-Agent Systems via Pressure Fields and Temporal Decay",
+                                           "url":  "https://arxiv.org/abs/2601.08129"
+                                       },
+                                       {
+                                           "title":  "Han et al., 2026. Conformity Dynamics in LLM Multi-Agent Systems: The Roles of Topology and Self-Social Weighting",
+                                           "url":  "https://arxiv.org/abs/2601.05606"
+                                       },
+                                       {
+                                           "title":  "Govcraft/pressure-field-experiment. Official GitHub repository",
+                                           "url":  "https://github.com/Govcraft/pressure-field-experiment"
+                                       }
+                                   ]
+              },
+    "03-2":  {
+                 "rationale_extended":  "HyperAgent는 tool을 schema-level hyperedge로 표현하고 deficit-oriented expansion으로 subtask별 tool support subgraph를 동적 구성한다. schema-typed tool node는 trace 결정성 보장의 핵심 단위가 될 수 있으므로, 본 연구는 동일 schema 입력에 대해 Pi/Hermes harness가 동일 tool selection 결정을 내리는지 cross-harness 일치율을 정량 측정한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Zhai et al., 2026. HyperAgent: Planning and Acting over Tool-Schema Hypergraphs for Tool-Use LLM Agents. arXiv:2608.02650",
+                                          "url":  "https://arxiv.org/abs/2608.02650"
+                                      },
+                                      {
+                                          "title":  "Li et al., 2026. GraphFlow: A Graph-Based Workflow Management for Efficient LLM-Agent Serving (ICML 2026). arXiv:2605.22566",
+                                          "url":  "https://arxiv.org/abs/2605.22566"
+                                      },
+                                      {
+                                          "title":  "Tang et al., 2025. Chain or tree? Re-evaluating complex reasoning from the perspective of a matrix of thought (Matrix-of-Thought). arXiv:2509.03918",
+                                          "url":  "https://arxiv.org/abs/2509.03918"
+                                      }
+                                  ]
+             },
+    "03-11":  {
+                  "rationale_extended":  "O1 Replication Journey Part 1은 시행착오·반성·backtracking을 포함한 완전한 탐색 과정을 학습하는 journey learning 패러다임을 제시했고, Self-Refine(NeurIPS 2023)은 Generator→Feedback Provider→Refiner 순환으로 7개 작업 평균 +20% 절대 향상을 보였다. DAPO(2025)는 inference-time iteration을 가능케 하는 base model을 RL로 훈련해 AIME 2024에서 50점을 달성했다. 본 연구는 exploration·backtrack·reflection 이벤트를 typed attribute로 부착해 \"왜 그 iteration을 했는가\" envelope이 harness-agnostic으로 보존되는지 검증한다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "Qin et al., 2024. O1 Replication Journey: A Strategic Progress Report — Part 1. arXiv:2410.18982",
+                                           "url":  "https://arxiv.org/abs/2410.18982"
+                                       },
+                                       {
+                                           "title":  "Madaan et al., 2023. Self-Refine: Iterative Refinement with Self-Feedback (NeurIPS 2023). arXiv:2303.17651",
+                                           "url":  "https://arxiv.org/abs/2303.17651"
+                                       },
+                                       {
+                                           "title":  "Yu et al., 2025. DAPO: An Open-Source LLM Reinforcement Learning System at Scale. arXiv:2503.14476",
+                                           "url":  "https://arxiv.org/abs/2503.14476"
+                                       }
+                                   ]
+              },
+    "05-0":  {
+                 "rationale_extended":  "컨텍스트 윈도우를 task 복잡도·모델·SLA에 따라 동적으로 재할당하는 allocator는 hard-coded 한 budget 휴리스틱에서 벗어나기 위한 핵심 primitive다. 2026년 들어 BACM(arxiv 2604.01664, 2026-04)이 budget-conditioned sequential decision problem + curriculum GRPO로 long-horizon 에이전트의 context 압축 정책을 학습했고, CLEAR(arxiv 2606.03092)는 economic shadow price 기반 batch-level 최적화로 scarcity regime에서 3x 정확도 향상을 보였다. AdaCtx(clawRxiv 2604.02042, 2026-04)는 multi-agent sub-system에서 marginal utility 기반 water-filling으로 31% 토큰 절감을 보고했다. 본 아이디어는 이 세 방향(adaptive per-query / batch-level / multi-agent)을 harness-level envelope에 통합해 Pi/Hermes 양쪽에서 동일 budget 결정의 replayability를 측정한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Budget-Aware Context Management for Long-Horizon LLM Agents (BACM, arXiv:2604.01664)",
+                                          "url":  "https://arxiv.org/abs/2604.01664"
+                                      },
+                                      {
+                                          "title":  "CLEAR: Optimal Budget Allocation for LLMs via Shadow Price (arXiv:2606.03092)",
+                                          "url":  "https://arxiv.org/abs/2606.03092"
+                                      },
+                                      {
+                                          "title":  "Dynamic Context-Window Allocation Across Sub-Agents in Hierarchical LLM Systems (AdaCtx, clawRxiv:2604.02042)",
+                                          "url":  "https://clawrxiv.io/abs/2604.02042"
+                                      }
+                                  ]
+             },
+    "02-14":  {
+                  "rationale_extended":  "Agent Forest(Li et al.)는 sampling-and-voting으로 agent 수를 늘릴수록 LLM 성능이 향상됨을 보였다. KV Cache Reuse Fails(Liang et al.)은 judge 단계에서 cross-candidate interaction 보존이 결정적임을 보였다. 본 연구는 두 결과를 결합해 multi-task 응답 수렴 시점을 envelope에 부착하고, overthinking·exploration·잊힘 메트릭을 결정론적으로 추출하는 표준을 만든다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "Li et al., 2024. More Agents Is All You Need (Agent Forest)",
+                                           "url":  "https://arxiv.org/abs/2402.05120"
+                                       },
+                                       {
+                                           "title":  "Liang et al., 2026. When KV Cache Reuse Fails in Multi-Agent Systems: Cross-Candidate Interaction is Crucial for LLM Judges",
+                                           "url":  "https://arxiv.org/abs/2601.08343"
+                                       },
+                                       {
+                                           "title":  "MoreAgentsIsAllYouNeed/AgentForest. Official GitHub repository",
+                                           "url":  "https://github.com/MoreAgentsIsAllYouNeed/AgentForest"
+                                       }
+                                   ]
+              },
+    "03-14":  {
+                  "rationale_extended":  "Gema et al.(TMLR 12/2025)은 5가지 failure mode(distraction·overfit framing·spurious correlation·focus loss·self-preservation)가 reasoning 길이 증가와 함께 발현됨을 실증했고, Sui et al.의 Stop Overthinking Survey(TMLR 2025)는 input entropy 등 외부 메트릭이 stop 신호로 활용될 수 있음을 정리했다. 본 연구는 5가지 failure mode를 stop threshold로 inverted-define하고(예: distraction은 입력 entropy가 임계값 초과 시 stop), iteration 무한 신장을 안전 가드레일로 변환하는 표준 패턴을 정의한다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "Gema et al., 2025. Inverse Scaling in Test-Time Compute (TMLR 12/2025). arXiv:2507.14417",
+                                           "url":  "https://arxiv.org/abs/2507.14417"
+                                       },
+                                       {
+                                           "title":  "Sui et al., 2025. Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models (TMLR 2025). arXiv:2503.16419",
+                                           "url":  "https://arxiv.org/abs/2503.16419"
+                                       }
+                                   ]
+              },
+    "03-3":  {
+                 "rationale_extended":  "ReJump은 reasoning trace를 intermediate-step tree의 visitation 순서로 보고 adjacent = calculation, non-adjacent = backtracking/verification으로 구분하여 exploration·exploitation·overthinking·forgetting·verification의 6개 메트릭을 정의한다. 본 연구는 이 점수와 jump sequence를 OpenTelemetry GenAI span envelope에 부착하여, 동일 추론이 Pi/Hermes에서 동일 점수 시퀀스로 보존되는지를 harness-agnostic trace schema로 검증한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Zeng et al., 2025. ReJump: A Tree-Jump Representation for Analyzing and Improving LLM Reasoning. arXiv:2512.00831",
+                                          "url":  "https://arxiv.org/abs/2512.00831"
+                                      },
+                                      {
+                                          "title":  "UW-Madison Lee Lab. ReJump (Official Code Repository). GitHub",
+                                          "url":  "https://github.com/UW-Madison-Lee-Lab/ReJump"
+                                      },
+                                      {
+                                          "title":  "OpenTelemetry Project. Semantic Conventions for Generative AI (official repository). GitHub",
+                                          "url":  "https://github.com/open-telemetry/semantic-conventions-genai"
+                                      }
+                                  ]
+             },
+    "10-3":  {
+                 "rationale_extended":  "Garcia-Molina \u0026 Salem의 Sagas(1987, ACM SIGMOD)는 long-lived transaction을 local transaction의 sequence로 분해하고 failure 시 compensating transaction을 의미적으로 undo하는 패턴을 정립했다. Microsoft의 Compensating Transaction pattern(Azure Architecture Center, 2026-04-20 갱신)은 이를 cloud workflow로 옮겨 orchestrator가 forward/compensation step metadata를 Cosmos DB에 기록하고 Service Bus dead-letter로 실패를 surface하며, 각 compensation step은 idempotent여야 한다고 명시한다. LangGraph error_handler와 Command goto는 graph-level compensation 흐름을 노출하지만 cross-domain semantic compensation library(파일/HTTP/shell/message/payment 도메인별 의미 보존 undo)는 OSS로 부재하다. 본 연구는 위 3개 reference를 통합해 cross-harness compensation library를 정의한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Sagas — Garcia-Molina \u0026 Salem 1987 (ACM SIGMOD, DOI 10.1145/38713.38742)",
+                                          "url":  "https://doi.org/10.1145/38713.38742"
+                                      },
+                                      {
+                                          "title":  "Compensating Transaction Pattern — Microsoft Azure Architecture Center",
+                                          "url":  "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction"
+                                      },
+                                      {
+                                          "title":  "LangGraph Fault Tolerance — error_handler \u0026 Saga pattern example",
+                                          "url":  "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"
+                                      },
+                                      {
+                                          "title":  "Saga distributed transactions pattern — Microsoft Azure Architecture Center",
+                                          "url":  "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/saga/saga"
+                                      }
+                                  ]
+             },
+    "02-13":  {
+                  "rationale_extended":  "Zaichyk(ACM TAAS 2026)의 Semantic Fusion은 local validation과 global coherence의 bisimulation 동치성을 증명하고 250-agent·11,000 update 시뮬레이션에서 convergence를 보였다. Wu et al.의 RIRS는 training-free routing으로 multi-agent QA에서 agent routing을 다룬다. 본 연구는 두 결과를 결합해 local rule 검증을 통과하면 자동으로 global audit envelope을 기록하는 harness-agnostic schema를 정의한다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "Zaichyk, 2026. Semantic Fusion: Verifiable Alignment in Decentralized Multi-Agent Systems (ACM TAAS 2026)",
+                                           "url":  "https://arxiv.org/abs/2601.12580"
+                                       },
+                                       {
+                                           "title":  "Wu et al., 2025. Talk to Right Specialists: Iterative Routing in Multi-agent Systems for Question Answering (RIRS)",
+                                           "url":  "https://arxiv.org/abs/2501.07813"
+                                       }
+                                   ]
+              },
+    "03-10":  {
+                  "rationale_extended":  "Ziabari et al.(2025)은 System 1/2 데이터 비율을 보간해 accuracy의 단조 변화를 보였고, 두 정렬 모델의 generation entropy를 결합한 dynamic routing이 거의 모든 벤치마크에서 단일 모델을 능가함을 보였다. 본 연구는 이 entropy 기반 라우팅 결정을 Pi/Hermes 위에서 재현하고 iteration envelope에 부착해, harness를 가로질러 동일 routing 결정이 보존되는지 측정한다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "Ziabari et al., 2025. Reasoning on a Spectrum: Aligning LLMs to System 1 and System 2 Thinking. arXiv:2502.12470",
+                                           "url":  "https://arxiv.org/abs/2502.12470"
+                                       },
+                                       {
+                                           "title":  "Sui et al., 2025. Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models (TMLR 2025). arXiv:2503.16419",
+                                           "url":  "https://arxiv.org/abs/2503.16419"
+                                       },
+                                       {
+                                           "title":  "Sun et al., 2025. Stop When Enough: Adaptive Early-Stopping for Chain-of-Thought Reasoning (REFRAIN). arXiv:2510.10103",
+                                           "url":  "https://arxiv.org/abs/2510.10103"
+                                       }
+                                   ]
+              },
+    "10-4":  {
+                 "rationale_extended":  "Microsoft의 Compensating Transaction pattern 문서가 명시적으로 \u0027If repeated retries still fail, Service Bus moves the message to a dead-letter queue and preserves failure details\u0027라고 기술하고, LangGraph는 fault-tolerance docs에서 retries → error_handler → graceful shutdown의 3단 메커니즘을 정의한다(GraphDrained는 superstep 사이에서 cooperative drain을 수행해 체크포인트를 저장). 본 연구는 (a) 모든 비복구(non-recoverable) 이벤트를 envelope(correlation ID, retry chain, original intent)을 부착해 DLQ로 보내고, (b) DLQ message에 mode-aware classifier(MAST FC1/FC2/FC3) 결과를 첨부하며, (c) DLQ consumer가 replay 결정 provenance를 Pi/Hermes에서 동일하게 보존하는지 cross-harness 측정한다. 표준 OSS DLQ는 Microsoft Service Bus 외에는 미존재.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Compensating Transaction Pattern (DLQ + Service Bus + retry semantics) — Microsoft Azure",
+                                          "url":  "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction"
+                                      },
+                                      {
+                                          "title":  "LangGraph Fault Tolerance — retries, graceful shutdown (GraphDrained), error_handler",
+                                          "url":  "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"
+                                      },
+                                      {
+                                          "title":  "LangGraph Persistence — Checkpointers \u0026 fault-tolerant execution",
+                                          "url":  "https://docs.langchain.com/oss/python/langgraph/persistence"
+                                      },
+                                      {
+                                          "title":  "Why Do Multi-Agent LLM Systems Fail? (MAST) — for failure-mode classification in DLQ — arXiv:2503.13657",
+                                          "url":  "https://arxiv.org/abs/2503.13657"
+                                      }
+                                  ]
+             },
+    "02-12":  {
+                  "rationale_extended":  "Liang et al.은 KV cache reuse가 judge 일관성(JCR)을 떨어뜨리고 cross-candidate attention이 dense prefill 결정 보존에 결정적임을 보였다. OneFlow는 single-agent + KV cache reuse로 homogeneous multi-agent workflow를 collapse할 수 있음을 보였다. 본 연구는 judge 단계에서 dense prefill을 강제하고 JCR 메트릭을 trace envelope에 첨부해 cross-harness 동일 judge 결정 일치율을 측정한다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "Liang et al., 2026. When KV Cache Reuse Fails in Multi-Agent Systems: Cross-Candidate Interaction is Crucial for LLM Judges",
+                                           "url":  "https://arxiv.org/abs/2601.08343"
+                                       },
+                                       {
+                                           "title":  "Xu et al., 2026. Rethinking the Value of Multi-Agent Workflow: A Strong Single Agent Baseline (OneFlow)",
+                                           "url":  "https://arxiv.org/abs/2601.12307"
+                                       }
+                                   ]
+              },
+    "06-9":  {
+                 "rationale_extended":  "PII detection cross-harness consistency oracle은 Presidio, spaCy NER, Comprehend 같은 PII 도구가 동일 corpus에서 동일 entity boundary·confidence를 출력하는지를 harness-agnostic으로 측정한다. Microsoft Presidio(github.com/microsoft/presidio, 현재 github.com/data-privacy-stack/presidio 10.7k stars)는 NER + regex + rule + checksum 기반 predefined recognizer + LangExtract 기반 LLM recognizer를 결합해 credit card·SSN·phone·financial 등 광범위 PII를 탐지·anonymize하며 PII 표준의 사실상 reference가 된다. Microsoft 공식 docs(현재 data-privacy-stack.github.io/presidio/)가 analyzer/anonymizer API + Docker image를 제공해 harness 통합 reference가 된다. mem0(arXiv:2504.19413)는 update phase에서 DELETE/NOOP 결정으로 PII 보유를 결정 — 이 write path가 Presidio 탐지·anonymization 결과를 받아 동일 PII 제거 결정으로 가야 한다. 본 아이디어는 (a) Presidio analyzer의 entity boundary·score를 reference로 채택, (b) 동일 corpus에서 harness가 동일 PII label·boundary를 출력하는지 cross-harness Jaccard ≥ 0.95 oracle 정의, (c) anonymizer 결정이 LangGraph/OpenAI/Letta에서 동일하게 적용되는지 cross-harness 일치율 측정.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Microsoft Presidio Official GitHub Repository (10.7k stars, data-privacy-stack/presidio)",
+                                          "url":  "https://github.com/microsoft/presidio"
+                                      },
+                                      {
+                                          "title":  "Presidio Official Documentation (data-privacy-stack.github.io/presidio)",
+                                          "url":  "https://data-privacy-stack.github.io/presidio/"
+                                      },
+                                      {
+                                          "title":  "Presidio getting_started (Text De-identification) — presidio-analyzer + presidio-anonymizer",
+                                          "url":  "https://github.com/microsoft/presidio/blob/main/docs/getting_started/getting_started_text.md"
+                                      },
+                                      {
+                                          "title":  "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)",
+                                          "url":  "https://arxiv.org/abs/2504.19413"
+                                      }
+                                  ]
+             },
+    "03-4":  {
+                 "rationale_extended":  "Liu \u0026 Wang(2025)은 모델이 추론의 약 60% 지점에서 최종 답에 수렴함을 실증하고 early stopping·EOS boost·internal activation 학습의 3가지 외부 부착 가능한 stop 신호를 제시했다. 본 연구는 이 convergence marker를 \"원본 토큰 fold 없이\" envelope에 표준 attribute로 부착하는 schema를 정의하여, overthinking 탐지가 harness-agnostic 외부 신호로 작동하는지 측정한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Liu \u0026 Wang, 2025. Answer Convergence as a Signal for Early Stopping in Reasoning. arXiv:2506.02536",
+                                          "url":  "https://arxiv.org/abs/2506.02536"
+                                      },
+                                      {
+                                          "title":  "Sun et al., 2025. Stop When Enough: Adaptive Early-Stopping for Chain-of-Thought Reasoning (REFRAIN). arXiv:2510.10103",
+                                          "url":  "https://arxiv.org/abs/2510.10103"
+                                      },
+                                      {
+                                          "title":  "Sui et al., 2025. Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models (TMLR 2025). arXiv:2503.16419",
+                                          "url":  "https://arxiv.org/abs/2503.16419"
+                                      }
+                                  ]
+             },
+    "10-5":  {
+                 "rationale_extended":  "Microsoft Compensating Transaction pattern은 \u0027correlation IDs와 original/compensation 양쪽을 correlate·audit end-to-end\u0027할 것을 명시 요구하고, LangGraph error_handler는 NodeError에 (state, error: NodeError, config: RunnableConfig) signature로 (thread_id, node, exception, attempt number, first_attempt_time)을 구조화해 checkpoint에 영속화한다. OpenHands Software Agent SDK는 conversation lifecycle event log를 typed actions/observations로 직렬화한다. 본 연구는 위 3개 harness의 audit surface를 통합해 (a) irreversible action 결정 시 signed envelope(correlation ID + actor authority + step metadata)을 audit trail에 부착하고, (b) Pi/Hermes에서 동일 action의 audit envelope 결정 일치율을 측정한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Compensating Transaction Pattern (audit + correlation IDs) — Microsoft Azure",
+                                          "url":  "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction"
+                                      },
+                                      {
+                                          "title":  "LangGraph Fault Tolerance — NodeError, error_handler, RunnableConfig signature",
+                                          "url":  "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"
+                                      },
+                                      {
+                                          "title":  "OpenHands Software Agent SDK (GitHub, 1.05k stars) — typed actions/observations event log",
+                                          "url":  "https://github.com/OpenHands/software-agent-sdk"
+                                      },
+                                      {
+                                          "title":  "OpenHands official docs — SDK \u0026 event log",
+                                          "url":  "https://docs.openhands.dev/sdk"
+                                      }
+                                  ]
+             },
+    "06-8":  {
+                 "rationale_extended":  "DP-LLM memory 표준은 differential privacy의 formal guarantee를 LLM memory pipeline(fine-tuning, retrieval, generation) 전체에 적용해 사용자 메모리 노출 위험을 수학적으로 한정하는 결합이다. McMahan et al.(arXiv:1710.06963, ICLR 2018)은 user-level DP-SGD로 user-partitioned data에 federated averaging을 적용, large-scale internet dataset에서 DP가 computation cost만으로 달성됨을 입증해 LLM memory 표준의 canonical reference가 된다. mem0(Chhikara et al., arXiv:2504.19413, 2025)의 update phase는 LLM이 ADD/UPDATE/DELETE를 결정할 때마다 벡터 DB write가 발생 — 이 write 경로가 DP-SGD 같은 noise injection을 통과하도록 표준화하면 user-level privacy budget(ε, δ)이 harness-agnostic하게 보장된다. Letta(github.com/letta-ai/letta-code)는 MemFS git commit으로 memory write를 versioning해 audit 가능 — 이 versioning layer가 DP guarantee의 audit trail이 된다. 본 아이디어는 (a) DP-SGD의 user-partitioned privacy accounting을 mem0/Letta write path에 결합, (b) (ε, δ) envelope attribute로 privacy budget을 보존, (c) 동일 사용자 input → 동일 noise-perturbed memory 결정성을 harness 간 oracle로 정의한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Learning Differentially Private Recurrent Language Models (McMahan et al., ICLR 2018, arXiv:1710.06963)",
+                                          "url":  "https://arxiv.org/abs/1710.06963"
+                                      },
+                                      {
+                                          "title":  "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)",
+                                          "url":  "https://arxiv.org/abs/2504.19413"
+                                      },
+                                      {
+                                          "title":  "mem0ai/mem0 Official GitHub Repository (64.5k stars)",
+                                          "url":  "https://github.com/mem0ai/mem0"
+                                      },
+                                      {
+                                          "title":  "letta-ai/letta Official GitHub Repository (24.6k stars)",
+                                          "url":  "https://github.com/letta-ai/letta"
+                                      }
+                                  ]
+             },
+    "03-5":  {
+                 "rationale_extended":  "HyperAgent는 step별 결정 근거를 state-conditioned tool support subgraph로 첨부하고, Matrix-of-Thought는 horizontal·vertical 양방향 communication으로 reasoning 경로의 topology를 정의한다. 본 연구는 두 방법의 subgraph attachment가 envelope에 부착 가능한 표준 표현인지 평가하고, 동일 support graph가 Pi/Hermes에서 결정론적으로 재구성되는지 검증한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Zhai et al., 2026. HyperAgent: Planning and Acting over Tool-Schema Hypergraphs for Tool-Use LLM Agents. arXiv:2608.02650",
+                                          "url":  "https://arxiv.org/abs/2608.02650"
+                                      },
+                                      {
+                                          "title":  "Tang et al., 2025. Chain or tree? Re-evaluating complex reasoning from the perspective of a matrix of thought (Matrix-of-Thought). arXiv:2509.03918",
+                                          "url":  "https://arxiv.org/abs/2509.03918"
+                                      }
+                                  ]
+             },
+    "08-0":  {
+                 "rationale_extended":  "WebArena·OSWorld·SWE-bench·AndroidWorld는 모두 computer-using agent 평가용 환경이지만 success metric·task horizon·action space이 달라 cross-harness 비교가 불가능하다. OSWorld (arXiv:2404.07972)는 369개 cross-app task를 Ubuntu/Windows/macOS에서 reproducible evaluation script와 함께 배포하고 GitHub xlang-ai/OSWorld (3.1k stars)에서 harness-agnostic 측정 corpus로 활용 가능하다. AndroidWorld (arXiv:2405.14573)는 116 programmatic task를 dynamic parameter로 instantiate해 millions of unique variation을 만들며 google-research/android_world (871 stars)에 환경+보상 인프라가 공개돼 있다. 본 연구는 이 네 환경의 환경 인식 메트릭을 single oracle schema로 통합해 환경 간 awareness 격차를 정량화한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments (NeurIPS 2024)",
+                                          "url":  "https://arxiv.org/abs/2404.07972"
+                                      },
+                                      {
+                                          "title":  "OSWorld GitHub repository (3.1k stars)",
+                                          "url":  "https://github.com/xlang-ai/OSWorld"
+                                      },
+                                      {
+                                          "title":  "AndroidWorld: A Dynamic Benchmarking Environment for Autonomous Agents",
+                                          "url":  "https://arxiv.org/abs/2405.14573"
+                                      },
+                                      {
+                                          "title":  "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+                                          "url":  "https://arxiv.org/abs/2307.13854"
+                                      }
+                                  ]
+             },
+    "06-7":  {
+                 "rationale_extended":  "Self-correction 단계 envelope은 harness가 LLM이 생성한 출력에 대해 critique→revise 또는 constitutional critique→AI-feedback RL을 적용할 때 각 단계의 provenance를 보존해 cross-harness 결정성을 보장한다. Self-Refine(Madaan et al., NeurIPS 2023, arXiv:2303.17651)은 single LLM의 Generator→Feedback Provider→Refiner 순환으로 GPT-4 출력을 7개 task 평균 +20% 향상시켰고 (selfrefine.info, github.com/madaan/self-refine), Constitutional AI(Bai et al., arXiv:2212.08073, 2022)는 principle 기반 critique→revision + RLAIF(AI-feedback RL)로 human harmlessness label 없이 harmless-but-non-evasive 모델을 학습시켰다. Reflexion(Shinn et al., arXiv:2303.11366, 2023-10)은 free-form verbal reflection을 episodic memory에 누적해 HumanEval 91% pass@1을 달성했다. 본 아이디어는 (a) Self-Refine FEEDBACK→REFINE iteration 횟수·feedback prompt, (b) Constitutional principle 인용·critique score, (c) Reflexion reflective text를 envelope attribute로 표준화해 cross-harness 동일 self-correction 결정 oracle을 정의한다. Self-Refine 공식 구현이 harness reference가 된다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Self-Refine: Iterative Refinement with Self-Feedback (NeurIPS 2023, arXiv:2303.17651)",
+                                          "url":  "https://arxiv.org/abs/2303.17651"
+                                      },
+                                      {
+                                          "title":  "Constitutional AI: Harmlessness from AI Feedback (arXiv:2212.08073)",
+                                          "url":  "https://arxiv.org/abs/2212.08073"
+                                      },
+                                      {
+                                          "title":  "Reflexion: Language Agents with Verbal Reinforcement Learning (arXiv:2303.11366)",
+                                          "url":  "https://arxiv.org/abs/2303.11366"
+                                      },
+                                      {
+                                          "title":  "Self-Refine Official Project \u0026 Repository (selfrefine.info / madaan/self-refine)",
+                                          "url":  "https://github.com/madaan/self-refine"
+                                      }
+                                  ]
+             },
+    "06-0":  {
+                 "rationale_extended":  "LangMem(mem0ai 메모0와 별개), mem0, Letta 세 OSS 메모리 시스템은 모두 typed memory API를 제공하지만 schema·저장소·retrieval semantics가 harness별로 달라 동일 사용자 입력에서도 portable memory 표현이 보장되지 않는다. mem0(Chhikara et al., arXiv:2504.19413, 2025)는 extraction+update+ADD/UPDATE/DELETE/NOOP 4-tool 파이프라인으로 LOCOMO 4개 카테고리에서 OpenAI 대비 +26% 정확도 + 91% latency 절감을 보였고, Letta(f.k.a. MemGPT, Packer et al., arXiv:2310.08560)는 계층형 memory tier + interrupt 제어로 무한 context를 가상화하며 24.6k star OSS로 stateful agent 표준을 제시한다. 본 아이디어는 동일 사용자 transcript를 세 시스템에 동일하게 주입한 뒤 동일 메모리 슬롯이 동일 text로 추출되는지(F1), 동일 retrieval 결과가 top-k 일치하는지(NDCG@10), 동일 persona/procedural memory가 동일 trigger에 activate되는지를 cross-harness 측정하는 benchmark와 canonical memory schema(예: LangChain LangMem namespaced stores vs mem0 user_id scoping vs Letta MemFS blocks)를 정의한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)",
+                                          "url":  "https://arxiv.org/abs/2504.19413"
+                                      },
+                                      {
+                                          "title":  "MemGPT: Towards LLMs as Operating Systems (arXiv:2310.08560)",
+                                          "url":  "https://arxiv.org/abs/2310.08560"
+                                      },
+                                      {
+                                          "title":  "LangMem Official Documentation (langchain-ai.github.io/langmem)",
+                                          "url":  "https://langchain-ai.github.io/langmem/"
+                                      },
+                                      {
+                                          "title":  "letta-ai/letta Official GitHub Repository (24.6k stars)",
+                                          "url":  "https://github.com/letta-ai/letta"
+                                      }
+                                  ]
+             },
+    "10-1":  {
+                 "rationale_extended":  "MAST taxonomy(Cemri et al., 2025)는 7개 MAS framework의 trace를 한 사람이 annotate했지만, 동일한 trajectory가 LangGraph/OpenAI Agents SDK/DSPy 위에서 실행될 때의 failure classification 일치율은 측정되지 않았다. 본 연구는 (a) MAST가 Cohen\u0027s Kappa 0.88로 검증한 annotation 절차를 classifier oracle로 3개 harness(LangGraph fault-tolerance docs, OpenAI Agents SDK function calling, DSPy declare-optimize paradigm)에 동일하게 적용하고, (b) 동일 input에 대해 harness 간 동일 FC 분류 결과 일치율 metric을 정의하며, (c) Pi/Hermes에서 MAST의 LLM-as-a-Judge pipeline을 그대로 호출해 결정성을 비교한다. LangGraph의 RetryPolicy/TimeoutPolicy/ErrorHandler 메커니즘은 cross-harness 비교의 참조점이다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Why Do Multi-Agent LLM Systems Fail? (MAST) — arXiv:2503.13657",
+                                          "url":  "https://arxiv.org/abs/2503.13657"
+                                      },
+                                      {
+                                          "title":  "LangGraph Fault Tolerance docs (RetryPolicy, TimeoutPolicy, error_handler)",
+                                          "url":  "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"
+                                      },
+                                      {
+                                          "title":  "OpenAI Agents SDK — Tools \u0026 Function Calling (official docs)",
+                                          "url":  "https://developers.openai.com/api/docs/guides/function-calling"
+                                      },
+                                      {
+                                          "title":  "DSPy GitHub repo — stanfordnlp/dspy (37.7k stars)",
+                                          "url":  "https://github.com/stanfordnlp/dspy"
+                                      }
+                                  ]
+             },
+    "06-6":  {
+                 "rationale_extended":  "Memory contradiction oracle은 동일 메모리 세트에 대해 두 harness가 동일 conflict를 식별·해결하는지 측정한다. mem0(Chhikara et al., arXiv:2504.19413, 2025)의 update phase는 ADD/UPDATE/DELETE/NOOP 4 tool call을 통해 LLM이 모순을 자동 해결하고 \u0027invalidate\u0027 마킹으로 물리적 삭제 대신 temporal reasoning을 보존한다. MemGPT(arXiv:2310.08560)의 archival memory + recall storage는 vector similarity로 모순 후보를 식별하지만 자체 conflict resolver는 없다. 본 아이디어는 (a) mem0 contradiction detection 알고리즘을 reference로 채택하고, (b) 동일 메모리 set에 동일 contradiction marker가 부착되는지, (c) cross-harness replay 시 동일 ADD/UPDATE/DELETE 결정이 일치하는지를 oracle로 강제하며, (d) Neo4j graph memory의 invalid-relation marking이 equivalent semantic으로 보존되는지 검증한다. MemGPT와 Letta의 archival tier가 harness reference, mem0의 graph 기반 conflict resolver가 canonical reference가 된다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)",
+                                          "url":  "https://arxiv.org/abs/2504.19413"
+                                      },
+                                      {
+                                          "title":  "MemGPT: Towards LLMs as Operating Systems (arXiv:2310.08560)",
+                                          "url":  "https://arxiv.org/abs/2310.08560"
+                                      },
+                                      {
+                                          "title":  "mem0ai/mem0 Official GitHub Repository (64.5k stars)",
+                                          "url":  "https://github.com/mem0ai/mem0"
+                                      }
+                                  ]
+             },
+    "06-5":  {
+                 "rationale_extended":  "Cache invalidation envelope은 (a) cache key (b) invalidation trigger (c) evicted content provenance (d) freshness contract를 표준 attribute로 보존해 stale context가 harness 간 일관되게 제거되도록 강제한다. Anthropic의 prompt caching(2024-09)은 5분 TTL + 90% cache read discount로 multi-turn context 비용을 2x latency + 90% 비용 절감했고, Contextual Retrieval blog에서 explicit하게 cache_salt·multi-tenant 격리에 prompt caching을 활용한다. MemGPT(arXiv:2310.08560)의 main context + external context 분리는 OS-level cache invalidation 패턴을 LLM agent에 도입한 표준 사례이고, Letta MemFS docs(docs.letta.com/concepts/memfs)는 memory edit을 매번 git commit으로 versioning해 uncommitted changes와 saved memory 경계를 명시한다. 본 아이디어는 LangGraph·OpenAI Agents SDK·Letta 위에서 동일 trigger(예: memory slot eviction, persona 변경, procedural drift) 발생 시 동일 envelope attribute(invalidation_reason, evicted_at, replaced_by)가 동일 시점에 적용되는지 cross-harness 측정 reference oracle을 정의한다. Anthropic cookbook의 ContextualVectorDB와 Letta MemFS가 reference implementation이 된다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Anthropic: Introducing Contextual Retrieval (engineering blog 2024-09-19)",
+                                          "url":  "https://www.anthropic.com/news/contextual-retrieval"
+                                      },
+                                      {
+                                          "title":  "MemGPT: Towards LLMs as Operating Systems (arXiv:2310.08560)",
+                                          "url":  "https://arxiv.org/abs/2310.08560"
+                                      },
+                                      {
+                                          "title":  "Letta MemFS / Memory Structure Documentation (docs.letta.com)",
+                                          "url":  "https://docs.letta.com/concepts/memfs/index.md"
+                                      },
+                                      {
+                                          "title":  "Anthropic Cookbook: Enhancing RAG with Contextual Retrieval (claude-cookbooks)",
+                                          "url":  "https://github.com/anthropics/claude-cookbooks/blob/main/capabilities/contextual-embeddings/guide.ipynb"
+                                      }
+                                  ]
+             },
+    "10-0":  {
+                 "rationale_extended":  "MAST(Cemri et al., 2025, arXiv:2503.13657, v3 2025-10-26)는 14개 multi-agent failure mode를 3개 카테고리(specification/inter-agent misalignment/task verification)로 분류한 정성적 taxonomy만 제시하고 LLM-as-a-Judge 파이프라인을 공개했으나 severity 정량화(impact, recoverability, blast radius 등)는 비어 있음. 본 연구는 (a) MAST 14 mode × Inverse Scaling Prize(McKenzie et al., 2023, arXiv:2306.09479)에서 분류된 inverse-scaling 4개 cause(strong prior/unwanted imitation/distractor task/spurious few-shot)를 결합해 severity score를 정의하고, (b) MAST 1600+ trace를 점수화해 harness-agnostic baseline을 만들며, (c) Pi/Hermes 양쪽 harness에서 동일 trajectory에 대한 severity 점수의 cross-harness 일치율을 측정한다. LLM-as-a-Judge 검증은 MAST가 Cohen\u0027s Kappa 0.88로 인간 annotation과 일치함을 입증한 방법을 그대로 사용한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Why Do Multi-Agent LLM Systems Fail? (MAST) — arXiv:2503.13657",
+                                          "url":  "https://arxiv.org/abs/2503.13657"
+                                      },
+                                      {
+                                          "title":  "MAST official project page (UC Berkeley Sky Lab)",
+                                          "url":  "https://sky.cs.berkeley.edu/project/mast/"
+                                      },
+                                      {
+                                          "title":  "Inverse Scaling: When Bigger Isn\u0027t Better — arXiv:2306.09479",
+                                          "url":  "https://arxiv.org/abs/2306.09479"
+                                      },
+                                      {
+                                          "title":  "MAST dataset and LLM-annotator (GitHub repo, 414 stars)",
+                                          "url":  "https://github.com/multi-agent-systems-failure-taxonomy/MAST"
+                                      }
+                                  ]
+             },
+    "06-2":  {
+                 "rationale_extended":  "Self-RAG(Asai et al., arXiv:2310.11511, ICLR 2024 Oral)는 Retrieve/IsRel/IsSup/IsUse 4종 reflection token으로 on-demand retrieval + self-critique을 훈련해 ChatGPT·retrieval-augmented Llama2-chat을 능가하는 factuality·citation accuracy를 보였다. CRAG(Yan et al., arXiv:2401.15884, 2024)은 lightweight retrieval evaluator + web search extension + decompose-then-recompose 알고리즘으로 retrieval 실패 시 corrective action을 트리거한다. 두 방법 모두 self-correction retrieval의 표준이지만 LangGraph·OpenAI Agents SDK 위에서 동일 입력에 대해 동일 retrieve→reflect→re-retrieve 사이클이 같은 횟수·같은 결과로 실행되는지는 표준 oracle이 없다. 본 아이디어는 (a) Self-RAG reflection token 출력(Retrieve=Yes/No, IsRel/IsSup 확률)과 CRAG confidence+action 벡터를 harness-agnostic envelope attribute로 보존하고, (b) 동일 query corpus(예: HotpotQA/ALCE long-form QA)에서 두 harness가 동일 retrieve 결정에 도달하는지 일치율을 측정하는 oracle을 정의한다. Self-RAG 공식 코드는 reflection token decoding으로 harness 구현의 reference oracle이 된다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection (arXiv:2310.11511)",
+                                          "url":  "https://arxiv.org/abs/2310.11511"
+                                      },
+                                      {
+                                          "title":  "Corrective Retrieval Augmented Generation - CRAG (arXiv:2401.15884)",
+                                          "url":  "https://arxiv.org/abs/2401.15884"
+                                      },
+                                      {
+                                          "title":  "Self-RAG Official Implementation (AkariAsai/self-rag GitHub)",
+                                          "url":  "https://github.com/AkariAsai/self-rag"
+                                      }
+                                  ]
+             },
+    "03-6":  {
+                 "rationale_extended":  "REFRAIN은 reflective redundancy detector + SW-UCB bandit controller로 training-free 조기 종료를 구현해 4개 벤치마크에서 토큰 20–55% 절감과 정확도 유지·향상을 보였다. BudgetThinker는 control token으로 잔여 budget을 주기적 통지해 budget-aware reasoning을 학습한다. 본 연구는 REFRAIN의 결정 sequence를 trace envelope에 signed로 부착하고 Pi/Hermes에서 자원 효율 stop의 보편성을 검증한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Sun et al., 2025. Stop When Enough: Adaptive Early-Stopping for Chain-of-Thought Reasoning (REFRAIN). arXiv:2510.10103",
+                                          "url":  "https://arxiv.org/abs/2510.10103"
+                                      },
+                                      {
+                                          "title":  "Wen et al., 2025. BudgetThinker: Empowering Budget-aware LLM Reasoning with Control Tokens. arXiv:2508.17196",
+                                          "url":  "https://arxiv.org/abs/2508.17196"
+                                      }
+                                  ]
+             },
+    "05-2":  {
+                 "rationale_extended":  "Lost in the Middle(Liu et al., TACL 2024; arXiv 2307.03172)는 multi-document QA에서 relevant info가 prompt 중간에 위치하면 GPT-3.5/Claude 모두 closed-book보다 성능이 떨어지는 U-shaped curve를 보였다. 이 위치 편향은 harness가 context를 어떻게 적재하는지에 직접 영향을 주므로, query-time reordering envelope이 필요하다. 본 아이디어는 (a) 위치별 손실 메트릭을 envelope attribute로 보존, (b) harness가 동일 segment set을 받았을 때 동일 reorder 정책이 적용되는지 cross-harness 검증. Stanford TACL 버전이 canonical academic reference다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Lost in the Middle: How Language Models Use Long Contexts (arXiv:2307.03172)",
+                                          "url":  "https://arxiv.org/abs/2307.03172"
+                                      },
+                                      {
+                                          "title":  "Lost in the Middle (TACL 2024 / aclanthology.org)",
+                                          "url":  "https://aclanthology.org/2024.tacl-1.9/"
+                                      },
+                                      {
+                                          "title":  "LongLLMLingua reorder_context option implementation (microsoft/llmlingua)",
+                                          "url":  "https://github.com/microsoft/llmlingua"
+                                      }
+                                  ]
+             },
+    "02-9":  {
+                 "rationale_extended":  "Adaptive Orchestration의 DMoE는 capability gap을 감지해 sub-agent를 hire하고 LRU evict한다. Żywot et al.은 orchestrator reasoning이 sub-agent reasoning보다 압도적이고 sub-agent reasoning은 negative benefit일 수 있음을 보였다. LAMaS는 critical-path-aware credit assignment로 50%+ latency 절감을 보였다. 본 연구는 이 세 결과를 결합해 DMoE hire/fire 결정에 trace envelope을 부착하고 cross-harness 동일 결정 일치율을 측정한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Sampath \u0026 Baskaran, 2026. Adaptive Orchestration: Scalable Self-Evolving Multi-Agent Systems",
+                                          "url":  "https://arxiv.org/abs/2601.09742"
+                                      },
+                                      {
+                                          "title":  "Żywot et al., 2026. Can Small Agents Collaborate to Beat a Single Large Language Model?",
+                                          "url":  "https://arxiv.org/abs/2601.11327"
+                                      },
+                                      {
+                                          "title":  "Shi et al., 2026. LAMaS: Learning Latency-Aware Orchestration for Multi-Agent Systems",
+                                          "url":  "https://arxiv.org/abs/2601.10560"
+                                      }
+                                  ]
+             },
+    "03-7":  {
+                 "rationale_extended":  "Gema et al.(TMLR 12/2025, Featured Certification)은 5가지 failure mode(distraction·overfit framing·spurious correlation·focus loss·self-preservation)를 실증하고 test-time compute가 길어질수록 정확도가 떨어지는 inverse scaling을 입증했다. Sui et al.의 Stop Overthinking Survey(TMLR 2025)는 3축 분류 체계(model-based / output-inference dynamic / input prompt-based)를 정리했다. 본 연구는 5가지 failure mode를 Pi/Hermes에 재현하는 replay corpus와 depth-aware 사전 경보를 envelope에 부착한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Gema et al., 2025. Inverse Scaling in Test-Time Compute (TMLR 12/2025). arXiv:2507.14417",
+                                          "url":  "https://arxiv.org/abs/2507.14417"
+                                      },
+                                      {
+                                          "title":  "Sui et al., 2025. Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models (TMLR 2025). arXiv:2503.16419",
+                                          "url":  "https://arxiv.org/abs/2503.16419"
+                                      }
+                                  ]
+             },
+    "02-8":  {
+                 "rationale_extended":  "OneFlow(Xu et al.)는 homogeneous multi-agent workflow가 single-agent + multi-turn + KV cache 재사용으로 동일 정확도를 낼 수 있음을 증명했다. SC-MAS(Zhao et al.)는 heterogeneous edge-level collaboration이 MMLU +3.35%/-15.38%, MBPP +3.53%/-12.13%를 보였다. 본 연구는 heterogeneous LLM DAG의 cost frontier를 cross-harness 측정해 single-agent로 collapse할 수 없는 heterogeneous 케이스를 보존한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Xu et al., 2026. Rethinking the Value of Multi-Agent Workflow: A Strong Single Agent Baseline (OneFlow)",
+                                          "url":  "https://arxiv.org/abs/2601.12307"
+                                      },
+                                      {
+                                          "title":  "Zhao et al., 2026. SC-MAS: Constructing Cost-Efficient Multi-Agent Systems with Edge-Level Heterogeneous Collaboration",
+                                          "url":  "https://arxiv.org/abs/2601.09434"
+                                      }
+                                  ]
+             },
+    "03-13":  {
+                  "rationale_extended":  "CCoT(Renze \u0026 Guven, FLLM 2024)는 \"Be concise\" 한 줄 추가로 GPT-3.5/4 응답을 48.7% 단축시켰으나 GPT-3.5 arithmetic에서 -27.69% 정확도 손실을 보였다 — stop 정책은 작업 의존적임을 실증했다. Answer Convergence(Liu \u0026 Wang 2025)는 모델이 약 60% 지점에서 수렴함을 보였고, Sleep-time Compute·REFRAIN은 추가 stop 축을 제시한다. 본 연구는 작업 종류별로 4가지 stop 기법을 다르게 조합하고 cross-harness 동일성을 처리하는 schema를 정의한다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "Renze \u0026 Guven, 2024. The Benefits of a Concise Chain of Thought on Problem-Solving in Large Language Models (FLLM 2024). arXiv:2401.05618",
+                                           "url":  "https://arxiv.org/abs/2401.05618"
+                                       },
+                                       {
+                                           "title":  "Liu \u0026 Wang, 2025. Answer Convergence as a Signal for Early Stopping in Reasoning. arXiv:2506.02536",
+                                           "url":  "https://arxiv.org/abs/2506.02536"
+                                       },
+                                       {
+                                           "title":  "Lin et al., 2025. Sleep-time Compute: Beyond Inference Scaling at Test-time. arXiv:2504.13171",
+                                           "url":  "https://arxiv.org/abs/2504.13171"
+                                       },
+                                       {
+                                           "title":  "Sun et al., 2025. Stop When Enough: Adaptive Early-Stopping for Chain-of-Thought Reasoning (REFRAIN). arXiv:2510.10103",
+                                           "url":  "https://arxiv.org/abs/2510.10103"
+                                       }
+                                   ]
+              },
+    "10-7":  {
+                 "rationale_extended":  "LangGraph persistence docs는 \u0027Replay re-executes steps from a prior checkpoint — invoke the graph with a prior checkpoint_id to re-run nodes after that checkpoint\u0027로 정의된 replay API를 제공하고, checkpoint가 thread-scoped state snapshot과 task-level pending writes를 보존해 deterministic replay를 가능케 한다. OpenAI Agents SDK docs는 trace dashboard(model calls, tools, guardrails, handoffs across runs)와 resumable approval flow를 노출하고, OpenHands SDK는 conversation event log + SDK/Agent Server + TypeScript client의 contract를 통한 deterministic replay를 지원한다. 본 연구는 (a) 동일 시나리오를 3 harness에 동일 effect sequence로 주입하고, (b) replay 시 동일 commit decision 비율과 false-success/false-failure 분포를 측정한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "LangGraph Persistence — Replay (invoke with prior checkpoint_id) and pending writes",
+                                          "url":  "https://docs.langchain.com/oss/python/langgraph/persistence"
+                                      },
+                                      {
+                                          "title":  "OpenAI Agents SDK — Agents guide (Traces dashboard, resumable runs, sessions)",
+                                          "url":  "https://developers.openai.com/api/docs/guides/agents"
+                                      },
+                                      {
+                                          "title":  "OpenHands Software Agent SDK — conversations, events, REST/WebSocket API",
+                                          "url":  "https://github.com/OpenHands/software-agent-sdk"
+                                      },
+                                      {
+                                          "title":  "OpenHands Software Agent SDK docs — SDK package overview",
+                                          "url":  "https://docs.openhands.dev/sdk/arch/sdk"
+                                      }
+                                  ]
+             },
+    "08-3":  {
+                 "rationale_extended":  "ToolBench-X (arXiv:2606.25819)의 5개 hazard type 중 Specification Drift와 Output Drift는 tool schema/시맨틱 변경을 명시적으로 정의해 표준 drift taxonomy의 기반이 된다. ToolSafe (arXiv:2601.10156)는 TS-Bench + TS-Guard로 step-level unsafe tool invocation을 사전 탐지하고, feedback-driven reasoning으로 prompt injection 환경에서 harmful invocation을 65% 감소시킨 사례다. Misevolution (arXiv:2509.26354, ICLR 2026)은 tool creation/reuse pathway에서 emergent vulnerability 발생을 실증해 tool drift의 hidden failure mode를 계측한다. Anthropic prompt caching의 tool definition 변경 시 자동 invalidation semantics는 provider가 이미 노출한 contract다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Beyond Function Calling: Benchmarking Tool-Using Agents under Tool-Environment Unreliability (ToolBench-X)",
+                                          "url":  "https://arxiv.org/abs/2606.25819"
+                                      },
+                                      {
+                                          "title":  "ToolSafe: Enhancing Tool Invocation Safety of LLM-based agents via Proactive Step-level Guardrail and Feedback",
+                                          "url":  "https://arxiv.org/abs/2601.10156"
+                                      },
+                                      {
+                                          "title":  "Your Agent May Misevolve: Emergent Risks in Self-evolving LLM Agents (ICLR 2026)",
+                                          "url":  "https://arxiv.org/abs/2509.26354"
+                                      },
+                                      {
+                                          "title":  "Anthropic Prompt Caching (tool definition invalidation semantics)",
+                                          "url":  "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+                                      }
+                                  ]
+             },
+    "03-12":  {
+                  "rationale_extended":  "MiCP(2026)는 multi-turn reasoning에 conformal prediction을 도입해 턴별 error budget 분배로 coverage를 보장하면서 조기 종료를 가능케 하고, REFRAIN(2025)은 SW-UCB bandit으로 training-free 자원 효율 stop을 구현했다. 본 연구는 두 방법을 multi-turn corpus에 결합해 Pi/Hermes에서 (coverage, tokens, turns) Pareto frontier를 측정하고, stop 결정 envelope에 (conformal score, UCB arm, iteration count, coverage budget) 4속성을 signed로 부착한다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "Zhou et al., 2026. Adaptive Stopping for Multi-Turn LLM Reasoning (MiCP). arXiv:2604.01413",
+                                           "url":  "https://arxiv.org/abs/2604.01413"
+                                       },
+                                       {
+                                           "title":  "Sun et al., 2025. Stop When Enough: Adaptive Early-Stopping for Chain-of-Thought Reasoning (REFRAIN). arXiv:2510.10103",
+                                           "url":  "https://arxiv.org/abs/2510.10103"
+                                       },
+                                       {
+                                           "title":  "Sui et al., 2025. Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models (TMLR 2025). arXiv:2503.16419",
+                                           "url":  "https://arxiv.org/abs/2503.16419"
+                                       }
+                                   ]
+              },
+    "02-0":  {
+                 "rationale_extended":  "LangGraph·OpenAI Agents SDK·DSPy 셋 모두 자체 prompt optimization을 내장하지만 cross-harness 비교 corpus는 부재하다. 본 연구는 동일 task에 대해 세 harness가 생성한 가이드를 동일 메트릭으로 평가하고 portable 한 벤치마크로 공개한다. PromptAgent/MIPROv2로 합성된 가이드를 cross-harness 실행해 가이드 품질을 정량 비교하는 것이 핵심이다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Opsahl-Ong et al., 2024. Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs (MIPROv2, EMNLP 2024)",
+                                          "url":  "https://arxiv.org/abs/2406.11695"
+                                      },
+                                      {
+                                          "title":  "DSPy: MIPROv2 Optimizer. Official documentation",
+                                          "url":  "https://dspy.ai/api/optimizers/MIPROv2/"
+                                      },
+                                      {
+                                          "title":  "OpenAI Agents SDK (openai-agents-python). Official repo (29k+ stars)",
+                                          "url":  "https://github.com/openai/openai-agents-python"
+                                      },
+                                      {
+                                          "title":  "LangGraph: Stateful agents orchestration framework. Official docs",
+                                          "url":  "https://docs.langchain.com/oss/python/langgraph/"
+                                      }
+                                  ]
+             },
+    "06-10":  {
+                  "rationale_extended":  "Right-to-be-forgotten(RTBF) protocol은 사용자 deletion 요청 시 (a) primary memory store, (b) cache·vector embedding·derived summary를 포함한 trace propagation 전파에서 동일 시점에 동일 데이터가 제거됨을 보장하는 harness-agnostic schema다. GDPR Article 17(gdpr-info.eu/art-17-gdpr/)은 personal data에 대해 \u0027without undue delay\u0027 erasure를 controller 의무로 명시하고, public data일 경우 reasonable technical measures로 다른 controller에게 erasure 요청을 통지해야 한다고 규정한다 — 이는 LLM memory가 cross-harness로 전파되는 경우 \u0027알림 의무\u0027와 정확히 매핑된다. mem0(Chhikara et al., arXiv:2504.19413)의 update phase는 DELETE tool call로 vector DB에서 메모리를 물리적으로 제거하지만 DELETE propagation이 secondary index·summary·embedding·trace envelope까지 일관되게 도달하는지는 명시되지 않는다. Letta MemFS docs(docs.letta.com/concepts/memfs)는 git commit versioning으로 memory history를 보존해 deletion 시에도 audit trail을 남기지만 RTBF propagation 표준은 부재다. 본 아이디어는 (a) GDPR Art.17 erasure obligation을 mem0 vector DB + Letta MemFS commit history + downstream embedding cache에 적용하는 propagation envelope 정의, (b) 동일 deletion request → 동일 cross-harness propagation oracle 강제, (c) audit trail 보존과 erasure completion 사이의 tension을 schema로 formalize.",
+                  "source_links":  [
+                                       {
+                                           "title":  "GDPR Article 17 — Right to erasure (\u0027right to be forgotten\u0027) (official text)",
+                                           "url":  "https://gdpr-info.eu/art-17-gdpr/"
+                                       },
+                                       {
+                                           "title":  "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)",
+                                           "url":  "https://arxiv.org/abs/2504.19413"
+                                       },
+                                       {
+                                           "title":  "Letta MemFS / Memory Structure Documentation (docs.letta.com)",
+                                           "url":  "https://docs.letta.com/concepts/memfs/index.md"
+                                       },
+                                       {
+                                           "title":  "mem0ai/mem0 Official GitHub Repository (64.5k stars)",
+                                           "url":  "https://github.com/mem0ai/mem0"
+                                       }
+                                   ]
+              },
+    "08-2":  {
+                 "rationale_extended":  "환경 staleness 자동 감지 + 적응 trigger 표준은 단순 cache invalidation을 넘어 (a) freshness score, (b) trigger policy, (c) replay oracle의 세 컴포넌트가 결합돼야 한다. Anthropic prompt caching은 cache_control과 cache_creation_input_tokens / cache_read_input_tokens usage 필드로 freshness metric을 표준화한다 (Anthropic SDK Python: anthropic/types/cache_control_ephemeral_param.py). OS-Copilot (arXiv:2402.07456)은 GAIA에서 unseen application으로의 적응을 누적 skill library로 해결하는 self-improvement 루프를 제시한다. DarwinTOD (arXiv:2601.07248)는 Evolvable Strategy Bank + dual-loop (online multi-agent peer critique + offline evolutionary operation)으로 환경 변화 적응 trigger의 reference architecture가 된다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Anthropic Prompt Caching (cache_control, TTL, invalidation semantics)",
+                                          "url":  "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+                                      },
+                                      {
+                                          "title":  "DarwinTOD: LLM-driven Lifelong Self-evolution for Task-oriented Dialog Systems (ACL 2026)",
+                                          "url":  "https://arxiv.org/abs/2601.07248"
+                                      },
+                                      {
+                                          "title":  "OS-Copilot: Towards Generalist Computer Agents with Self-Improvement",
+                                          "url":  "https://arxiv.org/abs/2402.07456"
+                                      },
+                                      {
+                                          "title":  "Anthropic SDK Python — CacheControlEphemeralParam source",
+                                          "url":  "https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/types/cache_control_ephemeral_param.py"
+                                      }
+                                  ]
+             },
+    "06-3":  {
+                 "rationale_extended":  "Retrieval 결정의 provenance란 (a) 어떤 chunk가 (b) 어떤 점수·ranker로 (c) 어떤 context window 위치에 (d) 어떤 precedence로 들어갔는지의 trace다. Anthropic Contextual Retrieval(2024-09 엔지니어링 블로그)은 chunk마다 LLM 생성 50–100 token context blurb를 prepend해 top-20 retrieval 실패를 49% 감소, reranking 결합 시 67% 감소를 입증했다 — 이 context blurb 자체가 provenance의 한 형태다. RAGAS(Es et al., EACL 2024 demo, arXiv:2309.15217)는 context precision/recall/context relevance 4축으로 retrieval quality를 reference-free 측정하며 retrieval 결정 evidence의 표준 metric을 제공한다. Self-RAG(arXiv:2310.11511)의 reflection token(IsRel·IsSup)도 provenance signal로 활용 가능하다. 본 아이디어는 동일 retrieval 결과에 대해 harness가 envelope에 (i) retrieved chunk id, (ii) reranker score, (iii) contextual blurb origin, (iv) LangChain/LlamaIndex/OpenAI가 채택한 ranker id까지 부착하고, cross-harness replay 시 동일 provenance envelope이 동일 retrieval 결과(top-k 일치, Jaccard ≥ 0.9)를 보장하는 reference oracle을 정의한다. RAGAS metrics와 Anthropic cookbook의 Contextual VectorDB 구현이 harness reference가 된다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Anthropic: Introducing Contextual Retrieval (engineering blog 2024-09-19)",
+                                          "url":  "https://www.anthropic.com/news/contextual-retrieval"
+                                      },
+                                      {
+                                          "title":  "RAGAs: Automated Evaluation of Retrieval Augmented Generation (EACL 2024 demo, aclanthology)",
+                                          "url":  "https://aclanthology.org/2024.eacl-demo.16/"
+                                      },
+                                      {
+                                          "title":  "vibrantlabsai/ragas Official GitHub Repository (15.6k stars)",
+                                          "url":  "https://github.com/vibrantlabsai/ragas"
+                                      },
+                                      {
+                                          "title":  "Anthropic Cookbook: Enhancing RAG with Contextual Retrieval (claude-cookbooks)",
+                                          "url":  "https://github.com/anthropics/claude-cookbooks/blob/main/capabilities/contextual-embeddings/guide.ipynb"
+                                      }
+                                  ]
+             },
+    "05-8":  {
+                 "rationale_extended":  "Qu et al.(NAACL Findings 2025; arXiv 2410.13070)은 10 BEIR dataset에서 semantic chunking이 fixed-size 대비 일관된 이득을 보이지 못하며, native long documents에서는 fixed-size가 더 안정적임을 보였다(추천: \u0027just use fixed-size chunking in practice\u0027). 대안으로 Late Chunking(Günther et al., arXiv 2409.04701)은 long-context embedding 모델로 전체 문서를 먼저 encode한 뒤 token vector를 chunk 별로 mean-pool해 BM25/리랭커 단계를 거치지 않고도 문맥 인식 chunk embedding을 얻는다. Anthropic의 Contextual Retrieval(2024-09 블로그)은 LLM으로 chunk마다 50–100 token context blurb를 prepend하여 top-20 retrieval 실패를 49%–67% 감소시켰다. 본 아이디어는 동일 corpus에서 4가지 chunk 전략을 harness 안에서 비교 oracle로 노출한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Is Semantic Chunking Worth the Computational Cost? (NAACL Findings 2025 / arXiv:2410.13070)",
+                                          "url":  "https://arxiv.org/abs/2410.13070"
+                                      },
+                                      {
+                                          "title":  "Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models (arXiv:2409.04701)",
+                                          "url":  "https://arxiv.org/abs/2409.04701"
+                                      },
+                                      {
+                                          "title":  "Anthropic: Introducing Contextual Retrieval (engineering blog 2024-09-19)",
+                                          "url":  "https://www.anthropic.com/engineering/contextual-retrieval"
+                                      }
+                                  ]
+             },
+    "08-4":  {
+                 "rationale_extended":  "환경 변화 시 plan 재구성 결정을 signed envelope에 부착하려면 (a) 변화 감지, (b) reconfiguration 결정, (c) provenance linkage의 세 단계가 모두 traceable해야 한다. Adaptive Orchestration (arXiv:2601.09742, 2026)은 DMoE로 sub-agent를 hire/fire하고 LRU eviction으로 plan을 재구성하는 모델로, 결정 provenance envelope의 구조를 제공할 수 있다. DarwinTOD (arXiv:2601.07248, ACL 2026)는 online multi-agent peer critique + offline evolutionary operation으로 전략을 진화시키며 Evolvable Strategy Bank가 재구성 결정의 영속 저장소 역할을 한다. LATS (arXiv:2310.04406, ICML 2024)는 MCTS 기반 lookahead tree search로 plan을 재구성하며 GitHub lapisrocks/LanguageAgentTreeSearch (844 stars)에서 reference implementation을 제공한다. OS-Symphony (arXiv:2601.07779)는 OSWorld 65.84%로 orchestrator + reflection-memory 기반 long-horizon 재구성 사례다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Adaptive Orchestration: Scalable Self-Evolving Multi-Agent Systems (DMoE)",
+                                          "url":  "https://arxiv.org/abs/2601.09742"
+                                      },
+                                      {
+                                          "title":  "DarwinTOD: LLM-driven Lifelong Self-evolution for Task-oriented Dialog Systems (ACL 2026)",
+                                          "url":  "https://arxiv.org/abs/2601.07248"
+                                      },
+                                      {
+                                          "title":  "Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models (ICML 2024)",
+                                          "url":  "https://arxiv.org/abs/2310.04406"
+                                      },
+                                      {
+                                          "title":  "LATS official repository (844 stars)",
+                                          "url":  "https://github.com/lapisrocks/LanguageAgentTreeSearch"
+                                      }
+                                  ]
+             },
+    "05-6":  {
+                 "rationale_extended":  "Selective Context(Li et al., 2023)와 LLMLingua(Jiang et al., EMNLP 2023)는 information entropy / perplexity 기반 prompt compression으로 무관 토큰을 제거하지만, harness 간 동일 corpus에 대해 어느 segment를 retain/drop할지가 표준화되어 있지 않다. LLMLingua는 `compress_prompt` API에서 rank_method, condition_compare, dynamic_context_compression_ratio 등 harness 차원의 결정 변수를 노출한다. 본 아이디어는 LangGraph·OpenAI Agents SDK·DSPy에서 동일한 retrieval corpus에 대해 selective context를 적용하고 (a) top-k 보존 일치율, (b) drop 결정 provenance, (c) 압축 후 downstream 정확도 envelope을 측정하는 cross-harness benchmark를 만든다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "LLMLingua / LongLLMLingua compress_prompt API (microsoft/llmlingua)",
+                                          "url":  "https://github.com/microsoft/llmlingua/blob/main/DOCUMENT.md"
+                                      },
+                                      {
+                                          "title":  "LLMLingua: Compressing prompts for accelerated inference of large language models (EMNLP 2023, arXiv:2310.05736)",
+                                          "url":  "https://arxiv.org/abs/2310.05736"
+                                      },
+                                      {
+                                          "title":  "LongLLMLingua (arXiv:2310.06839) — Selective-Context comparison baseline",
+                                          "url":  "https://arxiv.org/abs/2310.06839"
+                                      }
+                                  ]
+             },
+    "08-1":  {
+                 "rationale_extended":  "ToolBench-X (arXiv:2606.25819)는 Specification Drift·Invocation Error·Execution Failure·Output Drift·Cross-source Conflict 5개 hazard type으로 tool 환경 staleness를 inject하고 recovery 가능 여부를 평가한다. 이는 본 freshness detector의 핵심 평가축이 된다. OS-Copilot (arXiv:2402.07456)은 환경이 stale할 때 cache invalidation과 skill 라이브러리 재학습을 보여주는 첫 generalist 자가 개선 사례로, freshness signal → action cascade의 reference implementation이 된다. Anthropic prompt caching (platform.claude.com/docs/en/build-with-claude/prompt-caching)은 cache_control: ephemeral TTL (5m/1h)과 tool definition 변경 시 자동 invalidation semantics를 명시적으로 노출해 provider-level freshness 신호의 contract가 된다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Beyond Function Calling: Benchmarking Tool-Using Agents under Tool-Environment Unreliability (ToolBench-X)",
+                                          "url":  "https://arxiv.org/abs/2606.25819"
+                                      },
+                                      {
+                                          "title":  "OS-Copilot: Towards Generalist Computer Agents with Self-Improvement",
+                                          "url":  "https://arxiv.org/abs/2402.07456"
+                                      },
+                                      {
+                                          "title":  "Anthropic Prompt Caching (cache_control, TTL, invalidation semantics)",
+                                          "url":  "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+                                      },
+                                      {
+                                          "title":  "SWE-bench: Can Language Models Resolve Real-World GitHub Issues? (ICLR 2024)",
+                                          "url":  "https://arxiv.org/abs/2310.06770"
+                                      }
+                                  ]
+             },
+    "05-7":  {
+                 "rationale_extended":  "Cross-encoder reranker의 raw 점수는 listwise softmax loss 특성상 per-query constant offset이 unconstrained이므로 fixed threshold(예: 0.5)는 의미 있는 probability로 해석될 수 없다(CapCal 2026; A-SHOJAEI/msmarco-calibrated-reranker). 이는 well-known \u0027score drift pitfall\u0027로 documented되어 있다(HuggingFace skills/sentence-transformers cross-encoder losses 가이드도 activation_fn=Identity 사용을 명시). 본 아이디어는 (a) anchor-passage injection으로 per-query baseline을 추정, (b) isotonic / temperature scaling을 shift-invariant statistic에 fit, (c) 캘리브레이션 결과를 envelope에 부착해 harness 간 동일 calibrated probability 출력을 보장한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Learning from Emptiness: De-biasing Listwise Rerankers with Content-Agnostic Probability Calibration (CapCal, ACL 2026 short)",
+                                          "url":  "https://aclanthology.org/2026.acl-short.68.pdf/"
+                                      },
+                                      {
+                                          "title":  "Cross-Encoder Reranker Score Calibration: Why 0.5 Cutoffs Fail (DEV community, 2026-07)",
+                                          "url":  "https://dev.to/ji_ai/cross-encoder-reranker-score-calibration-why-05-cutoffs-fail-1k9b"
+                                      },
+                                      {
+                                          "title":  "HuggingFace sentence-transformers Cross-Encoder losses reference (official)",
+                                          "url":  "https://github.com/huggingface/skills/blob/main/skills/train-sentence-transformers/references/losses_cross_encoder.md"
+                                      }
+                                  ]
+             },
+    "02-7":  {
+                 "rationale_extended":  "HyperAgent의 support graph는 tool selection 결정을 deficit-oriented expansion으로 보존하지만, 더 일반적인 dependency 결정의 provenance 표준 envelope는 부재하다. Advani의 Reasoning Integrity Score는 small model의 Right-for-Wrong-Reasons를 50-69% 측정했지만 provenance envelope 표준은 없다. 본 연구는 두 결과를 결합해 표준 envelope을 정의한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Zhai et al., 2026. HyperAgent: Planning and Acting over Tool-Schema Hypergraphs for Tool-Use LLM Agents",
+                                          "url":  "https://arxiv.org/abs/2608.02650"
+                                      },
+                                      {
+                                          "title":  "Advani, 2026. When Small Models Are Right for Wrong Reasons: Process Verification for Trustworthy Agents (AAAI 2026 TrustAgent Workshop)",
+                                          "url":  "https://arxiv.org/abs/2601.00513"
+                                      }
+                                  ]
+             },
+    "02-5":  {
+                 "rationale_extended":  "HyperAgent의 Tool-Schema Hypergraph는 schema level에서 tool 관계를 모델링해 결정성을 보장하지만 harness 간 검증 표준은 없다. 본 연구는 HyperAgent schema graph를 Pi/Hermes 위에서 동일 schema에서 동일 tool selection 결정이 나오는지 일치율을 측정하고, A*-Thought-style per-node cost와 결합해 trace 결정성을 보장하는 verifier를 만든다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Zhai et al., 2026. HyperAgent: Planning and Acting over Tool-Schema Hypergraphs for Tool-Use LLM Agents",
+                                          "url":  "https://arxiv.org/abs/2608.02650"
+                                      },
+                                      {
+                                          "title":  "Xu et al., 2025. A*-Thought: Efficient Reasoning via Bidirectional Compression for Low-Resource Settings (NeurIPS 2025)",
+                                          "url":  "https://arxiv.org/abs/2505.24550"
+                                      },
+                                      {
+                                          "title":  "AI9Stars/AStar-Thought. Official GitHub repository",
+                                          "url":  "https://github.com/AI9Stars/AStar-Thought"
+                                      }
+                                  ]
+             },
+    "05-11":  {
+                  "rationale_extended":  "OpenTelemetry GenAI Semantic Conventions(open-telemetry/semantic-conventions-genai)은 inference/embeddings/retrievals/execute_tool spans를 표준화하고 gen_ai.operation.name·provider.name·request.model·usage.input_tokens·retrieval.documents 같은 attributes로 LLM 호출 provenance를 typed envelope에 기록한다. 별도로 Microsoft Semantic Kernel의 process()처럼 preprocessing 단계(예: chunking, PII redaction, citation lookup)를 typed step으로 분리하고 span에 attach할 수 있다. 본 아이디어는 모든 preprocessing 단계(chunker 선택·PII filter·contextual embed blurb·reranker calibration)를 OTel GenAI span attribute로 부착해 cross-harness에서 동일 preprocessing 결정성을 보장한다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "OpenTelemetry GenAI Semantic Conventions (open-telemetry/semantic-conventions-genai)",
+                                           "url":  "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md"
+                                       },
+                                       {
+                                           "title":  "OpenTelemetry Semantic Conventions — GenAI spans (v1.37.0 official spec)",
+                                           "url":  "https://github.com/open-telemetry/semantic-conventions/blob/v1.37.0/docs/gen-ai/gen-ai-spans.md"
+                                       },
+                                       {
+                                           "title":  "Inside the LLM Call: GenAI Observability with OpenTelemetry (official OpenTelemetry blog 2026-05-14)",
+                                           "url":  "https://opentelemetry.io/blog/2026/genai-observability/"
+                                       }
+                                   ]
+              },
+    "02-4":  {
+                 "rationale_extended":  "GraphFlow/SGA-MCTS는 wGraph atomic node와 SGA atom에서 deterministic primitive와 probabilistic intent를 분리하지만 harness-level enforcement 표준은 부재하다. 본 연구는 deterministic typed primitive가 traversal·시간·인과의 구조적 책임을 갖고 LLM은 의도 변환만 담당하는 boundary를 harness에 강제하는 라이브러리를 구축한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Li et al., 2026. GraphFlow: A Graph-Based Workflow Management for Efficient LLM-Agent Serving (ICML 2026)",
+                                          "url":  "https://arxiv.org/abs/2605.22566"
+                                      },
+                                      {
+                                          "title":  "Xie et al., 2026. SGA-MCTS: Decoupling Planning from Execution via Training-Free Atomic Experience Retrieval",
+                                          "url":  "https://arxiv.org/abs/2604.14712"
+                                      },
+                                      {
+                                          "title":  "Yuksekgonul et al., 2024/2025. TextGrad: Automatic Differentiation via Text (Nature 2025)",
+                                          "url":  "https://arxiv.org/abs/2406.07496"
+                                      }
+                                  ]
+             },
+    "05-4":  {
+                 "rationale_extended":  "Faithfulness란 답변이 retrieved context에서 추론 가능해야 한다는 RAGAS의 3대 축(faithfulness/answer relevance/context relevance) 중 하나다. RAGAS(Es et al., EACL 2024 demo; arXiv 2309.15217)는 reference-free oracle로 statement 분해 + LLM verification → F=|V|/|S| 비율을 산출하며, LangChain/LlamaIndex와 통합되어 cross-harness 동일 oracle 실행이 가능하다. 본 아이디어는 LangGraph·OpenAI Agents SDK·DSPy에서 동일 RAG system을 실행하고 RAGAS로 faithfulness·context relevance를 측정해 harness 간 retrieval+생성 일치율 차이를 정량화한다. 공식 RAGAS docs가 faithfulness metric 정의를 canonical source로 제시한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "RAGAS: Automated Evaluation of Retrieval Augmented Generation (arXiv:2309.15217)",
+                                          "url":  "https://arxiv.org/abs/2309.15217"
+                                      },
+                                      {
+                                          "title":  "RAGAS: Automated Evaluation of Retrieval Augmented Generation (EACL 2024 demo, aclanthology)",
+                                          "url":  "https://aclanthology.org/2024.eacl-demo.16/"
+                                      },
+                                      {
+                                          "title":  "RAGAS Faithfulness metric documentation (docs.ragas.io)",
+                                          "url":  "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/"
+                                      }
+                                  ]
+             },
+    "05-10":  {
+                  "rationale_extended":  "LangGraph는 `ToolNode(retriever_tool)`로 retriever를 graph 노드로 wrap하고 conditional edge로 grade/retry/rewrite 흐름을 표현하는 agentic RAG 패턴을 canonical tutorial로 제공한다. DSPy는 `dspy.Retrieve` + `dspy.Embeddings(corpus, k)`로 같은 corpus에 대해 top-k 검색을, `SemanticF1` metric으로 faithfulness를 harness-native로 측정한다. 본 아이디어는 동일 corpus·동일 query·동일 embedding model로 두 harness를 실행해 (a) top-k recall, (b) rerank 순서 일치, (c) generator faithfulness를 비교하는 cross-harness retrieval oracle을 정의한다. 두 harness의 공식 documentation이 reference schema의 소스다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "Build a custom RAG agent with LangGraph (docs.langchain.com)",
+                                           "url":  "https://docs.langchain.com/oss/python/langgraph/agentic-rag"
+                                       },
+                                       {
+                                           "title":  "LangChain Retrieval documentation (docs.langchain.com/oss/python/langchain/retrieval)",
+                                           "url":  "https://docs.langchain.com/oss/python/langchain/retrieval"
+                                       },
+                                       {
+                                           "title":  "DSPy RAG tutorial — dspy.Retrieve and SemanticF1 (stanfordnlp/dspy)",
+                                           "url":  "https://github.com/stanfordnlp/dspy/blob/main/docs/docs/tutorials/rag/index.ipynb"
+                                       }
+                                   ]
+              },
+    "05-5":  {
+                 "rationale_extended":  "FActScore(Min et al., EMNLP 2023; arXiv 2305.14251)는 long-form 생성을 atomic fact 단위로 분해하고 knowledge source 대비 support ratio로 사실성을 측정하는 reference oracle이다. 그러나 \u0027atomic fact의 granularity를 어디까지 분해할지\u0027에 대한 boundary 기준이 표준화되지 않아 harness 간 분해 결정이 달라진다. ChatGPT FActScore가 58%로 측정된 사례처럼 boundary 선택이 결과에 직접 영향을 준다. 본 아이디어는 typed schema(fact / capability / claim / decision)별 분해 boundary 기준을 정의하고 cross-harness 동일 boundary 적용을 강제하는 reference oracle을 만든다. Meta Research 페이지도 canonical 출처다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation (arXiv:2305.14251)",
+                                          "url":  "https://arxiv.org/abs/2305.14251"
+                                      },
+                                      {
+                                          "title":  "FActScore (EMNLP 2023 / aclanthology)",
+                                          "url":  "https://aclanthology.org/2023.emnlp-main.741/"
+                                      },
+                                      {
+                                          "title":  "FActScore official GitHub (shmsw25/FActScore)",
+                                          "url":  "https://github.com/shmsw25/FActScore"
+                                      }
+                                  ]
+             },
+    "02-3":  {
+                 "rationale_extended":  "GraphFlow의 wGraph atomic node, SGA-MCTS의 State-Goal-Action atom, SIGMA의 sibling reasoning unit은 모두 typed atomic decomposition을 추구하지만 표준 schema는 없다. 본 연구는 이 세 결과를 받아 `node_id, schema_ref, deterministic_primitive, llm_intent_translation` 4-필드 typed schema로 harness-agnostic primitive 라이브러리를 만든다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Li et al., 2026. GraphFlow: A Graph-Based Workflow Management for Efficient LLM-Agent Serving (ICML 2026). wGraph",
+                                          "url":  "https://arxiv.org/abs/2605.22566"
+                                      },
+                                      {
+                                          "title":  "Xie et al., 2026. SGA-MCTS: Decoupling Planning from Execution via Training-Free Atomic Experience Retrieval",
+                                          "url":  "https://arxiv.org/abs/2604.14712"
+                                      },
+                                      {
+                                          "title":  "Ren et al., 2025. SIGMA: Refining Large Language Model Reasoning via Sibling-Guided Monte Carlo Augmentation",
+                                          "url":  "https://arxiv.org/abs/2506.06470"
+                                      }
+                                  ]
+             },
+    "02-1":  {
+                 "rationale_extended":  "PromptAgent/AFlow은 MCTS·코드 합성으로 expert-level 가이드를 자동 생성하지만, 사용자가 라인 단위로 직접 편집해 반영·재학습하는 단계는 없다. 본 연구는 MCTS 합성 가이드를 사용자 편집 인터페이스로 노출하고, 편집 패턴을 학습해 다음 합성에 반영하는 editor-in-the-loop 시스템을 만든다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Wang et al., 2023. PromptAgent: Strategic Planning with Language Models Enables Expert-level Prompt Optimization (ICLR 2024)",
+                                          "url":  "https://arxiv.org/abs/2310.16427"
+                                      },
+                                      {
+                                          "title":  "Zhang et al., 2025. AFlow: Automating Agentic Workflow Generation (ICLR 2025 Oral)",
+                                          "url":  "https://arxiv.org/abs/2410.10762"
+                                      },
+                                      {
+                                          "title":  "FoundationAgents/AFlow. Official GitHub repository (560+ stars)",
+                                          "url":  "https://github.com/FoundationAgents/AFlow"
+                                      },
+                                      {
+                                          "title":  "XinyuanWangCS/PromptAgent. Official GitHub repository",
+                                          "url":  "https://github.com/XinyuanWangCS/PromptAgent"
+                                      }
+                                  ]
+             },
+    "02-2":  {
+                 "rationale_extended":  "도구·환경이 업데이트되면 기존 prompt는 silent fail을 일으키지만 자동 탐지 표준은 부재하다. 본 연구는 GEPA의 natural language reflection과 TextGrad의 textual gradient를 결합해, 실행 메트릭 drift를 감지하고 prompt를 자동 재합성하는 freshness detector를 만든다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Agrawal et al., 2025. GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (ICLR 2026 Oral)",
+                                          "url":  "https://arxiv.org/abs/2507.19457"
+                                      },
+                                      {
+                                          "title":  "Yuksekgonul et al., 2024/2025. TextGrad: Automatic Differentiation via Text (Nature 2025)",
+                                          "url":  "https://arxiv.org/abs/2406.07496"
+                                      },
+                                      {
+                                          "title":  "gepa-ai/gepa. Official GitHub repository",
+                                          "url":  "https://github.com/gepa-ai/gepa"
+                                      },
+                                      {
+                                          "title":  "zou-group/textgrad. Official GitHub repository",
+                                          "url":  "https://github.com/zou-group/textgrad"
+                                      }
+                                  ]
+             },
+    "10-2":  {
+                 "rationale_extended":  "MAST 14 failure mode(Cemri et al., 2025)는 FC1 specification / FC2 inter-agent misalignment / FC3 task verification로 분류되지만, mode별 최적 retry 전략(transient retry vs strategy swap vs abort with compensation) 매핑은 정의되어 있지 않다. LangGraph의 RetryPolicy는 exception type 기반으로만 분기하고(default_retry_on은 9개 core exception과 NodeTimeoutError를 retryable로 분류, max_attempts/backoff_factor/jitter 파라미터 제공), failure mode의 의미적 차이는 알지 못한다. 본 연구는 MAST mode를 retry-on 트리거로 매핑해 cause-aware RetryPolicy를 도입하고, Pi/Hermes 양쪽에서 retry 후 success rate와 token overhead를 측정한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Why Do Multi-Agent LLM Systems Fail? (MAST) — arXiv:2503.13657",
+                                          "url":  "https://arxiv.org/abs/2503.13657"
+                                      },
+                                      {
+                                          "title":  "LangGraph Fault Tolerance — RetryPolicy parameters and default_retry_on",
+                                          "url":  "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"
+                                      },
+                                      {
+                                          "title":  "LangGraph RetryPolicy source (libs/langgraph/langgraph/types.py)",
+                                          "url":  "https://github.com/langchain-ai/langgraph/blob/main/libs/langgraph/langgraph/types.py"
+                                      },
+                                      {
+                                          "title":  "LangGraph repo (40.9k stars)",
+                                          "url":  "https://github.com/langchain-ai/langgraph"
+                                      }
+                                  ]
+             },
+    "02-6":  {
+                 "rationale_extended":  "Agent Contracts(Ye \u0026 Tan)는 input/output·자원·시간·success criteria를 contract로 묶고 delegation에서 90% token reduction·525× variance 절감을 보였지만 단일 시스템 검증이다. 본 연구는 보존 법칙을 Pi/Hermes harness에서 cross-task 재현하고, OneFlow의 collapse boundary와 결합해 contract 위반이 발생하는 input boundary를 정의한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Ye \u0026 Tan, 2026. Agent Contracts: A Formal Framework for Resource-Bounded Autonomous AI Systems",
+                                          "url":  "https://arxiv.org/abs/2601.08815"
+                                      },
+                                      {
+                                          "title":  "Xu et al., 2026. Rethinking the Value of Multi-Agent Workflow: A Strong Single Agent Baseline (OneFlow)",
+                                          "url":  "https://arxiv.org/abs/2601.12307"
+                                      },
+                                      {
+                                          "title":  "Shi et al., 2026. LAMaS: Learning Latency-Aware Orchestration for Multi-Agent Systems",
+                                          "url":  "https://arxiv.org/abs/2601.10560"
+                                      }
+                                  ]
+             },
+    "05-3":  {
+                 "rationale_extended":  "Instruction 위치는 단순한 prompt 디자인이 아니라 transformer attention 구조에 기인한 architectural decision이다. Post-Ins(ACL Findings 2024; aclanthology 2024.findings-acl.693)은 instruction을 input 뒤에 두면 LLaMA/BLOOMZ에서 zero-shot 번역이 최대 +9.7 BLEU 향상됨을 보였다. DPP bias(Cobbina \u0026 Zhou, EMNLP 2025)는 demonstration block 위치만 바꿔도 정확도가 최대 50pp 변동하며 hard-to-easy 순서가 최적이었음을 보였다. 본 아이디어는 typed segment(schema: instruction / fact / capability / observation / decision / memory)별로 learned placement policy를 학습하고 harness 간 동일 segment set → 동일 placement 결정성을 보장한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Instruction Position Matters in Sequence Generation with LLMs (ACL Findings 2024)",
+                                          "url":  "https://aclanthology.org/2024.findings-acl.693/"
+                                      },
+                                      {
+                                          "title":  "Where to show Demos in Your Prompt: A Positional Bias of In-Context Learning (EMNLP 2025)",
+                                          "url":  "https://aclanthology.org/2025.emnlp-main.1503/"
+                                      },
+                                      {
+                                          "title":  "Order Matters: Investigate the Position Bias in Multi-constraint Instruction Following (arXiv:2502.17204)",
+                                          "url":  "https://arxiv.org/abs/2502.17204"
+                                      }
+                                  ]
+             },
+    "08-5":  {
+                 "rationale_extended":  "WebArena·OSWorld 환경 변화에 대한 agent 재구성 비교 표준은 동일 input 환경 변형에 대해 harness-agnostic 동일 결정을 측정하는 corpus가 필요하다. WebArena (arXiv:2307.13854, 2024)는 4개 도메인 현실 웹사이트에서 GPT-4 14.41% vs 인간 78.24% 격차를 보였고, OSWorld (arXiv:2404.07972, NeurIPS 2024)는 369 task·NeurIPS Datasets \u0026 Benchmarks Track으로 reproducible setup script를 공개했다. OS-Symphony (arXiv:2601.07779, 2026)는 OSWorld에서 65.84% SOTA로 milestone-driven long-term memory와 live tutorial retrieval을 결합해 본 oracle의 reference baseline이 된다. LATS (arXiv:2310.04406)는 HotPotQA·HumanEval·WebShop에서 plan 재구성 효과를 입증했다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments (NeurIPS 2024)",
+                                          "url":  "https://arxiv.org/abs/2404.07972"
+                                      },
+                                      {
+                                          "title":  "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+                                          "url":  "https://arxiv.org/abs/2307.13854"
+                                      },
+                                      {
+                                          "title":  "OS-Symphony: A Holistic Framework for Robust and Generalist Computer-Using Agent",
+                                          "url":  "https://arxiv.org/abs/2601.07779"
+                                      },
+                                      {
+                                          "title":  "LATS official repository (ICML 2024 reference)",
+                                          "url":  "https://github.com/lapisrocks/LanguageAgentTreeSearch"
+                                      }
+                                  ]
+             },
+    "02-10":  {
+                  "rationale_extended":  "Manoranjan \u0026 Gaikwad(FAccT 2026)은 persona가 payoff보다 강하게 작용해 4-agent 게임에서 균형을 90pp 변화시킴을 보였다. TopoDIM은 persona와 무관한 topology 차원에서 heterogeneous interaction을 다룬다. 본 연구는 persona와 payoff를 orthogonal 채널로 분리하는 API를 정의하고, harness가 둘을 보존·변경 가능한 측정 표준을 만든다.",
+                  "source_links":  [
+                                       {
+                                           "title":  "Manoranjan \u0026 Gaikwad, 2026. When Identity Overrides Incentives: Representational Choices as Governance Decisions in Multi-Agent LLM Systems (ACM FAccT 2026)",
+                                           "url":  "https://arxiv.org/abs/2601.10102"
+                                       },
+                                       {
+                                           "title":  "Sun et al., 2026. TopoDIM: One-shot Topology Generation of Diverse Interaction Modes for Multi-Agent Systems (ACL Findings 2026)",
+                                           "url":  "https://arxiv.org/abs/2601.10120"
+                                       }
+                                   ]
+              },
+    "03-8":  {
+                 "rationale_extended":  "Sleep-time Compute(Lin et al. 2025)는 query 이전에 사고를 미리 끝내 query-time compute를 5× 절감하고, A*-Thought(NeurIPS 2025)는 reasoning-span tree에 A*+bidirectional cost estimation으로 budget-aware search를 수행한다. MGRS(2025)는 multi-chain graph refinement + per-node success rate로 24 game 100%@13.6× speed-up을 달성했다. 본 연구는 sleep-time 산출물을 typed envelope으로 저장하고 query-time 결정과 분리해 freshness와 결정론성을 harness-agnostic하게 측정한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Lin et al., 2025. Sleep-time Compute: Beyond Inference Scaling at Test-time. arXiv:2504.13171",
+                                          "url":  "https://arxiv.org/abs/2504.13171"
+                                      },
+                                      {
+                                          "title":  "Xu et al., 2025. A*-Thought: Efficient Reasoning via Bidirectional Compression for Low-Resource Settings (NeurIPS 2025). arXiv:2505.24550",
+                                          "url":  "https://arxiv.org/abs/2505.24550"
+                                      },
+                                      {
+                                          "title":  "Yang et al., 2025. Multi-chain Graph Refinement and Selection for Reliable Reasoning in Large Language Models (MGRS). arXiv:2511.23136",
+                                          "url":  "https://arxiv.org/abs/2511.23136"
+                                      }
+                                  ]
+             },
+    "06-4":  {
+                 "rationale_extended":  "MemoryBank(Zhong et al., AAAI 2024, arXiv:2305.10250)는 Ebbinghaus forgetting curve R = e^(-t/S) 모델을 LLM 메모리에 도입해 시간 경과에 따른 recall probability 감쇠 + S(strength) 증가 메커니즘으로 stale vs fresh 판단을 formalize한 reference oracle이다. 이 모델은 Letta(arxiv:2310.08560 lineage)의 sleep-time memory reflection과 결합되어 procedural memory가 stale해지는 시점을 결정한다. 그러나 MemoryBank decay 곡선, LangMem timestamp-based eviction, mem0의 update-time-based invalidation이 동일 사용자에 대해 동일 stale 판정을 내는지 측정하는 harness-agnostic oracle은 없다. 본 아이디어는 (a) MemoryBank R(t,S) decay 모델을 reference로 채택하고, (b) 동일 시간 경과 → 동일 stale/fresh 라벨 일치율, (c) decay-driven eviction 시 동일 메모리 슬롯이 양쪽 harness에서 제거되는지를 cross-harness 측정한 reference oracle을 정의한다. MemoryBank 공식 구현과 MemGPT/Letta timestamp 시스템이 OSS reference가 된다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "MemoryBank: Enhancing Large Language Models with Long-Term Memory (AAAI 2024, arXiv:2305.10250)",
+                                          "url":  "https://arxiv.org/abs/2305.10250"
+                                      },
+                                      {
+                                          "title":  "MemoryBank: Enhancing Large Language Models with Long-Term Memory (AAAI 2024, aclanthology via DOI 10.1609/aaai.v38i17.29946)",
+                                          "url":  "https://doi.org/10.1609/aaai.v38i17.29946"
+                                      },
+                                      {
+                                          "title":  "zhongwanjun/MemoryBank-SiliconFriend Official GitHub Repository",
+                                          "url":  "https://github.com/zhongwanjun/MemoryBank-SiliconFriend"
+                                      },
+                                      {
+                                          "title":  "MemGPT: Towards LLMs as Operating Systems (arXiv:2310.08560)",
+                                          "url":  "https://arxiv.org/abs/2310.08560"
+                                      }
+                                  ]
+             },
+    "03-9":  {
+                 "rationale_extended":  "Tree of Thoughts(NeurIPS 2023)는 Game of 24에서 GPT-4 + CoT 4% vs ToT 74%로 deliberation 가치를 입증했고, Self-Consistency(ICLR 2023)는 GSM8K +17.9%, O1 Replication Journey Part 1(2024)는 journey learning으로 MATH +8%(327 sample)를 보였다. 본 연구는 ToT·ReReAct·Self-Consistency·O1-replication 표준 iteration 패턴을 동일 task corpus에서 측정해 quality-cost frontier가 harness-agnostic하게 결정적인지 검증한다.",
+                 "source_links":  [
+                                      {
+                                          "title":  "Yao et al., 2023. Tree of Thoughts: Deliberate Problem Solving with Large Language Models (NeurIPS 2023). arXiv:2305.10601",
+                                          "url":  "https://arxiv.org/abs/2305.10601"
+                                      },
+                                      {
+                                          "title":  "Wang et al., 2023. Self-Consistency Improves Chain of Thought Reasoning in Language Models (ICLR 2023). arXiv:2203.11171",
+                                          "url":  "https://arxiv.org/abs/2203.11171"
+                                      },
+                                      {
+                                          "title":  "Qin et al., 2024. O1 Replication Journey: A Strategic Progress Report — Part 1. arXiv:2410.18982",
+                                          "url":  "https://arxiv.org/abs/2410.18982"
+                                      },
+                                      {
+                                          "title":  "Princeton NLP. Tree of Thoughts (Official Code Repository, NeurIPS 2023). GitHub",
+                                          "url":  "https://github.com/princeton-nlp/tree-of-thought-llm"
+                                      }
+                                  ]
+             }
+}

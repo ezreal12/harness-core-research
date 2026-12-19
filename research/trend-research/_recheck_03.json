@@ -1,0 +1,298 @@
+[
+    {
+        "cat":  "03",
+        "idea_idx":  0,
+        "name":  "Typed atomic reasoning node × harness-agnostic trace envelope",
+        "rationale_extended":  "2026년 LLM-agent 서빙 표준은 wGraph(SGA-MCTS·GraphFlow)와 SAT-Graph(Deterministic Legal Agents)가 보여주듯 atomic operation 노드를 typed·composable 표면으로 정의하는 방향으로 수렴한다. 본 연구는 이들을 Pi/Hermes harness 위에서 동일 4-필드 schema로 정규화하고 cross-harness 결정성을 측정하여, harness-agnostic primitive가 \"개선 재현 게이트\"를 만족하는지 검증한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Li et al., 2026. GraphFlow: A Graph-Based Workflow Management for Efficient LLM-Agent Serving (ICML 2026). arXiv:2605.22566",
+                                 "url":  "https://arxiv.org/abs/2605.22566"
+                             },
+                             {
+                                 "title":  "Xie et al., 2026. SGA-MCTS: Decoupling Planning from Execution via Training-Free Atomic Experience Retrieval. arXiv:2604.14712",
+                                 "url":  "https://arxiv.org/abs/2604.14712"
+                             },
+                             {
+                                 "title":  "de Martim, 2025. Deterministic Legal Agents: A Canonical Primitive API for Auditable Reasoning over Temporal Knowledge Graphs (SAT-Graph). arXiv:2510.06002",
+                                 "url":  "https://arxiv.org/abs/2510.06002"
+                             },
+                             {
+                                 "title":  "Meyerson \u0026 Qiu, 2025. Position: Scaling LLM Agents Requires Asymptotic Analysis with LLM Primitives (ICML 2025). arXiv:2502.04358",
+                                 "url":  "https://arxiv.org/abs/2502.04358"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  1,
+        "name":  "Tree-of-evidence node(ReTree 패턴) harness replay",
+        "rationale_extended":  "ReTree는 검색 에이전트가 evidence tree의 노드에 bounded summary·evidence links·revision history를 부착하고, 새 evidence가 모순을 일으키면 introducing node를 repair한 뒤 dependent descendant를 prune한다. Full-Trajectory ReAct 대비 8.3–25.6pp 향상을 보였으므로, 본 연구는 이 노드 메타데이터 스키마를 Pi/Hermes에 동일하게 부착하여 harness-agnostic replay corpus에서 evidence 재구축 정확도 vs 압축률 trade-off를 측정한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Yang et al., 2026. Self-Correcting Long-Horizon Search Agents via Tree-Structured Memory (ReTree). arXiv:2608.10676",
+                                 "url":  "https://arxiv.org/abs/2608.10676"
+                             },
+                             {
+                                 "title":  "Yao et al., 2023. ReAct: Synergizing Reasoning and Acting in Language Models (ICLR 2023). arXiv:2210.03629",
+                                 "url":  "https://arxiv.org/abs/2210.03629"
+                             },
+                             {
+                                 "title":  "Madaan et al., 2023. Self-Refine: Iterative Refinement with Self-Feedback (NeurIPS 2023). arXiv:2303.17651",
+                                 "url":  "https://arxiv.org/abs/2303.17651"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  2,
+        "name":  "Tool-Schema Hypergraph(HyperAgent) typed tool node 검증",
+        "rationale_extended":  "HyperAgent는 tool을 schema-level hyperedge로 표현하고 deficit-oriented expansion으로 subtask별 tool support subgraph를 동적 구성한다. schema-typed tool node는 trace 결정성 보장의 핵심 단위가 될 수 있으므로, 본 연구는 동일 schema 입력에 대해 Pi/Hermes harness가 동일 tool selection 결정을 내리는지 cross-harness 일치율을 정량 측정한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Zhai et al., 2026. HyperAgent: Planning and Acting over Tool-Schema Hypergraphs for Tool-Use LLM Agents. arXiv:2608.02650",
+                                 "url":  "https://arxiv.org/abs/2608.02650"
+                             },
+                             {
+                                 "title":  "Li et al., 2026. GraphFlow: A Graph-Based Workflow Management for Efficient LLM-Agent Serving (ICML 2026). arXiv:2605.22566",
+                                 "url":  "https://arxiv.org/abs/2605.22566"
+                             },
+                             {
+                                 "title":  "Tang et al., 2025. Chain or tree? Re-evaluating complex reasoning from the perspective of a matrix of thought (Matrix-of-Thought). arXiv:2509.03918",
+                                 "url":  "https://arxiv.org/abs/2509.03918"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  3,
+        "name":  "ReJump 트레이싱의 cross-harness envelope 보존",
+        "rationale_extended":  "ReJump은 reasoning trace를 intermediate-step tree의 visitation 순서로 보고 adjacent = calculation, non-adjacent = backtracking/verification으로 구분하여 exploration·exploitation·overthinking·forgetting·verification의 6개 메트릭을 정의한다. 본 연구는 이 점수와 jump sequence를 OpenTelemetry GenAI span envelope에 부착하여, 동일 추론이 Pi/Hermes에서 동일 점수 시퀀스로 보존되는지를 harness-agnostic trace schema로 검증한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Zeng et al., 2025. ReJump: A Tree-Jump Representation for Analyzing and Improving LLM Reasoning. arXiv:2512.00831",
+                                 "url":  "https://arxiv.org/abs/2512.00831"
+                             },
+                             {
+                                 "title":  "UW-Madison Lee Lab. ReJump (Official Code Repository). GitHub",
+                                 "url":  "https://github.com/UW-Madison-Lee-Lab/ReJump"
+                             },
+                             {
+                                 "title":  "OpenTelemetry Project. Semantic Conventions for Generative AI (official repository). GitHub",
+                                 "url":  "https://github.com/open-telemetry/semantic-conventions-genai"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  4,
+        "name":  "Answer-convergence marker typed trace envelope",
+        "rationale_extended":  "Liu \u0026 Wang(2025)은 모델이 추론의 약 60% 지점에서 최종 답에 수렴함을 실증하고 early stopping·EOS boost·internal activation 학습의 3가지 외부 부착 가능한 stop 신호를 제시했다. 본 연구는 이 convergence marker를 \"원본 토큰 fold 없이\" envelope에 표준 attribute로 부착하는 schema를 정의하여, overthinking 탐지가 harness-agnostic 외부 신호로 작동하는지 측정한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Liu \u0026 Wang, 2025. Answer Convergence as a Signal for Early Stopping in Reasoning. arXiv:2506.02536",
+                                 "url":  "https://arxiv.org/abs/2506.02536"
+                             },
+                             {
+                                 "title":  "Sun et al., 2025. Stop When Enough: Adaptive Early-Stopping for Chain-of-Thought Reasoning (REFRAIN). arXiv:2510.10103",
+                                 "url":  "https://arxiv.org/abs/2510.10103"
+                             },
+                             {
+                                 "title":  "Sui et al., 2025. Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models (TMLR 2025). arXiv:2503.16419",
+                                 "url":  "https://arxiv.org/abs/2503.16419"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  5,
+        "name":  "Per-step support graph(HyperAgent) provenance",
+        "rationale_extended":  "HyperAgent는 step별 결정 근거를 state-conditioned tool support subgraph로 첨부하고, Matrix-of-Thought는 horizontal·vertical 양방향 communication으로 reasoning 경로의 topology를 정의한다. 본 연구는 두 방법의 subgraph attachment가 envelope에 부착 가능한 표준 표현인지 평가하고, 동일 support graph가 Pi/Hermes에서 결정론적으로 재구성되는지 검증한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Zhai et al., 2026. HyperAgent: Planning and Acting over Tool-Schema Hypergraphs for Tool-Use LLM Agents. arXiv:2608.02650",
+                                 "url":  "https://arxiv.org/abs/2608.02650"
+                             },
+                             {
+                                 "title":  "Tang et al., 2025. Chain or tree? Re-evaluating complex reasoning from the perspective of a matrix of thought (Matrix-of-Thought). arXiv:2509.03918",
+                                 "url":  "https://arxiv.org/abs/2509.03918"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  6,
+        "name":  "REFRAIN-style bandit stop의 harness-agnostic envelope",
+        "rationale_extended":  "REFRAIN은 reflective redundancy detector + SW-UCB bandit controller로 training-free 조기 종료를 구현해 4개 벤치마크에서 토큰 20–55% 절감과 정확도 유지·향상을 보였다. BudgetThinker는 control token으로 잔여 budget을 주기적 통지해 budget-aware reasoning을 학습한다. 본 연구는 REFRAIN의 결정 sequence를 trace envelope에 signed로 부착하고 Pi/Hermes에서 자원 효율 stop의 보편성을 검증한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Sun et al., 2025. Stop When Enough: Adaptive Early-Stopping for Chain-of-Thought Reasoning (REFRAIN). arXiv:2510.10103",
+                                 "url":  "https://arxiv.org/abs/2510.10103"
+                             },
+                             {
+                                 "title":  "Wen et al., 2025. BudgetThinker: Empowering Budget-aware LLM Reasoning with Control Tokens. arXiv:2508.17196",
+                                 "url":  "https://arxiv.org/abs/2508.17196"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  7,
+        "name":  "Inverse Scaling failure mode catalog의 harness replay",
+        "rationale_extended":  "Gema et al.(TMLR 12/2025, Featured Certification)은 5가지 failure mode(distraction·overfit framing·spurious correlation·focus loss·self-preservation)를 실증하고 test-time compute가 길어질수록 정확도가 떨어지는 inverse scaling을 입증했다. Sui et al.의 Stop Overthinking Survey(TMLR 2025)는 3축 분류 체계(model-based / output-inference dynamic / input prompt-based)를 정리했다. 본 연구는 5가지 failure mode를 Pi/Hermes에 재현하는 replay corpus와 depth-aware 사전 경보를 envelope에 부착한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Gema et al., 2025. Inverse Scaling in Test-Time Compute (TMLR 12/2025). arXiv:2507.14417",
+                                 "url":  "https://arxiv.org/abs/2507.14417"
+                             },
+                             {
+                                 "title":  "Sui et al., 2025. Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models (TMLR 2025). arXiv:2503.16419",
+                                 "url":  "https://arxiv.org/abs/2503.16419"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  8,
+        "name":  "Sleep-time compute amortized envelope의 typed replay",
+        "rationale_extended":  "Sleep-time Compute(Lin et al. 2025)는 query 이전에 사고를 미리 끝내 query-time compute를 5× 절감하고, A*-Thought(NeurIPS 2025)는 reasoning-span tree에 A*+bidirectional cost estimation으로 budget-aware search를 수행한다. MGRS(2025)는 multi-chain graph refinement + per-node success rate로 24 game 100%@13.6× speed-up을 달성했다. 본 연구는 sleep-time 산출물을 typed envelope으로 저장하고 query-time 결정과 분리해 freshness와 결정론성을 harness-agnostic하게 측정한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Lin et al., 2025. Sleep-time Compute: Beyond Inference Scaling at Test-time. arXiv:2504.13171",
+                                 "url":  "https://arxiv.org/abs/2504.13171"
+                             },
+                             {
+                                 "title":  "Xu et al., 2025. A*-Thought: Efficient Reasoning via Bidirectional Compression for Low-Resource Settings (NeurIPS 2025). arXiv:2505.24550",
+                                 "url":  "https://arxiv.org/abs/2505.24550"
+                             },
+                             {
+                                 "title":  "Yang et al., 2025. Multi-chain Graph Refinement and Selection for Reliable Reasoning in Large Language Models (MGRS). arXiv:2511.23136",
+                                 "url":  "https://arxiv.org/abs/2511.23136"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  9,
+        "name":  "Iteration 구조의 구조·-비용 frontier",
+        "rationale_extended":  "Tree of Thoughts(NeurIPS 2023)는 Game of 24에서 GPT-4 + CoT 4% vs ToT 74%로 deliberation 가치를 입증했고, Self-Consistency(ICLR 2023)는 GSM8K +17.9%, O1 Replication Journey Part 1(2024)는 journey learning으로 MATH +8%(327 sample)를 보였다. 본 연구는 ToT·ReReAct·Self-Consistency·O1-replication 표준 iteration 패턴을 동일 task corpus에서 측정해 quality-cost frontier가 harness-agnostic하게 결정적인지 검증한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Yao et al., 2023. Tree of Thoughts: Deliberate Problem Solving with Large Language Models (NeurIPS 2023). arXiv:2305.10601",
+                                 "url":  "https://arxiv.org/abs/2305.10601"
+                             },
+                             {
+                                 "title":  "Wang et al., 2023. Self-Consistency Improves Chain of Thought Reasoning in Language Models (ICLR 2023). arXiv:2203.11171",
+                                 "url":  "https://arxiv.org/abs/2203.11171"
+                             },
+                             {
+                                 "title":  "Qin et al., 2024. O1 Replication Journey: A Strategic Progress Report — Part 1. arXiv:2410.18982",
+                                 "url":  "https://arxiv.org/abs/2410.18982"
+                             },
+                             {
+                                 "title":  "Princeton NLP. Tree of Thoughts (Official Code Repository, NeurIPS 2023). GitHub",
+                                 "url":  "https://github.com/princeton-nlp/tree-of-thought-llm"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  10,
+        "name":  "System 1/2 routing entropy를 harness 단위로 보존",
+        "rationale_extended":  "Ziabari et al.(2025)은 System 1/2 데이터 비율을 보간해 accuracy의 단조 변화를 보였고, 두 정렬 모델의 generation entropy를 결합한 dynamic routing이 거의 모든 벤치마크에서 단일 모델을 능가함을 보였다. 본 연구는 이 entropy 기반 라우팅 결정을 Pi/Hermes 위에서 재현하고 iteration envelope에 부착해, harness를 가로질러 동일 routing 결정이 보존되는지 측정한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Ziabari et al., 2025. Reasoning on a Spectrum: Aligning LLMs to System 1 and System 2 Thinking. arXiv:2502.12470",
+                                 "url":  "https://arxiv.org/abs/2502.12470"
+                             },
+                             {
+                                 "title":  "Sui et al., 2025. Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models (TMLR 2025). arXiv:2503.16419",
+                                 "url":  "https://arxiv.org/abs/2503.16419"
+                             },
+                             {
+                                 "title":  "Sun et al., 2025. Stop When Enough: Adaptive Early-Stopping for Chain-of-Thought Reasoning (REFRAIN). arXiv:2510.10103",
+                                 "url":  "https://arxiv.org/abs/2510.10103"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  11,
+        "name":  "Process-mining iteration trace envelope (Journey Learning 기반)",
+        "rationale_extended":  "O1 Replication Journey Part 1은 시행착오·반성·backtracking을 포함한 완전한 탐색 과정을 학습하는 journey learning 패러다임을 제시했고, Self-Refine(NeurIPS 2023)은 Generator→Feedback Provider→Refiner 순환으로 7개 작업 평균 +20% 절대 향상을 보였다. DAPO(2025)는 inference-time iteration을 가능케 하는 base model을 RL로 훈련해 AIME 2024에서 50점을 달성했다. 본 연구는 exploration·backtrack·reflection 이벤트를 typed attribute로 부착해 \"왜 그 iteration을 했는가\" envelope이 harness-agnostic으로 보존되는지 검증한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Qin et al., 2024. O1 Replication Journey: A Strategic Progress Report — Part 1. arXiv:2410.18982",
+                                 "url":  "https://arxiv.org/abs/2410.18982"
+                             },
+                             {
+                                 "title":  "Madaan et al., 2023. Self-Refine: Iterative Refinement with Self-Feedback (NeurIPS 2023). arXiv:2303.17651",
+                                 "url":  "https://arxiv.org/abs/2303.17651"
+                             },
+                             {
+                                 "title":  "Yu et al., 2025. DAPO: An Open-Source LLM Reinforcement Learning System at Scale. arXiv:2503.14476",
+                                 "url":  "https://arxiv.org/abs/2503.14476"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  12,
+        "name":  "MiCP + REFRAIN의 cross-harness conformal stop 결합",
+        "rationale_extended":  "MiCP(2026)는 multi-turn reasoning에 conformal prediction을 도입해 턴별 error budget 분배로 coverage를 보장하면서 조기 종료를 가능케 하고, REFRAIN(2025)은 SW-UCB bandit으로 training-free 자원 효율 stop을 구현했다. 본 연구는 두 방법을 multi-turn corpus에 결합해 Pi/Hermes에서 (coverage, tokens, turns) Pareto frontier를 측정하고, stop 결정 envelope에 (conformal score, UCB arm, iteration count, coverage budget) 4속성을 signed로 부착한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Zhou et al., 2026. Adaptive Stopping for Multi-Turn LLM Reasoning (MiCP). arXiv:2604.01413",
+                                 "url":  "https://arxiv.org/abs/2604.01413"
+                             },
+                             {
+                                 "title":  "Sun et al., 2025. Stop When Enough: Adaptive Early-Stopping for Chain-of-Thought Reasoning (REFRAIN). arXiv:2510.10103",
+                                 "url":  "https://arxiv.org/abs/2510.10103"
+                             },
+                             {
+                                 "title":  "Sui et al., 2025. Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models (TMLR 2025). arXiv:2503.16419",
+                                 "url":  "https://arxiv.org/abs/2503.16419"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  13,
+        "name":  "Task-dependent stop envelope(CCoT + Answer Convergence 결합)",
+        "rationale_extended":  "CCoT(Renze \u0026 Guven, FLLM 2024)는 \"Be concise\" 한 줄 추가로 GPT-3.5/4 응답을 48.7% 단축시켰으나 GPT-3.5 arithmetic에서 -27.69% 정확도 손실을 보였다 — stop 정책은 작업 의존적임을 실증했다. Answer Convergence(Liu \u0026 Wang 2025)는 모델이 약 60% 지점에서 수렴함을 보였고, Sleep-time Compute·REFRAIN은 추가 stop 축을 제시한다. 본 연구는 작업 종류별로 4가지 stop 기법을 다르게 조합하고 cross-harness 동일성을 처리하는 schema를 정의한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Renze \u0026 Guven, 2024. The Benefits of a Concise Chain of Thought on Problem-Solving in Large Language Models (FLLM 2024). arXiv:2401.05618",
+                                 "url":  "https://arxiv.org/abs/2401.05618"
+                             },
+                             {
+                                 "title":  "Liu \u0026 Wang, 2025. Answer Convergence as a Signal for Early Stopping in Reasoning. arXiv:2506.02536",
+                                 "url":  "https://arxiv.org/abs/2506.02536"
+                             },
+                             {
+                                 "title":  "Lin et al., 2025. Sleep-time Compute: Beyond Inference Scaling at Test-time. arXiv:2504.13171",
+                                 "url":  "https://arxiv.org/abs/2504.13171"
+                             },
+                             {
+                                 "title":  "Sun et al., 2025. Stop When Enough: Adaptive Early-Stopping for Chain-of-Thought Reasoning (REFRAIN). arXiv:2510.10103",
+                                 "url":  "https://arxiv.org/abs/2510.10103"
+                             }
+                         ]
+    },
+    {
+        "cat":  "03",
+        "idea_idx":  14,
+        "name":  "Inverse Scaling → stop threshold의 safety-guardrail",
+        "rationale_extended":  "Gema et al.(TMLR 12/2025)은 5가지 failure mode(distraction·overfit framing·spurious correlation·focus loss·self-preservation)가 reasoning 길이 증가와 함께 발현됨을 실증했고, Sui et al.의 Stop Overthinking Survey(TMLR 2025)는 input entropy 등 외부 메트릭이 stop 신호로 활용될 수 있음을 정리했다. 본 연구는 5가지 failure mode를 stop threshold로 inverted-define하고(예: distraction은 입력 entropy가 임계값 초과 시 stop), iteration 무한 신장을 안전 가드레일로 변환하는 표준 패턴을 정의한다.",
+        "source_links":  [
+                             {
+                                 "title":  "Gema et al., 2025. Inverse Scaling in Test-Time Compute (TMLR 12/2025). arXiv:2507.14417",
+                                 "url":  "https://arxiv.org/abs/2507.14417"
+                             },
+                             {
+                                 "title":  "Sui et al., 2025. Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models (TMLR 2025). arXiv:2503.16419",
+                                 "url":  "https://arxiv.org/abs/2503.16419"
+                             }
+                         ]
+    }
+]

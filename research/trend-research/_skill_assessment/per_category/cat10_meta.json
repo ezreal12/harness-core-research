@@ -1,0 +1,182 @@
+{
+  "category": "10",
+  "category_title_ko": "오류",
+  "category_title_en": "Error / Failure Recovery",
+  "project_count": 6,
+  "score_range": {"min": 70, "max": 76, "mean": 73.0, "median": 76},
+  "tier_distribution": {"A": 6},
+  "topic_distribution": {
+    "1_failure_type_prioritization": 1,
+    "2_retry_by_failure_cause": 1,
+    "3_irrecoverable_failure_handling": 1,
+    "4_external_effect_verification": 2,
+    "5_post_action_prevention": 0,
+    "6_cross_harness_replay": 1
+  },
+  "category_archetype": "MAS 실패를 (a) 분류·정량화, (b) 실패 모드별 회복 결정, (c) 비복구 작업의 변조 불가능 봉인·재현·교차 검증으로 종단 처리하는 메타-회복 계층. failure-cause-aware retry, signed audit trail, cross-harness oracle이 같은 'failure envelope' 위에서 결합된다.",
+  "common_patterns": [
+    "MAST 14 + inverse scaling 5 mode 분류가 정책·점수·envelope 입력으로 공통 사용 (taxonomy-as-input)",
+    "failure-cause별 결정 매핑 (retry with modified prompt / DLQ / escalate / different model) — 예외 타입이 아닌 실패 원인이 1차 키",
+    "signed hash-chained envelope (SHA-256 + Ed25519 + RFC 8785 JCS + Rekor anchor + Merkle proof)",
+    "retry decision envelope 7필드 (timestamp, original_input_hash, error_class, attempt_count, last_state_hash, decision, reason)",
+    "cross-harness world-state delta 비교 (Stripe charge id, SendGrid message id 등 외부 효과 동일성)",
+    "replay semantics 차이 정량화 (LangGraph whole-node vs OpenAI Sessions vs OpenHands event log vs Temporal deterministic)",
+    "business outcome calibration: MAST 분류 + 도메인 맥락(결제/이메일/인사말) 결합으로 0..1 severity 산출",
+    "IETF 초안 3중 병렬 (draft-sharif / draft-sahu / draft-dembowski) — 수렴 부재가 envelope 통합 동기"
+  ],
+  "shared_interface_proposal": {
+    "interface_name": "FailureEnvelope (FE) v1",
+    "purpose": "MAS 실패 이벤트를 (분류된 실패 모드 + 비즈니스 맥락 + 회복 결정 + 비복구 봉투 + 외부 효과 캡처) 단일 envelope으로 묶어 Pi·Hermes·LangGraph·OpenHands·OpenAI Agents SDK가 같은 의미로 분류·재시도·DLQ·감사·재현할 수 있게 하는 공통 회복 계측 인터페이스.",
+    "inputs": [
+      "trace: 에이전트 실행 기록",
+      "mast_classification: MAST FM-1.1..3.3 + inverse scaling 5 mode 라벨 + 신뢰도",
+      "business_context: 실패 발생 위치 도메인 맥락",
+      "external_effect_capture: 외부 세계 상태 변화 (charge id, message id, fs diff)",
+      "retry_state: attempt_count, last_state_hash, error_class, decision history",
+      "policy_config: mode-to-retry 룰 테이블, severity 임계값, hash anchor endpoint"
+    ],
+    "outputs": [
+      "failure_classification: MAST + inverse scaling multi-label + confidence",
+      "severity_score: 0..1 severity + impact label (refund / irreversible / regulatory)",
+      "retry_decision: retry | retry_with_modified_prompt | dlq | escalate_human + reason",
+      "audit_record: signed hash-chained envelope (record_id, timestamp, agent_id, action_type, outcome, prev_hash, signature)",
+      "dlq_envelope: 7필드 봉투 (timestamp, input_hash, error_class, attempt_count, last_state_hash, decision, reason)",
+      "world_state_delta: 외부 효과 캡처 묶음",
+      "replay_diff: 원본 vs replay 외부 효과 동일성 보고서",
+      "harness_parity_report: LangGraph / OpenHands / OpenAI Agents / Temporal 결과 비교"
+    ],
+    "events": [
+      "failure-classified",
+      "severity-scored",
+      "retry-decided",
+      "retry-exhausted",
+      "dlq-envelope-stamped",
+      "audit-record-signed",
+      "merkle-anchored",
+      "external-effect-captured",
+      "world-state-delta-computed",
+      "replay-differenced",
+      "harness-parity-reported",
+      "escalation-triggered",
+      "tamper-detected"
+    ],
+    "example_skills": [
+      "skill/mast-classifier-attacher",
+      "skill/severity-head-adapter",
+      "skill/cause-aware-retry-router",
+      "skill/dlq-envelope-stamper",
+      "skill/signed-audit-recorder",
+      "skill/merkle-inclusion-prover",
+      "skill/world-state-capture",
+      "skill/cross-harness-effect-oracle",
+      "skill/replay-fidelity-meter",
+      "skill/harness-upgrade-regression-gate",
+      "skill/escalation-threshold-trigger",
+      "skill/i-d-conformance-checker"
+    ]
+  },
+  "skill_potential_count": 4,
+  "harness_potential_count": 0,
+  "standard_potential_count": 1,
+  "protocol_potential_count": 1,
+  "note_on_counts": "6 projects = 4 skill + 1 standard + 1 protocol. 표준(signed envelope schema + MAST mode mapping) 1종이 4개 skill의 공통 어휘를 잠그고, protocol 1종은 cross-harness oracle/replay 어댑터를 정의.",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "10", "topic_n": 2, "idea_idx": 2, "tier": "A", "total": 76,
+      "name": "Failure-cause-aware retry policy",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 4,
+      "depends_on": ["10-1-0"],
+      "enables": ["10-3-4", "cat11-idempotency", "cat09-near-miss"],
+      "manifest_template": "skill/cause-aware-retry-router{inputs: [trace, mast_classification], outputs: [retry_decision, dlq_route, prompt_template, backoff_curve], mode_to_strategy_table: required, langgraph_bridge: 'RetryPolicy(max_attempts, backoff_factor, error_handler)', temporal_bridge: 'ModelActivityParameters(start_to_close_timeout, retry_policy)'}",
+      "one_line_summary": "MAST 14 + inverse scaling 5 모드를 입력으로 mode별 backoff·프롬프트·DLQ 라우트를 자동 선택하는 회복 결정 router."
+    },
+    {
+      "rank": 2,
+      "cat": "10", "topic_n": 5, "idea_idx": 6, "tier": "A", "total": 76,
+      "name": "Effect verification oracle cross-harness",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 4,
+      "depends_on": ["10-4-5"],
+      "enables": ["10-6-7", "cat12-cross-harness-adapter"],
+      "manifest_template": "skill/cross-harness-effect-oracle{inputs: [scenario, tool_spec, sandbox_config], outputs: [world_state_delta, harness_parity_report], harness_adapters: ['langgraph', 'openhands', 'openai_agents', 'temporal'], external_effect_capture: ['stripe_charge_id', 'sendgrid_message_id', 'filesystem_diff']}",
+      "one_line_summary": "4개 harness에 동일 시나리오를 던져 Stripe/SendGrid/fs 외부 효과 동일성을 비교·점수화하는 cross-harness oracle."
+    },
+    {
+      "rank": 3,
+      "cat": "10", "topic_n": 4, "idea_idx": 5, "tier": "A", "total": 76,
+      "name": "Audit trail for irreversible actions",
+      "artifact_type": "standard",
+      "skill_portability": 4,
+      "hub_integration_effort": 5,
+      "depends_on": [],
+      "enables": ["10-3-4", "10-1-0", "cat02-canonical-node", "cat09-near-miss", "cat11-idempotency"],
+      "manifest_template": "standard/audit-trail-envelope-v1{schema: 'RFC8785_JCS', chain: 'SHA-256', signature: 'Ed25519', merkle_tree: 'RFC6962', anchor: 'Rekor_transparency_log', fields: [record_id, timestamp, agent_id, agent_version, session_id, action_type, action_detail, outcome, trust_level, parent_record_id, prev_hash, record_phase], compliance: ['EU_AI_Act_Art12', 'SOC2_TSC', 'ISO_IEC_42001', 'PCI_DSS_v4.0.1']}",
+      "one_line_summary": "3개 I-D 수렴 표준 envelope (SHA-256 chain + Ed25519 + Merkle + Rekor anchor) — EU AI Act·SOC 2 준수 1차 인프라."
+    },
+    {
+      "rank": 4,
+      "cat": "10", "topic_n": 6, "idea_idx": 7, "tier": "A", "total": 76,
+      "name": "Cross-harness effect replay bench",
+      "artifact_type": "protocol",
+      "skill_portability": 3,
+      "hub_integration_effort": 4,
+      "depends_on": ["10-5-6"],
+      "enables": ["cat12-cross-harness-adapter", "cat02-canonical-node"],
+      "manifest_template": "protocol/cross-harness-replay-bench{inputs: [scenario, replay_target_harness], outputs: [replay_diff, harness_parity, regression_flag], adapters: ['langgraph_time_travel', 'openai_sessions', 'openhands_conversation_persistence', 'temporal_workflow_replay'], external_effect_capture: required, version_drift_detection: required}",
+      "one_line_summary": "4개 harness의 replay 어댑터를 동일 시나리오로 묶어 원본 vs replay 외부 효과 일치율 + 업그레이드 회귀 보고."
+    },
+    {
+      "rank": 5,
+      "cat": "10", "topic_n": 1, "idea_idx": 0, "tier": "A", "total": 70,
+      "name": "Failure Mode Severity Quantifier",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 4,
+      "depends_on": [],
+      "enables": ["10-2-2", "10-3-4", "cat11-idempotency"],
+      "manifest_template": "skill/severity-head-adapter{inputs: [trace, mast_classification, business_context], outputs: [severity_score, impact_label], llm_judge_base: 'MAST_llm_judge_pipeline', human_kappa_baseline: 0.88, llm_judge_kappa: 0.77, calibration_loop: required}",
+      "one_line_summary": "MAST + inverse scaling + 도메인 맥락 → 0..1 severity + 영향 라벨, 임계치 기반 escalation 자동 발화."
+    },
+    {
+      "rank": 6,
+      "cat": "10", "topic_n": 3, "idea_idx": 4, "tier": "A", "total": 70,
+      "name": "Dead-letter queue with retry envelope",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "depends_on": ["10-2-2", "10-4-5"],
+      "enables": ["cat09-near-miss", "cat14-postmortem"],
+      "manifest_template": "skill/dlq-envelope-stamper{inputs: [non_recoverable_event, retry_state], outputs: [dlq_envelope, replay_pointer], envelope_schema: {timestamp, original_input_hash, error_class, attempt_count, last_state_hash, decision, decision_reason}, backends: ['PostgreSQL', 'S3', 'Kafka', 'SQLite']}",
+      "one_line_summary": "retry exhaustion 시 7필드 envelope을 PostgreSQL/S3/Kafka/SQLite에 영구 봉인, SRE가 1 쿼리로 결정 이유 재현."
+    }
+  ],
+  "inter_project_dependencies": [
+    {"from": "10-1-0", "to": "10-2-2", "why": "severity score가 mode별 retry 라우팅의 1차 입력 (high → escalate, low → retry-with-modified-prompt)"},
+    {"from": "10-1-0", "to": "10-3-4", "why": "severity 분류가 DLQ envelope의 decision_reason 필드를 풍부하게 함"},
+    {"from": "10-2-2", "to": "10-3-4", "why": "retry router 결정(retry/DLQ/escalate)마다 envelope stampler가 동일 schema로 봉인"},
+    {"from": "10-2-2", "to": "10-4-5", "why": "retry exhaustion 이벤트가 audit trail envelope에 동시 기록 → 변조 부재 입증"},
+    {"from": "10-4-5", "to": "10-3-4", "why": "signed audit trail hash chain에 DLQ envelope이 앵커로 들어가 audit log 마지막 링크 구성"},
+    {"from": "10-5-6", "to": "10-6-7", "why": "cross-harness effect oracle이 만든 world-state delta가 replay bench의 '원본 효과' 기준선"},
+    {"from": "10-4-5", "to": "10-5-6", "why": "audit trail envelope이 외부 효과 캡처의 신뢰 원천(source of truth)"},
+    {"from": "10-3-4", "to": "10-6-7", "why": "DLQ envelope의 decision_reason이 cross-harness replay bench의 회귀 테스트 입력 풀로 재사용"}
+  ],
+  "cross_category_links": [
+    {"from": "10-1-0", "to": "cat11-idempotency", "why": "severity 점수를 idempotency 우선순위 키로 사용해 고위험 호출에 2차 안전 잠금"},
+    {"from": "10-2-2", "to": "cat11-idempotency", "why": "mode-aware retry가 부수 효과(fm-3.3 incorrect verification) 재시도를 idempotency 키로 자동 차단"},
+    {"from": "10-2-2", "to": "cat14-retry-topology", "why": "mode별 retry 전략이 topology 자동 탐색과 결합해 어떤 흐름에 어떤 모드가 많은지 데이터 축적"},
+    {"from": "10-3-4", "to": "cat09-near-miss", "why": "DLQ envelope이 near-miss 이벤트 추적의 입력"},
+    {"from": "10-3-4", "to": "cat14-postmortem", "why": "decision_reason 포함 DLQ envelope이 postmortem 1차 원본 자료"},
+    {"from": "10-4-5", "to": "cat02-canonical-node", "why": "audit trail envelope의 RFC 8785 JCS가 canonical atomic node schema와 같은 직렬화 규약 공유"},
+    {"from": "10-4-5", "to": "cat09-near-miss", "why": "signed envelope이 near-miss의 변조 불가능한 근거로 EU AI Act Art 12 보고에 직접 사용"},
+    {"from": "10-4-5", "to": "cat11-idempotency", "why": "audit trail 기록의 두 번 실행 결제를 idempotency 위반 자동 탐지 근거로 사용"},
+    {"from": "10-5-6", "to": "cat12-cross-harness-adapter", "why": "effect oracle의 harness adapter가 cross-harness adapter 라이브러리의 첫 실전 사용처"},
+    {"from": "10-5-6", "to": "cat14-postmortem", "why": "world-state delta가 postmortem의 '실제 외부 효과 vs 보고된 외부 효과' 비교 입력"},
+    {"from": "10-6-7", "to": "cat02-canonical-node", "why": "replay bench가 canonical node schema로 변환된 envelope을 replay 입력으로 사용해 harness 간 동일성 보장"},
+    {"from": "10-6-7", "to": "cat12-cross-harness-adapter", "why": "replay adapter가 cross-harness adapter 위 두 번째 레이어 어댑터"},
+    {"from": "10-1-0", "to": "cat15-authority-gate", "why": "severity 임계치 초과가 authority-gate의 자동 escalation 입력으로 전달"}
+  ]
+}

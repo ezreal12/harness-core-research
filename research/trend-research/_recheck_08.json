@@ -1,0 +1,98 @@
+[
+  {
+    "cat": "08",
+    "idea_idx": 0,
+    "name": "Cross-environment awareness oracle",
+    "rationale_extended": "WebArena·OSWorld·SWE-bench·AndroidWorld는 모두 computer-using agent 평가용 환경이지만 success metric·task horizon·action space이 달라 cross-harness 비교가 불가능하다. OSWorld (arXiv:2404.07972)는 369개 cross-app task를 Ubuntu/Windows/macOS에서 reproducible evaluation script와 함께 배포하고 GitHub xlang-ai/OSWorld (3.1k stars)에서 harness-agnostic 측정 corpus로 활용 가능하다. AndroidWorld (arXiv:2405.14573)는 116 programmatic task를 dynamic parameter로 instantiate해 millions of unique variation을 만들며 google-research/android_world (871 stars)에 환경+보상 인프라가 공개돼 있다. 본 연구는 이 네 환경의 환경 인식 메트릭을 single oracle schema로 통합해 환경 간 awareness 격차를 정량화한다.",
+    "source_links": [
+      {"title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments (NeurIPS 2024)", "url": "https://arxiv.org/abs/2404.07972"},
+      {"title": "OSWorld GitHub repository (3.1k stars)", "url": "https://github.com/xlang-ai/OSWorld"},
+      {"title": "AndroidWorld: A Dynamic Benchmarking Environment for Autonomous Agents", "url": "https://arxiv.org/abs/2405.14573"},
+      {"title": "WebArena: A Realistic Web Environment for Building Autonomous Agents", "url": "https://arxiv.org/abs/2307.13854"}
+    ]
+  },
+  {
+    "cat": "08",
+    "idea_idx": 1,
+    "name": "Environment freshness detector",
+    "rationale_extended": "ToolBench-X (arXiv:2606.25819)는 Specification Drift·Invocation Error·Execution Failure·Output Drift·Cross-source Conflict 5개 hazard type으로 tool 환경 staleness를 inject하고 recovery 가능 여부를 평가한다. 이는 본 freshness detector의 핵심 평가축이 된다. OS-Copilot (arXiv:2402.07456)은 환경이 stale할 때 cache invalidation과 skill 라이브러리 재학습을 보여주는 첫 generalist 자가 개선 사례로, freshness signal → action cascade의 reference implementation이 된다. Anthropic prompt caching (platform.claude.com/docs/en/build-with-claude/prompt-caching)은 cache_control: ephemeral TTL (5m/1h)과 tool definition 변경 시 자동 invalidation semantics를 명시적으로 노출해 provider-level freshness 신호의 contract가 된다.",
+    "source_links": [
+      {"title": "Beyond Function Calling: Benchmarking Tool-Using Agents under Tool-Environment Unreliability (ToolBench-X)", "url": "https://arxiv.org/abs/2606.25819"},
+      {"title": "OS-Copilot: Towards Generalist Computer Agents with Self-Improvement", "url": "https://arxiv.org/abs/2402.07456"},
+      {"title": "Anthropic Prompt Caching (cache_control, TTL, invalidation semantics)", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"},
+      {"title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues? (ICLR 2024)", "url": "https://arxiv.org/abs/2310.06770"}
+    ]
+  },
+  {
+    "cat": "08",
+    "idea_idx": 2,
+    "name": "Environment freshness oracle",
+    "rationale_extended": "환경 staleness 자동 감지 + 적응 trigger 표준은 단순 cache invalidation을 넘어 (a) freshness score, (b) trigger policy, (c) replay oracle의 세 컴포넌트가 결합돼야 한다. Anthropic prompt caching은 cache_control과 cache_creation_input_tokens / cache_read_input_tokens usage 필드로 freshness metric을 표준화한다 (Anthropic SDK Python: anthropic/types/cache_control_ephemeral_param.py). OS-Copilot (arXiv:2402.07456)은 GAIA에서 unseen application으로의 적응을 누적 skill library로 해결하는 self-improvement 루프를 제시한다. DarwinTOD (arXiv:2601.07248)는 Evolvable Strategy Bank + dual-loop (online multi-agent peer critique + offline evolutionary operation)으로 환경 변화 적응 trigger의 reference architecture가 된다.",
+    "source_links": [
+      {"title": "Anthropic Prompt Caching (cache_control, TTL, invalidation semantics)", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"},
+      {"title": "DarwinTOD: LLM-driven Lifelong Self-evolution for Task-oriented Dialog Systems (ACL 2026)", "url": "https://arxiv.org/abs/2601.07248"},
+      {"title": "OS-Copilot: Towards Generalist Computer Agents with Self-Improvement", "url": "https://arxiv.org/abs/2402.07456"},
+      {"title": "Anthropic SDK Python — CacheControlEphemeralParam source", "url": "https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/types/cache_control_ephemeral_param.py"}
+    ]
+  },
+  {
+    "cat": "08",
+    "idea_idx": 3,
+    "name": "Tool version drift detector",
+    "rationale_extended": "ToolBench-X (arXiv:2606.25819)의 5개 hazard type 중 Specification Drift와 Output Drift는 tool schema/시맨틱 변경을 명시적으로 정의해 표준 drift taxonomy의 기반이 된다. ToolSafe (arXiv:2601.10156)는 TS-Bench + TS-Guard로 step-level unsafe tool invocation을 사전 탐지하고, feedback-driven reasoning으로 prompt injection 환경에서 harmful invocation을 65% 감소시킨 사례다. Misevolution (arXiv:2509.26354, ICLR 2026)은 tool creation/reuse pathway에서 emergent vulnerability 발생을 실증해 tool drift의 hidden failure mode를 계측한다. Anthropic prompt caching의 tool definition 변경 시 자동 invalidation semantics는 provider가 이미 노출한 contract다.",
+    "source_links": [
+      {"title": "Beyond Function Calling: Benchmarking Tool-Using Agents under Tool-Environment Unreliability (ToolBench-X)", "url": "https://arxiv.org/abs/2606.25819"},
+      {"title": "ToolSafe: Enhancing Tool Invocation Safety of LLM-based agents via Proactive Step-level Guardrail and Feedback", "url": "https://arxiv.org/abs/2601.10156"},
+      {"title": "Your Agent May Misevolve: Emergent Risks in Self-evolving LLM Agents (ICLR 2026)", "url": "https://arxiv.org/abs/2509.26354"},
+      {"title": "Anthropic Prompt Caching (tool definition invalidation semantics)", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"}
+    ]
+  },
+  {
+    "cat": "08",
+    "idea_idx": 4,
+    "name": "Plan reconfiguration provenance",
+    "rationale_extended": "환경 변화 시 plan 재구성 결정을 signed envelope에 부착하려면 (a) 변화 감지, (b) reconfiguration 결정, (c) provenance linkage의 세 단계가 모두 traceable해야 한다. Adaptive Orchestration (arXiv:2601.09742, 2026)은 DMoE로 sub-agent를 hire/fire하고 LRU eviction으로 plan을 재구성하는 모델로, 결정 provenance envelope의 구조를 제공할 수 있다. DarwinTOD (arXiv:2601.07248, ACL 2026)는 online multi-agent peer critique + offline evolutionary operation으로 전략을 진화시키며 Evolvable Strategy Bank가 재구성 결정의 영속 저장소 역할을 한다. LATS (arXiv:2310.04406, ICML 2024)는 MCTS 기반 lookahead tree search로 plan을 재구성하며 GitHub lapisrocks/LanguageAgentTreeSearch (844 stars)에서 reference implementation을 제공한다. OS-Symphony (arXiv:2601.07779)는 OSWorld 65.84%로 orchestrator + reflection-memory 기반 long-horizon 재구성 사례다.",
+    "source_links": [
+      {"title": "Adaptive Orchestration: Scalable Self-Evolving Multi-Agent Systems (DMoE)", "url": "https://arxiv.org/abs/2601.09742"},
+      {"title": "DarwinTOD: LLM-driven Lifelong Self-evolution for Task-oriented Dialog Systems (ACL 2026)", "url": "https://arxiv.org/abs/2601.07248"},
+      {"title": "Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models (ICML 2024)", "url": "https://arxiv.org/abs/2310.04406"},
+      {"title": "LATS official repository (844 stars)", "url": "https://github.com/lapisrocks/LanguageAgentTreeSearch"}
+    ]
+  },
+  {
+    "cat": "08",
+    "idea_idx": 5,
+    "name": "Cross-environment reconfiguration oracle",
+    "rationale_extended": "WebArena·OSWorld 환경 변화에 대한 agent 재구성 비교 표준은 동일 input 환경 변형에 대해 harness-agnostic 동일 결정을 측정하는 corpus가 필요하다. WebArena (arXiv:2307.13854, 2024)는 4개 도메인 현실 웹사이트에서 GPT-4 14.41% vs 인간 78.24% 격차를 보였고, OSWorld (arXiv:2404.07972, NeurIPS 2024)는 369 task·NeurIPS Datasets & Benchmarks Track으로 reproducible setup script를 공개했다. OS-Symphony (arXiv:2601.07779, 2026)는 OSWorld에서 65.84% SOTA로 milestone-driven long-term memory와 live tutorial retrieval을 결합해 본 oracle의 reference baseline이 된다. LATS (arXiv:2310.04406)는 HotPotQA·HumanEval·WebShop에서 plan 재구성 효과를 입증했다.",
+    "source_links": [
+      {"title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments (NeurIPS 2024)", "url": "https://arxiv.org/abs/2404.07972"},
+      {"title": "WebArena: A Realistic Web Environment for Building Autonomous Agents", "url": "https://arxiv.org/abs/2307.13854"},
+      {"title": "OS-Symphony: A Holistic Framework for Robust and Generalist Computer-Using Agent", "url": "https://arxiv.org/abs/2601.07779"},
+      {"title": "LATS official repository (ICML 2024 reference)", "url": "https://github.com/lapisrocks/LanguageAgentTreeSearch"}
+    ]
+  },
+  {
+    "cat": "08",
+    "idea_idx": 6,
+    "name": "External change adaptation envelope",
+    "rationale_extended": "외부 변화 적응 결정 provenance를 envelope에 부착하면 (a) 적응 trigger 시점, (b) 어떤 전략이 선택되었는지, (c) 그 결정의 signed lineage이 보존돼야 한다. Voyager (arXiv:2305.16291)는 Minecraft 환경 상태에 따라 automatic curriculum으로 다음 도전 과제와 사용할 skill을 결정하고 ever-growing skill library에 executable code로 저장해 적응 결정의 lineage 보존 reference가 된다. MetaGPT (arXiv:2308.00352)는 SOP(Standardized Operating Procedures)를 prompt sequence로 encode해 환경 변화 시 역할 분배를 assembly line paradigm로 재구성한다. DarwinTOD (arXiv:2601.07248)는 online dual-loop과 Evolvable Strategy Bank로 적응 결정을 누적·진화시키며 signed envelope의 reference schema를 제공한다. Adaptive Orchestration (arXiv:2601.09742)의 Meta-Cognition Engine은 capability gap을 detect하고 sub-agent를 hire/fire하는 결정 lineage를 노출한다.",
+    "source_links": [
+      {"title": "Voyager: An Open-Ended Embodied Agent with Large Language Models", "url": "https://arxiv.org/abs/2305.16291"},
+      {"title": "MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework", "url": "https://arxiv.org/abs/2308.00352"},
+      {"title": "DarwinTOD: LLM-driven Lifelong Self-evolution for Task-oriented Dialog Systems (ACL 2026)", "url": "https://arxiv.org/abs/2601.07248"},
+      {"title": "Adaptive Orchestration: Scalable Self-Evolving Multi-Agent Systems", "url": "https://arxiv.org/abs/2601.09742"}
+    ]
+  },
+  {
+    "cat": "08",
+    "idea_idx": 7,
+    "name": "Cross-environment adaptation oracle",
+    "rationale_extended": "환경 적응 메트릭의 harness-agnostic 표준은 (a) 환경 변화 종류, (b) 적응 latency, (c) 적응 후 quality, (d) 적응 비용을 단일 점수로 통합해야 한다. ACE / Agentic Context Engineering (arXiv:2510.04618, 2025)은 generator + reflector + curator 3-role pipeline으로 context를 evolving playbook로 적응시키고 AppWorld leaderboard에서 production-level agent와 동등한 59.4% 평균을 달성하며 86.9% 낮은 latency를 보인다. Misevolution (arXiv:2509.26354, ICLR 2026)은 model·memory·tool·workflow 4개 evolutionary pathway에서 emergent risk를 체계화해 적응 메트릭에 risk dimension을 추가할 근거를 제공한다. DarwinTOD (arXiv:2601.07248)는 ACL 2026 main에서 채택돼 lifelong self-evolution 표준의 비교축이 된다. Adaptive Orchestration (arXiv:2601.09742)의 DMoE + LRU eviction은 적응 메트릭이 측정해야 할 token cost vs success rate frontier를 명시적으로 trade-off 한다.",
+    "source_links": [
+      {"title": "Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models (ACE)", "url": "https://arxiv.org/abs/2510.04618"},
+      {"title": "Your Agent May Misevolve: Emergent Risks in Self-evolving LLM Agents (ICLR 2026)", "url": "https://arxiv.org/abs/2509.26354"},
+      {"title": "DarwinTOD: LLM-driven Lifelong Self-evolution for Task-oriented Dialog Systems (ACL 2026)", "url": "https://arxiv.org/abs/2601.07248"},
+      {"title": "Adaptive Orchestration: Scalable Self-Evolving Multi-Agent Systems", "url": "https://arxiv.org/abs/2601.09742"}
+    ]
+  }
+]

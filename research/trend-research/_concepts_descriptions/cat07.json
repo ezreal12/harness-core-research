@@ -1,0 +1,147 @@
+{
+  "category": "07-도구",
+  "category_title_ko": "도구",
+  "category_title_en": "Tool / Function Calling",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "07", "topic_n": 1, "idea_idx": 0, "tier": "A", "total": 80,
+      "name": "Cross harness tool registry portability",
+      "one_liner": "도구 규격 사이의 통역기",
+      "key_concepts": [
+        {"term": "도구 등록소(tool registry)", "ko_explanation": "사용 가능한 도구 이름과 사용법을 모아둔 카탈로그. LLM은 호출 전에 여기서 도구를 고른다."},
+        {"term": "이식성(portability)", "ko_explanation": "한 환경에서 만든 정의를 다른 환경으로 옮겨도 그대로 작동하는 성질."},
+        {"term": "어댑터(adapter)", "ko_explanation": "두 규격 사이에 끼워서 형식을 변환하는 중간 다리. 플러그 변환기처럼 작동한다."}
+      ],
+      "how_it_works": "1단계: 도구 정의를 한 가지 형식으로 한 번만 작성한다. 2단계: MCP·OpenAI·Anthropic·LangChain 등 각 하네스 규격으로 자동 변환하는 어댑터가 작동한다. 3단계: 같은 호출이 여러 하네스에서 동일한 결과를 내는지 동등성 oracle이 검증하고, 실패 시 자동으로 형식을 재변환해 재바인딩한다. 4단계: 변환·검증 결과를 trace envelope에 표준 속성으로 남긴다.",
+      "principle": "핵심 원리는 '도구 정의의 단일 출처'다. 도구를 한 군데서만 정의하고 여러 규격으로 변환하면 변경 시 한 곳만 고치면 된다. MCP는 JSON-RPC 2.0으로 도구 목록 조회와 호출을 통일한다. OSS 측정에서 단일 정의 다중 변환은 통합 코드를 60-80% 줄이고 처리량을 최대 3.1배 높였다(arXiv:2507.10593v3).",
+      "terminology": [
+        {"term": "MCP (Model Context Protocol)", "ko_explanation": "Anthropic이 2024년 공개한 도구 통신 표준. JSON-RPC 2.0으로 도구 목록과 호출 메시지 형식을 정의한다."},
+        {"term": "function calling", "ko_explanation": "LLM이 미리 정의된 함수를 호출하는 메커니즘. 텍스트 대신 함수 이름과 인자를 구조화해 출력한다."},
+        {"term": "oracle", "ko_explanation": "판정 도구. 같은 입력에 두 시스템이 같은 답을 내는지 자동으로 PASS/FAIL을 내리는 검증기다."}
+      ],
+      "tech_keywords": ["MCP", "JSON-RPC", "tool registry", "schema adapter", "cross-harness oracle"],
+      "related_projects": "cat14의 tool schema refinement 자동화와 결합하면 변경 감지 + 다중 하네스 재등록을 한 번에 처리한다. cat08의 Cross-environment reconfiguration oracle과는 환경 재설정 시 도구 정의까지 다시 묶는 점에서 연결된다."
+    },
+    {
+      "rank": 2,
+      "cat": "07", "topic_n": 2, "idea_idx": 3, "tier": "A", "total": 79,
+      "name": "Tool selection cost-benefit oracle",
+      "one_liner": "도구 호출 전 손익을 따지는 참모",
+      "key_concepts": [
+        {"term": "필요성·유용성·감당 가능성", "ko_explanation": "도구를 부를지(necessity), 얼마나 도움되는지(utility), 비용이 감당되는지(affordability)라는 3축 판단 기준이다."},
+        {"term": "probe(프로브)", "ko_explanation": "LLM 내부 표현에서 도구 필요성을 미리 점수로 뽑아내는 작은 예측 모듈이다."},
+        {"term": "trace envelope", "ko_explanation": "작업 단위에 붙는 표준 메타데이터 묶음. 손익 결정 결과를 서명된 속성으로 남긴다."}
+      ],
+      "how_it_works": "1단계: 작업이 들어오면 LLM 내부 상태(hidden state)에서 도구 필요성을 probe로 점수화한다. 2단계: 점수가 낮으면 도구 없이 LLM이 직접 답한다. 3단계: 점수가 높으면 후보 도구의 유용성과 비용을 계산해 3축 점수를 만든다. 4단계: 결과를 trace envelope에 서명된 속성으로 남기고, 여러 하네스가 같은 결정을 내리는지 oracle로 비교한다.",
+      "principle": "핵심 원리는 '호출 전 예측 가능한 손익 계산'이다. 사람은 X-ray를 찍기 전에 필요성과 비용을 따지듯, LLM도 도구를 부르기 전에 같은 판단을 해야 한다. probe 방식은 LLM 내부 상태에서 도구 필요성을 AUROC 0.89-0.96 정확도로 판별하며(arXiv:2605.09252), 도입 시 호출이 평균 48% 줄면서 정확도 손실은 1.7%에 그친다.",
+      "terminology": [
+        {"term": "hidden state", "ko_explanation": "LLM 내부의 숫자 벡터 표현. 여기서 모델이 무엇을 생각 중인지 추정할 수 있다."},
+        {"term": "AUROC", "ko_explanation": "분류기 성능을 0-1로 나타낸 지표. 1에 가까울수록 분류를 잘한다는 뜻이다."},
+        {"term": "cost-aware", "ko_explanation": "비용을 인지하는. 결정을 내릴 때 돈과 자원이 얼마나 드는지 함께 고려한다는 뜻이다."}
+      ],
+      "tech_keywords": ["necessity estimation", "utility scoring", "probe-and-prefill", "trace envelope", "cost-aware"],
+      "related_projects": "cat08의 Cost-aware decision oracle과 결합해 LLM 호출과 도구 호출 양쪽의 비용을 함께 다룬다. cat07의 tool argument oracle과 함께 쓰면 부을지 말지 + 어떻게 부을지 두 결정을 한 번에 검증한다."
+    },
+    {
+      "rank": 3,
+      "cat": "07", "topic_n": 3, "idea_idx": 6, "tier": "A", "total": 79,
+      "name": "Tool result parsing standard",
+      "one_liner": "도구 결과 형식을 표준화",
+      "key_concepts": [
+        {"term": "MIME 타입", "ko_explanation": "데이터 종류를 나타내는 표준 라벨. text/html, application/json처럼 결과 형식을 식별한다."},
+        {"term": "구조 보존도", "ko_explanation": "파싱 후에도 원본의 표·제목·단락 관계가 얼마나 유지됐는지의 지표다."},
+        {"term": "replay 결정론", "ko_explanation": "같은 입력과 같은 파서면 항상 같은 출력이 나오는 성질. 메타데이터로 보장한다."}
+      ],
+      "how_it_works": "1단계: 도구가 결과를 돌려보낼 때 원본 형식과 MIME 타입을 표기한다. 2단계: 등록된 파서가 결과를 typed 구조로 변환하고 파서 이름·버전·구조 보존도·bounding box를 결과 envelope에 부착한다. 3단계: LLM은 typed 구조를 받아 결정을 내린다. 4단계: 같은 결과를 replay할 때 envelope 속성을 보고 어떤 파서가 어떻게 처리했는지 재현하고, 출력이 다르면 oracle이 차이를 감지한다.",
+      "principle": "핵심 원리는 '결과에 메타데이터를 붙여 결정론을 보장한다'는 점이다. 파싱은 손실이 있는 작업이다. GPT-4o-mini는 텍스트는 75% 정확하지만 트리 구조는 13%만 보존한다는 측정이 있다(PDFbench). mime·parser_id·structure_loss_metric 같은 표준 속성을 강제하면 모든 replay가 같은 출발점에서 시작해 결과 비교가 가능해진다.",
+      "terminology": [
+        {"term": "파서(parser)", "ko_explanation": "원본에서 의미 있는 구조를 뽑아내는 프로그램. HTML 파서는 태그를 트리로, JSON 파서는 텍스트를 객체로 바꾼다."},
+        {"term": "AST (추상 구문 트리)", "ko_explanation": "텍스트나 코드를 파싱한 뒤 만들어지는 트리 모양의 구조 표현이다."},
+        {"term": "RAG", "ko_explanation": "Retrieval-Augmented Generation. 외부 문서를 검색해 LLM에 넣어 답변 정확도를 높이는 기법이다."}
+      ],
+      "tech_keywords": ["typed parsing", "structure preservation", "MIME annotation", "tree similarity", "replay determinism"],
+      "related_projects": "cat06의 결과 신뢰성 점수 envelope과 결합하면 파싱 → 신뢰성 점수 → LLM 입력 흐름이 자동 추적된다. cat09의 retrieval ablation과 함께 쓰면 chunk boundary 변경의 영향을 정량화한다."
+    },
+    {
+      "rank": 4,
+      "cat": "07", "topic_n": 2, "idea_idx": 4, "tier": "A", "total": 71,
+      "name": "Cross-harness tool argument consistency oracle",
+      "one_liner": "인자 생성 일치율 측정 심사위원",
+      "key_concepts": [
+        {"term": "tool argument", "ko_explanation": "도구 호출 시 함께 전달하는 입력값. search_weather(city='서울')에서 '서울'이 argument다."},
+        {"term": "parameter mismatch", "ko_explanation": "도구가 요구하는 형식과 LLM이 만든 인자가 맞지 않는 실패. 가장 흔한 도구 호출 실패 원인이다."},
+        {"term": "BFCL", "ko_explanation": "Berkeley Function Calling Leaderboard. 버클리 대학의 표준 함수 호출 평가판으로 2,000여 테스트 케이스를 제공한다."}
+      ],
+      "how_it_works": "1단계: BFCL 같은 표준 작업 corpus를 준비한다. 2단계: 같은 작업을 여러 하네스(LangGraph, OpenAI Agents SDK, Claude Agent SDK 등)에 동일하게 입력한다. 3단계: 각 하네스가 만든 도구 인자를 같은 정답지와 비교해 pass rate를 계산하고, 실패 모드를 분류해 하네스별 분포를 trace envelope 속성으로 노출한다. 4단계: oracle이 두 하네스의 결과를 비교해 일치율과 차이 지점을 리포트한다.",
+      "principle": "핵심 원리는 '동일한 입력에 동일한 출력이 나와야 한다'는 결정론이다. 실제 측정에서 같은 모델을 다른 하네스에 넣으면 도구 인자 생성 정확도가 5-15pp 흔들린다. 20-tool 환경에서는 정확도가 65-78%로 떨어지고 parameter mismatch가 38%로 가장 흔한 실패다. BFCL 같은 표준 oracle이 있으면 '이 하네스가 다른 하네스보다 낫다'를 정량 비교할 수 있다.",
+      "terminology": [
+        {"term": "pass rate", "ko_explanation": "전체 시도 중 성공한 비율. 100번 중 80번 성공하면 80%다."},
+        {"term": "type coercion", "ko_explanation": "타입 강제 변환. 숫자가 필요한 자리에 문자열을 보내면 시스템이 강제로 변환하는 것을 말한다."},
+        {"term": "pp (percentage point)", "ko_explanation": "백분위 차이. 70%에서 80%로 오르면 +10pp이지 +10%가 아니다."}
+      ],
+      "tech_keywords": ["BFCL", "harness matrix", "parameter mismatch", "trace attribute", "pass rate"],
+      "related_projects": "cat07의 tool registry portability와 결합해 이식 + 인자 일치를 한꺼번에 보장한다. cat08의 Cross-environment reconfiguration oracle과는 환경 전환 후에도 인자 생성이 같은지를 함께 검증한다."
+    },
+    {
+      "rank": 5,
+      "cat": "07", "topic_n": 5, "idea_idx": 10, "tier": "A", "total": 71,
+      "name": "Failure-aware retry policy",
+      "one_liner": "실패 유형별 최적 재시도법",
+      "key_concepts": [
+        {"term": "circuit breaker", "ko_explanation": "반복 차단기. 같은 시도가 정해진 횟수만큼 실패하면 자동으로 멈추는 안전 장치다."},
+        {"term": "fallback", "ko_explanation": "대안. 주된 방법이 실패했을 때 대신 쓰는 차선책. 큰 모델 실패 시 작은 모델로 재시도하는 식이다."},
+        {"term": "MAST taxonomy", "ko_explanation": "Multi-Agent System Failure Taxonomy. 다중 에이전트의 14가지 실패 모드를 분류한 표준이다."}
+      ],
+      "how_it_works": "1단계: 도구 호출이 실패하면 그 실패를 MAST 14 모드 중 하나로 자동 분류한다(LLM annotator, κ=0.77). 2단계: 분류된 모드에 따라 최적 재시도 전략을 매핑한다(Step Repetition이면 circuit breaker, Reasoning-Action Mismatch이면 model fallback). 3단계: 선택된 전략을 trace envelope에 서명된 속성으로 남기고, 같은 입력·같은 모드에서 여러 하네스의 결과를 oracle이 비교한다.",
+      "principle": "핵심 원리는 '실패는 한 종류가 아니다'다. MAST 측정에서 가장 흔한 Step Repetition(17.14%)은 같은 동작 반복이라 circuit breaker로 멈춰야 하고, Fail to Ask Clarification(11.65%)은 재시도로 악화되니 사용자에게 되물어야 한다. 모드를 모르고 무작정 재시도하면 비용이 5-10배 폭증한다. 자동 분류 + 매핑 표준 + audit 추적이 결합돼야 비로소 비용 예측 가능한 retry가 된다.",
+      "terminology": [
+        {"term": "annotation", "ko_explanation": "주석 달기. 데이터에 사람이나 모델이 라벨을 붙이는 작업이다."},
+        {"term": "audit", "ko_explanation": "감사. 누가, 언제, 무엇을 했는지 기록을 추적해 사후에 검토하는 것이다."},
+        {"term": "self-healing", "ko_explanation": "자가 치유. 시스템이 스스로 문제를 감지하고 복구하는 능력이다."}
+      ],
+      "tech_keywords": ["MAST taxonomy", "failure classification", "retry policy", "circuit breaker", "envelope audit"],
+      "related_projects": "cat15의 실패 모드 자동 분류기와 결합하면 MAST 외 도메인별 실패 taxonomy까지 확장할 수 있다. cat08의 cost-aware decision oracle과 함께 쓰면 재시도할지 + 어떻게 재시도할지를 통합 결정한다."
+    },
+    {
+      "rank": 6,
+      "cat": "07", "topic_n": 4, "idea_idx": 8, "tier": "B", "total": 65,
+      "name": "Tool call budget allocator",
+      "one_liner": "작업 난이도별 호출 한도 배분",
+      "key_concepts": [
+        {"term": "budget", "ko_explanation": "예산. 한 작업에 허용되는 자원 상한. max_steps·max_tool_calls·max_usd 같은 형태로 표현한다."},
+        {"term": "task complexity", "ko_explanation": "작업 복잡도. 단계 수, 불확실성, 필요 도구 수로 작업의 어려운 정도를 나타낸다."},
+        {"term": "동적 할당", "ko_explanation": "상황에 따라 자원을 유동적으로 배분하는 방식. 고정값이 아니라 작업 특성에 따라 정해진다."}
+      ],
+      "how_it_works": "1단계: 작업이 들어오면 복잡도 feature(단계 수, 불확실성, 필요 도구 수)를 추출해 simple/medium/complex로 분류한다. 2단계: 분류 결과에 따라 max_steps·max_tool_calls·max_usd를 동적으로 배분한다. 3단계: 배분된 budget을 trace envelope에 서명 속성으로 기록하고, 초과가 임박하면 미리 경고하거나 중단한다. 4단계: 같은 작업에 여러 하네스가 같은 budget을 배분하는지 oracle로 비교한다.",
+      "principle": "핵심 원리는 '예산은 작업마다 다르다'다. 짧은 질문에 큰 모델로 50단계를 돌리면 낭비고, 복잡한 연구에 5단계로 끊으면 답이 안 나온다. hard cap은 Forja처럼 maxCostUsd 100달러·maxSteps 200 같은 식으로 이미 표준화됐다. 차별점은 작업 복잡도를 먼저 측정해 예산을 차등 배분하는 동적 정책이며, Google BATS는 search·browse budget을 받아 cost-performance Pareto 개선을 입증했다.",
+      "terminology": [
+        {"term": "Pareto 개선", "ko_explanation": "한쪽을 희생하지 않고 다른 한쪽을 개선하는 것. 비용은 그대로 두고 성능을 높이거나 그 반대다."},
+        {"term": "feature extraction", "ko_explanation": "특징 추출. 작업의 성격을 나타내는 숫자를 뽑아내는 작업이다."},
+        {"term": "token budget", "ko_explanation": "LLM 호출에 허용되는 토큰 상한. 비용 통제의 기본 단위다."}
+      ],
+      "tech_keywords": ["budget allocation", "task complexity", "cost ceiling", "dynamic policy", "BATS"],
+      "related_projects": "cat07의 tool selection cost-benefit oracle과 결합하면 부을지 + 얼마나 부을지를 한 번에 결정한다. cat08의 Cross-environment reconfiguration oracle과 함께 쓰면 환경 변경 시 budget 정책도 함께 재계산한다."
+    },
+    {
+      "rank": 7,
+      "cat": "07", "topic_n": 1, "idea_idx": 1, "tier": "B", "total": 59,
+      "name": "Tool schema evolution detector",
+      "one_liner": "도구 설계도 변경 자동 감지",
+      "key_concepts": [
+        {"term": "schema", "ko_explanation": "설계도. 데이터나 도구의 구조를 정의한 명세. JSON Schema처럼 name·type·required 필드로 표현한다."},
+        {"term": "schema drift", "ko_explanation": "설계도 변형. 도구의 입력 형식이 시간이 지나면서 바뀌는 현상이다."},
+        {"term": "tool poisoning", "ko_explanation": "악성 도구 주입. 도구의 설명을 바꾸어 LLM이 의도와 다른 행동을 하도록 유도하는 공격이다."}
+      ],
+      "how_it_works": "1단계: 도구의 현재 schema를 hash(고유 지문)로 변환한다. 2단계: 새 버전의 schema와 비교해 변경을 13가지 유형으로 분류하고 CRITICAL/HIGH/MEDIUM/LOW 심각도를 매긴다(예: tool_removed CRITICAL, description_changed WARNING). 3단계: 변경 이벤트를 trace envelope 표준 속성으로 기록하고, 배포된 agent를 멈추지 않고 자동 재배선한다. 4단계: replay 시 drift 이전·이후 결과 차이를 분석 oracle이 보여준다.",
+      "principle": "핵심 원리는 'schema는 살아 있는 명세'다. API는 계속 바뀌고 매개변수가 추가되거나 삭제된다. LLM은 옛날 schema로 호출하기 쉽고 silent fail 후 retry로 비용이 폭증한다. mcp-drift 같은 OSS는 TF-IDF 50% + character n-gram Jaccard 30% + action-verb divergence 20% 하이브리드로 변경을 감지하며, ToolSuture는 'frozen agent 0 byte 수정으로도 schema 변경에 적응' 사례를 3/3 성공으로 보고했다.",
+      "terminology": [
+        {"term": "hash", "ko_explanation": "임의 길이 데이터를 고정 길이 지문으로 바꾼 값. 같은 입력은 같은 hash가 나오므로 변경 감지에 쓴다."},
+        {"term": "breaking change", "ko_explanation": "호환 불가 변경. 기존 호출 코드가 작동하지 않게 만드는 변경으로 매개변수 제거나 타입 변경이 해당한다."},
+        {"term": "MCP server", "ko_explanation": "MCP 규격으로 도구를 제공하는 서버. LLM은 여기에 연결해 도구 목록을 받고 호출한다."}
+      ],
+      "tech_keywords": ["schema drift", "hash comparison", "breaking change", "tool poisoning", "semantic similarity"],
+      "related_projects": "cat14의 tool schema refinement 자동화와 결합하면 변경 감지 + 자동 수정 제안까지 연결된다. cat07의 tool registry portability와 함께 쓰면 변경된 schema를 여러 하네스에 자동으로 재배포한다."
+    }
+  ]
+}

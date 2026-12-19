@@ -1,0 +1,199 @@
+{
+  "category": "14-학습",
+  "category_title_ko": "학습",
+  "category_title_en": "Learning / Failure Pattern + Skill",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "14", "topic_n": 2, "idea_idx": 4, "tier": "S", "total": 97,
+      "name": "실행 가능한 postmortem  /  replayable failure case library",
+      "one_liner": "실패 기록을 영상처럼 재생 가능하게 묶는 라이브러리",
+      "key_concepts": [
+        {"term": "postmortem", "ko_explanation": "사후 분석. 사고가 난 뒤 무엇이 잘못됐는지 되짚어 원인을 찾는 행위. 비행기 사고 조사나 의료 사례 검토처럼 '이미 끝난 사건을 다시 들여다보는' 작업 전체를 말한다. 본 프로젝트는 AI 에이전트 실패 후의 사후 분석을 뜻한다."},
+        {"term": "replayable", "ko_explanation": "재실행 가능한. 단순 텍스트 로그가 아니라, 같은 조건에서 다시 돌리면 같은 실패가 그대로 재현되는 형태. 비행기 블랙박스처럼 '조종사 행동 + 기계 상태 + 환경'이 함께 기록되어야 같은 상황을 실제로 다시 만들 수 있다."},
+        {"term": "executable script", "ko_explanation": "실행 가능한 스크립트. 글로 요약된 것이 아니라 명령을 던지면 실제로 돌아가는 코드 묶음. '에이전트가 그때 무엇을 했는지'를 그대로 다시 시킬 수 있는 형태로 저장한다는 뜻이다."},
+        {"term": "environment snapshot", "ko_explanation": "환경 스냅샷. 재현에 필요한 주변 상태를 통째로 저장한 것. Docker 이미지 해시처럼 '이 환경이 바로 그때 환경'임을 보장하는 지문이다. 같은 코드라도 OS·라이브러리 버전이 다르면 결과가 달라지므로 환경을 함께 묶어야 진짜 재현이 된다."},
+        {"term": "MAST 분류 라벨", "ko_explanation": "Berkeley의 다중 에이전트 실패 분류 표준. '왜 실패했는지'를 14가지 mode와 3가지 category(system design 결함 / 에이전트 간 정렬 불일치 / 작업 검증 실패)로 나누는 라벨 체계. 본 프로젝트는 이 라벨을 실행 가능한 묶음과 함께 저장한다."}
+      ],
+      "how_it_works": "1단계: 에이전트 작업 중 실패 시 trajectory(단계별 행동 기록)를 캡처한다. 2단계: trajectory를 (a) 실행 가능한 스크립트로 변환하고, (b) 그 시점 환경을 Docker 이미지 해시로 스냅샷하며, (c) MAST 분류 라벨을 붙여 한 묶음으로 저장한다. 3단계: 이후 모델·프롬프트 변경 시 replay runner가 같은 환경에서 같은 스크립트를 다시 실행한다. 4단계: 동일 실패가 재현되면 그 변경이 안전하다고 판단하고, 재현되지 않으면 회귀가 생긴 것으로 본다. 5단계: cross-harness 비교 시 여러 하네스에서 같은 failure case를 실행해 환경별 차이를 정량화한다.",
+      "principle": "원리는 '결정론적 재생(deterministic replay)'이다. 같은 입력·같은 환경·같은 코드에서 같은 결과가 나와야 모델·프롬프트 변경의 영향을 분리해 측정할 수 있다. 이게 없으면 '모델 A가 더 좋아졌다'는 주장이 환경 차이 때문인지 모델 차이인지 알 수 없다. MAST의 κ=0.88은 '사람들이 같은 실패를 같은 라벨로 본다'는 합의 수준을 보여주며, ASPI의 18.9배 공격 표면 확대 결과는 이 재생 인프라가 없으면 모델을 '안전'이라 단언할 근거가 없다는 점을 실증한다. 결국 신뢰할 수 있는 학습은 '되돌릴 수 있는 실패'에서 시작한다는 원리다.",
+      "terminology": [
+        {"term": "MAST (Multi-Agent System Taxonomy)", "ko_explanation": "Berkeley Cemri 외 12명이 2025년 arXiv:2503.13657로 공개한 다중 에이전트 실패 분류 표준. 1,600개 이상 trace를 14가지 mode × 3가지 category로 분류했고, 두 평가자 간 일치도 κ=0.88을 달성했다. 본 프로젝트 분류 라벨 schema의 표준 reference다."},
+        {"term": "Cohen's κ (kappa)", "ko_explanation": "두 평가자 간 합의 정도를 0~1로 나타내는 통계값. 우연 일치를 보정해 단순 일치율보다 엄격하다. MAST의 0.88은 '거의 완벽한 일치'이며, 본 프로젝트 라벨 품질의 신뢰성 근거다."},
+        {"term": "ASPI", "ko_explanation": "Princeton/Stanford Sehwag 외 5명이 2026년 5월 arXiv:2605.17324로 공개한 연구. 에이전트가 '이게 무슨 뜻이냐' 같은 명료화 clarification을 요구하는 순간 prompt injection 공격 성공률이 o3에서 1.8%→34.0%(18.9배)로 뛴다고 실증했다. 본 프로젝트의 재현 인프라가 없이는 이 변화를 같은 환경에서 검증할 수 없다."},
+        {"term": "DSPy", "ko_explanation": "Stanford의 Khattab 등이 만든 prompt 자동 최적화 라이브러리. 본 프로젝트의 replay runner는 DSPy의 trace 기반 평가 패턴을 빌려 trajectory를 실행 가능한 묶음으로 변환하는 데 활용한다."},
+        {"term": "replayable artifact", "ko_explanation": "재현 가능한 검증 묶음. 본 프로젝트가 표준화하는 단위로, executable script + environment snapshot + MAST 라벨의 3요소로 구성된다. 환경 A/B/C 어디서든 동일하게 재현 가능해야 portable하다."}
+      ],
+      "tech_keywords": ["failure trajectory", "executable replay", "Docker snapshot", "MAST taxonomy", "cross-harness benchmark"],
+      "related_projects": "cat01의 Corrupt-Success 정량 분류기와 → '실패한 척 성공한 케이스'를 같은 MAST 라벨로 묶어 정적 검출 보완 / cat15의 Cross-harness accuracy regression detector와 → 같은 실패가 harness 변경 시 재현되는지 비교하는 회귀 테스트 입력 / cat14-7(negative skill library)과 → 같은 MAST 라벨로 '회피해야 할 패턴' 자동 추출"
+    },
+    {
+      "rank": 2,
+      "cat": "14", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 91,
+      "name": "반성(retrospective) 자체를 평가하는 메타 반성  /  자기 강건성 반성 품질 측정기",
+      "one_liner": "에이전트 반성문이 진짜 도움됐는지 채점하는 자",
+      "key_concepts": [
+        {"term": "reflection (반성)", "ko_explanation": "에이전트가 작업 후 '내가 왜 틀렸는지', '다음에 뭘 다르게 할지' 자유 형식 텍스트로 정리한 것. 시험 후 오답 노트와 비슷하다. Reflexion·GEPA·ExpeL이 이 텍스트를 다음 시도 입력으로 넣어 개선을 노린다."},
+        {"term": "self-grounded", "ko_explanation": "자기 강건성. 반성문이 실제 trajectory와 모순되지 않고 자기 자신을 잘못 확인하지 않음을 뜻한다. 본 프로젝트 채점 기준 세 축 중 하나로, 반성에서 '잘했다'고 했는데 실제 trace에 실패가 가득하면 자기모순이다."},
+        {"term": "trajectory scoring", "ko_explanation": "에이전트 단계별 행동 기록 전체에 점수를 매기는 행위. 단순 최종 정답 여부가 아니라 (a) 정답률 변화, (b) 단계 수 감소, (c) 자기모순·자기확증 패턴 검출의 세 축으로 반성의 인과적 효과를 정량화한다."},
+        {"term": "자기모순/자기확증", "ko_explanation": "에이전트 반성에서 자주 보이는 두 가지 실패 패턴. 자기모순은 반성 내용이 trajectory와 어긋나는 경우, 자기확증은 반성이 '잘했다'고 자기를 잘못 확인하며 같은 실수를 다음에도 정당화하는 경우다."},
+        {"term": "downgrade loop", "ko_explanation": "반성이 모순되거나 자기확증 패턴을 보일 때 즉시 격하(downgrade)시키고 재작성하는 폐루프. 반성이 학습 신호로 흡수되기 전 단계에서 품질을 거르는 1차 필터다."}
+      ],
+      "how_it_works": "1단계: 에이전트가 작성한 반성문을 trajectory와 함께 입력으로 받는다. 2단계: 채점 evaluator가 (a) 정답률 변화  /  같은 작업을 다시 했을 때 점수가 실제로 올랐는지, (b) 단계 수 감소  /  더 적은 단계로 도달했는지, (c) self-grounded  /  반성 내용이 실제 행동과 모순되지 않는지를 점수화한다. 3단계: 세 점수를 합산해 반성 품질을 단일 메트릭으로 환산한다. 4단계: 점수가 낮거나 자기모순·자기확증 패턴이 검출되면 downgrade loop가 반성을 즉시 격하·재작성한다. 5단계: 이 채점 결과를 다른 시스템(GEPA·Reflexion 등)의 학습 신호 필터로 활용해 '좋은 반성만 흡수'하게 한다.",
+      "principle": "원리는 '반성의 인과적 효과 분리(causal disentanglement of reflection)'다. 반성은 텍스트가 잘 쓰였는지보다 '다음 시도에서 정답률/효율이 실제로 개선되었는가'로만 가치를 판단해야 한다. Huang et al.(ICLR 2024, arXiv:2310.01798)이 7개 추론 벤치마크 평균 -1.4%(범위 -7.9%~+4.2%) 정확도 손해를 실증한 것처럼, 외부 피드백 없는 자기교정은 도움보다 해가 되는 경우가 많다. 따라서 '반성 = 무조건 좋음'이라는 가정을 뒤집고, 반성을 독립적으로 채점하는 메트릭이 없이는 GEPA의 +6~20% 이득조차 신뢰 근거가 약해진다.",
+      "terminology": [
+        {"term": "Reflexion", "ko_explanation": "Shinn 외 5명이 NeurIPS 2023에서 발표한 자연어 반성 시스템(arXiv:2303.11366). HumanEval에서 91% pass@1, AlfWorld에서 trial당 +22% 절대 향상을 보였다. 본 프로젝트는 이 시스템의 출력을 채점하는 메트릭을 노린다."},
+        {"term": "GEPA", "ko_explanation": "Stanford Khattab/Zaharia 그룹이 ICLR 2026 Oral로 발표한 반성 optimizer(arXiv:2507.19457). 자연어 반성과 Pareto 진화로 GRPO 대비 35배 적은 rollout으로 평균 +6%(최대 +20%) 정확도 이득을 달성했다."},
+        {"term": "ExpeL", "ko_explanation": "Tsinghua Zhao 외 5명이 AAAI 2024로 발표한 경험 학습 시스템(arXiv:2308.10144). ADD/EDIT/UPVOTE/DOWNVOTE 4-operator로 insight를 관리하고, 중요도 카운트가 0이 되면 자동 제거한다. 본 프로젝트와 가장 인접한 reference다."},
+        {"term": "intrinsic self-correction", "ko_explanation": "외부 피드백 없이 LLM이 스스로 출력물을 교정하는 행위. Huang et al. 2023은 이 방식이 7개 reasoning benchmark 평균 -1.4% 정확도 손해를 가져온다고 경고했다."},
+        {"term": "Pareto front", "ko_explanation": "서로 상충하는 두 개 이상 목표(예: 정확도 vs 비용)에서 어느 쪽에서도 더 개선할 수 없는 최적 점들의 집합. GEPA가 rollout 수를 35배 줄이면서 정확도를 올린 것은 이 Pareto front를 자연어 반성으로 효율적으로 탐색했기 때문이다."}
+      ],
+      "tech_keywords": ["reflection quality metric", "self-grounded evaluation", "trajectory scoring", "anti-self-contradiction", "executable replay"],
+      "related_projects": "cat14-1(replayable failure case library)과 → 반성 채점 결과를 같은 trajectory 묶음에 저장해 모델 변경 시 회귀 테스트로 재사용 / cat14-7(negative skill library)과 → 자기모순·자기확증 패턴을 '회피해야 할 반성 패턴'으로 인덱스화 / cat01의 Hallucination detection과 → 자기확증 패턴을 hallucination의 한 형태로 통합 검출"
+    },
+    {
+      "rank": 3,
+      "cat": "14", "topic_n": 4, "idea_idx": 13, "tier": "S", "total": 91,
+      "name": "자동 tool schema refinement  /  도구 설명·인자 자동 재작성기",
+      "one_liner": "도구설명서를 자동으로 다듬어 호출 실수를 줄이는 시스템",
+      "key_concepts": [
+        {"term": "tool schema", "ko_explanation": "도구 명세. 에이전트가 어떤 도구를 호출할지 결정할 때 참고하는 '정체성 카드' 같은 것. 자연어 description, parameter 이름·타입, 예시가 들어 있다. 카드 설명이 모호하면 에이전트가 잘못된 인자를 넣거나 엉뚱한 도구를 골라 호출 실패가 난다."},
+        {"term": "description rewriting", "ko_explanation": "도구 자연어 설명을 다시 쓰는 작업. 실제 작업 trace에서 '어떤 표현이 헷갈리게 했는지'를 추적해 설명 문구를 정제한다. 요리책 편집자가 손님 질문 패턴을 보고 '볶음 5분'을 '중불에서 5분, 뚜껑 열고 저어주기'로 다듬는 것과 같다."},
+        {"term": "parameter naming", "ko_explanation": "도구 인자 이름 짓기. 같은 의미라도 `user_id`와 `uid`처럼 이름이 다르면 에이전트가 헷갈린다. 본 프로젝트는 trace에서 어떤 이름이 더 자주 올바르게 호출되는지를 보고 후보 이름 여러 개를 만들어 가장 잘 작동하는 이름을 선택한다."},
+        {"term": "trace-driven", "ko_explanation": "trace 기반. 정해진 정답 사전 없이 실제 호출 기록에서 학습 신호를 뽑는 방식. '이 도구가 실제로 어떻게 불렸고 어떤 인자가 들어갔고 결과가 어땠는가'를 데이터로 삼아 schema를 개선한다."},
+        {"term": "DSPy signature", "ko_explanation": "DSPy에서 모델 입출력 모양을 정의한 명세. 본 프로젝트는 이 signature 최적화 아이디어를 tool description·파라미터 영역으로 확장한 형태다."}
+      ],
+      "how_it_works": "1단계: 작업 trace에서 각 도구의 호출 패턴을 수집한다  /  어떤 description 표현이 자주 헷갈렸는지, 어떤 파라미터 이름이 빈번히 잘못 입력됐는지. 2단계: 후보 schema 여러 개를 자동 생성한다  /  같은 의미를 살리면서 다른 표현으로 description을 다시 쓰고, 파라미터 이름 후보를 5~10개 만든다. 3단계: 각 후보 schema를 같은 trace에 다시 적용해 호출 정확도를 측정한다. 4단계: 정확도가 가장 높은 schema를 선택해 도구 라이브러리에 반영한다. 5단계: ASPI(2026)가 보여준 clarification state의 18.9배 공격 표면 확대에 대응해, 모호한 description이 prompt injection 채널이 되지 않도록 description 정밀도를 강화한다.",
+      "principle": "원리는 '도구 카드의 정밀도가 곧 attack surface(공격 노출면)다'이다. ASPI(2026, arXiv:2605.17324)는 에이전트가 명료화를 요구하는 순간 prompt injection 성공률이 o3에서 1.8%→34.0%(18.9배), Gemini-3-Flash에서 2.2%→35.7%(16.2배)로 뛴다고 실증했다. description이 모호하면 에이전트가 자연스럽게 clarification을 요청하게 되고, 그 채널이 injection 입구가 된다. DSPy MIPROv2의 trace-driven 자동화 원리를 schema에 적용하되 안전 차원의 정밀도 개선까지 동시에 달성하는 것이 본 프로젝트의 원리다.",
+      "terminology": [
+        {"term": "DSPy MIPROv2", "ko_explanation": "Stanford Opsahl-Ong 외 6명이 EMNLP 2024로 발표한 multi-stage LM program optimizer(arXiv:2406.11695). 7개 LM program 중 5개에서 baseline 대비 최대 +13% 정확도 향상을 보였다. prompt는 자동화하지만 tool description은 손대지 않는 빈 영역이 본 프로젝트의 자리다."},
+        {"term": "MCP (Model Context Protocol)", "ko_explanation": "모델이 외부 도구를 표준 방식으로 호출하기 위한 규약. 50개 이상 MCP 스타일 도구를 보유한 agent 운영 시 description 모호성으로 인한 호출 실패가 큰 비중을 차지해 본 프로젝트 자동 refinement 가치가 크다."},
+        {"term": "ASPI", "ko_explanation": "Princeton/Stanford Sehwag 외 5명, 2026년 5월 arXiv:2605.17324. clarification state가 prompt injection 공격 표면을 18.9배 키운다는 결과를 보였다. 본 프로젝트 schema 정밀도 개선이 attack surface 축소로 이어지는 근거다."},
+        {"term": "ape (Automatic Prompt Engineer)", "ko_explanation": "Weavel에서 MIT 라이선스로 공개한 prompt optimizer 묶음. 본 프로젝트 영역과 가장 가까우나 tool description 자체의 refinement는 범위 밖이다. prompt는 잘 다듬지만 tool schema는 그대로 두는 한계가 있다."},
+        {"term": "call signature", "ko_explanation": "도구 호출의 모양. 함수명·인자 이름·타입·반환값을 포함한 호출 명세. 본 프로젝트는 이 signature를 자동 재작성해 '에이전트가 가장 정확하게 호출할 수 있는 형태'로 다듬는다."}
+      ],
+      "tech_keywords": ["tool schema", "parameter naming", "DSPy signature", "trace-driven rewriting", "MCP"],
+      "related_projects": "cat14-1(replayable failure case library)과 → 호출 실패 trajectory를 같은 schema 후보 평가 입력으로 재사용 / cat05의 tool call 안정성 분석과 → description 모호성이 호출 실패의 주요 원인이라는 분석을 schema 개선 사례로 환원 / cat15의 schema 회귀 테스트와 → schema 변경이 호출 정확도를 떨어뜨리지 않는지 자동 회귀 검증"
+    },
+    {
+      "rank": 4,
+      "cat": "14", "topic_n": 3, "idea_idx": 8, "tier": "S", "total": 85,
+      "name": "작업 feature → 정책 라우팅을 학습 없이도 적응시키는  /  feature-conditioned playbook index",
+      "one_liner": "작업 특징별 맞춤 안내서를 재학습 없이 골라 쓰는 시스템",
+      "key_concepts": [
+        {"term": "feature conditioning", "ko_explanation": "feature 조건부. 입력 작업을 소수의 사람이 읽을 수 있는 feature(도메인, 깊이, 위험도, 도구 의존성 같은 꼬리표)로 라벨링한 뒤 그 feature에 맞춰 다른 playbook을 적용하는 방식. 병원이 환자 상태에 따라 진료 매뉴얼을 다른 파일에서 꺼내는 것과 같다."},
+        {"term": "playbook", "ko_explanation": "플레이북. 어떤 feature 조합의 작업이 들어오면 어떤 모듈을 어떤 순서로 실행할지 적어둔 문서. 미리 작성해 두므로 작업이 들어왔을 때 새로 설계하지 않고 즉시 따라 하면 된다."},
+        {"term": "no-train adaptation", "ko_explanation": "학습 없는 적응. LLM 모델 가중치를 다시 학습시키지 않고, 작업 feature만 보고 미리 만들어 둔 playbook을 골라 즉시 적응하는 방식. 모델 자체는 그대로 두고 routing만 바꾸므로 비용·지연이 매우 낮다."},
+        {"term": "lookup index", "ko_explanation": "조회 인덱스. feature를 키로, playbook을 값으로 가지는 표. 새 작업이 들어오면 feature 몇 개만 추출해 표에서 해당 playbook을 즉시 찾는다."},
+        {"term": "multi-tenant", "ko_explanation": "다수 사용자가 동시에 접속하는 환경. 매 task마다 optimizer를 새로 돌리면 사용자 수 × 작업 수만큼 비용이 폭증한다. 본 프로젝트는 'pre-built playbook + lookup'으로 이 비용을 거의 0에 가깝게 줄인다."}
+      ],
+      "how_it_works": "1단계: 다양한 작업 예시를 모아 사람이 읽을 수 있는 feature로 라벨링한다  /  예: (도메인=의료, 깊이=단순, 위험도=낮음). 2단계: 각 feature 조합별로 적절한 playbook(어떤 모듈을 어떤 순서로 실행할지)을 미리 작성해 lookup index에 등록한다. 3단계: 새 작업이 들어오면 feature 라벨러가 자동으로 feature를 추출한다. 4단계: lookup 엔진이 feature를 키로 index를 조회해 해당 playbook을 즉시 가져온다. 5단계: 에이전트는 그 playbook을 따라 작업을 수행한다. retraining 없이도 작업 분포 변화에 즉시 적응한다.",
+      "principle": "원리는 '지식은 미리, 라우팅은 lookup으로(separate knowledge from routing)'다. AFlow(ICLR 2025 Oral)가 보여준 +5.7% 평균 정확도와 작은 모델로 GPT-4o의 4.55% 비용에 동등 작업 수행 능력은 'workflow의 좋은 구조'가 미리 알려져 있다는 신호다. 매번 그 구조를 MCTS로 다시 탐색하는 것은 중복 비용이며, feature가 같다면 같은 구조를 재사용해야 한다. 학습된 routing 대신 사람이 읽을 수 있는 feature 키를 쓰므로 라우팅 결정의 근거를 설명할 수 있는 interpretability 이점도 함께 준다.",
+      "terminology": [
+        {"term": "AFlow", "ko_explanation": "FoundationAgents의 Zhang 외 13명, ICLR 2025 Oral(arXiv:2410.10762). 6개 benchmark 평균 +5.7% 정확도 향상을 보였고 작은 모델로 GPT-4o의 4.55% 추론 비용에 동등 작업을 수행했다. workflow-level MCTS로 매 task마다 새로 탐색하는 한계가 있어 본 프로젝트의 lookup index와 대비된다."},
+        {"term": "PromptAgent", "ko_explanation": "Wang 외 8명, 2023년 arXiv:2310.16427. MCTS(Monte Carlo Tree Search, 시행착오를 트리 구조로 탐색하며 최적 경로를 찾는 알고리즘)로 prompt를 한 번 만들어 두는 offline optimizer. 본 프로젝트의 'pre-built playbook index'와 부분적으로 유사하다."},
+        {"term": "MCTS (Monte Carlo Tree Search)", "ko_explanation": "시행착오를 트리 구조로 시뮬레이션해 최적 경로를 찾는 탐색 알고리즘. AFlow/PromptAgent/GEPA 모두 MCTS 또는 진화 탐색을 사용한다. 본 프로젝트는 MCTS로 한 번 만든 좋은 workflow를 playbook으로 저장해 재사용한다."},
+        {"term": "feature hashing", "ko_explanation": "feature를 고정 길이 키로 변환하는 기법. lookup index에서 feature 조합을 빠르게 검색하기 위해 사용한다."},
+        {"term": "routing cost", "ko_explanation": "라우팅에 드는 비용. optimizer를 매번 새로 도는 경우 task당 optimizer 비용 + 실행 비용이 합산된다. 본 프로젝트의 lookup 기반 라우팅은 거의 0에 가까운 비용으로 동일한 적응 효과를 낸다."}
+      ],
+      "tech_keywords": ["feature-conditioned routing", "no-train adaptation", "playbook index", "multi-tenant", "interpretable feature"],
+      "related_projects": "cat14-8(bandit-based strategy selector)과 → playbook 선택을 bandit으로 갱신해 feature 분포 변화에 적응하는 결합 가능 / cat15의 Cross-harness accuracy regression detector와 → playbook 적용 후 정확도 회귀 자동 모니터링 / cat07의 routing 비용 최적화와 → feature 라벨링 비용과 lookup 비용의 trade-off 최적화"
+    },
+    {
+      "rank": 5,
+      "cat": "14", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 82,
+      "name": "Cross-harness 경험 이식성 측정  /  skill library portability bench",
+      "one_liner": "한 도구에서 만든 skill을 다른 도구로 옮기면 성과가 유지되는지 측정",
+      "key_concepts": [
+        {"term": "harness", "ko_explanation": "하네스, 에이전트 프레임워크. LLM 모델을 감싸고 도구 호출·메모리·계획 등을 관리하는 껍데기 소프트웨어다. Claude Code, OpenAI Codex, Cursor, OpenCode, LangChain, AutoGen이 서로 다른 하네스다."},
+        {"term": "skill portability", "ko_explanation": "skill 이식성. 한 하네스에서 작성·축적한 skill(에이전트가 사용할 수 있는 코드/지시문 묶음)을 다른 하네스로 옮겼을 때 같은 성과를 내는 정도. 한 워드프로세서에서 작성한 매크로를 다른 워드프로세서로 옮겨도 작동하는지 보는 '호환성 테스트'와 같다."},
+        {"term": "export/import adapter", "ko_explanation": "내보내기/가져오기 변환기. Voyager가 만든 skill을 DSPy 형식으로 바꿔주는 변환기처럼 하네스 간 표현 차이를 메우는 어댑터. canonical(중립 표준) 형식을 거쳐 가는 게 일반적이다."},
+        {"term": "SkillCorpus", "ko_explanation": "2026년 7월 공개된 skill 통합·평가 코퍼스(arXiv:2607.15557). 821,000개 raw skill을 정제·중복 제거해 96,401개로 통합하고 16-class taxonomy로 분류했다. cross-harness portability 평가의 첫 instance 중 하나다."},
+        {"term": "Skill-Use", "ko_explanation": "2026년 8월 공개된 skill 실행 benchmark(arXiv:2608.04828). 79 skills × 177 tasks × 9 domains × 8 LLM × 2 하네스(Claude Code/Codex)로 SU score를 측정했다. SU score는 Trigger·Compliance·Boundary 3축의 결합이며 최고 0.613이 천장이다."}
+      ],
+      "how_it_works": "1단계: Voyager(7,174 stars), FRIDAY 등 여러 하네스의 skill library를 export 형식으로 추출한다. 2단계: 추출한 skill을 canonical 형식으로 변환한 뒤 대상 하네스(DSPy, AutoGen, LangChain) 형식으로 다시 import하는 adapter를 작성한다. 3단계: 동일 task set을 모든 하네스에서 동일하게 실행할 수 있는 평가 묶음을 만든다. 4단계: 각 하네스에서 같은 task의 정확도·비용·지연을 자동 측정한다. 5단계: SU score + portability index(원 하네스 대비 정확도 유지율)로 정량 비교한다.",
+      "principle": "원리는 'harness-specific 자료구조에 갇힌 지식의 손실 측정(measuring knowledge loss from harness lock-in)'이다. 7,174-star Voyager skill library가 한 하네스에 종속되면 그 재사용 가치가 큰 폭으로 손실된다. Skill-Use(2026-08)가 보여준 'SU=0.613 천장 + CC↔Codex 모델 ranking moderate correlation'은 같은 skill이라도 하네스에 따라 성과가 달라진다는 정량 증거다. 본 프로젝트의 portability metric은 이 lock-in 손실을 정량화하고, 통합 일관 벤치를 통해 '어떤 하네스에서도 같은 성능을 내는 portable skill'의 기준선을 제시한다.",
+      "terminology": [
+        {"term": "Voyager", "ko_explanation": "NVIDIA/MIT/Caltech의 Wang 외 7명, 2023년 arXiv:2305.16291. Minecraft에서 skill code를 GPT-4로 누적 저장·검색하는 시스템. unique items 3.3배, tech tree 15.3배 빠른 progression을 달성했다. skill library 원형 사례 중 하나다."},
+        {"term": "FRIDAY (OS-Copilot)", "ko_explanation": "Wu 외 6명, 2024년 arXiv:2402.07456. OS-level skill library로 GAIA benchmark에서 기존 대비 +35% 향상을 보였다. 두 번째 skill library 사례로 cross-harness 비교군에 포함된다."},
+        {"term": "DSPy", "ko_explanation": "Stanford Khattab 외, MIT 37,700 stars. module + optimizer 구조의 컴파일러지만 harness-agnostic skill export는 미지원. RLM이 DSPy 모듈로 구현되면서 'DSPy ↔ AutoGen ↔ LangChain' 비교의 표준 reference가 됐다."},
+        {"term": "ECC (Easy Claw Commander)", "ko_explanation": "249개 skill을 7개 하네스(Claude Code/Codex/Cursor/OpenCode/Gemini/Zed/Copilot)에 단일 install로 동기화하는 통합 매니저(ecc.lat). 성과 측정은 하지 않으므로 본 프로젝트의 portability benchmark가 이를 보완한다."},
+        {"term": "SU score (Skill-Use score)", "ko_explanation": "Skill-Use benchmark의 종합 평가 점수. Trigger·Compliance·Boundary 3축을 결합해 0~1로 환산한다. 0.613이 2026년 8월 시점 천장이다."}
+      ],
+      "tech_keywords": ["cross-harness", "skill export/import", "portability benchmark", "SkillCorpus", "Skill-Use"],
+      "related_projects": "cat14-1(replayable failure case library)과 → 같은 failure case를 여러 하네스에서 재생해 harness별 차이를 portability 측정으로 환원 / cat02의 Pi↔Hermes baseline과 → 본 연구 자체의 cross-harness testbed로 직접 활용 / cat15의 cross-harness 회귀 분석과 → portability metric이 회귀 분석의 기준선 제공"
+    },
+    {
+      "rank": 6,
+      "cat": "14", "topic_n": 4, "idea_idx": 12, "tier": "A", "total": 79,
+      "name": "Retry/backtrack topology 자동 탐색  /  에이전트 회복 정책 optimizer",
+      "one_liner": "실패 후 재시도 패턴을 자동으로 설계해 주는 도구",
+      "key_concepts": [
+        {"term": "retry policy", "ko_explanation": "재시도 정책. 에이전트 실패 시 '몇 번까지 다시 시도할지', '실패 신호가 뭐일 때 재시도할지'를 정해둔 규칙. 너무 약하면 금방 실패로 포기하고, 너무 강하면 비용이 폭주한다. 지금은 사람이 하드코딩해 두는 게 일반적이다."},
+        {"term": "backtracking", "ko_explanation": "되돌아가기. 실패한 단계로 돌아가 다른 길을 시도하는 행위. 단순히 끝에서 다시 시작하는 retry와 달리 중간 단계로 돌아가 다른 분기를 시도한다."},
+        {"term": "replan", "ko_explanation": "재계획. 중간 단계로만 돌아가는 게 아니라 처음부터 작업 계획을 새로 짜는 행위. 실패 원인이 깊을 때 사용한다. retry와 backtrack을 모두 시도해도 안 될 때 마지막 수단으로 쓰인다."},
+        {"term": "topology", "ko_explanation": "토폴로지, 연결 구조. 본 프로젝트는 회복 행동을 그래프로 표현한다  /  forward 노드 + backtrack edge + meta node의 3요소로. 이 그래프 모양이 곧 회복 정책의 형태다."},
+        {"term": "meta node", "ko_explanation": "메타 노드, 상태 점검 노드. 단순히 다음 forward 노드로 진행할지, backtrack할지, retry할지를 결정하는 검사 노드. '지금 우리가 어디까지 왔고 무엇이 잘못됐는지'를 판단하는 분기점이다."}
+      ],
+      "how_it_works": "1단계: 기존 AFlow 식 forward 그래프에 backtrack edge와 meta node를 더한 3요소 topology 후보를 무작위로 여러 개 생성한다. 2단계: 각 후보를 다양한 실패 시나리오(도구 실패, 잘못된 응답, 부분 완료)에서 시뮬레이션한다. 3단계: 각 topology의 회복 성공률과 비용(재시도 횟수·총 토큰)을 측정해 Pareto front를 그린다. 4단계: 가장 cost-safety 균형이 좋은 topology를 실제 하네스에 반영한다. 5단계: 도구별 실패 시그널(예: '이런 에러면 retry 가능 / 이런 에러면 backtrack 필요')을 정의해 meta node의 분기를 자동 판단하게 한다.",
+      "principle": "원리는 '회복 행동의 명시적 topology화(explicit graph representation of recovery)'다. AFlow/ADAS/TextGrad는 모두 forward 그래프만 자동화하고 회복 행동은 암묵적·사람이 정한 정책으로 남겨둔다. 하지만 정해진 retry 정책은 비용 폭주 위험이 있고, 도구가 다양해질수록 정책 조합이 폭발한다. forward 자동화 + 회복 명시적 topology 자동 탐색을 결합하면 비용-안전 trade-off를 하네스 차원에서 동적으로 조정할 수 있다. 그래프 탐색 이론의 'state space search + recovery policy' 통합 최적화와 같은 원리다.",
+      "terminology": [
+        {"term": "AFlow", "ko_explanation": "FoundationAgents의 Zhang 외 13명, ICLR 2025 Oral(arXiv:2410.10762). 6개 benchmark 평균 +5.7% 향상을 보였지만 forward graph MCTS에 한정. 본 프로젝트가 노리는 topology의 forward 부분에 해당한다."},
+        {"term": "ADAS (Automated Design of Agentic Systems)", "ko_explanation": "Hu, Lu, Clune, ICLR 2025 Outstanding Paper from NeurIPS 2024 Workshop(arXiv:2408.08435, Apache-2.0, 1.6k stars). code-space에서 새 agent design을 생성하지만 forward graph만 다룬다. 본 프로젝트 topology 자동화의 일반화 ancestor다."},
+        {"term": "TextGrad", "ko_explanation": "Stanford Yuksekgonul 외 6명, 2024년 arXiv:2406.07496. PyTorch-like text-gradient backprop으로 component-wise text 피드백을 자동 최적화. GPT-4o GPQA 51%→55%, LeetCode-Hard +20% relative gain."},
+        {"term": "forward graph MCTS", "ko_explanation": "앞방향 그래프만 탐색하는 MCTS. AFlow가 사용하는 방식으로, forward step의 workflow 구조는 자동화하지만 실패 후 backtrack edge는 자동화 범위 밖이다."},
+        {"term": "recovery policy", "ko_explanation": "회복 정책. 실패 시 어떻게 행동할지 규칙. hard-coded일수록 비용 폭주 위험이 있다. 본 프로젝트는 이 정책을 자동 탐색으로 최적화한다."}
+      ],
+      "tech_keywords": ["retry topology", "backtracking edges", "meta-node", "graph MCTS", "recovery policy"],
+      "related_projects": "cat14-1(replayable failure case library)과 → topology 후보를 같은 failure case 묶음으로 평가해 회귀 가능 / cat15의 비용 폭주 감지와 → retry 횟수 비정상 증가를 topology 개선 신호로 활용 / cat07의 routing 비용 최적화와 → 회복 비용이 routing 비용의 일부로 통합 최적화"
+    },
+    {
+      "rank": 7,
+      "cat": "14", "topic_n": 2, "idea_idx": 5, "tier": "A", "total": 79,
+      "name": "Anti-pattern injection을 막는 실패 카드뭉치  /  negative skill library",
+      "one_liner": "\"하지 말아야 할 것\"도 skill로 등록해두는 카드뭉치",
+      "key_concepts": [
+        {"term": "negative skill", "ko_explanation": "부정 skill. 기존 skill library가 저장하는 '이렇게 하면 성공한다'(긍정)와 달리 '이렇게 하면 실패했다'(부정)를 명시적으로 등록한 항목. 긍정/부정 짝을 모두 기억해야 다음에 같은 실수를 반복하지 않는다."},
+        {"term": "anti-pattern", "ko_explanation": "안티패턴. 자주 반복되지만 잘못된 해결 방식. '이전 시도에서 X 도구를 이렇게 호출하면 Y 결과로 실패한다'를 임베딩(의미 벡터로 변환)해 등록한다."},
+        {"term": "Voyager-style library", "ko_explanation": "Voyager 방식 라이브러리. 실행 가능한 코드 skill을 누적 저장하는 구조(MIT, 7,174 stars). 본 프로젝트는 이 긍정 skill library에 매달린 anti-pattern 인덱스를 별도로 더해 '회피해야 할 시퀀스'를 격상 보관한다."},
+        {"term": "DOWNVOTE operator", "ko_explanation": "ExpeL(AAAI 2024)의 4-operator 중 하나. insight의 중요도를 -1씩 감소시키는 연산. 본 프로젝트는 이 메커니즘과 유사하게 '실패한 행동'을 인덱스 격상으로 격하·관리한다."},
+        {"term": "retrieval-augmented execution", "ko_explanation": "검색 강화 실행. 작업 시작 시 긍정 skill과 anti-pattern을 동시에 검색해 회수하고, 그 둘을 모두 참고해 실행한다."}
+      ],
+      "how_it_works": "1단계: 작업이 실패하면 그 행동 시퀀스를 anti-pattern 인덱스에 등록한다  /  어떤 도구를 어떤 순서로 어떤 인자로 호출했는지, 어떤 결과로 실패했는지를 임베딩으로 저장. 2단계: ExpeL의 UPVOTE/DOWNVOTE 메커니즘과 유사하게 같은 anti-pattern이 반복되면 그 중요도를 높이고, 사용되지 않으면 점차 내려가 0이 되면 제거한다. 3단계: 새 작업이 들어오면 긍정 skill library 검색과 동시에 anti-pattern 인덱스도 검색한다. 4단계: 검색된 anti-pattern이 작업 계획과 겹치면 '이런 시퀀스는 이전에 실패했다'는 경고를 표시하고 다른 경로를 권고한다. 5단계: 멀티-에이전트 task에서 한 에이전트가 호출하려던 도구가 다른 에이전트의 실패 이력과 겹치면 사전 차단한다.",
+      "principle": "원리는 '실패 기억의 명시적 격상(explicit memory promotion of failure)'이다. 모든 기존 OSS(Voyager, Reflexion, GEPA, ExpeL)는 '성공한 패턴'이나 '긍정 수정'에 집중한다. ExpeL의 DOWNVOTE 메커니즘이 가장 가까우나, 중요도가 0이 되면 자동 제거될 뿐 별도 인덱스로 격상되지 않는다. 긍정 skill과 부정 skill을 동등하게 다루면 (a) 같은 실패 재탐색 비용 절감, (b) '이미 실패한 패턴을 다시 실행'으로 인한 시간 낭비와 안전 위험 동시 감소, (c) 멀티-에이전트 환경에서 다른 에이전트의 실패를 사전에 알 수 있는 cross-agent safety 효과까지 얻는다.",
+      "terminology": [
+        {"term": "ExpeL", "ko_explanation": "Tsinghua Zhao 외 5명, AAAI 2024(arXiv:2308.10144). ADD/EDIT/UPVOTE/DOWNVOTE 4-operator로 insight를 관리. 중요도 카운트가 0이 되면 자동 제거된다. 본 프로젝트 anti-pattern 인덱스의 가장 가까운 reference다."},
+        {"term": "Reflexion", "ko_explanation": "Shinn 외 5명, NeurIPS 2023(arXiv:2303.11366). 자연어 반성을 생성하지만 그 반성은 결국 '다음에 이렇게 해라'는 긍정 수정이다. 본 프로젝트가 노리는 '하지 말아야 할 것' 명시 인덱스와 대비된다."},
+        {"term": "GEPA", "ko_explanation": "Stanford Khattab/Zaharia 그룹, ICLR 2026 Oral(arXiv:2507.19457). 자연어 반성에서 자연어 patch를 제안. 본 프로젝트의 부정 skill 격상 인덱스와 달리 긍정 수정에 집중한다."},
+        {"term": "embedding-based retrieval", "ko_explanation": "의미 벡터 기반 검색. 텍스트를 고차원 벡터로 변환해 의미가 비슷한 항목을 빠르게 찾는 방식. 본 프로젝트는 anti-pattern을 벡터로 저장해 '비슷한 실패 이력'을 즉시 검색한다."},
+        {"term": "cross-agent safety", "ko_explanation": "에이전트 간 안전성. 여러 에이전트가 협력하는 환경에서 한 에이전트의 실패 이력이 다른 에이전트에게도 공유되는 정도. 본 프로젝트는 anti-pattern 인덱스가 cross-agent로 공유되게 해 같은 실수의 재현을 막는다."}
+      ],
+      "tech_keywords": ["negative skill", "anti-pattern", "Voyager-like library", "DOWNVOTE operator", "retrieval-augmented execution"],
+      "related_projects": "cat14-1(replayable failure case library)과 → 같은 MAST 라벨로 분류된 실패를 anti-pattern 인덱스로 자동 변환 / cat14-2(반성 품질 측정기)와 → 자기모순·자기확증 패턴을 anti-pattern으로 격상 / cat05의 tool call 안정성 분석과 → 도구 호출 실패 시퀀스를 anti-pattern으로 자동 등록"
+    },
+    {
+      "rank": 8,
+      "cat": "14", "topic_n": 3, "idea_idx": 9, "tier": "B", "total": 67,
+      "name": "Bandit-based strategy selector  /  online per-task strategy evaluator",
+      "one_liner": "슬롯머신 알고리즘으로 매 순간 가장 잘 맞는 전략을 뽑는 선택기",
+      "key_concepts": [
+        {"term": "bandit algorithm", "ko_explanation": "슬롯머신 알고리즘. 여러 선택지(팔) 중 어떤 걸 당길지 매 순간 결정하는 수학적 틀. 각 선택의 가치 분포를 추정해 점진적으로 최선의 선택을 찾아간다. casino 슬롯머신 팔(arm) 비유에서 이름이 왔다."},
+        {"term": "LinUCB", "ko_explanation": "Linear Upper Confidence Bound의 약자. 각 선택의 가치 신뢰구간을 추정해 그 상한이 가장 높은 것을 선택하는 알고리즘. '잘 모르겠으면 일단 더 높은 상한을 가진 쪽을 시도'하는 탐색-활용 균형의 대표 기법이다."},
+        {"term": "Thompson Sampling", "ko_explanation": "베이즈 확률 모델에서 무작위로 표본을 뽑아 가장 높은 보상을 줄 것으로 보이는 선택을 추정하는 알고리즘. 매 task마다 '지금까지 데이터로 가장 그럴듯한 최선의 선택'을 뽑는다."},
+        {"term": "online streaming", "ko_explanation": "온라인 스트리밍. 작업이 연속해서 도착하는 환경. 학습 단계 없이 도착 즉시 라우팅이 갱신되어야 하므로 bandit이 적합하다. PromptAgent/AFlow/GEPA처럼 매 task마다 optimizer를 새로 도는 비용을 없앤다."},
+        {"term": "Disagreement-Aware Selector", "ko_explanation": "G-EvoMAC(2026)가 도입한 selector 변형. 단순 bandit이 아니라 여러 selector가 서로 다른 선택을 할 때 '불일치(disagreement)'가 큰 선택에 더 가중치를 두는 방식. PokeGym에서 +60.18% SR을 달성했다."}
+      ],
+      "how_it_works": "1단계: prompt 전략·모듈 조합 후보를 seed pool에 등록한다  /  예: 'few-shot + 직접 prompt', 'CoT + 단계 분해', 'Reflexion + retry' 등 10~20개 후보. 2단계: 새 작업이 도착하면 bandit selector(LinUCB/Thompson Sampling)가 각 후보의 예측 가치 분포를 보고 가장 그럴듯한 후보를 선택한다. 3단계: 선택된 후보로 작업을 실행하고 그 결과(정답 여부·단계 수)를 보상으로 기록한다. 4단계: 보상 분포를 갱신해 다음 task의 선택에 반영한다. 5단계: 작업 분포가 streaming으로 들어와도 LLM 모델 자체는 재학습 없이 selector만 점진 갱신된다.",
+      "principle": "원리는 '탐색(exploration)과 활용(exploitation)의 균형(bandit exploration-exploitation trade-off)'이다. G-EvoMAC(2026, arXiv:2604.08340)이 보여준 bandit selector의 +60.18% SR / 5.55% IMR 효과는 단순 Thompson/LinUCB baseline이 아닌 Disagreement-Aware 변형이 모든 baseline을 추월한 결과다. 핵심은 (a) 매 task마다 optimizer를 새로 돌리는 비효율을 없애고, (b) streaming 환경에서 즉시 라우팅을 갱신하며, (c) 모델 가중치를 건드리지 않는다는 점이다. 통계학의 'sequential decision under uncertainty' 이론을 LLM 운영에 그대로 적용한 것이다.",
+      "terminology": [
+        {"term": "G-EvoMAC", "ko_explanation": "arXiv:2604.08340, 2026. PokeGym 시각 게임 도메인에서 Disagreement-Aware Selector가 +60.18% SR, 5.55% IMR을 달성. bandit selector를 LLM-driven config 선택에 일반화한 첫 사례이나 PokeGym 도메인 한정으로 본 프로젝트의 cross-domain 일반화 가치가 있다."},
+        {"term": "LinUCB", "ko_explanation": "Linear Upper Confidence Bound의 약자. 각 선택의 가치 신뢰구간 상한을 추정해 가장 높은 것을 선택하는 알고리즘. Lattimore & Szepesvári 2020 textbook(Bandit Algorithms, Cambridge UP)이 표준 reference다."},
+        {"term": "Thompson Sampling", "ko_explanation": "베이즈 확률 모델에서 표본을 뽑아 최선의 선택을 추정하는 알고리즘. 매 task마다 확률적 결정이 들어가므로 다양성이 보존된다. LinUCB와 함께 본 프로젝트의 기본 selector 구현군이다."},
+        {"term": "seed pool", "ko_explanation": "후보 모음. bandit selector가 고를 수 있는 prompt 전략·모듈 조합의 초기 집합. seed가 좋지 않으면 selector도 좋은 선택을 못 하므로 seed 다양성이 곧 성능 상한이다."},
+        {"term": "Disagreement-Aware", "ko_explanation": "불일치 인식. 여러 selector나 평가자가 서로 다른 선택을 할 때 그 불일치 자체를 신호로 사용하는 방식. 단순 평균보다 견고(견고)하다."}
+      ],
+      "tech_keywords": ["LinUCB", "Thompson Sampling", "online bandit", "prompt strategy pool", "Disagreement-Aware"],
+      "related_projects": "cat14-4(feature-conditioned playbook index)와 → bandit selector로 playbook 선택을 갱신해 feature 분포 변화에 적응 / cat07의 routing 비용 최적화와 → bandit 선택의 exploration 비용을 routing 비용 모델에 통합 / cat15의 streaming 회귀 감지와 → streaming 환경의 모델 회귀를 bandit 보상 신호로 활용"
+    }
+  ]
+}

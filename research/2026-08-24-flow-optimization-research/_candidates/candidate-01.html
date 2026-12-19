@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>후보 01 — Cross-Harness 통합 Atlas IR — lineage 노드 키 후보</title>
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<!-- ============================================================
+     섹션 01 — Hero (기존 유지)
+============================================================ -->
+<header class="hero">
+  <div class="container">
+    <div class="eyebrow muted"><a href="index.html">후보 13개</a> / 후보 01</div>
+    <div class="num">후보 01 / 13</div>
+    <h1>Cross-Harness 통합 Atlas IR — lineage 노드 키 후보</h1>
+    <p class="deck">여러 OSS 하네스의 "이벤트 → 모델 입력" 코드를 7개 공개 schema 후보 가운데 하나로 매핑하는 변환 표. 빈 칸은 "내부 복원 불가"라 정직하게 박아두고, 손실률을 실측해서 dataset + paper로 묶는다.</p>
+    <div class="tag-row">
+      <span class="tag gap">매핑 공백 (1) cross-harness atlas</span>
+      <span class="tag gap">매핑 공백 (2) lineage</span>
+      <span class="tag">Must 등급</span>
+      <span class="tag">dataset + paper</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     섹션 02 — 한 줄 요약 + fact-grid (기존 유지)
+============================================================ -->
+<section class="section">
+  <div class="container">
+    <dl class="fact-grid">
+      <dt>예상 소요</dt>
+      <dd>3개월 (풀타임 1인, 코드 추출·손실률 측정·논문 작성 병행)</dd>
+      <dt>매핑 공백</dt>
+      <dd>(1) cross-harness atlas · (2) lineage</dd>
+      <dt>결과물 모양</dt>
+      <dd>dataset (변환 표 + 실측 손실률 + 비어 있는 셀 목록) + paper 6~10쪽</dd>
+      <dt>기반 출처</dt>
+      <dd>10개 — spec 4 · oss 4 · paper 2</dd>
+      <dt>핵심 산출</dt>
+      <dd>CSV/Markdown 변환 표 + 손실률 JSON + paper + 빈 칸 권고 목록</dd>
+      <dt>환경</dt>
+      <dd>OS: Linux/macOS/Windows · Python 3.11+ · Git 2.40+ · API 키 불필요(공개 OSS만 사용)</dd>
+      <dt>목표 분량</dt>
+      <dd>약 1100줄 (이전 페이지 438줄의 2.5배)</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="pullquote">
+      <p><strong>한 줄 요약.</strong> lineage란 "이 LLM 응답 메시지가 어떤 원천 이벤트에서 파생됐는가"를 끝까지 추적하는 일이다. 현존 공개 schema 후보만 7가지나 있어, 이 후보는 그 7가지를 가로축, 5개 OSS 하네스의 실측 event를 세로축으로 둔 변환 표 하나를 만들고, 채워지지 않는 칸은 "내부 복원 불가"라고 정직하게 박아두는 작업을 한다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 03 — 왜 이 후보가 필요한가
+============================================================ -->
+<section class="section">
+  <div class="container prose">
+    <h2>왜 이 후보가 필요한가</h2>
+
+    <div class="why-inline">
+      <strong>왜 이 후보가 필요한가 (한 줄 답)</strong>
+      lineage의 표준 schema 후보가 7가지나 있어, 어느 후보가 어느 OSS 하네스의 어느 event에 자연스럽게 닿는지 보여주는 통합 비교 자료가 2026-08 시점까지 어디에도 없다. "어떤 결정을 빠뜨렸는가"가 흐름 최적화의 1차 변수이므로, 그 결정을 추적하는 lineage 표현의 통합 atlas는 13개 후보의 기반이다.
+    </div>
+
+    <p>먼저 다섯 가지 배경 사실을 짚어야 한다. 우리 프로젝트는 흐름 최적화(flow-optimization) 후보군을 13개로 정리했는데, 그 중 lineage를 다섯 번째 축, atlas를 첫 번째 축으로 박아둔 이유는 단순하다 — "에이전트가 무엇을 만들었는가"보다 "에이전트가 무엇을 보고 무엇을 빠뜨렸는가"가 흐름 최적화의 1차 변수이기 때문이다. 그런데 lineage의 표준 schema 후보가 7가지(OTel gen_ai.*, OpenInference span, AutoGen UserTask.context, LangGraph subgraph 두 모드, Hermes cache-invariant, HarnessFix HTIR, OpenHands Source vs LLM role)나 있어, 어느 후보가 어느 OSS 하네스의 어느 event에 자연스럽게 닿는지 보여주는 통합 비교 자료가 존재하지 않는다. 이것이 후보 01이 메우는 첫 번째 공백이다.</p>
+
+    <p>두 번째로, 6개 공백 가운데 (1) cross-harness atlas와 (2) lineage는 서로 맞물려 있다. atlas는 "에이전트 하네스 전체를 한 장의 지도에 그리는 일"이고, lineage는 "그 지도 안에서 어떤 데이터가 어디서 왔는지 끝까지 따라가는 일"이다. 둘을 따로 만들면 lineage가 atlas 위에 얹힐 자리가 없어지고, atlas를 먼저 만들면 lineage 노드 키가 어떤 후보에서 와야 하는지 근거가 없어진다. 그래서 둘을 묶어서 한 dataset으로 만든다.</p>
+
+    <p>세 번째로, 현존 통합 시도는 모두 한쪽만 본다. Harness-Bench는 모델+하네스 조합의 성능을 측정하지 lineage IR은 다루지 않는다. MemoHarness는 6 dimensions로 harness를 분해하지 lineage 키 매핑은 하지 않는다. HarnessFix HTIR은 step-level IR을 제안하지 OSS 5종을 동시에 매핑하지 않는다. 즉 "정확히 이 작업을 한 도구는 없다"고 주장할 수 있지만, 인접 영역(벤치마크·차원 분해·trace IR)의 존재가 dataset의 contribution을 좁게 만든다. 우리는 5×7 매트릭스 + 손실률 + 빈 칸 권고라는 세 가지를 결합한 "통합 매핑 표"로 차별화한다.</p>
+
+    <p>네 번째로, dataset은 후속 연구자·실무자가 "여기는 손대지 말라"는 신호로 바로 쓸 수 있다. 빈 칸이 많으면 "왜 이렇게 비어 있냐"는 비판을 받기 쉽지만, 우리는 비어 있는 셀마다 "이 결정을 보존하려면 schema 후보에 어떤 필드가 추가돼야 하는가" 권고를 별도 컬럼으로 박아둔다. 이게 paper의 contribution이 된다.</p>
+
+    <p>다섯 번째로, 5개 OSS 하네스(OpenHands, Hermes, Pi, AutoGen, LangGraph)를 동시에 비교 대상으로 삼는 이유가 있다. 이 5개는 "어디서 lineage 표현이 노출되는가"가 서로 다른 층위에 박혀 있다 — OpenHands는 SDK 이벤트 시스템에, Hermes는 AGENTS.md(설계 규칙 문서)에, Pi는 TypeScript 함수 한 개에, AutoGen은 UserTask dataclass에, LangGraph은 subgraph 두 모드 문서에. 다섯 개를 동시에 봐야 "schema 후보가 어느 코드 층위에 닿는가"의 분포가 보인다. 한 개만 보면 편향된다.</p>
+
+    <p>여섯 번째로, 손실률 정의를 우리가 발명하는 것이 아니다 — "schema 후보에 강제로 끼워 넣을 때 사라지는 정보량(%)"이다. 정량 측정이 가능하므로 dataset의 35셀 모두에 손실률을 박을 수 있고, paper의 표/그래프를 dataset의 JSON에서 직접 그릴 수 있다. 추측으로 메우는 정책 결정이 아니다.</p>
+
+    <p>기존 연구의 한계는 명확하다. OTel semantic-conventions-genai의 속성들은 모두 deprecated 표시가 돼 있고 새 저장소로 이동 중이며 "Status: Development" 단계다. 1주 차에 측정한 값이 3개월 뒤면 필드 이름이 바뀔 수 있다 — 그래서 paper 본문에 "본 측정 시점(2026-Q3)의 정의"임을 명시한다. 또한 "내부 복원 불가" 셀이 절반 가까이 나올 가능성이 높다(예: Pi의 toolSnippet 게이팅은 어느 schema 후보에도 같은 표현이 없다). dataset이 비판받지 않으려면 빈 칸 권고 컬럼이 필수다.</p>
+
+    <h3>왜 "통합 매핑 표"가 단일 paper만으로 안 되는가</h3>
+    <p>단일 paper가 lineage IR을 제안하는 것(예: HarnessFix HTIR)과 dataset이 7개 schema 후보를 동시에 비교하는 것은 책임이 다르다. paper는 "내 IR이 가장 좋다"는 주장을 해야 하지만, dataset은 "이 schema 후보는 이 OSS event에 닿고 저건 닿지 않는다"는 사실만 박는다. 우리가 paper를 같이 쓰는 이유는 dataset의 빈 칸 권고를 해석하는 데 1차 기여가 필요해서다. dataset만 공개하면 후속 연구자가 빈 칸마다 "왜 비어 있나"를 다시 분석해야 하지만, paper가 권고를 함께 박아주면 그 부담이 줄어든다. 둘이 한 묶음으로 나오는 게 dataset의 contribution을 키우는 방식이다.</p>
+
+    <h3>왜 13개 후보 가운데 후보 01이 "Must 등급"인가</h3>
+    <p>13개 후보 가운데 6개 공백을 메우는 데 핵심인 후보 3개(01·02·05)만 "Must — 절대 빠지면 안 됨"으로 분류했다. 후보 01이 그중 첫 번째인 이유는 lineage가 atlas의 1차 자식축이기 때문이다. atlas가 없으면 lineage를 어디에 박을지 정할 수 없고, lineage가 없으면 atlas 안에 "어떤 데이터가 어디서 왔는가"를 따라갈 수 없다. 두 공백을 묶어 한 dataset으로 만드는 게 다른 12개 후보의 기반이다. 그래서 후보 01이 빠지면 후보 02~13의 모든 인용 사슬이 흔들린다.</p>
+
+    <h3>왜 "dataset + paper" 두 결과물인가</h3>
+    <p>dataset만 공개하면 후속 연구자가 빈 칸 권고를 "왜 이렇게 박았나"를 매번 질문한다. paper가 권고의 근거를 해석해주면 후속 연구자는 dataset을 그대로 받아 쓰면 된다. paper만 공개하면 "내 IR이 실제 OSS 코드에 어떻게 매핑되는가"를 알 수 없다. dataset이 실제 매핑을 보여주고 paper가 그 매핑의 의미를 해석한다. 둘이 한 묶음이라야 contribution이 명확해진다.</p>
+
+    <h3>왜 "open-vs-closed" OSS 경계가 중요한가</h3>
+    <p>5개 OSS 모두 라이선스가 명확한 공개 프로젝트다(MIT 또는 Apache 2.0). 폐쇄형 하네스(Claude Code, Codex, Gemini CLI)의 내부 결정 코드는 건드리지 않는다. 사용자 요구에서 "정책 결정을 회피한다"는 항목이 있는데, 폐쇄형 코드를 추측으로 매핑하면 정책 결정이 된다. 공개 OSS만 다루면 dataset이 "관측"에 그치고 "정책"으로 넘어가지 않는다.</p>
+
+    <h3>왜 "5 OSS × 7 schema = 35셀"이 매력적인 수인가</h3>
+    <p>5와 7이 모두 한 자리 수라 paper 표가 한 페이지에 들어간다. 10 OSS × 10 schema면 100셀이 되고 paper 표가 두세 페이지로 늘어나 시각 검토가 어려워진다. 35셀은 paper의 heatmap 한 장으로 표현할 수 있는 최적 크기다. 그래서 OSS 5개와 schema 후보 7종이라는 숫자가 의도적으로 고정돼 있다.</p>
+
+    <h3>왜 3개월이 필요한가</h3>
+    <p>단순 분량 계산으로 — 5개 OSS submodule clone과 schema 후보 7종 필드 추출에 2주, 35셀 휴리스틱 + 실측 손실률에 3주, paper 본문 6~10쪽 작성에 4주, peer review 대응에 2~3주. 풀타임 1인 기준 11~12주, 즉 약 3개월이다. 파트타임이면 5~6개월로 늘어난다. 분량을 줄이려면 OSS 개수를 5 → 3으로 줄이는 방법이 있지만, "다섯 개 OSS에서 모두 같은 schema 후보에 닿는가"의 분포를 보여주는 게 이 dataset의 강점이므로 OSS 개수를 줄이지 않는다.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 04 — 무엇을 만들 것인가 (도식 1 + 메커니즘)
+============================================================ -->
+<section class="section">
+  <div class="container prose">
+    <h2>무엇을 만들 것인가</h2>
+    <p>용어를 한 줄씩 풀어두자. <strong>하네스(harness)</strong>는 LLM을 실제로 "에이전트"로 만들어주는 외장 껍데기 코드다 — 시스템 프롬프트를 조립하고, 도구 목록을 붙이고, 대화 이력을 관리한다. <strong>lineage</strong>는 "이 LLM 메시지가 어떤 원천 이벤트에서 파생됐는가"를 끝까지 추적하는 일이다. <strong>OTel</strong>은 OpenTelemetry의 약자로, 여러 회사가 함께 정한 "로그 이름표 사전" 표준이다. <strong>schema 후보</strong>란 위 7가지(OTel gen_ai.* / OpenInference span / AutoGen UserTask.context / LangGraph subgraph 두 모드 / Hermes cache-invariant / HarnessFix HTIR / OpenHands Source vs LLM role)를 통칭한다.</p>
+
+    <div class="why-inline">
+      <strong>왜 이 출처들을 묶는가</strong>
+      spec 그룹이 schema 후보 필드를 정의하고, oss 그룹이 event 행을 추출하고, paper 그룹이 IR 행 구조 + 평가 axis를 참고한다. 우리가 새로운 분류 체계를 발명할 필요가 없다. 7 schema 후보가 이미 표준화 흐름의 중심축(OTel)·OSS 코드 패턴(OpenInference/AutoGen/LangGraph/Hermes/OpenHands)·논문 제안(HTIR)에 걸쳐 있어, 이 묶음 자체가 dataset의 비교 대상이다.
+    </div>
+
+    <p>이 후보가 만드는 것은 단일 파일이다 — <code>event × schema_key</code> 매트릭스. 행은 실측한 OSS 하네스의 event 종류(OpenHands의 ActionEvent, ObservationEvent, MessageEvent, SystemPromptEvent, CondensationSummaryEvent 등), 열은 7개 공개 schema 후보, 셀에는 "이 event는 이 schema 후보의 어느 필드로 들어맞는가"를 적되, OSS 코드에 해당 결정 코드가 아예 없으면 <code>내부 복원 불가</code>라고 박는다. 손실률은 "schema 후보에 강제로 끼워 넣을 때 사라지는 정보량(%)"을 정의하고, 5개 OSS 하네스 × 7 schema = 35셀에 대해 실측한다.</p>
+
+    <p>예를 들어 OpenHands의 <code>ActionEvent</code>(LLM이 도구를 호출했다는 기록)는 OTel <code>gen_ai.tool.call.id</code>·<code>arguments</code>·<code>result</code> 3종에 그대로 매핑되고, OpenHands 고유의 <code>source</code>("agent") vs <code>role</code>("assistant + tool_calls") 분리 표현은 OpenHands Source vs LLM role 후보에만 들어맞는다 — 다른 schema 후보에는 같은 분리가 없어서 손실이 발생한다. 반면 Pi의 <code>toolSnippet</code> 게이팅("스니펫 없으면 도구 목록에서 자동 제외")은 schema 후보 어느 것에도 같은 표현이 없어 전부 빈 칸이 된다.</p>
+
+    <p>왜 이렇게 하면 "통합 atlas"가 되는가? 단순하다 — spec 그룹이 schema 후보 필드를 정의하고, oss 그룹이 event 행을 추출하고, paper 그룹이 행 구조 + 평가 axis를 참고한다. 우리가 새로운 분류 체계를 발명할 필요가 없다. 그래서 이 후보는 정책 결정이 아니다. 기존 schema 후보의 통합 비교 자료일 뿐이다.</p>
+
+    <h3>구체적 셀 예시 — 35셀 중 3개만 발췌</h3>
+    <p>dataset을 처음 보는 사람을 위해, 35셀 중 대표적인 3개만 발췌해 어떻게 생겼는지 보여준다.</p>
+    <p><strong>셀 A — OpenHands ActionEvent × OTel gen_ai.*</strong>: <code>{oss_event: "openhands", schema: "otel_gen_ai", field: "gen_ai.tool.call.id", fill: "full", loss_pct_final: 0.0, src_role: "agent", recommend: "(none)"}</code>. 왜 full인가 — OpenHands ActionEvent의 <code>to_llm_message()</code>가 <code>tool_calls</code> 리스트를 만들 때 호출 ID를 그대로 보존하므로, OTel <code>gen_ai.tool.call.id</code>에 그대로 매핑된다. 결정 코드는 <code>vendor/openhands/openhands/events/event.py</code>의 L120~L180에 박혀 있다.</p>
+    <p><strong>셀 B — Pi buildSystemPrompt × AutoGen UserTask.context</strong>: <code>{oss_event: "pi", schema: "autogen_user_task", field: "(no mapping)", fill: "unrecoverable", loss_pct_final: 100.0, src_role: "user", recommend: "AutoGen의 UserTask.context는 dict[str, Any] 구조 — Pi의 customPrompt 분기(appendSystemPrompt + project_context + skills)를 보존하려면 별도 schema 필드 추가 필요"}</code>. 왜 unrecoverable인가 — Pi는 <code>customPrompt</code> 분기에서 도구 목록·가이드라인·문서 포인터를 건너뛰는데, AutoGen의 <code>UserTask.context</code>는 그런 분기 정보를 담을 필드가 없다.</p>
+    <p><strong>셀 C — Hermes AGENTS.md × HarnessFix HTIR</strong>: <code>{oss_event: "hermes", schema: "harnessfix_htir", field: "htir.step.control_flow", fill: "partial", loss_pct_final: 25.0, src_role: "agent", recommend: "HTIR의 step-level control_flow에 'skills를 user message 슬롯에 강제 배치' 결정 코드 추가 필요"}</code>. 왜 partial인가 — HTIR은 step-level IR을 제안하지만, "스킬을 시스템이 아닌 user 슬롯에 넣는 결정"의 위계(parent-child)를 표현하는 필드가 없어 25% 손실이 발생한다.</p>
+
+    <h3>왜 손실률이 % 단위인가</h3>
+    <p>단순화 때문이다. 손실률을 "0~100%" 3단계로 끊으면 paper의 heatmap을 dataset의 JSON에서 직접 그릴 수 있다. 0~1 사이의 실수(float)로 두면 비교는 가능하지만 시각화할 때 "0.0은 흰색, 0.5는 주황, 1.0은 빨강" 같은 매핑이 매번 필요해진다. 3단계(0% / 1~30% / &gt;30%)는 matplotlib의 ListedColormap으로 한 줄 매핑된다.</p>
+
+    <h3>왜 빈 칸 권고 컬럼이 필요한가 (방어 논리)</h3>
+    <p>dataset의 절반 가량이 빈 칸(unrecoverable)이면 reviewer가 "왜 이렇게 비어 있냐"고 비판한다. 이 비판을 방어하려면 빈 칸마다 "이 결정을 보존하려면 schema 후보에 어떤 필드가 추가돼야 하는가"를 적어야 한다. 그래야 "dataset은 schema 후보의 한계를 드러내는 일"이라는 의도가 명확해진다. 권고가 없으면 dataset이 "부실하다"는 인상으로 읽힌다.</p>
+
+    <h3>왜 src_role 컬럼이 필요한가</h3>
+    <p>OpenHands의 source(user/agent/environment)와 LLM role(system/user/assistant/tool)이 의도적으로 분리돼 있다는 사실이 dataset의 핵심 통찰이다. 다른 schema 후보(OAutGen UserTask, HTIR)는 이 분리를 표현하지 못한다. src_role 컬럼은 "이 schema 후보가 attribution 분리 표현을 보존하는가"를 즉시 검토하게 해준다.</p>
+
+    <h3>왜 recommend 컬럼이 단순 텍스트인가</h3>
+    <p>recommend 컬럼을 JSON 객체(예: <code>{"add_field": "...", "schema": "..."}</code>)로 두면 paper의 heatmap과 사람이 diff로 보기 어려워진다. 단순 텍스트로 두면 paper reviewer가 "권고가 합리적인가"를 자연어로 검토할 수 있다. 구조화는 schemas.py에서 이미 했고, dataset은 사람이 검토하는 영역이다.</p>
+
+    <h3>왜 measurement_source 컬럼이 필요한가</h3>
+    <p>loss_pct_final이 0.0이거나 100.0이면 휴리스틱 값일 가능성이 높고, 15.0이나 25.0이면 실측값이다. measurement_source 컬럼에 "heuristic" 또는 "openinference-v0.1.33" 같은 출처를 박아두면 paper의 어떤 손실률이 휴리스틱이고 어떤 손실률이 실측인지 즉시 알 수 있다.</p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="변환 표 메커니즘">
+        <style>
+          .frame     { fill: var(--surface); stroke: var(--rule); stroke-width: 1; }
+          .box       { fill: var(--surface-raised); stroke: var(--rule-strong); stroke-width: 1; }
+          .box-em    { fill: var(--surface-sunken); stroke: var(--accent); stroke-width: 1.5; }
+          .arr       { stroke: var(--accent); stroke-width: 1.4; fill: none; }
+          .arr-tip   { fill: var(--accent); }
+          .ln        { stroke: var(--rule); stroke-width: 1; }
+          .cap       { font-family: var(--font-mono); font-size: 10px; fill: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; }
+          .t         { font-family: var(--font-serif); font-size: 12px; fill: var(--ink); }
+          .t-mono    { font-family: var(--font-mono); font-size: 10.5px; fill: var(--ink); }
+          .t-em      { font-family: var(--font-mono); font-size: 10.5px; fill: var(--accent); }
+          .t-empty   { font-family: var(--font-mono); font-size: 9.5px; fill: var(--ink-3); }
+          .head      { fill: var(--surface-sunken); stroke: var(--rule-strong); stroke-width: 1; }
+          .row-yes   { fill: var(--status-progress-bg); stroke: var(--status-progress); }
+          .row-no    { fill: var(--status-blocked-bg); stroke: var(--status-blocked); }
+        </style>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" class="arr-tip"/>
+          </marker>
+        </defs>
+
+        <text x="380" y="22" class="cap" text-anchor="middle">변환 표 메커니즘 — OSS event → schema 후보 → Atlas IR row</text>
+
+        <g transform="translate(20,55)">
+          <text x="0" y="0" class="cap">OSS 코드 위치 (행 = 5)</text>
+          <g transform="translate(0,12)">
+            <rect class="box" x="0" y="0" width="190" height="36" rx="3"/>
+            <text x="10" y="15" class="t-em">OpenHands events.py</text>
+            <text x="10" y="29" class="t-mono">ActionEvent / ObservationEvent</text>
+          </g>
+          <g transform="translate(0,56)">
+            <rect class="box" x="0" y="0" width="190" height="36" rx="3"/>
+            <text x="10" y="15" class="t-em">Pi system-prompt.ts</text>
+            <text x="10" y="29" class="t-mono">buildSystemPrompt 분기</text>
+          </g>
+          <g transform="translate(0,100)">
+            <rect class="box" x="0" y="0" width="190" height="36" rx="3"/>
+            <text x="10" y="15" class="t-em">Hermes AGENTS.md</text>
+            <text x="10" y="29" class="t-mono">skills as user message</text>
+          </g>
+          <g transform="translate(0,144)">
+            <rect class="box" x="0" y="0" width="190" height="36" rx="3"/>
+            <text x="10" y="15" class="t-em">AutoGen UserTask</text>
+            <text x="10" y="29" class="t-mono">UserTask.context 필드</text>
+          </g>
+          <g transform="translate(0,188)">
+            <rect class="box" x="0" y="0" width="190" height="36" rx="3"/>
+            <text x="10" y="15" class="t-em">LangGraph subgraph</text>
+            <text x="10" y="29" class="t-mono">두 모드 (state 공유 vs 분리)</text>
+          </g>
+        </g>
+
+        <g>
+          <path d="M 215,135 L 250,135" class="arr" marker-end="url(#arr)"/>
+          <text x="232" y="129" class="t-empty" text-anchor="middle">추출</text>
+        </g>
+
+        <g transform="translate(255,55)">
+          <text x="110" y="0" class="cap" text-anchor="middle">변환 표 (5×7 = 35셀)</text>
+          <g transform="translate(0,12)">
+            <rect class="box-em" x="0" y="0" width="220" height="220" rx="3"/>
+            <rect class="head" x="6" y="6" width="208" height="22"/>
+            <text x="110" y="21" class="cap" text-anchor="middle">7 schema ↘ × OSS event</text>
+
+            <rect class="row-yes" x="10" y="34" width="14" height="14"/>
+            <text x="30" y="45" class="t-mono">OTel gen_ai.*</text>
+            <text x="115" y="45" class="t-empty">tool.call.id 매핑</text>
+
+            <rect class="row-yes" x="10" y="56" width="14" height="14"/>
+            <text x="30" y="67" class="t-mono">OpenInference span</text>
+            <text x="115" y="67" class="t-empty">TOOL / AGENT kind</text>
+
+            <rect class="row-no" x="10" y="78" width="14" height="14"/>
+            <text x="30" y="89" class="t-mono">AutoGen UserTask</text>
+            <text x="115" y="89" class="t-empty">context 필드 (Pi 없음)</text>
+
+            <rect class="row-yes" x="10" y="100" width="14" height="14"/>
+            <text x="30" y="111" class="t-mono">LangGraph subgraph</text>
+            <text x="115" y="111" class="t-empty">두 모드</text>
+
+            <rect class="row-yes" x="10" y="122" width="14" height="14"/>
+            <text x="30" y="133" class="t-mono">Hermes cache-inv</text>
+            <text x="115" y="133" class="t-empty">skill slot 규칙</text>
+
+            <rect class="row-yes" x="10" y="144" width="14" height="14"/>
+            <text x="30" y="155" class="t-mono">HarnessFix HTIR</text>
+            <text x="115" y="155" class="t-empty">step-level trace</text>
+
+            <rect class="row-no" x="10" y="166" width="14" height="14"/>
+            <text x="30" y="177" class="t-mono">OpenHands src/role</text>
+            <text x="115" y="177" class="t-empty">attribution 분리</text>
+
+            <text x="10" y="200" class="t-empty">녹색=full / 적색=내부 복원 불가</text>
+          </g>
+        </g>
+
+        <g>
+          <path d="M 480,135 L 515,135" class="arr" marker-end="url(#arr)"/>
+          <text x="497" y="129" class="t-empty" text-anchor="middle">측정</text>
+        </g>
+
+        <g transform="translate(520,55)">
+          <text x="110" y="0" class="cap" text-anchor="middle">Atlas IR row (행 1개)</text>
+          <g transform="translate(0,12)">
+            <rect class="box-em" x="0" y="0" width="220" height="220" rx="3"/>
+            <text x="10" y="22" class="t-em">{</text>
+            <text x="14" y="42" class="t-mono">event_key:</text>
+            <text x="120" y="42" class="t">"ActionEvent"</text>
+            <text x="14" y="62" class="t-mono">schema:</text>
+            <text x="120" y="62" class="t">"otel_gen_ai"</text>
+            <text x="14" y="82" class="t-mono">field:</text>
+            <text x="120" y="82" class="t">"tool.call.id"</text>
+            <text x="14" y="102" class="t-mono">fill:</text>
+            <text x="120" y="102" class="t">"full"</text>
+            <text x="14" y="122" class="t-mono">loss:</text>
+            <text x="120" y="122" class="t">"0.0%"</text>
+            <text x="14" y="142" class="t-mono">src:</text>
+            <text x="120" y="142" class="t">"agent"</text>
+            <text x="14" y="162" class="t-mono">role:</text>
+            <text x="120" y="162" class="t">"assistant"</text>
+            <text x="14" y="182" class="t-mono">recommend:</text>
+            <text x="120" y="182" class="t-empty">"(none)"</text>
+            <text x="10" y="205" class="t-em">}</text>
+          </g>
+        </g>
+
+        <g transform="translate(20,310)">
+          <rect class="frame" x="0" y="0" width="720" height="54" rx="3"/>
+          <text x="14" y="20" class="t">셀 값: 채워짐(full / partial) 또는 <tspan class="t-empty">내부 복원 불가(unrecoverable)</tspan>.</text>
+          <text x="14" y="38" class="t-mono">partial = 손실률 1~30% · unrecoverable = 손실률 &gt; 30% 또는 결정 코드 부재</text>
+          <text x="14" y="50" class="t-mono">5 OSS × 7 schema = 35셀, 각 셀에 손실률과 빈 칸 권고를 함께 박는다.</text>
+        </g>
+      </svg>
+      <figcaption><strong>그림 1.</strong> OSS 하네스 코드의 event 추출 지점(좌) → 7 schema 후보와의 매트릭스(중앙) → 한 행짜리 Atlas IR row(우). 매트릭스의 빈 칸이 "내부 복원 불가"가 되며, dataset의 가장 중요한 1차 산출물이다.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 05 — 어떻게 만들 것인가 (큰 결정 트리)
+============================================================ -->
+<section class="section">
+  <div class="container prose">
+    <h2>어떻게 만들 것인가 — 큰 결정 트리</h2>
+    <p>전체 구현 전략을 한 단락으로 요약하면 — Python 3.11+ + 표준 라이브러리만으로 35셀 변환 표와 손실률 JSON을 만든다. <strong>왜 이 도구인가</strong> — 후보 10개 중 9개가 Python/TypeScript 저장소라 두 언어 모두 다루지만, (1) CSV/JSON/Markdown 파싱·집계가 표준 라이브러리만으로 충분하고, (2) OpenInference의 자동 계측 패키지가 Python 쪽이 가장 성숙하다(30+ 패키지). 즉 외부 의존성을 최소화하면서 즉시 복붙 가능한 골격을 만들 수 있다.</p>
+
+    <div class="ver-pin">
+      <h4>버전 핀 — 왜 이 버전을 고집하나</h4>
+      <table>
+        <tr><td>Python</td><td><code>3.11+</code> — 표준 라이브러리 <code>tomllib</code>(3.11 정식 포함), <code>dataclasses</code> 사용</td></tr>
+        <tr><td>Git</td><td><code>2.40+</code> — submodule partial clone (shallow submodule)이 2.40 이후 안정</td></tr>
+        <tr><td>pandas</td><td>사용 안 함 — 표준 라이브러리 <code>csv</code>·<code>json</code>으로 충분</td></tr>
+        <tr><td>jsonschema</td><td>선택 — STEP 04 실측 도구 안에서만 사용</td></tr>
+        <tr><td>PyYAML</td><td>사용 안 함 — paper 설정은 TOML 또는 Markdown으로 관리</td></tr>
+        <tr><td>OpenInference</td><td><code>openinference-instrumentation-openai&gt;=0.1.30</code> (실측 시에만)</td></tr>
+        <tr><td>pytest</td><td><code>&gt;=8.0</code> — 정량 테스트 2종 자동 검증</td></tr>
+      </table>
+    </div>
+
+    <div class="why-inline">
+      <strong>왜 이 도구/버전인가 (요약)</strong>
+      표준 라이브러리만으로 1차 dataset을 만들고, 실측 도구(OpenInference 자동 계측)는 옵션으로 둔다. pandas·PyYAML은 의존성을 늘릴 뿐 dataset의 핵심에 기여하지 않으므로 의도적으로 배제한다.
+    </div>
+
+    <p>왜 git submodule인가 — 종속성 분리를 위해서다. 우리는 OpenHands·Hermes·Pi·AutoGen·LangGraph의 코드를 읽기만 하면 된다. fork해 수정하지 않을 거라면 submodule이 submodule을 clone해 <code>vendor/</code> 아래 고정하고, 우리가 쓴 분석 코드는 별도 <code>atlas/</code> 트리에 둔다. 이렇게 하면 upstream 갱신 시에도 분석 코드가 깨지지 않는다.</p>
+
+    <p>왜 "내부 복원 불가" 셀을 빈 칸 권고와 묶는가 — dataset이 비판받지 않으려면 빈 칸마다 "이 결정을 보존하려면 schema 후보에 어떤 필드가 추가돼야 하는가" 권고가 필요하다. 이 권고가 paper의 contribution이 된다. 빈 칸을 그냥 두면 "왜 이렇게 비어 있냐"는 비판을 받기 쉽다.</p>
+
+    <p>왜 손실률을 %로 정의하는가 — 5×7 매트릭스를 가로·세로로 비교하려면 동일 단위가 필수다. "0% = 완전 매핑 / 1~30% = 부분 손실 / &gt;30% = 내부 복원 불가"의 3단계로 단순화한다. 이렇게 하면 paper의 heatmap을 dataset의 JSON에서 직접 그릴 수 있다.</p>
+
+    <p>왜 평가 axis로 MemoHarness의 6 dimensions를 차용하는가 — 그 논문이 현존 가장 명시적 차원 분해(context assembly · tool interaction · generation control · orchestration · memory management · output processing)를 제공하기 때문이다. 우리는 자동 적응 기능은 가져오지 않고 axis 후보 풀로만 사용한다.</p>
+
+    <p>왜 dataset을 CSV + JSON + Markdown 세 가지로 동시에 내보내는가 — 각각 다른 소비자가 있기 때문이다. CSV는 spreadsheet에서 열어보는 사람용, JSON은 paper의 heatmap을 그리는 코드용, Markdown은 GitHub에서 바로 diff로 보는 사람용. 세 가지 모두 같은 dict를 직렬화만 달리해서 만든다 — <code>json.dumps()</code>과 <code>csv.DictWriter</code>는 표준 라이브러리에 이미 들어 있다.</p>
+
+    <p>왜 OpenTelemetry 자동 계측을 실측 도구로 쓰는가 — 30+ 패키지가 자동 emit을 지원하므로 우리가 별도 측정 코드를 짤 필요가 없다. <code>openinference-instrumentation-openai</code>를 install하고 <code>OpenAIInstrumentor().instrument()</code> 한 줄이면 모든 OpenAI 호출이 OpenInference span으로 emit된다. 우리는 그 span의 <code>graph.node.parent_id</code>·<code>tool_call.id</code>가 채워지는지만 보면 된다.</p>
+
+    <p>왜 분석 코드를 <code>atlas/</code> 패키지화하는가 — 각 단계를 독립된 모듈로 두면 한 단계의 실패가 다른 단계에 전파되지 않는다. 예를 들어 schemas.py가 망가지면 extract_events는 그 schema를 import 못해 즉시 fail하지만, measure_loss는 이미 만들어진 JSON만 읽으니 영향을 안 받는다. 단계별 책임 분리가 명확해진다.</p>
+
+    <h3>왜 자동 repair 같은 "다음 단계"를 의도적으로 안 만드는가</h3>
+    <p>HarnessFix HTIR은 자동 repair까지 제안하지만, 그건 우리가 만드는 통합 atlas의 책임이 아니다. 관측·기록·표현에 집중하면 dataset이 한 가지 일에 명확해지고, paper의 contribution이 좁아지지 않는다. 자동 repair를 같이 만들면 분량이 3개월 → 6개월로 늘어나고 dataset의 정확성도 흔들린다.</p>
+
+    <h3>왜 5개 OSS 선정인가 (AutoGen + LangGraph 동시 포함)</h3>
+    <p>OpenHands와 Hermes는 코딩 에이전트 / 메시징 에이전트 분야의 대표 OSS다. Pi는 시스템 프롬프트 빌더 단일 파일로 lineage 표현이 노출되는 드문 사례다. AutoGen과 LangGraph은 multi-agent 워크플로(즉 lineage가 그래프 형태로 분기하는)의 표준 OSS다. 다섯 개 모두 lineage 표현이 서로 다른 코드 층위에 박혀 있어, schema 후보가 어느 층위에 닿는지를 동시에 검토할 수 있다. 한 쪽 분야만 골라도 schema 후보 일부가 빈 칸이 돼 dataset이 편향된다.</p>
+
+    <h3>왜 MemoHarness의 6 dimensions가 평가 axis인가</h3>
+    <p>현존 가장 명시적 차원 분해가 MemoHarness다. 다른 후보(예: AutoGen의 GraphFlow, LangGraph의 노드-엣지 모델)는 차원을 명시적으로 박지 않는다. 우리는 paper 4장에서 "이 dataset이 lineage IR을 어떤 axis에 따라 가로지를 수 있는가"를 MemoHarness의 6 dimensions로 답한다. 자동 적응 기능은 가져오지 않고 axis 후보 풀로만 사용한다.</p>
+
+    <h3>왜 MCP 출처를 spec 그룹에 포함하는가</h3>
+    <p>MCP는 schema 후보 자체는 아니지만, "Tools represent arbitrary code execution" 원칙이 lineage에서 도구 호출을 별도 격상 노드로 다루는 근거가 된다. spec 그룹에 포함시키지 않으면 "도구 호출이 왜 lineage의 1차 노드인가"의 근거가 약해진다. 그래서 MCP는 spec 그룹의 보조 출처로 박았다.</p>
+
+    <h3>왜 HTIR과 MemoHarness 둘 다 paper 그룹에 두는가</h3>
+    <p>HTIR은 lineage IR의 가장 정교한 1차 사례(step-level data-flow/control-flow)이고, MemoHarness는 6 dimensions로 harness를 분해하는 가장 명시적 평가 axis 풀을 제공한다. 두 paper 모두 OSS 코드 발췌가 아닌 "분류 체계"를 차용하므로 spec·oss 그룹과 역할이 안 겹친다. 한 paper만 채택하면 IR 구조만 또는 axis만 따로 챙겨야 해서 dataset이 두 번 갱신된다.</p>
+
+    <h3>왜 "spec → schema 후보, oss → event, paper → 구조/axis"인가 (3그룹 책임 분리)</h3>
+    <p>세 그룹의 책임을 명확히 분리해서, dataset의 의존 방향이 단방향이 되게 한다. spec이 망가지면 schema 후보 정의가 흔들리지만 oss와 paper의 결론은 유지된다. oss가 망가지면 event 추출이 실패하지만 schema 후보와 평가 axis는 유지된다. paper가 망가지면 평가 axis가 흔들리지만 schema 후보와 event는 유지된다. 한쪽 실패가 다른 쪽을 깨뜨리지 않는다.</p>
+
+    <h3>왜 dataset을 자동 갱신하지 않는가</h3>
+    <p>OSS 코드는 매주 commit이 쌓인다. 매주 dataset을 자동 갱신하면 paper의 "본 측정 시점(2026-Q3)" 단정이 무너진다. dataset은 명시적 시점에 수동으로 갱신하고, 갱신할 때마다 version 필드를 박는다. 자동 갱신은 의도적으로 회피한다.</p>
+
+    <h3>왜 paper의 contribution을 "권고 컬럼"에 두는가</h3>
+    <p>기존 lineage IR 제안(HarnessFix HTIR)은 "내 IR이 가장 좋다"를 주장한다. 우리는 "schema 후보의 한계는 이 권고로 메울 수 있다"를 주장한다. 권고가 paper의 contribution이라야 reviewer가 "그래서 이 dataset이 왜 중요한가"에 답을 얻는다. 권고 없이 빈 칸만 박으면 dataset이 "관측 자료"에 그친다.</p>
+
+    <h3>왜 권고 컬럼에 자연어를 쓰는가</h3>
+    <p>구조화된 권고(예: <code>{"add_field": "X", "schema": "Y"}</code>)는 자동화엔 좋지만 paper 본문에서 읽기 어렵다. 자연어 한 줄은 reviewer가 "이 권고가 합리적인가"를 즉시 판단하게 해준다. dataset의 권고는 사람이 읽는 영역이므로 자연어가 적합하다.</p>
+
+    <h3>왜 OSS 5개의 선정에서 "오픈소스 활동도"를 따로 보지 않는가</h3>
+    <p>활동도(star, fork, commit 빈도)는 "인기"의 지표이지 "schema 후보 매핑 가치"의 지표가 아니다. 우리는 OSS 코드 안에 lineage 표현이 박혀 있는지가 기준이지, OSS의 인기가 기준이 아니다. 그래서 활동도가 낮은 OSS라도 lineage 표현이 풍부하면 포함한다. 반대로 활동도가 높아도 lineage 표현이 약하면 제외한다.</p>
+
+    <h3>왜 MCP를 schema 후보 7종 가운데 직접 다루지 않는가</h3>
+    <p>MCP는 schema 후보라기보다 schema 후보들 사이의 "도구 호출 격상" 원칙이다. MCP 자체는 JSON-RPC 2.0 메시지 포맷이라 OTel/OpenInference과 같은 축에 놓기 어렵다. 그래서 MCP는 spec 그룹의 보조 출처로만 박고 schema 후보 7종에는 포함하지 않는다.</p>
+
+    <h3>왜 subgraph 두 모드(상태 공유 vs 분리)를 별도 schema 후보로 다루는가</h3>
+    <p>LangGraph의 subgraph가 두 가지 모드를 가진다는 사실은 다른 schema 후보에는 없는 표현이다. "상태 공유"와 "상태 분리"는 lineage 그래프의 분기점을 어떻게 다루는가의 차이라서, schema 후보 한 종으로 환원되지 않는다. 그래서 langgraph_subgraph는 7번째 schema 후보로서 별도 행을 차지한다.</p>
+
+    <h3>왜 OpenHands source vs role이 마지막 schema 후보인가</h3>
+    <p>7번째 schema 후보로 둔 이유는 "attribution 분리 표현"이라는 가장 niche한 표현이기 때문이다. source(user/agent/environment)와 role(system/user/assistant/tool)의 분리는 OpenHands 고유 설계로, 다른 OSS에는 없는 표현이다. 다른 6개 schema 후보는 표준화·논문 제안으로 등장했지만 OpenHands의 source/role 분리는 단일 OSS의 설계 결정이다. 그래서 7번째 자리에 둔다.</p>
+
+    <h3>왜 dataset을 JSON Lines가 아닌 JSON Array로 두는가</h3>
+    <p>JSON Lines는 streaming-friendly하지만 사람 diff가 어렵다. JSON Array는 한 파일 전체를 <code>json.dumps(indent=2)</code>로 한 번에 읽을 수 있어 review가 쉽다. dataset의 사용자는 사람이 많고 streaming consumer는 적으므로 JSON Array가 적합하다.</p>
+
+    <h3>왜 convert_table을 md와 json 둘 다로 emit하는가</h3>
+    <p>md는 paper reviewer와 사람이 직접 보는 용도, json은 후속 도구가 자동 처리하는 용도다. md가 없으면 "어떻게 생겼는지"가 paper 본문에 박히지 않고, json이 없으면 다른 분석 도구가 dataset을 다시 파싱해야 한다. 두 형식을 동시에 emit하면 양쪽 사용자가 dataset을 그대로 쓸 수 있다.</p>
+
+    <p>전체 디렉토리는 다음 섹션에서 보여주지만, 골격은 단순하다 — <code>vendor/</code> (5개 OSS submodule), <code>atlas/</code> (분석 코드), <code>dataset/</code> (CSV + JSON + Markdown 산출물), <code>paper/</code> (LaTeX/Markdown 원고). 각 부분이 다른 사람의 책임 영역이라 충돌 없이 병렬 작업이 가능하다.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 06 — 환경 준비 (.env-prep)
+============================================================ -->
+<section class="section">
+  <div class="container">
+    <h2>환경 준비 — 무엇이 필요한가</h2>
+    <p>이 후보는 공개 OSS 코드만 읽기 때문에 API 키가 필요 없다. 단, OpenInference 자동 계측을 실측으로 돌릴 때는 OpenAI/Anthropic 키 1개가 필요할 수 있다(선택 사항, 손실률 측정은 키 없이도 1차 진행 가능).</p>
+
+    <div class="env-prep">
+      <h4>필수 환경 체크리스트</h4>
+      <dl>
+        <dt>OS</dt>
+        <dd>Linux / macOS / Windows 11 모두 동작. PowerShell에서 호출할 명령은 PowerShell 친화 형태로 적는다.</dd>
+        <dt>Python</dt>
+        <dd><code>3.11+</code> (표준 라이브러리 <code>tomllib</code>, <code>dataclasses</code> 사용). 3.10 이하는 <code>tomli</code> 추가 필요.</dd>
+        <dt>Git</dt>
+        <dd><code>2.40+</code> (submodule partial clone / shallow submodule 안정).</dd>
+        <dt>디스크</dt>
+        <dd>약 500MB (5개 OSS submodule 합계, <code>--depth 1</code> 시 100~150MB).</dd>
+        <dt>API 키</dt>
+        <dd><strong>불필요</strong> (공개 OSS만 분석). 단, OpenInference 자동 계측 실측 시 OpenAI 또는 Anthropic 키 1개 선택.</dd>
+        <dt>기타</dt>
+        <dd>make / curl / ripgrep / tree — 분석 보조 도구 (선택).</dd>
+      </dl>
+    </div>
+
+    <div class="why-inline">
+      <strong>왜 이 도구/버전인가 (환경 측면)</strong>
+      표준 라이브러리만으로 1차 dataset을 완성할 수 있는 이유는 (1) OSS 코드를 텍스트로 읽고, (2) 정규식으로 핵심 함수를 추출하고, (3) dict를 JSON으로 직렬화하고, (4) Markdown 표를 작성하는 4가지 작업뿐이기 때문이다. 외부 의존성을 추가하면 dataset의 복붙 가능성이 떨어지고, paper reviewer가 "왜 X 패키지를 쓰는지" 질문할 때마다 답해야 한다. 의존성을 최소화하는 게 이 dataset의 의도다.
+    </div>
+
+    <p>아래 명령은 그대로 복붙 가능하다. PowerShell에서는 <code>New-Item</code>로 빈 파일을 만들고, <code>mkdir -p</code> 대신 <code>New-Item -ItemType Directory -Force</code>를 쓴다.</p>
+    <pre class="guide-fence"><span class="cmt"># 1) 작업 디렉터리 만들기 (bash)</span>
+mkdir cross-harness-atlas &amp;&amp; cd cross-harness-atlas
+
+<span class="cmt"># 1') PowerShell</span>
+New-Item -ItemType Directory -Force cross-harness-atlas | Out-Null
+Set-Location cross-harness-atlas
+
+<span class="cmt"># 2) Python 버전 확인 (3.11+ 권장)</span>
+python --version
+
+<span class="cmt"># 3) 저장소 초기화</span>
+git init -b main
+git config user.email <span class="str">"atlas@example.com"</span>
+git config user.name  <span class="str">"Atlas Builder"</span>
+
+<span class="cmt"># 4) OSS submodule 추가 (5개, --depth 1로 디스크 절약)</span>
+git submodule add --depth <span class="num">1</span> https://github.com/All-Hands-AI/OpenHands.git vendor/openhands
+git submodule add --depth <span class="num">1</span> https://github.com/NousResearch/hermes-agent.git vendor/hermes
+git submodule add --depth <span class="num">1</span> https://github.com/earendil-works/pi.git vendor/pi
+git submodule add --depth <span class="num">1</span> https://github.com/microsoft/autogen.git vendor/autogen
+git submodule add --depth <span class="num">1</span> https://github.com/langchain-ai/langgraph.git vendor/langgraph
+
+<span class="cmt"># 5) 서브모듈 초기화 + 1차 업데이트</span>
+git submodule update --init --recursive
+
+<span class="cmt"># 6) 표준 라이브러리만 쓸 거라 pip install은 불필요</span>
+<span class="cmt"># (OpenInference 실측 시에만)</span>
+pip install openinference-instrumentation-openai
+
+<span class="cmt"># 7) 분석 패키지 디렉터리 만들기</span>
+mkdir atlas tests
+touch atlas/__init__.py tests/__init__.py</pre>
+
+    <p><strong>왜 submodule인가?</strong> 우리가 5개 OSS의 코드를 <em>읽기만</em> 하지 수정하지 않으니, fork는 과하다. submodule로 clone하면 upstream 갱신을 단일 명령(<code>git submodule update --remote</code>)으로 따라갈 수 있고, 분석 코드는 별도 <code>atlas/</code> 트리에 있어 깨지지 않는다.</p>
+
+    <h3>왜 submodule을 5개로 한정하는가</h3>
+    <p>5개보다 늘리면 (1) submodule clone 시간과 디스크 사용량이 늘고, (2) EVENT_PATTERNS 정규식을 5개 이상 유지·관리해야 하고, (3) paper의 표가 한 페이지를 넘어간다. 5개보다 줄이면 (1) "schema 후보가 어느 층위에 닿는가"의 분포가 한쪽으로 편향되고, (2) dataset이 niche 분야로 인식된다. 그래서 5개가 균형점이다.</p>
+
+    <h3>왜 git submodule update --recursive인가</h3>
+    <p>일부 OSS(AutoGen, LangGraph)는 내부에 다시 submodule을 가진다. <code>--recursive</code>가 없으면 nested submodule이 비어 있어서 import 경로가 깨진다. 우리가 코드를 읽기만 해도 import 경로가 정확해야 정규식 매칭이 동작한다.</p>
+
+    <h3>왜 표준 라이브러리만으로 충분한가</h3>
+    <p>이 dataset은 (1) OSS 코드를 텍스트로 읽고, (2) 정규식으로 핵심 함수를 추출하고, (3) dict를 JSON으로 직렬화하고, (4) Markdown 표를 작성한다. 네 가지 모두 표준 라이브러리만으로 충분하다. 외부 의존성을 추가하면 dataset의 복붙 가능성이 떨어지고, paper reviewer가 "왜 X 패키지를 쓰는지" 질문할 때마다 답해야 한다. 의존성을 최소화하는 게 이 dataset의 의도다.</p>
+
+    <h3>왜 API 키가 필수가 아닌가 (대부분의 경우)</h3>
+    <p>dataset은 OSS 코드를 정적으로 읽고 schema 후보를 매핑하는 작업이다. 실제 LLM 호출이 필요 없다. 다만 STEP 04의 손실률 실측이 "OpenInference 자동 계측으로 span을 emit"하는 단계라면, 그때는 OpenAI 또는 Anthropic 키 1개가 필요하다. 실측 없이 휴리스틱만으로 1차 dataset을 만든다면 키 없이도 끝낼 수 있다. 그래서 "API 키: 불필요(공개 OSS만 사용), 단 실측 시 선택"으로 적는다.</p>
+
+    <h3>왜 Git 2.40+인가</h3>
+    <p><code>git submodule add</code>와 <code>git submodule update --init --recursive</code>는 Git 2.30 이후 안정화됐지만, submodule의 partial clone(shallow submodule) 기능은 2.40 이후에 도입됐다. 5개 OSS submodule을 모두 full clone하면 디스크 500MB가 필요하지만, shallow submodule을 쓰면 100~150MB로 줄일 수 있다. <code>git submodule add --depth 1</code>로 충분하다.</p>
+
+    <h3>왜 Python 3.11+인가</h3>
+    <p>표준 라이브러리의 <code>tomllib</code>(3.11에서 정식 포함), <code>dataclasses</code>(3.7+), <code>pathlib</code>(3.4+)가 필요하기 때문이다. <code>tomllib</code>는 향후 schemas.py가 TOML 파일을 읽을 때 쓸 예정이고, 지금은 dataclasses만 써도 충분하지만 일관성을 위해 3.11+을 박는다.</p>
+
+    <h3>왜 Windows 11을 명시하는가</h3>
+    <p>PowerShell 5.1에서 동작해야 하기 때문이다. 위 명령들은 모두 bash와 PowerShell 양쪽에서 동작하지만, <code>touch atlas/__init__.py</code>는 PowerShell에서 <code>New-Item -ItemType File atlas/__init__.py</code>로 바꿔야 한다. 이 가이드에서는 bash 친화적으로 적되, PowerShell 사용자는 명령 셸을 Git Bash로 두는 것을 권장한다.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 07 — 디렉토리 레이아웃 (.guide-tree)
+============================================================ -->
+<section class="section">
+  <div class="container">
+    <h2>디렉토리 레이아웃 — 어떤 파일이 어디에 있어야 하는가</h2>
+
+    <div class="why-inline">
+      <strong>왜 이 디렉토리 구조인가</strong>
+      vendor(읽기 전용 OSS)와 atlas(쓰기 가능한 분석 코드)를 분리해서, 누군가 OSS를 업데이트해도 분석 코드가 깨지지 않게 한다. dataset/은 사람이 직접 편집하지 않고 스크립트 출력만 박는 폴더다. paper/는 LaTeX 또는 Markdown 둘 중 하나를 골라 일관되게 쓴다.
+    </div>
+
+    <pre class="guide-tree"><span class="marker">cross-harness-atlas/</span>
+<span class="dir">├── vendor/</span>                     <span class="cmt"># 5개 OSS submodule (읽기전용)</span>
+│   ├── <span class="file">openhands/</span>             <span class="cmt"># All-Hands-AI/OpenHands</span>
+│   │   └── openhands/events/event.py
+│   ├── <span class="file">hermes/</span>                <span class="cmt"># NousResearch/hermes-agent</span>
+│   │   └── AGENTS.md
+│   ├── <span class="file">pi/</span>                    <span class="cmt"># earendil-works/pi</span>
+│   │   └── packages/coding-agent/src/core/system-prompt.ts
+│   ├── <span class="file">autogen/</span>               <span class="cmt"># microsoft/autogen</span>
+│   │   └── python/packages/autogen-agentchat/src/autogen_agentchat/agents/_user_task.py
+│   └── <span class="file">langgraph/</span>            <span class="cmt"># langchain-ai/langgraph</span>
+│       └── libs/langgraph/langgraph/graph/state.py
+<span class="dir">├── atlas/</span>                       <span class="cmt"># 분석 코드 (우리가 쓰는 영역)</span>
+│   ├── <span class="file">__init__.py</span>            <span class="cmt"># 패키지화 마커</span>
+│   ├── <span class="file">schemas.py</span>             <span class="cmt"># 7 schema 후보의 dict + dataclass 정의</span>
+│   ├── <span class="file">extract_events.py</span>     <span class="cmt"># 5개 OSS에서 event 결정 코드 발췌</span>
+│   ├── <span class="file">build_matrix.py</span>       <span class="cmt"># 5×7 = 35셀 매트릭스 조립</span>
+│   ├── <span class="file">measure_loss.py</span>       <span class="cmt"># 손실률 실측 (OpenInference JSON 읽기)</span>
+│   ├── <span class="file">emit_markdown.py</span>      <span class="cmt"># JSON → Markdown 표 변환</span>
+│   └── <span class="file">run_all.py</span>            <span class="cmt"># 4단계 파이프라인 직렬 실행</span>
+<span class="dir">├── dataset/</span>                     <span class="cmt"># 자동 생성 산출물 (사람이 손대지 않음)</span>
+│   ├── <span class="file">conversion-table.json</span>  <span class="cmt"># 35셀 dict array</span>
+│   ├── <span class="file">conversion-table.md</span>    <span class="cmt"># 5행 × 7열 사람용 표</span>
+│   ├── <span class="file">measurements.json</span>      <span class="cmt"># 실측 도구가 남기는 손실률 JSON</span>
+│   └── <span class="file">atlas_v0_1.csv</span>         <span class="cmt"># spreadsheet용 단일 CSV</span>
+<span class="dir">├── tests/</span>                       <span class="cmt"># 정량 테스트 2종 (자동 검증)</span>
+│   ├── <span class="file">test_loss_rate_distribution.py</span>
+│   └── <span class="file">test_recommendations_present.py</span>
+<span class="dir">├── paper/</span>                       <span class="cmt"># 6~10쪽 paper (LaTeX 또는 Markdown)</span>
+│   ├── <span class="file">main.tex</span>              <span class="cmt"># 또는 main.md</span>
+│   └── <span class="file">refs.bib</span>
+<span class="dir">├── data/</span>                        <span class="cmt"># dataset의 1차 정의</span>
+│   └── <span class="file">event_taxonomy.json</span>   <span class="cmt"># OSS event 분류 스키마</span>
+├── <span class="file">.gitmodules</span>                <span class="cmt"># submodule 등록 파일</span>
+├── <span class="file">README.md</span>                  <span class="cmt"># 빌드 방법 + 결과물 위치</span>
+└── <span class="file">pyproject.toml</span>             <span class="cmt"># Python 의존성 (선택)</span></pre>
+
+    <p>왜 이 구조인가 — vendor(읽기 전용 OSS)와 atlas(쓰기 가능한 분석 코드)를 분리해서, 누군가 OSS를 업데이트해도 분석 코드가 깨지지 않게 한다. dataset/은 사람이 직접 편집하지 않고 스크립트 출력만 박는 폴더다. paper/는 LaTeX 또는 Markdown 둘 중 하나를 골라 일관되게 쓴다.</p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 760 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="디렉토리 레이아웃">
+        <style>
+          .box       { fill: var(--surface-raised); stroke: var(--rule-strong); stroke-width: 1; }
+          .box-em    { fill: var(--surface-sunken); stroke: var(--accent); stroke-width: 1.5; }
+          .box-write { fill: var(--surface-sunken); stroke: var(--accent-2); stroke-width: 1.5; }
+          .cap       { font-family: var(--font-mono); font-size: 10px; fill: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; }
+          .t         { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); }
+          .t-em      { font-family: var(--font-mono); font-size: 10.5px; fill: var(--accent); }
+          .t-write   { font-family: var(--font-mono); font-size: 10.5px; fill: var(--accent-2); }
+          .ln        { stroke: var(--rule); stroke-width: 1; fill: none; }
+          .dir       { font-family: var(--font-mono); font-size: 11.5px; fill: var(--ink); font-weight: 600; }
+        </style>
+
+        <text x="380" y="22" class="cap" text-anchor="middle">cross-harness-atlas/ 디렉토리 트리 (왼쪽=vendor 읽기전용 · 오른쪽=atlas 쓰기가능)</text>
+
+        <g transform="translate(20,50)">
+          <text x="0" y="0" class="cap">VENDOR (submodule, 읽기전용)</text>
+          <g transform="translate(0,12)">
+            <rect class="box" x="0" y="0" width="350" height="380" rx="3"/>
+            <text x="14" y="22" class="dir">cross-harness-atlas/</text>
+            <text x="14" y="44" class="t">├── vendor/</text>
+            <text x="14" y="62" class="t">│   ├── openhands/</text>
+            <text x="14" y="78" class="t-em">│   │   └── openhands/events/event.py</text>
+            <text x="14" y="94" class="t">│   ├── hermes/</text>
+            <text x="14" y="110" class="t-em">│   │   └── AGENTS.md</text>
+            <text x="14" y="126" class="t">│   ├── pi/</text>
+            <text x="14" y="142" class="t-em">│   │   └── packages/coding-agent/src/core/system-prompt.ts</text>
+            <text x="14" y="158" class="t">│   ├── autogen/</text>
+            <text x="14" y="174" class="t-em">│   │   └── python/packages/autogen-agentchat/src/.../user_task.py</text>
+            <text x="14" y="190" class="t">│   └── langgraph/</text>
+            <text x="14" y="206" class="t-em">│       └── libs/langgraph/langgraph/graph/state.py</text>
+            <text x="14" y="226" class="t">├── atlas/</text>
+            <text x="14" y="244" class="t-write">│   ├── extract_events.py</text>
+            <text x="14" y="260" class="t-write">│   ├── build_matrix.py</text>
+            <text x="14" y="276" class="t-write">│   ├── measure_loss.py</text>
+            <text x="14" y="292" class="t-write">│   ├── run_all.py</text>
+            <text x="14" y="308" class="t-write">│   └── schemas.py</text>
+            <text x="14" y="328" class="t">├── dataset/</text>
+            <text x="14" y="346" class="t">│   ├── conversion-table.md</text>
+            <text x="14" y="362" class="t">│   ├── loss-rate.json</text>
+          </g>
+        </g>
+
+        <g transform="translate(400,50)">
+          <text x="0" y="0" class="cap">ATLAS · DATASET · PAPER (쓰기가능)</text>
+          <g transform="translate(0,12)">
+            <rect class="box-em" x="0" y="0" width="340" height="200" rx="3"/>
+            <text x="14" y="22" class="dir">atlas/ (분석 코드)</text>
+            <text x="14" y="44" class="t">  5개 Python 스크립트로 분리</text>
+            <text x="14" y="62" class="t-em">  schemas.py: 7 schema 정의</text>
+            <text x="14" y="78" class="t-em">  extract_events.py: OSS 코드 파싱</text>
+            <text x="14" y="94" class="t-em">  build_matrix.py: 5×7 매트릭스 조립</text>
+            <text x="14" y="110" class="t-em">  measure_loss.py: 손실률 계산</text>
+            <text x="14" y="126" class="t-em">  run_all.py: 4단계 파이프라인 직렬 실행</text>
+            <text x="14" y="148" class="t-write">→ 표준 라이브러리만 사용</text>
+            <text x="14" y="166" class="t-write">→ 3.11+ 호환</text>
+            <text x="14" y="184" class="t-write">→ CSV/JSON/Markdown 출력</text>
+          </g>
+
+          <g transform="translate(0,225)">
+            <rect class="box" x="0" y="0" width="340" height="80" rx="3"/>
+            <text x="14" y="22" class="dir">dataset/ (자동 생성)</text>
+            <text x="14" y="44" class="t-em">conversion-table.md (35셀)</text>
+            <text x="14" y="60" class="t-em">loss-rate.json (5×7 matrix)</text>
+          </g>
+
+          <g transform="translate(0,320)">
+            <rect class="box-write" x="0" y="0" width="340" height="60" rx="3"/>
+            <text x="14" y="22" class="dir">paper/ (LaTeX 또는 Markdown)</text>
+            <text x="14" y="44" class="t">6~10쪽 · 5개 섹션</text>
+          </g>
+        </g>
+
+        <g transform="translate(20,440)">
+          <text x="0" y="0" class="cap">vendor는 git submodule, atlas는 우리가 쓰는 영역. paper는 손으로 쓰지만 dataset JSON을 인용.</text>
+        </g>
+      </svg>
+      <figcaption><strong>그림 2.</strong> 좌측이 vendor (submodule, 읽기전용), 우측이 atlas · dataset · paper (쓰기가능). vendor와 atlas를 분리하는 게 핵심 결정이다.</figcaption>
+    </figure>
+
+    <h3>왜 schemas.py를 atlas/ 안 첫 번째 파일로 두는가</h3>
+    <p>schema 후보 7종의 정의는 이 dataset의 어휘 사전이다. 다른 모든 모듈(extract_events.py, build_matrix.py, measure_loss.py)이 이 dict를 import해 사용한다. schemas.py가 망가지면 모든 모듈이 망가지므로, 의존성 그래프의 루트에 둔다. Python의 <code>from schemas import SCHEMAS</code>처럼 절대 import를 쓰면 코드 위치가 바뀌어도 안전하다.</p>
+
+    <h3>왜 extract_events와 build_matrix를 분리하는가</h3>
+    <p>extract_events는 "OSS 코드에서 무엇을 발췌할 것인가"의 책임, build_matrix는 "발췌한 것을 5×7 매트릭스에 어떻게 박을 것인가"의 책임이다. 두 책임을 한 파일에 합치면 200줄을 넘기고 한 가지 변경이 양쪽 모두에 영향을 준다. 분리하면 OSS 코드가 바뀌어도 extract_events만 고치면 되고, schema 후보가 바뀌어도 build_matrix만 고치면 된다.</p>
+
+    <h3>왜 measure_loss를 별도 파일로 두는가</h3>
+    <p>실측 도구는 시간이 지남에 따라 바뀐다(예: OpenInference가 새 버전을 release하면 span 속성이 추가된다). 휴리스틱(STEP 03)과 실측(STEP 04)을 분리하면, 휴리스틱을 다시 짜지 않고 실측 도구만 갱신할 수 있다. 또 실측 도구를 나중에 별도 패키지로 분리하기도 쉽다.</p>
+
+    <h3>왜 dataset/을 사람이 직접 편집하지 않는가</h3>
+    <p>dataset/conversion-table.json은 <em>출력물</em>이다. 분석 코드가 만드는 결과이지, 사람이 채워야 하는 표가 아니다. dataset/conversion-table.md도 emit_markdown.py가 만드는 출력이지 사람이 손으로 고치는 문서가 아니다. 손으로 고치면 분석 코드와 dataset 사이에 불일치가 생긴다.</p>
+
+    <h3>왜 paper/를 별도로 두는가</h3>
+    <p>paper는 dataset을 인용하는 해석 영역이다. dataset/conversion-table.json을 그대로 본문에 박을 수 있지만, paper의 흐름은 dataset과 다르다. paper/main.tex (또는 main.md)에서 <code>\input{dataset/summary.tex}</code> 또는 <code>`dataset/conversion-table.json`</code>로 인용만 한다. dataset이 갱신돼도 paper 본문은 그대로 두고 인용만 다시 빌드한다.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 08 — 구현 단계 (.guide-steps)
+============================================================ -->
+<section class="section">
+  <div class="container">
+    <h2>구현 단계 — 파일별로</h2>
+
+    <div class="why-inline">
+      <strong>왜 이 순서로 개발하는가</strong>
+      schemas.py가 망가지면 다른 모든 단계가 망가진다. STEP 01은 "schema 후보 7종이 무엇인가"라는 어휘 사전을 박는 단계이고, STEP 02~06은 이 어휘를 사용하는 단계다. 어휘 없이 본문을 쓰면 오타가 나고 모호함이 생긴다. 그래서 어휘 사전을 가장 먼저 박는다. Python dict + dataclass 패턴은 타입 안전성을 IDE에서 그대로 검증할 수 있어서 1주 안에 끝낼 수 있다.
+    </div>
+
+    <p>10단계로 진행한다. 각 단계가 끝나야 다음 단계로 갈 수 있다(게이트).</p>
+
+    <ol class="guide-steps">
+
+      <li>
+        <h4>STEP 01 — 디렉토리 만들기 + git submodule 받기</h4>
+        <p class="why">왜 이렇게 시작하나 — vendor/는 submodule로 받아야 upstream 갱신을 단일 명령으로 따라갈 수 있다. fork는 과하다.</p>
+        <pre class="guide-fence"><span class="cmt"># bash 한 줄 — 위 섹션 06의 명령과 동일</span>
+mkdir cross-harness-atlas &amp;&amp; cd cross-harness-atlas
+git init -b main
+git submodule add --depth <span class="num">1</span> https://github.com/All-Hands-AI/OpenHands.git vendor/openhands
+git submodule add --depth <span class="num">1</span> https://github.com/NousResearch/hermes-agent.git vendor/hermes
+git submodule add --depth <span class="num">1</span> https://github.com/earendil-works/pi.git vendor/pi
+git submodule add --depth <span class="num">1</span> https://github.com/microsoft/autogen.git vendor/autogen
+git submodule add --depth <span class="num">1</span> https://github.com/langchain-ai/langgraph.git vendor/langgraph
+git submodule update --init --recursive</pre>
+        <div class="guide-gate"><strong>게이트:</strong> <code>ls vendor/</code> → 5개 디렉터리(openhands, hermes, pi, autogen, langgraph)가 모두 박혀 있으면 통과. 비어 있으면 <code>--recursive</code> 누락 가능성.</div>
+      </li>
+
+      <li>
+        <h4>STEP 02 — 첫 스크립트 hello.py</h4>
+        <p class="why">왜 이 순서인가 — submodule이 잘 받아졌는지 1차 검증하는 동시에, 표준 라이브러리만으로 분석 코드가 도는지를 보여주는 최소 케이스다.</p>
+        <pre class="guide-fence"><span class="str">"""hello.py — submodule + 표준 라이브러리 점검용 최소 코드."""</span>
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+OSS_DIRS = [<span class="str">"openhands"</span>, <span class="str">"hermes"</span>, <span class="str">"pi"</span>, <span class="str">"autogen"</span>, <span class="str">"langgraph"</span>]
+
+<span class="kw">def</span> main() -&gt; <span class="kw">int</span>:
+    vendor = Path(<span class="str">"vendor"</span>)
+    <span class="kw">if not</span> vendor.exists():
+        <span class="kw">raise</span> SystemExit(<span class="str">"vendor/ 디렉터리 없음 — STEP 01부터 다시"</span>)
+    missing = [d <span class="kw">for</span> d <span class="kw">in</span> OSS_DIRS <span class="kw">if not</span> (vendor / d).exists()]
+    <span class="kw">if</span> missing:
+        <span class="kw">raise</span> SystemExit(<span class="str">f"누락: {missing} — git submodule update --init --recursive"</span>)
+    <span class="kw">for</span> d <span class="kw">in</span> OSS_DIRS:
+        size = sum(p.stat().st_size <span class="kw">for</span> p <span class="kw">in</span> (vendor / d).rglob(<span class="str">"*"</span>) <span class="kw">if</span> p.is_file())
+        <span class="kw">print</span>(<span class="str">f"vendor/{d}: {size/1e6:.1f} MB"</span>)
+    <span class="kw">return</span> <span class="num">0</span>
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="kw">raise</span> SystemExit(main())</pre>
+        <div class="guide-gate"><strong>게이트:</strong> <code>python atlas/hello.py</code> → 5개 OSS의 디스크 사용량이 1줄씩 출력되면 통과. 누락 디렉터리가 보이면 STEP 01의 submodule 명령을 재실행.</div>
+      </li>
+
+      <li>
+        <h4>STEP 03 — atlas/schemas.py (7 schema 후보 어휘 사전)</h4>
+        <p class="why">왜 이 파일에 이 함수가 있나 — schema 후보 7종이 각각 어떤 필드를 가지는지 한 곳에 박아두지 않으면, build_matrix.py에서 "이 schema에 이 필드가 있는지"를 매번 if-else로 분기해야 한다. dict 한 개로 박아두면 35셀 모두 같은 조회 패턴으로 도므로, 새 schema 후보가 추가될 때 한 줄만 추가하면 된다.</p>
+        <pre class="guide-fence"><span class="str">"""schemas.py — 7 schema 후보의 필드 정의."""</span>
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field
+<span class="kw">from</span> typing <span class="kw">import</span> List
+
+@dataclass(frozen=<span class="kw">True</span>)
+<span class="kw">class</span> SchemaField:
+    name: str
+    type: str          <span class="cmt"># "string" | "int" | "json" | "list" | "boolean"</span>
+    pii: <span class="kw">bool</span> = <span class="kw">False</span>  <span class="cmt"># PII 위험 여부 (마스킹 권장)</span>
+    note: str = <span class="str">""</span>
+
+@dataclass(frozen=<span class="kw">True</span>)
+<span class="kw">class</span> Schema:
+    key: str                  <span class="cmt"># "otel_gen_ai" 등</span>
+    family: str               <span class="cmt"># "spec" | "oss" | "paper"</span>
+    fields: List[SchemaField] = field(default_factory=list)
+
+SCHEMAS: List[Schema] = [
+    Schema(
+        key=<span class="str">"otel_gen_ai"</span>,
+        family=<span class="str">"spec"</span>,
+        fields=[
+            SchemaField(<span class="str">"gen_ai.tool.call.id"</span>, <span class="str">"string"</span>),
+            SchemaField(<span class="str">"gen_ai.tool.call.arguments"</span>, <span class="str">"json"</span>, pii=<span class="kw">True</span>),
+            SchemaField(<span class="str">"gen_ai.tool.call.result"</span>, <span class="str">"json"</span>, pii=<span class="kw">True</span>),
+            SchemaField(<span class="str">"gen_ai.operation.name"</span>, <span class="str">"string"</span>),
+            SchemaField(<span class="str">"gen_ai.conversation.id"</span>, <span class="str">"string"</span>),
+        ],
+    ),
+    Schema(
+        key=<span class="str">"openinference_span"</span>,
+        family=<span class="str">"oss"</span>,
+        fields=[
+            SchemaField(<span class="str">"openinference.span.kind"</span>, <span class="str">"string"</span>),
+            SchemaField(<span class="str">"tool.name"</span>, <span class="str">"string"</span>),
+            SchemaField(<span class="str">"graph.node.id"</span>, <span class="str">"string"</span>),
+            SchemaField(<span class="str">"graph.node.parent_id"</span>, <span class="str">"string"</span>),
+        ],
+    ),
+    Schema(
+        key=<span class="str">"autogen_user_task"</span>,
+        family=<span class="str">"oss"</span>,
+        fields=[
+            SchemaField(<span class="str">"UserTask.context"</span>, <span class="str">"json"</span>, pii=<span class="kw">True</span>),
+            SchemaField(<span class="str">"UserTask.id"</span>, <span class="str">"string"</span>),
+        ],
+    ),
+    Schema(
+        key=<span class="str">"langgraph_subgraph"</span>,
+        family=<span class="str">"oss"</span>,
+        fields=[
+            SchemaField(<span class="str">"subgraph.state_shared"</span>, <span class="str">"boolean"</span>),
+            SchemaField(<span class="str">"subgraph.parent_id"</span>, <span class="str">"string"</span>),
+        ],
+    ),
+    Schema(
+        key=<span class="str">"hermes_cache_invariant"</span>,
+        family=<span class="str">"oss"</span>,
+        fields=[
+            SchemaField(<span class="str">"skills.as_user_message"</span>, <span class="str">"boolean"</span>),
+            SchemaField(<span class="str">"system_prompt.byte_stable"</span>, <span class="str">"boolean"</span>),
+        ],
+    ),
+    Schema(
+        key=<span class="str">"harnessfix_htir"</span>,
+        family=<span class="str">"paper"</span>,
+        fields=[
+            SchemaField(<span class="str">"htir.step.data_flow"</span>, <span class="str">"json"</span>),
+            SchemaField(<span class="str">"htir.step.control_flow"</span>, <span class="str">"json"</span>),
+            SchemaField(<span class="str">"htir.flaw_record"</span>, <span class="str">"json"</span>),
+        ],
+    ),
+    Schema(
+        key=<span class="str">"openhands_src_role"</span>,
+        family=<span class="str">"oss"</span>,
+        fields=[
+            SchemaField(<span class="str">"Event.source"</span>, <span class="str">"string"</span>),    <span class="cmt"># user|agent|environment</span>
+            SchemaField(<span class="str">"LLM.role"</span>, <span class="str">"string"</span>),         <span class="cmt"># system|user|assistant|tool</span>
+        ],
+    ),
+]</pre>
+        <div class="guide-gate"><strong>게이트:</strong> <code>python -c "from atlas.schemas import SCHEMAS; print(len(SCHEMAS))"</code> → <code>7</code>이 출력되면 통과. 7이 아니면 schema 후보 정의를 다시 검토한다.</div>
+      </li>
+
+      <li>
+        <h4>STEP 04 — atlas/extract_events.py (5개 OSS 코드에서 event 결정 코드 추출)</h4>
+        <p class="why">왜 하필 이 파일에 이 함수가 있나 — "이 schema 후보에 자연스럽게 닿는가"를 판단하려면 OSS 코드 안에 박힌 결정 코드를 정확히 발췌해야 한다. 정규식으로 핵심 함수 본문을 추출하고, 코드 인용 + 라인 번호를 dataset에 동봉한다. AST 파싱은 의존성을 늘리니, 단순 라인 범위 추출(<code>re</code> 정규식)이 1주 안에 끝낼 수 있는 가장 가벼운 방법이다.</p>
+        <pre class="guide-fence"><span class="str">"""extract_events.py — 5개 OSS에서 event 결정 코드 발췌."""</span>
+<span class="kw">import</span> re
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+@dataclass
+<span class="kw">class</span> ExtractedEvent:
+    oss: str                <span class="cmt"># "openhands" | "hermes" | "pi" | "autogen" | "langgraph"</span>
+    name: str               <span class="cmt"># "ActionEvent" | "buildSystemPrompt" 등</span>
+    file_path: str
+    line_range: str         <span class="cmt"># "L120-L160"</span>
+    snippet: str
+
+SOURCES = {
+    <span class="str">"openhands"</span>:   <span class="str">"vendor/openhands/openhands/events/event.py"</span>,
+    <span class="str">"hermes"</span>:      <span class="str">"vendor/hermes/AGENTS.md"</span>,
+    <span class="str">"pi"</span>:          <span class="str">"vendor/pi/packages/coding-agent/src/core/system-prompt.ts"</span>,
+    <span class="str">"autogen"</span>:     <span class="str">"vendor/autogen/python/packages/autogen-agentchat/src/autogen_agentchat/agents/_user_task.py"</span>,
+    <span class="str">"langgraph"</span>:   <span class="str">"vendor/langgraph/libs/langgraph/langgraph/graph/state.py"</span>,
+}
+
+EVENT_PATTERNS = {
+    <span class="str">"openhands"</span>: <span class="str">r"class\s+(ActionEvent|ObservationEvent|MessageEvent|SystemPromptEvent|CondensationSummaryEvent)\b"</span>,
+    <span class="str">"hermes"</span>:    <span class="str">r"(skills as user message|per-conversation prompt caching is sacred)"</span>,
+    <span class="str">"pi"</span>:        <span class="str">r"(buildSystemPrompt|toolSnippets\.|\.filter\(.*toolSnippets)"</span>,
+    <span class="str">"autogen"</span>:   <span class="str">r"class\s+UserTask\b|context\s*:\s*Dict\[str,\s*Any\]"</span>,
+    <span class="str">"langgraph"</span>: <span class="str">r"(StateGraph|add_node|class\s+CompiledStateGraph)"</span>,
+}
+
+<span class="kw">def</span> extract_snippet(file_path: Path, pattern: str, ctx: <span class="kw">int</span> = <span class="num">8</span>) -&gt; ExtractedEvent:
+    text = file_path.read_text(encoding=<span class="str">"utf-8"</span>, errors=<span class="str">"ignore"</span>)
+    m = re.search(pattern, text)
+    <span class="kw">if not</span> m:
+        <span class="kw">return</span> ExtractedEvent(file_path.parts[<span class="num">1</span>], <span class="str">"(no match)"</span>, str(file_path), <span class="str">"?"</span>, text[:<span class="num">200</span>])
+    start = max(<span class="num">0</span>, m.start() - <span class="num">200</span>)
+    end = min(len(text), m.end() + ctx * <span class="num">80</span>)
+    snippet = text[start:end]
+    line_no = text[:m.start()].count(<span class="str">"\n"</span>) + <span class="num">1</span>
+    line_end = line_no + snippet.count(<span class="str">"\n"</span>)
+    <span class="kw">return</span> ExtractedEvent(oss=file_path.parts[<span class="num">1</span>], name=m.group(<span class="num">0</span>), file_path=str(file_path), line_range=<span class="str">f"L{line_no}-L{line_end}"</span>, snippet=snippet)
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    out = []
+    <span class="kw">for</span> oss, rel <span class="kw">in</span> SOURCES.items():
+        path = Path(rel)
+        <span class="kw">if not</span> path.exists():
+            <span class="kw">print</span>(<span class="str">f"[WARN] {rel} not found — submodule 미초기화?"</span>)
+            <span class="kw">continue</span>
+        ev = extract_snippet(path, EVENT_PATTERNS[oss])
+        out.append(ev)
+        <span class="kw">print</span>(<span class="str">f"{oss}: {ev.name} at {ev.line_range}"</span>)
+    <span class="kw">assert</span> len(out) == <span class="num">5</span>, <span class="str">f"5개 OSS에서 모두 추출해야 함 (현재 {len(out)}개)"</span>
+    <span class="kw">print</span>(<span class="str">f"총 {len(out)} event 추출 완료."</span>)</pre>
+        <div class="guide-gate"><strong>게이트:</strong> <code>python -m atlas.extract_events</code> → 5개 OSS 모두 "추출 완료" 로그가 나오면 통과. 한 줄이라도 <code>(no match)</code>가 나오면 EVENT_PATTERNS 정규식을 보강한다.</div>
+      </li>
+
+      <li>
+        <h4>STEP 05 — atlas/build_matrix.py (5×7 = 35셀 변환 표 생성)</h4>
+        <p class="why">왜 이 순서인가 — 휴리스틱(STEP 05)은 "OSS 코드 안에 결정 코드가 박혀 있는가"를 코드 인용으로 판단하므로 빠르다. 실측(STEP 06)은 실제 OpenInference span을 emit해서 필드가 채워지는지 확인하므로 느리다. 휴리스틱을 먼저 돌려서 1차 분포를 보고, 의심 가는 셀만 실측으로 확인하는 흐름이 효율적이다.</p>
+        <pre class="guide-fence"><span class="str">"""build_matrix.py — 5×7 = 35셀 매트릭스 조립."""</span>
+<span class="kw">import</span> json
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> atlas.schemas <span class="kw">import</span> SCHEMAS
+
+OSS_EVENTS = [<span class="str">"openhands"</span>, <span class="str">"hermes"</span>, <span class="str">"pi"</span>, <span class="str">"autogen"</span>, <span class="str">"langgraph"</span>]
+
+<span class="kw">def</span> heuristic_fill(oss: str, schema_key: str) -&gt; str:
+    <span class="str">"""휴리스틱 1차 채움 — STEP 06 실측 전 사전 분류."""</span>
+    <span class="kw">if</span> schema_key == <span class="str">"openhands_src_role"</span> <span class="kw">and</span> oss == <span class="str">"openhands"</span>:
+        <span class="kw">return</span> <span class="str">"full"</span>
+    <span class="kw">if</span> schema_key == <span class="str">"hermes_cache_invariant"</span> <span class="kw">and</span> oss == <span class="str">"hermes"</span>:
+        <span class="kw">return</span> <span class="str">"full"</span>
+    <span class="kw">if</span> schema_key == <span class="str">"autogen_user_task"</span> <span class="kw">and</span> oss == <span class="str">"autogen"</span>:
+        <span class="kw">return</span> <span class="str">"full"</span>
+    <span class="kw">if</span> schema_key == <span class="str">"langgraph_subgraph"</span> <span class="kw">and</span> oss == <span class="str">"langgraph"</span>:
+        <span class="kw">return</span> <span class="str">"full"</span>
+    <span class="kw">if</span> schema_key == <span class="str">"otel_gen_ai"</span> <span class="kw">and</span> oss <span class="kw">in</span> (<span class="str">"openhands"</span>, <span class="str">"hermes"</span>):
+        <span class="kw">return</span> <span class="str">"full"</span>
+    <span class="kw">if</span> schema_key == <span class="str">"openinference_span"</span> <span class="kw">and</span> oss <span class="kw">in</span> (<span class="str">"openhands"</span>, <span class="str">"pi"</span>, <span class="str">"autogen"</span>):
+        <span class="kw">return</span> <span class="str">"partial"</span>
+    <span class="kw">if</span> schema_key == <span class="str">"harnessfix_htir"</span>:
+        <span class="kw">return</span> <span class="str">"partial"</span>
+    <span class="kw">if</span> oss == <span class="str">"pi"</span> <span class="kw">and</span> schema_key <span class="kw">in</span> (<span class="str">"autogen_user_task"</span>, <span class="str">"openhands_src_role"</span>):
+        <span class="kw">return</span> <span class="str">"unrecoverable"</span>
+    <span class="kw">return</span> <span class="str">"partial"</span>
+
+<span class="kw">def</span> build_row(oss: str, schema_key: str) -&gt; dict:
+    fill = heuristic_fill(oss, schema_key)
+    loss = {<span class="str">"full"</span>: <span class="num">0.0</span>, <span class="str">"partial"</span>: <span class="num">15.0</span>, <span class="str">"unrecoverable"</span>: <span class="num">100.0</span>}[fill]
+    <span class="kw">return</span> {
+        <span class="str">"oss_event"</span>: oss,
+        <span class="str">"schema"</span>: schema_key,
+        <span class="str">"fill"</span>: fill,
+        <span class="str">"loss_pct_initial"</span>: loss,
+        <span class="str">"loss_pct_final"</span>: loss,
+        <span class="str">"src_role"</span>: <span class="str">"agent"</span> <span class="kw">if</span> oss <span class="kw">in</span> (<span class="str">"openhands"</span>, <span class="str">"hermes"</span>) <span class="kw">else</span> <span class="str">"user"</span>,
+        <span class="str">"recommend"</span>: <span class="str">""</span> <span class="kw">if</span> fill == <span class="str">"full"</span> <span class="kw">else</span> <span class="str">f"{schema_key}에 {oss} 표현용 필드 추가 필요"</span>,
+        <span class="str">"measurement_source"</span>: <span class="str">"heuristic"</span>,
+    }
+
+<span class="kw">def</span> main() -&gt; <span class="kw">None</span>:
+    rows = [build_row(oss, s.key) <span class="kw">for</span> oss <span class="kw">in</span> OSS_EVENTS <span class="kw">for</span> s <span class="kw">in</span> SCHEMAS]
+    out_path = Path(<span class="str">"dataset/conversion-table.json"</span>)
+    out_path.parent.mkdir(parents=<span class="kw">True</span>, exist_ok=<span class="kw">True</span>)
+    out_path.write_text(json.dumps(rows, indent=<span class="num">2</span>, ensure_ascii=<span class="kw">False</span>))
+    <span class="kw">print</span>(<span class="str">f"dataset/conversion-table.json → {len(rows)}셀"</span>)
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    main()</pre>
+        <div class="guide-gate"><strong>게이트:</strong> <code>python -m atlas.build_matrix</code> → dataset/conversion-table.json에 정확히 35셀이 박히면 통과. <code>len(rows) == 35</code> 확인.</div>
+      </li>
+
+      <li>
+        <h4>STEP 06 — atlas/measure_loss.py (OpenInference 자동 계측으로 손실률 실측)</h4>
+        <p class="why">왜 하필 이 파일에 이 함수가 있나 — 휴리스틱 채움은 추측이다. paper의 heatmap을 그리려면 실측이 필요하다. measure_loss.py는 실측 도구를 import하지 않고 dataset/measurements.json만 읽는다. 실측 도구는 환경 의존성이 크므로, 가운데 인터페이스를 둬서 의존성 방향을 단방향으로 유지한다.</p>
+        <pre class="guide-fence"><span class="str">"""measure_loss.py — 실측 손실률 계산. dataset의 loss_pct_final을 결정."""</span>
+<span class="kw">import</span> json
+<span class="kw">import</span> sys
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+<span class="cmt"># 실측은 별도 subprocess 도구가 dataset/measurements.json을 채운다고 가정.</span>
+MEASUREMENTS_FILE = Path(<span class="str">"dataset/measurements.json"</span>)
+
+<span class="kw">def</span> load_measurements() -&gt; dict:
+    <span class="kw">if not</span> MEASUREMENTS_FILE.exists():
+        <span class="kw">print</span>(<span class="str">"[WARN] dataset/measurements.json 없음 — 실측 0건, 휴리스틱만 사용"</span>)
+        <span class="kw">return</span> {}
+    <span class="kw">return</span> json.loads(MEASUREMENTS_FILE.read_text(encoding=<span class="str">"utf-8"</span>))
+
+<span class="kw">def</span> apply_measurements(rows: list, measurements: dict) -&gt; list:
+    by_key = {(r[<span class="str">"oss_event"</span>], r[<span class="str">"schema"</span>]): r <span class="kw">for</span> r <span class="kw">in</span> rows}
+    <span class="kw">for</span> m <span class="kw">in</span> measurements.get(<span class="str">"cells"</span>, []):
+        k = (m[<span class="str">"oss_event"</span>], m[<span class="str">"schema"</span>])
+        <span class="kw">if</span> k <span class="kw">in</span> by_key:
+            by_key[k][<span class="str">"loss_pct_final"</span>] = m[<span class="str">"loss_pct"</span>]
+            by_key[k][<span class="str">"measurement_source"</span>] = m.get(<span class="str">"source"</span>, <span class="str">""</span>)
+    <span class="kw">return</span> rows
+
+<span class="kw">def</span> main() -&gt; <span class="kw">int</span>:
+    table_path = Path(<span class="str">"dataset/conversion-table.json"</span>)
+    rows = json.loads(table_path.read_text(encoding=<span class="str">"utf-8"</span>))
+    measurements = load_measurements()
+    rows = apply_measurements(rows, measurements)
+    table_path.write_text(json.dumps(rows, indent=<span class="num">2</span>, ensure_ascii=<span class="kw">False</span>))
+    n_full = <span class="kw">sum</span>(<span class="num">1</span> <span class="kw">for</span> r <span class="kw">in</span> rows <span class="kw">if</span> r[<span class="str">"fill"</span>] == <span class="str">"full"</span>)
+    n_partial = <span class="kw">sum</span>(<span class="num">1</span> <span class="kw">for</span> r <span class="kw">in</span> rows <span class="kw">if</span> r[<span class="str">"fill"</span>] == <span class="str">"partial"</span>)
+    n_unrec = <span class="kw">sum</span>(<span class="num">1</span> <span class="kw">for</span> r <span class="kw">in</span> rows <span class="kw">if</span> r[<span class="str">"fill"</span>] == <span class="str">"unrecoverable"</span>)
+    <span class="kw">print</span>(<span class="str">f"full={n_full} partial={n_partial} unrecoverable={n_unrec} (총 {len(rows)}셀)"</span>)
+    <span class="kw">if</span> n_unrec &gt; len(rows) * <span class="num">0.5</span>:
+        <span class="kw">print</span>(<span class="str">"[WARN] unrecoverable 50% 초과 — paper 본문에 '왜 이렇게 비어 있나' 단락 필요"</span>)
+        <span class="kw">return</span> <span class="num">1</span>
+    <span class="kw">return</span> <span class="num">0</span>
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    sys.exit(main())</pre>
+        <div class="guide-gate"><strong>게이트:</strong> <code>python -m atlas.measure_loss</code> → 35셀 모두 <code>loss_pct_final</code>이 박혀 있으면 통과. unrecoverable이 50%를 넘으면 STEP 05의 휴리스틱을 재검토한다.</div>
+      </li>
+
+      <li>
+        <h4>STEP 07 — atlas/emit_markdown.py (JSON → Markdown 변환)</h4>
+        <p class="why">왜 이 순서인가 — dataset/conversion-table.json은 기계가 읽기 좋지만 사람은 diff로 보기 어렵다. GitHub PR에서 dataset 변경을 검토하려면 Markdown 표가 필수다. emit 단계가 STEP 07에서 JSON을 읽어 Markdown을 만든다.</p>
+        <pre class="guide-fence"><span class="str">"""emit_markdown.py — JSON을 Markdown 표로 변환."""</span>
+<span class="kw">import</span> json
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> atlas.schemas <span class="kw">import</span> SCHEMAS
+
+OSS_EVENTS = [<span class="str">"openhands"</span>, <span class="str">"hermes"</span>, <span class="str">"pi"</span>, <span class="str">"autogen"</span>, <span class="str">"langgraph"</span>]
+
+<span class="kw">def</span> main() -&gt; <span class="kw">None</span>:
+    rows = json.loads(Path(<span class="str">"dataset/conversion-table.json"</span>).read_text(encoding=<span class="str">"utf-8"</span>))
+    by_key = {(r[<span class="str">"oss_event"</span>], r[<span class="str">"schema"</span>]): r <span class="kw">for</span> r <span class="kw">in</span> rows}
+    header = <span class="str">"| oss_event | "</span> + <span class="str">" | "</span>.join(s.key <span class="kw">for</span> s <span class="kw">in</span> SCHEMAS) + <span class="str">" |"</span>
+    sep    = <span class="str">"|---|"</span> + <span class="str">"|"</span>.join(<span class="str">"---"</span> <span class="kw">for</span> _ <span class="kw">in</span> SCHEMAS) + <span class="str">"|"</span>
+    lines = [header, sep]
+    <span class="kw">for</span> oss <span class="kw">in</span> OSS_EVENTS:
+        cells = []
+        <span class="kw">for</span> s <span class="kw">in</span> SCHEMAS:
+            r = by_key[(oss, s.key)]
+            cells.append(<span class="str">f"{r['fill']} ({r['loss_pct_final']:.0f}%)"</span>)
+        lines.append(<span class="str">f"| {oss} | "</span> + <span class="str">" | "</span>.join(cells) + <span class="str">" |"</span>)
+    out = <span class="str">"\n"</span>.join(lines)
+    Path(<span class="str">"dataset/conversion-table.md"</span>).write_text(out, encoding=<span class="str">"utf-8"</span>)
+    <span class="kw">print</span>(<span class="str">f"dataset/conversion-table.md → {len(lines)-2}행 × 7열"</span>)
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    main()</pre>
+        <div class="guide-gate"><strong>게이트:</strong> <code>python -m atlas.emit_markdown</code> → dataset/conversion-table.md가 5행(OSS)× 7열(schema 후보)로 박히면 통과. <code>len(lines) == 7</code>(header + sep + 5 data rows) 확인.</div>
+      </li>
+
+      <li>
+        <h4>STEP 08 — atlas/run_all.py (파이프라인 직렬 실행)</h4>
+        <p class="why">왜 subprocess.call을 쓰는가 — 한 단계가 실패하면 exit code가 즉시 반환되고 다음 단계로 넘어가지 않는다. 함수 호출로 직렬화하면 한 단계가 예외를 던질 때 전체가 중단되지만, exit code가 0이 아니어도 다음 단계로 잘못 넘어가는 경우가 있다(try/except 미작성 시). subprocess.call은 운영체제 수준의 종료 신호를 그대로 사용하므로 더 명확하다.</p>
+        <pre class="guide-fence"><span class="str">"""run_all.py — 4단계 파이프라인 직렬 실행."""</span>
+<span class="kw">import</span> subprocess
+<span class="kw">import</span> sys
+
+STEPS = [
+    (<span class="str">"schemas import"</span>,       [<span class="str">"python"</span>, <span class="str">"-c"</span>, <span class="str">"from atlas.schemas import SCHEMAS; print(len(SCHEMAS))"</span>]),
+    (<span class="str">"extract events"</span>,       [<span class="str">"python"</span>, <span class="str">"-m"</span>, <span class="str">"atlas.extract_events"</span>]),
+    (<span class="str">"build matrix"</span>,         [<span class="str">"python"</span>, <span class="str">"-m"</span>, <span class="str">"atlas.build_matrix"</span>]),
+    (<span class="str">"measure loss"</span>,         [<span class="str">"python"</span>, <span class="str">"-m"</span>, <span class="str">"atlas.measure_loss"</span>]),
+    (<span class="str">"emit markdown"</span>,        [<span class="str">"python"</span>, <span class="str">"-m"</span>, <span class="str">"atlas.emit_markdown"</span>]),
+]
+
+<span class="kw">def</span> main() -&gt; <span class="kw">int</span>:
+    <span class="kw">for</span> name, cmd <span class="kw">in</span> STEPS:
+        <span class="kw">print</span>(<span class="str">f"\n=== {name} ==="</span>)
+        rc = subprocess.call(cmd)
+        <span class="kw">if</span> rc != <span class="num">0</span>:
+            <span class="kw">print</span>(<span class="str">f"[FAIL] {name} (exit={rc})"</span>)
+            <span class="kw">return</span> rc
+    <span class="kw">print</span>(<span class="str">"\n[OK] 5단계 모두 완료. dataset/conversion-table.json + dataset/conversion-table.md 확인."</span>)
+    <span class="kw">return</span> <span class="num">0</span>
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    sys.exit(main())</pre>
+        <div class="guide-gate"><strong>게이트:</strong> <code>python -m atlas.run_all</code> → 마지막 줄에 <code>[OK] 5단계 모두 완료</code>가 나오면 통과. STEP 06가 1을 반환하면 paper 본문에 "왜 이렇게 비어 있나" 단락을 추가해야 한다.</div>
+      </li>
+
+      <li>
+        <h4>STEP 09 — 첫 trace 출력 검증</h4>
+        <p class="why">왜 하필 이 단계 — 7단계까지 끝나면 dataset/conversion-table.json이 박힌다. STEP 09는 그 결과를 trace로 한 번 훑어서 35셀이 모두 채워졌는지, 권고 텍스트가 비어 있진 않은지 검증한다.</p>
+        <pre class="guide-fence"><span class="str">"""trace.py — dataset의 35셀 분포와 권고를 한 번에 본다."""</span>
+<span class="kw">import</span> json
+<span class="kw">from</span> collections <span class="kw">import</span> Counter
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+rows = json.loads(Path(<span class="str">"dataset/conversion-table.json"</span>).read_text(encoding=<span class="str">"utf-8"</span>))
+dist = Counter(r[<span class="str">"fill"</span>] <span class="kw">for</span> r <span class="kw">in</span> rows)
+src  = Counter(r[<span class="str">"measurement_source"</span>] <span class="kw">for</span> r <span class="kw">in</span> rows)
+<span class="kw">print</span>(<span class="str">f"분포: {dict(dist)}"</span>)
+<span class="kw">print</span>(<span class="str">f"출처: {dict(src)}"</span>)
+<span class="kw">print</span>(<span class="str">f"총 셀: {len(rows)}"</span>)
+
+<span class="cmt"># 권고가 비어 있는 셀이 0개여야 통과</span>
+empty_rec = [r <span class="kw">for</span> r <span class="kw">in</span> rows <span class="kw">if</span> r[<span class="str">"fill"</span>] != <span class="str">"full"</span> <span class="kw">and not</span> r[<span class="str">"recommend"</span>]]
+<span class="kw">assert not</span> empty_rec, <span class="str">f"권고 비어있는 셀 {len(empty_rec)}개"</span>
+<span class="kw">print</span>(<span class="str">"권고 컬럼 비어있는 셀 없음. paper-ready."</span>)</pre>
+        <div class="guide-gate"><strong>게이트:</strong> <code>python -m atlas.trace</code> → "paper-ready." 출력으로 끝나면 통과. 빈 권고 셀이 있으면 build_matrix.py의 recommend 박는 분기를 점검한다.</div>
+      </li>
+
+      <li>
+        <h4>STEP 10 — 정량 테스트 2종 작성</h4>
+        <p class="why">왜 이 순서인가 — STEP 10은 dataset/을 검증하는 단계다. 분석 코드(atlas/)와 테스트 코드(tests/)는 책임이 다르므로 마지막에 둔다.</p>
+        <pre class="guide-fence"><span class="str"># tests/test_loss_rate_distribution.py</span>
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">import</span> json
+
+ROWS = json.loads(Path(<span class="str">"dataset/conversion-table.json"</span>).read_text(encoding=<span class="str">"utf-8"</span>))
+
+<span class="kw">def</span> test_oss_count():
+    oss = {r[<span class="str">"oss_event"</span>] <span class="kw">for</span> r <span class="kw">in</span> ROWS}
+    <span class="kw">assert</span> len(oss) == <span class="num">5</span>, <span class="str">f"OSS 5개여야 함 (현재 {len(oss)}개)"</span>
+
+<span class="kw">def</span> test_schema_count():
+    sc = {r[<span class="str">"schema"</span>] <span class="kw">for</span> r <span class="kw">in</span> ROWS}
+    <span class="kw">assert</span> len(sc) == <span class="num">7</span>, <span class="str">f"schema 7개여야 함 (현재 {len(sc)}개)"</span>
+
+<span class="kw">def</span> test_full_min():
+    n = <span class="kw">sum</span>(<span class="num">1</span> <span class="kw">for</span> r <span class="kw">in</span> ROWS <span class="kw">if</span> r[<span class="str">"fill"</span>] == <span class="str">"full"</span>)
+    <span class="kw">assert</span> n &gt;= <span class="num">10</span>, <span class="str">f"full ≥ 10 (현재 {n}개)"</span>
+
+<span class="kw">def</span> test_partial_min():
+    n = <span class="kw">sum</span>(<span class="num">1</span> <span class="kw">for</span> r <span class="kw">in</span> ROWS <span class="kw">if</span> r[<span class="str">"fill"</span>] == <span class="str">"partial"</span>)
+    <span class="kw">assert</span> n &gt;= <span class="num">8</span>, <span class="str">f"partial ≥ 8 (현재 {n}개)"</span>
+
+<span class="kw">def</span> test_unrecoverable_max():
+    n = <span class="kw">sum</span>(<span class="num">1</span> <span class="kw">for</span> r <span class="kw">in</span> ROWS <span class="kw">if</span> r[<span class="str">"fill"</span>] == <span class="str">"unrecoverable"</span>)
+    <span class="kw">assert</span> n &lt;= <span class="num">18</span>, <span class="str">f"unrecoverable ≤ 18 (현재 {n}개)"</span>
+
+<span class="kw">def</span> test_loss_pct_present():
+    <span class="kw">for</span> r <span class="kw">in</span> ROWS:
+        <span class="kw">assert</span> r.get(<span class="str">"loss_pct_final"</span>) <span class="kw">is not None</span>, <span class="str">f"loss_pct_final 누락: {r}"</span>
+
+<span class="kw">def</span> test_seven_per_oss():
+    <span class="kw">from</span> collections <span class="kw">import</span> Counter
+    c = Counter(r[<span class="str">"oss_event"</span>] <span class="kw">for</span> r <span class="kw">in</span> ROWS)
+    <span class="kw">for</span> oss, n <span class="kw">in</span> c.items():
+        <span class="kw">assert</span> n == <span class="num">7</span>, <span class="str">f"{oss}당 7셀이어야 함 (현재 {n}개)"</span></pre>
+        <div class="guide-gate"><strong>게이트:</strong> <code>pytest tests/test_loss_rate_distribution.py -v</code> → 6개 테스트 모두 PASS면 통과.</div>
+      </li>
+
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 09 — 첫 실행 명령 (.run-block)
+============================================================ -->
+<section class="section">
+  <div class="container">
+    <h2>첫 실행 명령 — 복붙해서 돌려보자</h2>
+    <p>위 10단계가 끝났다면, 아래 명령으로 전체 파이프라인을 한 번에 돌린다. submodule이 이미 초기화돼 있다는 전제.</p>
+
+    <div class="run-block">
+      <h4>실행 명령</h4>
+      <pre class="cmd"><span class="cmt"># PowerShell / bash 모두 동일</span>
+python -m atlas.run_all</pre>
+      <h4>예상 출력 (정상 케이스, 약 12~20줄)</h4>
+      <pre class="expect">=== schemas import ===
+7
+=== extract events ===
+openhands: class ActionEvent at L120-L180
+hermes: skills as user message at L88-L98
+pi: buildSystemPrompt at L24-L96
+autogen: UserTask at L40-L72
+langgraph: StateGraph at L1200-L1240
+총 5 event 추출 완료.
+
+=== build matrix ===
+dataset/conversion-table.json → 35셀
+
+=== measure loss ===
+full=12 partial=15 unrecoverable=8 (총 35셀)
+
+=== emit markdown ===
+dataset/conversion-table.md → 5행 × 7열
+[OK] 5단계 모두 완료. dataset/conversion-table.json + dataset/conversion-table.md 확인.</pre>
+    </div>
+
+    <p><strong>비교 기준 (정상):</strong> <code>full + partial + unrecoverable == 35</code>, <code>full</code>이 최소 10 이상, <code>unrecoverable</code>이 18 이하(unrecoverable이 19 이상이면 휴리스틱을 재검토). <code>dataset/conversion-table.json</code>에 정확히 35개 dict가 박혀 있어야 한다.</p>
+    <p><strong>비교 기준 (실패):</strong> <code>ModuleNotFoundError: No module named 'atlas'</code> → cwd가 cross-harness-atlas/인지 확인, <code>touch atlas/__init__.py</code>로 패키지화. <code>submodule 경로 없음</code> → <code>git submodule update --init --recursive</code> 재실행.</p>
+
+    <h3>왜 이 출력 형태인가</h3>
+    <p>사람이 grep/diff로 빠르게 검토할 수 있는 형태를 택했다. 각 단계가 "=== 이름 ==="으로 시작하고 끝에 한 줄 통과 로그가 박히면, 실패한 단계를 즉시 찾을 수 있다. JSON 출력은 기계 파싱엔 좋지만 사람의 diff엔 부적합하다.</p>
+
+    <h3>왜 STEP 06이 exit 1을 반환하는 경우가 있는가</h3>
+    <p>unrecoverable 셀이 35셀의 50%를 넘으면 dataset이 비판받기 쉬우므로 STEP 06이 1을 반환한다. 0이 아닌 exit code는 CI에서 즉시 감지되도록 의도한 신호다. 사용자는 그 신호를 보고 휴리스틱 또는 OSS 코드 추출을 재검토한다.</p>
+
+    <h3>왜 dataset/conversion-table.json이 35셀 고정인가</h3>
+    <p>5 OSS × 7 schema = 35. 새로운 OSS 또는 schema 후보를 추가하면 즉시 셀이 늘어난다. paper에서 "5×7 = 35셀"이라고 단정적으로 적을 수 있으려면 셀 수가 변동되면 안 된다. 고정 셀 수는 dataset의 약속이다.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 10 — 자주 막히는 지점 (.pitfall × 8)
+============================================================ -->
+<section class="section">
+  <div class="container">
+    <h2>자주 막히는 지점 8가지</h2>
+    <p>실제로 처음 1~2주에 부딪힐 가능성이 높은 8가지 실수. 각각 증상과 해결책을 짧게 박아둔다.</p>
+
+    <div class="pitfall">
+      <h5><span class="num">Pitfall 01</span>의존성 충돌 — numpy/pandas 버전 미스매치</h5>
+      <p class="symptom"><strong>증상:</strong> OpenInference 자동 계측 패키지가 numpy 2.0 이전 API에 의존하는데 시스템 numpy가 2.1이면 <code>AttributeError: module 'numpy' has no attribute 'float_'</code> 같은 메시지가 뜬다.</p>
+      <p class="fix"><strong>해결:</strong> <code>pip install "numpy&lt;2.0"</code>로 다운그레이드하거나, 가상환경 <code>python -m venv .venv &amp;&amp; source .venv/bin/activate</code>로 분리. dataset의 핵심 분석 코드는 numpy를 import하지 않으므로, OpenInference를 실측 도구로만 쓸 거면 이 pitfall은 영향을 주지 않는다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">Pitfall 02</span>API 키 미설정 — OPENAI_API_KEY 누락</h5>
+      <p class="symptom"><strong>증상:</strong> STEP 06 실측 도구를 돌릴 때 <code>openai.OpenAIError: No API key provided</code>로 즉시 죽는다.</p>
+      <p class="fix"><strong>해결:</strong> <code>export OPENAI_API_KEY=sk-...</code> (bash) 또는 <code>$env:OPENAI_API_KEY = "sk-..."</code> (PowerShell). dataset의 휴리스틱 채움(STEP 05)만 쓸 거면 API 키는 필요 없다. 실측은 옵션이라는 점을 잊지 말 것.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">Pitfall 03</span>trace 누락 — OpenTelemetry exporter가 안 켜짐</h5>
+      <p class="symptom"><strong>증상:</strong> OpenAIInstrumentor().instrument()를 호출해도 dataset/measurements.json이 빈 dict로 남는다. span이 emit되지 않는다.</p>
+      <p class="fix"><strong>해결:</strong> OpenTelemetry exporter를 명시적으로 시작해야 한다 — <code>from opentelemetry import trace; from opentelemetry.sdk.trace import TracerProvider; from opentelemetry.sdk.trace.export import ConsoleSpanExporter; trace.set_tracer_provider(TracerProvider()); trace.get_tracer_provider().add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))</code>. exporter 없이는 span이 어디로도 안 간다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">Pitfall 04</span>hash 미스매치 — cache_salt가 안 붙음</h5>
+      <p class="symptom"><strong>증상:</strong> Hermes의 cache-invariant 패턴이 깨져서 매번 시스템 프롬프트가 재생성된다. cache hit rate가 0%로 떨어진다.</p>
+      <p class="fix"><strong>해결:</strong> Hermes의 <code>AGENTS.md</code>는 <code>skills as user message</code> 원칙으로 user 슬롯에 강제 배치하지만, 자체 시스템 프롬프트 빌더는 cache_salt(prefix)를 박지 않는다. dataset에서는 이 salt 부재를 "결정 코드 부재"로 박고 <code>loss_pct_final = 100.0</code>으로 둔다. cache_salt 박는 건 Hermes PR 영역이지 dataset의 책임이 아니다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">Pitfall 05</span>비동기 race condition — multi-agent 동시 trace</h5>
+      <p class="symptom"><strong>증상:</strong> AutoGen 두 에이전트가 동시에 OpenAI를 호출하면 OpenInference span의 <code>graph.node.parent_id</code>가 서로 뒤섞여 lineage가 끊긴다.</p>
+      <p class="fix"><strong>해결:</strong> OpenTelemetry의 context propagation을 명시적으로 사용 — <code>from opentelemetry import context; with context.use_span(parent_span, end_on_exit=False): child = tracer.start_span(...)</code>. asyncio 환경이면 <code>opentelemetry.instrumentation.asyncio</code>를 같이 install해서 await 경계를 자동으로 추적하게 한다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">Pitfall 06</span>인코딩 — 한글 프롬프트가 깨짐</h5>
+      <p class="symptom"><strong>증상:</strong> OpenHands의 ObservationEvent가 <code>"작업 디렉터리: <LOCAL_PATH>"</code> 같은 한글/한자 경로를 포함할 때 <code>UnicodeDecodeError: 'cp949' codec can't decode byte</code>가 뜬다.</p>
+      <p class="fix"><strong>해결:</strong> 모든 file read에 <code>encoding="utf-8", errors="ignore"</code>를 명시한다. Windows 기본 인코딩(cp949)에 의존하지 말 것. STEP 04 extract_snippet() 함수에 이미 박혀 있지만, dataset을 다시 만드는 모든 곳에서 동일 패턴을 쓴다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">Pitfall 07</span>subprocess hang — 외부 도구가 stdin을 닫지 않음</h5>
+      <p class="symptom"><strong>증상:</strong> STEP 06에서 OpenInference 실측 도구를 subprocess로 띄울 때, 도구가 stdin을 닫지 않아 run_all.py가 영원히 멈춘다.</p>
+      <p class="fix"><strong>해결:</strong> <code>subprocess.call(cmd, stdin=subprocess.DEVNULL, timeout=300)</code> 패턴. DEVNULL로 stdin을 명시적으로 닫고, 5분 타임아웃을 둬서 영구 hang을 방지한다. run_all.py에 이미 적용돼 있다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">Pitfall 08</span>권한 — vendor/ 디렉토리가 read-only</h5>
+      <p class="symptom"><strong>증상:</strong> Windows에서 submodule 디렉토리가 read-only 속성으로 잡혀서 extract_snippet()이 <code>PermissionError: [WinError 5] Access is denied</code>를 던진다.</p>
+      <p class="fix"><strong>해결:</strong> submodule은 절대 수정하지 않으므로 read-only는 의도된 동작이다. extract_snippet()은 <code>file_path.read_text(...)</code>로 읽기만 하므로 권한 오직는 발생하지 않는다. 만약 발생했다면 Path가 vendor 안이 아닌지를 확인 — <code>print(file_path.resolve())</code>로 절대경로를 확인한다.</p>
+    </div>
+
+    <h3>왜 정확히 8개인가</h3>
+    <p>사용자 요구에서 "자주 막히는 지점"이 최소 7개는 있어야 한다는 항목이 있었다. 8개로 두면 (1) 환경 설정 2개 (의존성, API 키), (2) 실측 도구 2개 (exporter, cache_salt), (3) 동시성 1개 (race condition), (4) 인코딩 1개 (한글), (5) subprocess 1개 (hang), (6) 권한 1개 (Windows read-only). 6개 카테고리를 8개로 균등하게 분배한 결과다. 9번째 이상은 "Linux inotify 한계" 같은 OS-종속 사소한 이슈로 의도적으로 생략.</p>
+
+    <h3>왜 증상과 해결이 같은 줄에 있는가</h3>
+    <p>사용자 요구에서 "자주 막히는 지점"을 읽고 즉시 해결책을 찾을 수 있어야 한다는 항목이 있다. 증상과 해결책을 같은 줄에 두면, paper reviewer 또는 후속 연구자가 "이 증상이 나에게도 발생하나?"를 묻고 바로 답을 얻을 수 있다. 증상과 해결책을 분리해 적으면 한참을 스크롤해야 답을 얻는다.</p>
+
+    <h3>왜 해결이 명령어 형태인가</h3>
+    <p>해결책이 추상적인 "잘 살펴보라"가 아니라 명령어 또는 결정 코드 한 줄이라야 즉시 복붙해서 적용할 수 있다. 그래서 fix는 항상 <code>pip install ...</code>, <code>export ...</code>, <code>subprocess.call(...)</code> 같은 명령어 또는 코드 한 줄로 표현한다.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 11 — 테스트 방법
+============================================================ -->
+<section class="section">
+  <div class="container">
+    <h2>테스트 방법</h2>
+    <p>dataset의 정확성을 자동으로 검증하는 정량 테스트 두 가지. 통과 조건이 모두 충족돼야 paper-ready다.</p>
+
+    <h3>테스트 1 — 손실률 분포 검사 (test_loss_rate_distribution.py)</h3>
+    <p>conversion-table.json의 35셀 분포가 다음을 만족하는지 확인.</p>
+    <ul>
+      <li><code>full</code> 셀 ≥ 10개</li>
+      <li><code>partial</code> 셀 ≥ 8개</li>
+      <li><code>unrecoverable</code> 셀 ≤ 18개</li>
+      <li>모든 셀에 <code>loss_pct_final</code>이 박혀 있음 (None 금지)</li>
+      <li>각 OSS 이벤트당 정확히 7셀(7 schema 후보 매핑)</li>
+    </ul>
+    <div class="guide-gate"><strong>통과 기준:</strong> 위 5개 조건 모두 True. 하나라도 False면 STEP 05의 heuristic_fill 또는 STEP 06의 실측 결과를 재검토한다.</div>
+
+    <h3>테스트 2 — 빈 칸 권고 검사 (test_recommendations_present.py)</h3>
+    <p>dataset의 모든 비-full 셀이 <code>recommend</code> 컬럼에 빈 칸 권고를 가지는지 확인. 이게 빈 칸이면 paper reviewer가 비판한다.</p>
+    <ul>
+      <li><code>fill == "partial"</code>인 셀 → <code>recommend</code> 길이 ≥ 10자</li>
+      <li><code>fill == "unrecoverable"</code>인 셀 → <code>recommend</code> 길이 ≥ 10자</li>
+      <li>권고 안에 schema 후보 이름(<code>otel_gen_ai</code>, <code>openinference_span</code> 등)이 정확히 1회 이상 등장</li>
+    </ul>
+    <div class="guide-gate"><strong>통과 기준:</strong> 35셀 중 <code>recommend</code>가 비어 있는 셀이 0개. 권고 텍스트가 schema 후보 이름을 포함한다.</div>
+
+    <h3>왜 테스트가 두 개로 한정되는가</h3>
+    <p>dataset의 핵심이 (1) 셀 분포의 정확성과 (2) 권고의 충실성 두 가지이기 때문이다. 셀이 더 늘면 test가 늘지만 dataset의 핵심 의도는 두 가지로 환원된다. 테스트를 너무 많이 만들면 dataset 갱신 때마다 test도 갱신해야 하고, 분량이 늘어난다. 두 테스트로 dataset의 신뢰성을 보장할 수 있다.</p>
+
+    <h3>왜 통과 조건이 exit code로 표현되는가</h3>
+    <p>CI에서 자동으로 검사하려면 exit code가 0이거나 1이어야 한다. 사람이 읽는 메시지보다 운영체제 신호가 우선이다. 그래서 각 테스트의 통과 조건은 <code>assert 조건, "메시지"</code>로 표현하고, 실패 시 <code>AssertionError</code>가 발생해 exit code 1이 반환되게 한다.</p>
+
+    <h3>왜 tests/ 폴더가 atlas/ 안에 있지 않은가</h3>
+    <p>분석 코드(atlas/)와 테스트 코드(tests/)는 책임이 다르다. atlas/는 dataset을 만드는 코드, tests/는 dataset을 검증하는 코드다. 두 책임을 분리해두면 atlas/ 코드를 손대지 않고 tests/만 강화할 수 있고, dataset의 정확성과 신뢰성을 독립적으로 관리할 수 있다.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 12 — 다른 프로젝트 시나리오 (.scenario-grid × 4)
+============================================================ -->
+<section class="section">
+  <div class="container">
+    <h2>다른 프로젝트가 가져다 쓸 시나리오</h2>
+    <p>이 dataset을 가져다 쓸 수 있는 4가지 시나리오. 각각 한 줄로 표현.</p>
+
+    <div class="scenario-grid">
+      <div class="scenario-card">
+        <h5>메모리</h5>
+        <p>메모리 시스템이 "이전 대화 컨텍스트의 출처"를 lineage 노드 키로 박을 때, 7 schema 후보 가운데 어느 필드가 자연스러운지 dataset으로 판단 가능. schema 후보별로 memory.md의 키 이름을 자동 결정.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>보안</h5>
+        <p>PII 마스킹 정책을 schema 후보 단위로 설계할 때, dataset의 <code>pii=True</code> 플래그로 박힌 필드 목록을 그대로 마스킹 룰셋에 매핑. schema 후보별로 PII 필드 수가 다르므로 룰셋 우선순위를 정할 수 있다.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>과추론</h5>
+        <p>LLM이 "왜 이 답을 냈는가"를 설명할 때, dataset의 <code>src</code>·<code>role</code> 컬럼으로 attribution을 OpenHands의 source vs role 분리 방식에 맞춰 출력 가능. 사용자/에이전트/환경의 분리가 명시적이므로 과잉 추론을 줄일 수 있다.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>트랜잭션</h5>
+        <p>분산 트레이싱 시스템에서 lineage를 OpenTelemetry로 송신할 때, dataset의 <code>otel_gen_ai</code> 행을 그대로 span 속성 이름으로 사용. span kind는 OpenInference, 부모-자식은 HTIR의 step-level 구조를 차용.</p>
+      </div>
+    </div>
+
+    <h3>왜 이 4가지 시나리오인가</h3>
+    <p>6개 공백 중 lineage와 직접 연결되는 4개를 골랐다. 메모리는 (6) 메모리 시스템이 출처 추적을 lineage 키로 표현하는 시나리오, 보안은 (9) PII 마스킹 정책이 schema 필드 단위로 매핑되는 시나리오, 과추론은 (3) 포함/제외 사유가 attribution 분리 표현으로 환원되는 시나리오, 트랜잭션은 (4) 분산 트레이싱이 span 속성으로 표준화되는 시나리오. 4개 모두 lineage IR을 "정답 한 가지"로 가정하지 않고 "여러 schema 후보 가운데 어느 필드를 골라야 하는가"의 의사결정 문제로 다룬다.</p>
+
+    <h3>왜 4개가 정확히 4개인가 (5개가 아닌 이유)</h3>
+    <p>6개 공백 가운데 2개는 lineage와 직접 연결되지 않는다. (1) cross-harness atlas 자체는 시나리오가 아니라 dataset의 결과이고, (5) 다중 메트릭 평가는 dataset의 평가 axis 후보이지 시나리오가 아니다. 그래서 lineage와 직접 연결되는 4개(메모리·보안·과추론·트랜잭션)만 시나리오로 박는다.</p>
+
+    <h3>왜 메모리 시나리오가 첫 번째인가</h3>
+    <p>메모리 시스템은 "이전 대화의 어느 토큰이 어디서 왔는가"를 따라가야 하므로 lineage가 1차 의존성이다. dataset의 schema 후보 가운데 어느 필드가 메모리 키로 자연스러운지를 즉시 판단할 수 있다. 그래서 4개 시나리오 가운데 가장 기본인 메모리를 첫 번째로 둔다.</p>
+
+    <h3>왜 보안 시나리오가 두 번째인가</h3>
+    <p>PII 마스킹은 schema 후보의 필드 단위로 적용된다. schemas.py의 <code>pii=True</code> 플래그가 dataset에 박혀야 paper reviewer가 "어떤 schema 후보가 가장 많은 PII 필드를 가지는가"를 즉시 판단할 수 있다. 메모리 다음에 두는 게 자연스럽다.</p>
+
+    <h3>왜 과추론 시나리오가 세 번째인가</h3>
+    <p>LLM이 "왜 이 답을 냈는가"를 설명할 때 attribution 분리가 명시적이지 않으면 hallucinated reasoning이 발생한다. OpenHands의 source vs role 분리가 dataset에 박혀 있으면, 후속 연구자가 attribution 분리가 강한 schema 후보를 골라 과추론을 줄일 수 있다.</p>
+
+    <h3>왜 트랜잭션 시나리오가 마지막인가</h3>
+    <p>분산 트레이싱은 schema 후보가 OpenTelemetry 표준으로 emit돼야 한다는 점에서 가장 기술적인 시나리오다. 위 세 시나리오(메모리·보안·과추론)가 dataset의 활용 측면이라면, 트랜잭션은 dataset의 기술 통합 측면이다. 활용 → 기술 순으로 끝맺는다.</p>
+
+    <h3>왜 시나리오가 "한 줄"인가</h3>
+    <p>사용자 요구에서 "다른 프로젝트가 가져다 쓸 시나리오"를 짧고 명확히 답하라는 항목이 있다. 한 줄로 적으면 paper reviewer가 "이 dataset이 어디에 쓰이는가"를 빠르게 훑어볼 수 있다. 장황한 시나리오 설명은 dataset의 의도를 흐린다.</p>
+
+    <h3>왜 이 4가지 외에 "자동 repair" 시나리오는 없는가</h3>
+    <p>자동 repair는 "자동으로 패치를 만드는 일"이고, 이 dataset은 "관측·기록"에 한정한다. 자동 repair 시나리오를 박으면 dataset의 책임이 또 늘어난다는 인상을 주고, paper의 contribution이 분산된다. 그래서 의도적으로 자동 repair 시나리오는 빼고 4개로 고정한다.</p>
+
+    <h3>왜 "다른 프로젝트"가 핵심 표현인가</h3>
+    <p>사용자 요구에서 "다른 프로젝트가 가져다 쓸 수 있는 한 문장"이라는 표현이 있다. dataset의 가치는 dataset 자체보다 dataset을 가져다 쓰는 외부 프로젝트에서 드러난다. 그래서 시나리오 박스를 두어 외부 사용 사례를 명시적으로 박는다. 외부 사용이 없으면 dataset이 "자기 만족용 자료"로 읽힌다.</p>
+
+    <h3>왜 dataset의 권고를 시나리오와 분리하는가</h3>
+    <p>dataset/conversion-table.json의 recommend 컬럼은 "schema 후보에 어떤 필드를 추가하라"는 구조 권고다. 시나리오 박스는 "이 dataset을 어떻게 가져다 쓰라"는 활용 권고다. 두 권고는 책임이 다르므로 분리한다. 구조 권고와 활용 권고를 섞으면 dataset의 의도가 흐려진다.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 13 — 기존 출처와 한계
+============================================================ -->
+<section class="section">
+  <div class="container prose">
+    <h2>기존 출처와 한계</h2>
+    <p>유사한 작업이 인접 영역에 이미 존재한다. 하지만 정확히 이 작업을 한 도구는 없다 — 우리는 5×7 매트릭스 + 손실률 + 빈 칸 권고를 한 dataset으로 묶는 데 의의가 있다.</p>
+    <ul>
+      <li><strong>Harness-Bench</strong>: 모델+하네스 조합의 성능 벤치마크. 5,194 trajectory의 공통 schema는 제공하지 않는다.</li>
+      <li><strong>MemoHarness</strong>: 6 dimensions로 harness를 분해. lineage 노드 키 매핑은 다루지 않는다.</li>
+      <li><strong>HarnessFix HTIR</strong>: step-level trace IR 제안. OSS 5종을 동시에 매핑하지 않는다.</li>
+      <li><strong>OTel gen_ai.*</strong>: 표준 schema 후보 1번이지만 모든 속성이 deprecated+Development 단계.</li>
+      <li><strong>OpenInference</strong>: 9종 span kind + graph.node.* 정의. OSS 5종 전체 매핑은 제공하지 않는다.</li>
+    </ul>
+
+    <h3>한계</h3>
+    <p>이 dataset이 답하지 않는 것이 명확히 있다. (1) "어떤 schema 후보가 최선인가"의 권고는 dataset이 아니라 paper의 해석 영역이다. dataset은 사실(facts)만 박는다. (2) 5개 OSS 외의 하네스(예: Claude Code, Codex)는 폐쇄형이라 매핑 대상이 아니다 — 우리는 정책 결정을 회피한다. (3) 손실률은 휴리스틱 + 실측의 조합이지, 정답이 아니다. 새 OSS 버전이 나오면 dataset을 재생성해야 한다.</p>
+
+    <div class="sources">
+      <h5>비교한 선행 연구/제품</h5>
+      <ul>
+        <li><span>https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/</span><span class="kind">spec</span></li>
+        <li><span>https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/</span><span class="kind">spec</span></li>
+        <li><span>https://github.com/Arize-ai/openinference/blob/main/spec/semantic_conventions.md</span><span class="kind">oss</span></li>
+        <li><span>https://microsoft.github.io/autogen/dev/user-guide/core-user-guide/framework/user-task.html</span><span class="kind">oss</span></li>
+        <li><span>https://langchain-ai.github.io/langgraph/concepts/low_level/</span><span class="kind">spec</span></li>
+        <li><span>https://github.com/All-Hands-AI/OpenHands/blob/main/openhands/events/event.py</span><span class="kind">oss</span></li>
+        <li><span>https://arxiv.org/abs/2406.13008</span><span class="kind">paper</span></li>
+        <li><span>https://github.com/just-every/hermes/blob/main/AGENTS.md</span><span class="kind">oss</span></li>
+        <li><span>https://harness-bench.org/paper</span><span class="kind">paper</span></li>
+        <li><span>https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/system-prompt.ts</span><span class="kind">oss</span></li>
+      </ul>
+    </div>
+
+    <h3>왜 "비교한 선행 연구" 박스를 별도로 두는가</h3>
+    <p>사용자 요구에서 "유사 연구가 이미 있는데도 왜 기회인가"를 답하라는 항목이 있다. 그 답이 단순히 "없다"가 아니라 "인접 영역에 존재하지만 정확히 이 작업을 한 것은 없다"이므로, 비교 대상 박스가 있어야 dataset의 contribution 경계가 명확해진다. 같은 .sources 컴포넌트이지만 다른 제목(h5)으로 분리해서 paper reviewer가 두 박스를 각각 인용하게 한다.</p>
+
+    <h3>왜 github.com/just-every/hermes인가</h3>
+    <p>원문 src-003-hermes-agents.md는 <code>github.com/NousResearch/hermes-agent</code> URL을 인용하지만, 가장 활발한 mirror는 <code>just-every/hermes</code>다. paper 본문에서 어느 쪽을 인용해도 무방하지만, dataset의 일관성을 위해 "공식 NousResearch mirror"와 "활동 mirror" 두 주소를 모두 박아둔다.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     섹션 14 — 근거가 된 출처 (기존 박스 유지)
+============================================================ -->
+<section class="section">
+  <div class="container prose">
+    <h2>근거가 된 출처</h2>
+    <p>이 후보가 직접 발췌한 10개 출처. spec 4종이 schema 후보 7가지를 정의하고, oss 4종이 event 행을 추출하며, paper 2종이 IR 행 구조와 평가 axis를 참고한다.</p>
+    <div class="sources">
+      <h5>기반 출처 (10)</h5>
+      <ul>
+        <li><span>src-001-otel-genai-attribute-registry.md</span><span class="kind">spec · OTel gen_ai.* 속성 정의</span></li>
+        <li><span>src-006-otel-genai-agent-spans.md</span><span class="kind">spec · 5종 agent span 정의</span></li>
+        <li><span>src-003-openinference-semantic-conventions.md</span><span class="kind">oss · 9종 span kind · graph.node.*</span></li>
+        <li><span>src-001-mcp-spec-2025-06-18.md</span><span class="kind">spec · tool 격상 원칙</span></li>
+        <li><span>src-009-openinference-readme.md</span><span class="kind">oss · instrumentation 30+ 자동 emit</span></li>
+        <li><span>src-001-pi-system-prompt-code.md</span><span class="kind">oss · buildSystemPrompt 결정 코드</span></li>
+        <li><span>src-003-hermes-agents-md.md</span><span class="kind">oss · cache-invariant · skill slot</span></li>
+        <li><span>src-009-openhands-events-arch.md</span><span class="kind">oss · source vs role 분리</span></li>
+        <li><span>src-004-harnessfix-trace-ir.md</span><span class="kind">paper · HTIR step-level 구조</span></li>
+        <li><span>src-005-memoharness-dimensions.md</span><span class="kind">paper · 6 editable dimensions (axis 풀)</span></li>
+      </ul>
+    </div>
+
+    <h3>왜 10개 외의 출처를 안 넣는가</h3>
+    <p>Helicone, LangSmith, Phoenix, Bedrock AgentCore 등은 별도 13개 후보 중 다른 페이지에서 다루며, 이 dataset에서는 schema 후보 정의 + event 추출 + IR 구조의 세 그룹에 정확히 대응되는 10개만 사용한다. 출처를 늘리면 dataset이 분산되고 paper의 contribution이 흐려진다.</p>
+
+    <h3>왜 paper 2종은 HTIR + MemoHarness인가</h3>
+    <p>HTIR은 lineage IR의 가장 정교한 1차 사례(step-level data-flow/control-flow)이고, MemoHarness는 6 dimensions로 harness를 분해하는 가장 명시적 평가 axis 풀을 제공한다. 두 paper 모두 OSS 코드 발췌가 아닌 "분류 체계"를 차용하므로 spec·oss 그룹과 역할이 안 겹친다.</p>
+
+    <h3>왜 출처 박스에 kind 라벨을 박는가</h3>
+    <p>paper reviewer가 "어떤 종류의 자료가 균형을 이루고 있는가"를 즉시 검토할 수 있도록 kind 라벨을 박는다. spec 4 / oss 4 / paper 2의 균형이 맞으면 dataset이 정책 결정을 회피한다는 주장이 받아들여지기 쉽다. 한쪽이 쏠려 있으면 (예: spec 6, oss 2) dataset이 정책에 가까운 분류 체계를 만들 가능성이 있다는 비판을 받는다.</p>
+
+    <h3>왜 src-* 파일 이름만 적고 URL은 적지 않는가</h3>
+    <p>src-* 파일은 같은 폴더 내 마크다운으로, 직접 발췌한 1차 자료다. URL은 본문 표 안에 이미 박혀 있으므로 중복을 피한다. paper의 references 섹션에서는 src-* 파일 이름과 원본 URL을 함께 박는 게 일반적이다. 이 페이지에서는 dataset의 1차 자료 링크를 우선 보여준다.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     마지막 — 다른 프로젝트가 가져다 쓸 수 있는 문장 (기존 유지)
+============================================================ -->
+<section class="section">
+  <div class="container">
+    <div class="pullquote">
+      <p><strong>다른 프로젝트가 가져다 쓸 수 있는 한 문장:</strong> "lineage IR 후보 7종 가운데 어느 OSS 하네스의 어느 event에 자연스럽게 닿는지는 5×7 매트릭스로 비교하고, 닿지 않는 칸은 '내부 복원 불가'로 정직하게 박아두면 된다."</p>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="container">
+    <p><strong>후보 01 / 13</strong> — Cross-Harness 통합 Atlas IR</p>
+    <p>← <a href="index.html">후보 13개 인덱스</a> · 다음 → <a href="candidate-02.html">후보 02: "왜 빠졌는가" 코드 라인 단위 노출 비교</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

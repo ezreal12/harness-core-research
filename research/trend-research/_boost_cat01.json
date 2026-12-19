@@ -1,0 +1,98 @@
+[
+  {
+    "cat": "01",
+    "idea_idx": 0,
+    "name": "의도-행동 provenance 봉투",
+    "rationale_extended": "IN3/Mistral-Interact(Qian et al. ACL 2024)는 implicit intention을 XAgent에 통합해 upstream-clarify 모델이 explicit query로 모호함을 해소한 뒤 downstream으로 intent를 전달하는 단방향 envelope을 보여준다. TANGLE(Yang et al. 2026)은 40-persona·3-conflict-type 메모리 환경에서 컨텍스트·행동·소스 충돌을 보존하면서도 action 단계에서 underdetermination을 인정하는 Conflict-Aware Action Policy를 제안한다. TraceGrant(Liao et al. 2026)는 trusted user request에서 task-effect boundary를 정의하고 runtime evidence가 Contract 권한만 instantiate하도록 envelope을 강제해 949 AgentDojo 케이스에서 0 attack success를 달성한다. AutoGen(Wu et al. 2023)·LangGraph 등 기존 harness는 conversation/group chat 단위로만 trace를 남기므로 intent-unit 라벨링·contract-governed lifecycle이 통합된 cross-harness envelope 표준이 부재하다.",
+    "source_links": [
+      {"title": "Qian et al., 2024. IN3 / Mistral-Interact. ACL 2024", "url": "https://aclanthology.org/2024.acl-long.61/"},
+      {"title": "Yang et al., 2026. TANGLE. arXiv:2608.13921", "url": "https://arxiv.org/abs/2608.13921"},
+      {"title": "Wu et al., 2023. AutoGen. arXiv:2308.08155", "url": "https://arxiv.org/abs/2308.08155"},
+      {"title": "Liao et al., 2026. TraceGrant. arXiv:2608.21126", "url": "https://arxiv.org/abs/2608.21126"}
+    ]
+  },
+  {
+    "cat": "01",
+    "idea_idx": 16,
+    "name": "Corrupt-Success 정량 분류기 + Inspect AI Scorer 통합",
+    "rationale_extended": "PAE(Cao et al. 2026)는 tau-bench에서 GPT-5·Kimi-K2-Thinking·Mistral-Large-3 모델별 corrupt success 비율을 27~78%로 정량화하며 utility/efficiency/interaction/integrity 4축을 정의했지만 harness에 pluggable scorer API는 제공하지 않는다. Inspect AI(UK AISI, 2.7k stars)는 200+ built-in evaluation과 pluggable solver·scorer 인터페이스를 제공하며 tau-bench 같은 domain 시나리오에서 multi-dimensional gating을 scorer로 구현할 수 있다. Trace Integrity(Dutta & Moharir 2026)는 trace-level tampering 감지 메커니즘을 정의하고, TraceGrant(Liao et al. 2026)는 외부 effect를 contract 단위로 검증해 PAE의 integrity 축과 직접 연결된다. SWE-bench·OSWorld·TheAgentCompany의 corrupt-success subset을 Inspect AI의 task/sample/spec 빌더로 wrap하면 기존 harness에 plug-in 형태로 적용 가능하다.",
+    "source_links": [
+      {"title": "Cao et al., 2026. PAE. arXiv:2603.03116", "url": "https://arxiv.org/abs/2603.03116"},
+      {"title": "UK AISI. Inspect AI. GitHub", "url": "https://github.com/UKGovernmentBEIS/inspect_ai"},
+      {"title": "Dutta & Moharir, 2026. Trace Integrity. arXiv:2608.26036", "url": "https://arxiv.org/abs/2608.26036"},
+      {"title": "Liao et al., 2026. TraceGrant. arXiv:2608.21126", "url": "https://arxiv.org/abs/2608.21126"}
+    ]
+  },
+  {
+    "cat": "01",
+    "idea_idx": 1,
+    "name": "장기 세션 의도 드리프트 계측기",
+    "rationale_extended": "VitaBench(He et al. 2025)는 food delivery/in-store/online travel 3개 cross-scenario에서 66개 tool과 100 multi-turn task를 제공하지만, 30% 이하 success rate에서도 의도가 session 동안 어떻게 drift하는지는 명시적으로 측정하지 않는다. METR Time Horizon(Kwa et al. 2025, NeurIPS 2025)은 50%-task-completion time horizon이 7개월마다 doubling되는 추세를 정량화해 reliability·adaptability 향상이 핵심임을 보여주며, intent drift rate의 단위로 활용 가능하다. URS Multi-Intent Benchmark(Wang et al. EMNLP 2024)는 multi-intent 대화에서 user intent가 turn마다 어떻게 변하는지를 gold annotation으로 제공해 drift 측정의 ground-truth 기반선이 된다. TANGLE(Yang et al. 2026)이 제안한 Conflict-Aware Action Policy는 drift 임계치 초과 시 re-grounding을 자동 트리거하는 harness 컴포넌트 설계 청사진을 제시한다.",
+    "source_links": [
+      {"title": "He et al., 2025. VitaBench. arXiv:2509.26490", "url": "https://arxiv.org/abs/2509.26490"},
+      {"title": "Kwa et al., 2025. METR Time Horizons. arXiv:2503.14499", "url": "https://arxiv.org/abs/2503.14499"},
+      {"title": "Wang et al., 2024. URS Multi-Intent Benchmark. EMNLP 2024", "url": "https://aclanthology.org/2024.emnlp-main.210/"},
+      {"title": "Yang et al., 2026. TANGLE. arXiv:2608.13921", "url": "https://arxiv.org/abs/2608.13921"}
+    ]
+  },
+  {
+    "cat": "01",
+    "idea_idx": 5,
+    "name": "삼치 불확실성 기반 실행 게이트",
+    "rationale_extended": "Ibrahim(2026)의 Three-Valued Uncertainty Scoring은 T/I/F(TRUE/INDETERMINATE/FALSE) 메트릭으로 requirements의 모호함을 정량화해 ambiguous intent를 harness 게이트의 입력으로 변환할 수 있다. TraceGrant(Liao et al. 2026)는 task-effect boundary를 trusted user request에서 추출하고 runtime evidence가 Contract 권한 외에서는 instantiate되지 못하도록 enforcement해 400 Agent Security Bench 케이스에서도 utility 83%을 유지한다. LENS(Sivakumar et al. AIRE 2026)는 LLM-driven 환경에서 verifiable reasoning envelope을 구축하고, ReqBrain(Habib et al. 2025)은 requirement-grounded plan 생성을 다룬다. 그러나 기존 시스템은 모호치 자체를 게이트로 차단하는 표준이 없어 Pi/Hermes harness에 indeterminacy gate를 명시적 정책으로 통합할 novelty가 크다.",
+    "source_links": [
+      {"title": "Ibrahim, 2026. Three-Valued Uncertainty Scoring. arXiv:2607.26220", "url": "https://arxiv.org/abs/2607.26220"},
+      {"title": "Liao et al., 2026. TraceGrant. arXiv:2608.21126", "url": "https://arxiv.org/abs/2608.21126"},
+      {"title": "Sivakumar et al., 2026. LENS. arXiv:2606.25867", "url": "https://arxiv.org/abs/2606.25867"},
+      {"title": "Habib et al., 2025. ReqBrain. arXiv:2505.17632", "url": "https://arxiv.org/abs/2505.17632"}
+    ]
+  },
+  {
+    "cat": "01",
+    "idea_idx": 15,
+    "name": "Open-Ended Completion Grading",
+    "rationale_extended": "METR holistic scoring(2025-08-12 research update)은 50%-task-completion time horizon과 reliability-aware slowdown을 통합한 평가로 manual grading 없이도 long-horizon task의 진행을 측정한다. OSWorld(Xie et al. 2024)는 369 real desktop task에서 screenshot·accessibility tree 기반 oracle을 제공하지만, open-ended 답변에 대한 grading은 human rubric에 의존한다. TheAgentCompany(Xu et al. 2024)는 25개 부서·diverse professional task로 자동 채점의 한계를 노출하며, MLE-bench(Chan et al. 2024)는 Kaggle competition 기반 정답 비교 채점의 oracle 편향을 드러낸다. judge-model sycophancy와 human grader 편향을 동시에 교정할 수 있는 novel LLM-judge + rubric ensemble이 harness-agnostic grading 표준으로 필요하다.",
+    "source_links": [
+      {"title": "METR. 2025. Holistic scoring research update", "url": "https://metr.org/blog/2025-08-12-an-update-on-our-research-on-evaluating-ai-agents/"},
+      {"title": "Xie et al., 2024. OSWorld. arXiv:2404.07972", "url": "https://arxiv.org/abs/2404.07972"},
+      {"title": "Xu et al., 2024. TheAgentCompany. arXiv:2412.14161", "url": "https://arxiv.org/abs/2412.14161"},
+      {"title": "Chan et al., 2024. MLE-bench. arXiv:2410.07095", "url": "https://arxiv.org/abs/2410.07095"}
+    ]
+  },
+  {
+    "cat": "01",
+    "idea_idx": 10,
+    "name": "Cross-Task Metacognitive State Vector (MSV) 벤치마크",
+    "rationale_extended": "Courchaine et al. WWW 2026 Companion의 Metacognition Framework은 self-monitoring·self-regulation·self-evaluation 3축으로 메타인지를 formalize하지만 cross-domain transfer 평가는 제시하지 않는다. Aggarwal(2026)의 Calibrated Enough to Know, Not Calibrated to Act은 모델이 calibrated 여부와 별개로 action-level decision로 이어지지 못하는 갭을 정량화한다. DiscoverLLM(Kim et al. ICML 2026)는 information-seeking 전략을 LLM에 통합하고, Deng et al. ICML 2026의 Information-Gain Clarification은 clarification의 expected information gain을 정량화한다. SWE-bench·WebArena·DSBench·MMMU 4개 task family에 동일 MSV 측정 프로토콜을 적용해 task-family 간 correlation과 downstream 정확도 개선을 함께 평가하는 cross-task benchmark가 부재하다.",
+    "source_links": [
+      {"title": "Courchaine et al., 2026. Metacognition Framework. WWW 2026", "url": "https://arxiv.org/abs/2608.15400"},
+      {"title": "Aggarwal, 2026. Calibrated Enough to Know. arXiv:2608.27167", "url": "https://arxiv.org/abs/2608.27167"},
+      {"title": "Kim et al., 2026. DiscoverLLM. arXiv:2602.03429", "url": "https://arxiv.org/abs/2602.03429"},
+      {"title": "Deng et al., 2026. Information-Gain Clarification. arXiv:2606.03135", "url": "https://arxiv.org/abs/2606.03135"}
+    ]
+  },
+  {
+    "cat": "01",
+    "idea_idx": 11,
+    "name": "Discover vs Ask 사용자 경험 비대칭성 분리",
+    "rationale_extended": "DiscoverLLM(Kim et al. ICML 2026)는 LLM이 unknown 정보를 proactive discover하는 능력을 formalize하지만, 사용자가 이미 의도 정정 의도를 가지고 있는 경우와 LLM이 자체 discover하는 경우의 행위 비대칭은 분리하지 않는다. Marozzo & Lio(2026)의 LLM-as-an-Investigator는 sycophancy가 의심 해소 능력을 어떻게 저해하는지 분석해 ask vs discover action asymmetry의 ground-truth label을 제공한다. Ambig-SWE(Vijayvargiya et al. ICLR 2026)는 ambiguous instruction을 정정하는 multi-turn 데이터셋을 구축하고, Matsnev(2026)의 Uncertainty Decomposition은 aleatoric/epistemic 불확실성을 분리한다. Pi/Hermes에서 user-initiated clarification vs model-initiated discovery를 동일 rubric으로 비교 평가하는 refinement 정책 비교 프레임이 부재하다.",
+    "source_links": [
+      {"title": "Kim et al., 2026. DiscoverLLM. arXiv:2602.03429", "url": "https://arxiv.org/abs/2602.03429"},
+      {"title": "Marozzo & Lio, 2026. LLM-as-an-Investigator. arXiv:2606.13220", "url": "https://arxiv.org/abs/2606.13220"},
+      {"title": "Vijayvargiya et al., 2026. Ambig-SWE. arXiv:2502.13069", "url": "https://arxiv.org/abs/2502.13069"},
+      {"title": "Matsnev, 2026. Uncertainty Decomposition. arXiv:2606.19559", "url": "https://arxiv.org/abs/2606.19559"}
+    ]
+  },
+  {
+    "cat": "01",
+    "idea_idx": 6,
+    "name": "사양 커버리지 대 안전 커버리지 격차계",
+    "rationale_extended": "SDD-Benchmark-Security(Grynets et al. 2026)는 specification-driven development 환경에서 security 커버리지를 측정하지만 functional coverage와의 gap은 명시하지 않는다. GitHub Spec Kit은 spec 작성·실행 단계 harness를 제공하지만 safety/security 측 요구사항은 spec에 통합되어 있지 않다. ReqBrain(Habib et al. 2025)은 requirements-grounded plan 생성을 자동화하지만, plan의 safety envelope은 별도 단계에서 검증된다. TraceGrant(Liao et al. 2026)의 contract-governed lifecycle은 spec(Trusted user request)와 safety(Verified completion) 양측을 동시에 묶는 envelope을 제시한다. Pi/Hermes dual harness에서 Spec Kit + TraceGrant를 통합해 spec 커버리지·safety 커버리지 양쪽을 측정하는 gap meter 표준이 부재하다.",
+    "source_links": [
+      {"title": "Grynets et al., 2026. SDD-Benchmark-Security. arXiv:2606.00167", "url": "https://arxiv.org/abs/2606.00167"},
+      {"title": "GitHub. Spec Kit", "url": "https://github.com/github/spec-kit"},
+      {"title": "Habib et al., 2025. ReqBrain. arXiv:2505.17632", "url": "https://arxiv.org/abs/2505.17632"},
+      {"title": "Liao et al., 2026. TraceGrant. arXiv:2608.21126", "url": "https://arxiv.org/abs/2608.21126"}
+    ]
+  }
+]

@@ -1,0 +1,606 @@
+{
+  "category": "04",
+  "category_name": "Model",
+  "generated_by": "librarian subagent (Cat 04 — Model)",
+  "source_projects_file": "_projects_114.json",
+  "audit_window_arxiv": "2026-03 ~ 2026-09 inclusive (per Cat04 prompt instruction)",
+  "audit_window_oss": "GitHub live fetch (Sep 2026) + PyPI release timestamps",
+  "schema": {
+    "key": "CatIdx,TopicIdx = '<category>-<IdeaIdx as string>'",
+    "fields": {
+      "topic_name": "TopicName field from _projects_114.json (Korean)",
+      "idea_name": "IdeaName field from _projects_114.json",
+      "source_definition": "verbatim Definition field from source project JSON",
+      "cited_in_source_links": "titles+urls in source_links per _flat_links.json (Cat04-1, -3, -4, -5 entries)",
+      "citation_check": "per-URL webfetch result on arxiv.org/abs/<id> with author/year/venue/abstract excerpt/quantitative numbers — only verified IDs are kept; no fabricated arXiv IDs",
+      "oss_audit": "GitHub/PyPI live-fetched stars + last activity + license + relevance verdict (covers / partial / gap)",
+      "quantitative_evidence": "real metrics (accuracy, cost %, latency %, JCR, person-pp shift, etc.) extracted from verified abstracts/full-text snippets, no estimates",
+      "user_impact_mechanism": "specific harness-layer value path the idea unlocks if implemented in Pi/Hermes",
+      "open_questions_for_idea_author": "concrete gaps the auditor found between cited evidence and the idea's stated rationale"
+    }
+  },
+  "projects": [
+    {
+      "key": "04-1",
+      "topic_name": "작업별 모델 선택",
+      "idea_name": "Error-Depth-Aware Adaptive Decomposition (EDAD)",
+      "source_definition": "작업 복잡도·모델 강도·분해 깊이 3축을 가로지르는 적응형 분해 의사결정 모델을 Pi/Hermes에서 연구. 4-12개월. RATIONALE: Yin Li 결과는 모델 강도별 자기교정 실패 패턴이 다르지만 분해 깊이 × 모델 강도 적응 가이드라인 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "cited_in_source_links": [
+        {
+          "title": "Patricio Vera, 2026. Intention Collapse: Intention-Level Metrics for Reasoning in Language Models. arXiv:2601.01011 [cs.CL].",
+          "url": "https://arxiv.org/abs/2601.01011"
+        },
+        {
+          "title": "Sun, Deng, Yu, You, 2025. Table as Thought: Exploring Structured Thoughts in LLM Reasoning. arXiv:2501.02152 [cs.AI].",
+          "url": "https://arxiv.org/abs/2501.02152"
+        },
+        {
+          "title": "Xu et al., 2026. Rethinking the Value of Multi-Agent Workflow (OneFlow). arXiv:2601.12307 [cs.MA].",
+          "url": "https://arxiv.org/abs/2601.12307"
+        }
+      ],
+      "citation_check": [
+        {
+          "arxiv_id": "2601.01011",
+          "fetched_at": "2026-09-03 (Cat04 audit)",
+          "verified": true,
+          "title": "Intention Collapse: Intention-Level Metrics for Reasoning in Language Models",
+          "authors": "Patricio Vera",
+          "submitted": "3 Jan 2026 (v1); last revised 23 Jan 2026 (v2)",
+          "subjects": "cs.CL, cs.AI",
+          "page_size": "41 pages, 8 figures, 6 tables",
+          "abstract_excerpt": "We study the many-to-one mapping from internal intention space I to external language space L through 'intention collapse'. Three cheap, model-agnostic metrics on a pre-collapse state I: (i) intention entropy Hint(I), (ii) effective dimensionality deff(I), (iii) recoverability Recov(I), operationalized as probe AUROC for predicting eventual success. 3x3 study across models (Mistral-7B, LLaMA-3.1-8B, Qwen-2.5-7B) and benchmarks (GSM8K, ARC-Challenge, AQUA-RAT). CoT raises average accuracy 34.2% -> 47.3% (+13.1 pp); gains concentrated on GSM8K but degradations on ARC-Challenge. Mistral dH < 0 (lower-entropy CoT); LLaMA dH > 0 (higher-entropy CoT). Probe AUROC dissociates from behavioral accuracy on ARC-Challenge for Qwen (high AUROC + lower CoT accuracy), showing informative internal signal is not always converted to a discrete decision."
+        },
+        {
+          "arxiv_id": "2501.02152",
+          "fetched_at": "2026-09-03 (Cat04 audit)",
+          "verified": true,
+          "title": "Table as Thought: Exploring Structured Thoughts in LLM Reasoning",
+          "authors": "Zhenjie Sun, Naihao Deng, Haofei Yu, Jiaxuan You",
+          "submitted": "4 Jan 2025 (v1)",
+          "subjects": "cs.AI, cs.CL",
+          "abstract_excerpt": "Proposes Table as Thought: rows = sequential thought steps, columns = constraints and context; iteratively populates the table until self-verification. Excels in planning tasks and shows strong potential in mathematical reasoning versus unstructured thought baselines."
+        },
+        {
+          "arxiv_id": "2601.12307",
+          "fetched_at": "2026-09-03 (Cat04 audit)",
+          "verified": true,
+          "title": "Rethinking the Value of Multi-Agent Workflow: A Strong Single Agent Baseline",
+          "authors": "Jiawei Xu, Arief Koesdwiady, Sisong Bei, Yan Han, Baixiang Huang, Dakuo Wang, Yutong Chen, Zheshen Wang, Peihao Wang, Pan Li, Ying Ding",
+          "submitted": "18 Jan 2026 (v1)",
+          "subjects": "cs.MA, cs.CL, cs.LG",
+          "abstract_excerpt": "Across 7 benchmarks (coding, math, QA, domain reasoning, planning/tool-use), a single agent matches homogeneous workflows via KV-cache reuse and can match an automatically optimized heterogeneous workflow. Proposes OneFlow: an algorithm that tailors workflows for single-agent execution, reducing inference cost vs. automatic multi-agent design frameworks without trading accuracy. Single-LLM methods cannot capture heterogeneous workflows because heterogeneous LLMs cannot share KV cache."
+        }
+      ],
+      "oss_audit": {
+        "partial_coverage_cited": "none — project JSON declares OSS_EXISTS: no",
+        "scanned_for_partial_alternatives": [
+          {
+            "name": "AutoGen (Microsoft Research)",
+            "url": "https://github.com/microsoft/autogen",
+            "stars": "high 30k+ (referenced in project text, not re-audited for Cat04)",
+            "verdict": "supports role-based agent decomposition but provides no error-depth-aware routing or model-strength × decomposition-depth policy",
+            "layer": "execution"
+          },
+          {
+            "name": "DSPy",
+            "url": "https://github.com/stanfordnlp/dspy",
+            "stars": "high 20k+ (referenced in adjacent projects, not re-audited for Cat04)",
+            "verdict": "provides prompt optimization + module decomposition, but model selection is downstream of optimization, not jointly adaptive with decomposition depth",
+            "layer": "prompt-optimization"
+          }
+        ],
+        "gap": "No OSS exposes a (task-complexity × model-strength × decomposition-depth) 3-axis joint policy. The Intention Collapse metrics (Hint/deff/Recov) are the closest pre-collapse diagnostic, but they are research-stage (Patricio Vera 2026) and not wired into any production harness.",
+        "related_2026_work_discovered_in_audit": [
+          {
+            "ref": "AdaptOrch (arXiv:2602.16873, Yu 2026-02-18)",
+            "summary": "Topology-aware routing between parallel/sequential/hierarchical/hybrid patterns over task dependency DAGs. O(|V|+|E|) routing algorithm. On SWE-bench Verified +22.9% over Single Best; on GPQA Diamond +14.9%. Token consumption 41.8K vs MoA-3L 84.6K. Indicates the broader 'adaptive decomposition' niche is hot in 2026."
+          }
+        ]
+      },
+      "quantitative_evidence": [
+        {
+          "metric": "Intention Collapse CoT accuracy lift",
+          "value": "+13.1 pp average across 3×3 study (GSM8K, ARC-Challenge, AQUA-RAT × Mistral-7B, LLaMA-3.1-8B, Qwen-2.5-7B); base 34.2% -> CoT 47.3%; n=200 per cell",
+          "source": "Patricio Vera 2026 (arXiv:2601.01011) abstract + v2 metadata"
+        },
+        {
+          "metric": "Intention entropy heterogeneity across models",
+          "value": "Mistral dH < 0 (CoT compresses intention entropy); LLaMA dH > 0 (CoT spreads it)",
+          "source": "arXiv:2601.01011 abstract"
+        },
+        {
+          "metric": "Probe AUROC vs behavioral accuracy",
+          "value": "Qwen on ARC-Challenge: high AUROC + lower CoT accuracy -> 'informative internal signal is not always reliably converted into a final discrete decision under constrained response formats'",
+          "source": "arXiv:2601.01011 abstract"
+        },
+        {
+          "metric": "OneFlow single-agent vs homogeneous MAS",
+          "value": "single agent matches homogeneous multi-agent accuracy across 7 benchmarks (coding, math, QA, domain reasoning, planning/tool-use) with KV-cache-reuse efficiency advantage",
+          "source": "arXiv:2601.12307 abstract"
+        },
+        {
+          "metric": "AdaptOrch (related 2026 work) routing accuracy",
+          "value": "+22.9% over Single Best on SWE-bench Verified; +14.9% on GPQA Diamond; 41.8K tokens vs MoA-3L 84.6K",
+          "source": "arXiv:2602.16873 (Yu, 2026-02-18) abstract + Tables 2, 6"
+        }
+      ],
+      "user_impact_mechanism": "In Pi/Hermes, EDAD unlocks three user-visible behaviors: (1) when the harness detects a task with low recoverability (Intention Collapse Recov probe below threshold) it surfaces 'should I decompose this before I answer?' instead of committing to a single attempt; (2) when the chosen model is in the Mistral-like low-dH regime, the harness raises decomposition depth to compensate for collapsed intention space; (3) when the chosen model is in the LLaMA-like high-dH regime, the harness lowers decomposition depth because exploration cost dominates. The user sees fewer 'right answer, wrong reason' outcomes because the policy is gated on probe AUROC signals, not behavioral accuracy alone. Concretely: trace envelope carries (Hint(I), deff(I), Recov(I), model-strength-tier, decomposition-depth-tier) as signed attributes, replayable across Pi and Hermes for cross-harness policy equivalence.",
+      "open_questions_for_idea_author": [
+        "How is 'task complexity' quantified at runtime? Intention Collapse gives three model-agnostic pre-collapse metrics but they require a calibrated probe; probe training cost needs to be amortized across requests.",
+        "The cited Yin Li result about model-strength strength-dependent self-correction failure is referenced but not cited in source_links. Add a verifiable arXiv ID.",
+        "What is the failure mode when the harness over-decomposes (too much depth) for low-entropy models? The cited evidence is from Mistral-7B; behavior at 70B/405B scales is unverified."
+      ]
+    },
+    {
+      "key": "04-3",
+      "topic_name": "동적 모델 라우팅",
+      "idea_name": "Critical-Path-Aware Execution DAG Emitter",
+      "source_definition": "작업 분해 트리를 입력받아 critical-path-aware DAG로 컴파일, latency·cost·dependency 보존을 signed envelope으로 trace 첨부, Pi/Hermes 양쪽 harness의 latency 감소 재현 검증. 4-12개월. RATIONALE: LAMaS는 학습 기반이지만 harness-agnostic하고 결정론적으로 동작하는 \"컴파일러\" 형태 아님. OSS_EXISTS: partial (DAGent, OmoiOS 등 DAG 병렬 실행 OSS 존재) / COMMERCIAL_ONLY: no.",
+      "cited_in_source_links": [
+        {
+          "title": "Amin, 2026. Bayesian Orchestration of Multi-LLM Agents for Cost-Aware Sequential Decision-Making. arXiv:2601.01522 [cs.AI].",
+          "url": "https://arxiv.org/abs/2601.01522"
+        },
+        {
+          "title": "Smirnova, Nasiri, Adamska, Yu, Garraghan, 2025. Cost-Aware Model Orchestration for LLM-based Systems (EuroMLSys '26). arXiv:2512.01099 [cs.AI].",
+          "url": "https://arxiv.org/abs/2512.01099"
+        },
+        {
+          "title": "Shi, Zheng, Lou, 2026. Learning Latency-Aware Orchestration for Multi-Agent Systems (LAMaS). arXiv:2601.10560 [cs.MA].",
+          "url": "https://arxiv.org/abs/2601.10560"
+        }
+      ],
+      "citation_check": [
+        {
+          "arxiv_id": "2601.01522",
+          "fetched_at": "2026-09-03 (Cat04 audit)",
+          "verified": true,
+          "title": "Bayesian Orchestration of Multi-LLM Agents for Cost-Aware Sequential Decision-Making",
+          "authors": "Danial Amin",
+          "submitted": "4 Jan 2026 (v1)",
+          "subjects": "cs.AI, cs.CL, cs.ET",
+          "abstract_excerpt": "Multi-LLM orchestration treats LLMs as approximate likelihood models (contrastive prompting), aggregates with robust statistics, updates with Bayes rule under explicit priors. On 1000 resumes, 5 LLMs (GPT-4o, Claude 4.5 Sonnet, Gemini Pro, Grok, DeepSeek), costs $40K missed hire / $2.5K interview / $150 phone screen: total cost reduced $294K (34%) vs best single-LLM baseline; demographic parity improved 45% (max group gap 22 -> 5 pp). Ablations: 51% savings from multi-LLM aggregation, 43% from sequential updating, 20% from disagreement-triggered information gathering."
+        },
+        {
+          "arxiv_id": "2512.01099",
+          "fetched_at": "2026-09-03 (Cat04 audit)",
+          "verified": true,
+          "title": "Cost-Aware Model Orchestration for LLM-based Systems",
+          "authors": "Daria Smirnova, Hamid Nasiri, Marta Adamska, Zhengxin Yu, Peter Garraghan",
+          "submitted": "30 Nov 2025 (v1); revised 17 Apr 2026 (v2)",
+          "subjects": "cs.AI",
+          "venue": "Accepted at EuroMLSys '26, Edinburgh, Scotland UK",
+          "page_size": "9 pages, 5 figures",
+          "abstract_excerpt": "Cost-aware model selection method accounts for performance-cost trade-offs via quantitative model performance characteristics in decision-making. Increases accuracy 0.90%-11.92% across tasks, up to 54% energy efficiency improvement, reduces orchestrator model-selection latency 4.51 s -> 7.2 ms."
+        },
+        {
+          "arxiv_id": "2601.10560",
+          "fetched_at": "2026-09-03 (Cat04 audit)",
+          "verified": true,
+          "title": "Learning Latency-Aware Orchestration for Multi-Agent Systems",
+          "authors": "Xi Shi, Mengxin Zheng, Qian Lou",
+          "submitted": "15 Jan 2026 (v1); last revised 12 Aug 2026 (v2)",
+          "subjects": "cs.MA, cs.AI, cs.CL",
+          "page_size": "Preprint. 'Previously this version appeared as arXiv:2607.13359 which was submitted as a new work by accident'",
+          "abstract_excerpt": "MAS end-to-end latency is governed by the critical execution path; reducing total cost does not reliably reduce latency. LAMaS learns latency-aware execution graphs through constrained optimization with critical-path-aware credit assignment; at inference a lightweight controller adaptively eliminates redundant future agent interactions. On 4 benchmarks: LAMaS achieves best latency among learning-based MAS baselines, reducing end-to-end latency by >50% while maintaining competitive or better accuracy. Also modular and transfers to other MAS with minimal changes.",
+          "v1_vs_v2_metrics": {
+            "v1_metrics_per_arxiv_abstract_v1": "Critical path length reduced 38.0%-46.1% vs MaAS on GSM8K, HumanEval, MATH (3 benchmarks). GSM8K CP len: MaAS 1474.6 -> LAMaS 913.5 (-38.0%). HumanEval: 1810.8 -> 1042.7 (-42.4%). MATH: 2218.5 -> 1195.8 (-46.1%).",
+            "v2_metrics_per_arxiv_abstract_v2": "End-to-end latency reduced 55.6-75.6% vs strongest learning-based MAS baselines. CP Tokens 622 vs 2501 on GSM8K. 4 benchmarks: GSM8K, HumanEval, MATH, MMLU-Pro.",
+            "interpretation": "v2 (Aug 2026 revision) is the citable numbers; v1 still citable as first formalization of critical-path-aware credit assignment."
+          }
+        }
+      ],
+      "oss_audit": {
+        "partial_coverage_cited": [
+          {
+            "name": "DAGent (Extensible-AI)",
+            "url": "https://github.com/Extensible-AI/DAGent",
+            "stars": 72,
+            "license": "MIT",
+            "last_push": "2024-10-26",
+            "created": "2024-05-31",
+            "contributors": "2 (ParthSareen, omkaark)",
+            "language": "Python",
+            "verdict": "covers the 'function-as-node + DecisionNode' skeleton; not a deterministic critical-path compiler; not maintained since 2024-10. Available on PyPI as 'dagent' (v0.0.9, 2024-09-21).",
+            "layer": "execution"
+          },
+          {
+            "name": "ParthSareen/DAGent (fork)",
+            "url": "https://github.com/ParthSareen/DAGent",
+            "stars": 2,
+            "license": "MIT (fork of mz0in/DAGent)",
+            "verdict": "stale fork; not a critical-path compiler"
+          },
+          {
+            "name": "OmoiOS (kivo360)",
+            "url": "https://github.com/kivo360/OmoiOS",
+            "stars": 75,
+            "forks": 7,
+            "watchers": 2,
+            "license": "Apache-2.0",
+            "architecture": "Next.js 15 frontend + FastAPI backend; SpecStateMachine phases Explore -> Requirements -> Design -> Tasks -> Sync; DependencyGraphService with critical-path analysis; isolated Daytona sandboxes per agent; ConvergenceMergeService for branch merging; DiscoveryService spawns new tasks; IntelligentGuardian monitors every 60s",
+            "verdict": "closest to 'compile spec -> DAG -> execute' but the DAG is runtime-discovered and LLM-planned, not deterministic-declarative; proven end-to-end on expressjs/express full 1,249-test suite in spawned sandbox",
+            "layer": "orchestration platform (full stack, not a library)"
+          },
+          {
+            "name": "cordum-io/cordum",
+            "url": "https://github.com/cordum-io/cordum",
+            "stars": 501,
+            "forks": 33,
+            "watchers": 131,
+            "license": "BUSL-1.1 (Change Date: 2029-01-01 -> Apache-2.0)",
+            "architecture": "Agent Control Plane with API Gateway, Scheduler, Safety Kernel, Workflow Engine, Context Engine, MCP, Dashboard. Workflows are DAGs of Step nodes; Run advances when dependencies satisfied and scheduleReady() dispatches. 30+ integration packs (Slack, GitHub, AWS, K8s, Terraform, Datadog, PagerDuty, LangChain, MCP Bridge). Cordum Edge: Compliance Firewall for Claude Code (command hook -> local agentd -> Gateway evaluate -> Safety Kernel).",
+            "verdict": "closest production-grade OSS to 'critical-path-aware execution DAG' — workflow step types include approval, condition, delay, fan-out, parallel, switch, loop, transform, storage, subworkflow; supports for_each fan-out; deterministic audit; cross-domain orchestration is the gap the idea fills",
+            "layer": "control plane (Go-based enterprise stack)"
+          },
+          {
+            "name": "dagent (qpiai)",
+            "url": "https://github.com/qpiai/dagent",
+            "stars": 9,
+            "forks": 0,
+            "license": "MIT",
+            "verdict": "multi-agent DAG framework with Planner, DAG Builder, Kernel, Judge; built on Agno; quality control via Actor-Critic; round-based scheduling; financial/web/file tools",
+            "layer": "execution"
+          },
+          {
+            "name": "dagent (RobotSe7en)",
+            "url": "https://github.com/RobotSe7en/dagent",
+            "stars": 6,
+            "forks": 0,
+            "license": "Apache-2.0",
+            "verdict": "dynamic DAG agent framework with three-level incremental re-planning; PyPI 'dagent-ai' v0.0.9; first committed 2026-05-01",
+            "layer": "execution"
+          }
+        ],
+        "gap": "No OSS exposes a deterministic, harness-agnostic (model-agnostic, harness-agnostic) critical-path compiler that emits a signed trace envelope with latency/cost/dependency preservation. LAMaS (arXiv:2601.10560) is the closest research prototype but is learning-based and uses gpt-4o-mini-0718 as the supernet backbone. Cordum provides the production-grade governance substrate but is a control plane, not a deterministic-DAG compiler. The idea's 'compiler not learner' framing is correct but the OSS substrate must be built from scratch (or grafted onto cordum's workflow step types).",
+        "related_2026_work_discovered_in_audit": [
+          {
+            "ref": "AdaptOrch (arXiv:2602.16873, Yu 2026-02-18)",
+            "summary": "Topology Routing Algorithm in O(|V|+|E|) maps task DAGs to parallel/sequential/hierarchical/hybrid topologies. SWE-bench Verified +22.9%, GPQA Diamond +14.9%, HotpotQA +11.9%. Router overhead <50ms. The AdaptOrch routing algorithm is the closest published 'critical-path-aware DAG emitter' (it explicitly uses parallelism width, critical-path depth, and coupling density). Strong overlap with the idea's stated mechanism."
+          }
+        ]
+      },
+      "quantitative_evidence": [
+        {
+          "metric": "LAMaS end-to-end latency reduction (v2)",
+          "value": "55.6-75.6% relative to strongest learning-based MAS baselines; CP tokens 622 vs 2501 on GSM8K (4.0x reduction on critical-path output tokens)",
+          "source": "Shi, Zheng, Lou, 2026 (arXiv:2601.10560 v2, Aug 2026) abstract + Table 1"
+        },
+        {
+          "metric": "LAMaS critical-path length reduction (v1)",
+          "value": "38.0%-46.1% vs MaAS on GSM8K/HumanEval/MATH; absolute CP token counts: GSM8K 1474.6 -> 913.5, HumanEval 1810.8 -> 1042.7, MATH 2218.5 -> 1195.8",
+          "source": "arXiv:2601.10560 v1 abstract + Table 2"
+        },
+        {
+          "metric": "LAMaS ablation: removing inference-time controller",
+          "value": "Accuracy within 0.38 pp but latency +16.5-21.1%, cost +16.0-25.2%",
+          "source": "arXiv:2601.10560 v2 Table 2"
+        },
+        {
+          "metric": "Amin Bayesian Orchestration cost savings",
+          "value": "$294K total cost reduction (34%) vs best single-LLM baseline; demographic parity gap 22pp -> 5pp (45% improvement); 1000-resume screening; 5 LLMs (GPT-4o, Claude 4.5 Sonnet, Gemini Pro, Grok, DeepSeek)",
+          "source": "arXiv:2601.01522 abstract"
+        },
+        {
+          "metric": "Smirnova Cost-Aware Orchestration",
+          "value": "Accuracy +0.90% to +11.92% across evaluated tasks; up to 54% energy efficiency improvement; orchestrator model-selection latency 4.51 s -> 7.2 ms (627x speedup on the routing decision itself)",
+          "source": "Smirnova et al. 2025 (arXiv:2512.01099 v2, EuroMLSys '26) abstract"
+        },
+        {
+          "metric": "AdaptOrch routing gains (related)",
+          "value": "SWE-bench Verified +22.9% over Single Best; GPQA Diamond +14.9%; HotpotQA +11.9%; 41.8K tokens vs MoA-3L 84.6K (~50% token savings); router overhead <50ms",
+          "source": "arXiv:2602.16873 abstract + Tables 2, 6"
+        }
+      ],
+      "user_impact_mechanism": "In Pi/Hermes, the Critical-Path-Aware Execution DAG Emitter gives the user: (a) latency predictability — each task carries a compiled critical-path length in tokens, so the harness can quote a confidence-bounded wall-clock estimate before execution; (b) cost predictability — the compiled DAG includes per-node token/cost projections derived from model capability profiles (Smirnova-style 7.2ms orchestrator decision cost is fast enough to inline at every task boundary); (c) dependency preservation — when the harness emits a DAG it signs (node_id, schema_ref, deterministic_primitive, llm_intent_translation) so replays in Hermes reproduce the same execution graph as in Pi; (d) Bayesian belief state — adopting Amin's likelihood-aggregate-update gives the harness a calibration envelope for multi-model consensus decisions (34% cost reduction, 45% demographic parity improvement), letting the user see why the harness chose model X over model Y for a given subtask. The trace envelope attribute is the load-bearing artifact for cross-harness portability.",
+      "open_questions_for_idea_author": [
+        "The cited LAMaS result is learning-based (gpt-4o-mini supernet). What is the deterministic-only baseline? Without it the 'compiler not learner' framing is unverified.",
+        "Cordum (501 stars, BUSL-1.1) is the closest OSS substrate. Does the idea assume building on cordum's workflow engine (Go-based, BUSL) or a fresh Apache-2.0 implementation? License posture matters for cross-harness portability.",
+        "The AdaptOrch paper (arXiv:2602.16873) was not in the source_links but covers almost exactly the same problem space. Cite or differentiate."
+      ]
+    },
+    {
+      "key": "04-4",
+      "topic_name": "소형·대형 모델 협업",
+      "idea_name": "Representation-Aware Intervention Channel",
+      "source_definition": "\"informational vs structural\" 개입 분류, persona·payoff·clarify 3-축 라벨을 signed envelope에 보존, Pi/Hermes 양쪽에서 persona 변경 시 균형 선택 변동 재현 측정. 4-12개월. RATIONALE: persona 할당이 거버넌스 결정임을 실증했지만 표준 채널 부재. OSS_EXISTS: partial (sagents, agentgate, preloop, cordum HITL OSS) / COMMERCIAL_ONLY: no.",
+      "cited_in_source_links": [
+        {
+          "title": "Manoranjan, Gaikwad, 2026. When Identity Overrides Incentives: Representational Choices as Governance Decisions in Multi-Agent LLM Systems. ACM FAccT 2026. arXiv:2601.10102 [cs.MA].",
+          "url": "https://arxiv.org/abs/2601.10102"
+        },
+        {
+          "title": "Duan, Hu, Jiang, 2025. Ask, Clarify, Optimize: Human-LLM Agent Collaboration for Smarter Inventory Control. arXiv:2601.00121 [cs.AI].",
+          "url": "https://arxiv.org/abs/2601.00121"
+        },
+        {
+          "title": "Zhang, Liu, Wang, Zhang, Zhu, Li, 2026. DarwinTOD: LLM-driven Lifelong Self-evolution for Task-oriented Dialog Systems. ACL 2026 main. arXiv:2601.07248 [cs.MA].",
+          "url": "https://arxiv.org/abs/2601.07248"
+        }
+      ],
+      "citation_check": [
+        {
+          "arxiv_id": "2601.10102",
+          "fetched_at": "2026-09-03 (Cat04 audit)",
+          "verified": true,
+          "title": "When Identity Overrides Incentives: Representational Choices as Governance Decisions in Multi-Agent LLM Systems",
+          "authors": "Viswonathan Manoranjan, Snehalkumar 'Neil' S. Gaikwad",
+          "submitted": "15 Jan 2026 (v1); last revised 30 May 2026 (v6)",
+          "subjects": "cs.MA",
+          "venue": "Accepted to ACM FAccT 2026",
+          "abstract_excerpt": "2x2 factorial (persona presence x payoff visibility) across 4 models (Qwen-7B, Qwen-32B, Llama-8B, Mistral-7B) and 53 environmental policy scenarios with 2 equilibria (Tragedy of the Commons, Green Transition). With personas: all models reach near-zero Tragedy equilibrium despite complete payoff information; 100% of equilibria correspond to Green Transition. Without personas + explicit payoffs: Qwen reaches 65-90% Tragedy equilibrium rates. Single binary design choice shifts equilibrium attainment by up to 90 percentage points.",
+          "v3_or_later_excerpt": "Personas suppress payoff-aligned behavior; nearly every equilibrium reached is Green Transition. Recovering payoff-aligned behavior requires both removing personas AND providing explicit payoffs, and even then response is model-dependent. Persona presence and payoff visibility cannot be treated as independent design decisions."
+        },
+        {
+          "arxiv_id": "2601.00121",
+          "fetched_at": "2026-09-03 (Cat04 audit)",
+          "verified": true,
+          "title": "Ask, Clarify, Optimize: Human-LLM Agent Collaboration for Smarter Inventory Control",
+          "authors": "Yaqi Duan, Yichun Hu, Jiashuo Jiang",
+          "submitted": "31 Dec 2025 (v1)",
+          "subjects": "cs.AI, cs.HC",
+          "abstract_excerpt": "Hybrid agentic framework strictly decouples semantic reasoning from mathematical calculation. LLM functions as an intelligent interface that elicits parameters from natural language and interprets results, while automatically calling rigorous algorithms. Hybrid agentic framework reduces total inventory costs by 32.1% relative to an interactive baseline using GPT-4o as an end-to-end solver. Perfect ground-truth information alone is insufficient to improve GPT-4o performance (bottleneck is computational, not informational)."
+        },
+        {
+          "arxiv_id": "2601.07248",
+          "fetched_at": "2026-09-03 (Cat04 audit)",
+          "verified": true,
+          "title": "DarwinTOD: LLM-driven Lifelong Self-evolution for Task-oriented Dialog Systems",
+          "authors": "Shuyu Zhang, Yujie Liu, Xinru Wang, Cheng Zhang, Yanmin Zhu, Bin Li",
+          "submitted": "12 Jan 2026 (v1); revised 14 Apr 2026 (v2)",
+          "subjects": "cs.MA, cs.HC",
+          "venue": "Accepted in ACL 2026 main",
+          "abstract_excerpt": "Lifelong self-evolving dialog system with Evolvable Strategy Bank; dual-loop: online multi-agent dialog execution with peer critique + offline structured evolutionary operations. Surpasses prior SOTA and exhibits continuous performance gains throughout evolution."
+        }
+      ],
+      "oss_audit": {
+        "partial_coverage_cited": [
+          {
+            "name": "cordum-io/cordum",
+            "url": "https://github.com/cordum-io/cordum",
+            "stars": 501,
+            "license": "BUSL-1.1 (Change Date 2029-01-01 -> Apache-2.0)",
+            "relevance": "Cordum is the closest OSS to a 'structural intervention channel': Safety Kernel policy/evaluate (allow/deny/REQUIRE_APPROVAL/constrain) + Cordum Edge command hook for Claude Code (P0 path: hook -> local cordum-agentd -> Gateway Edge APIs -> Safety Kernel policy/evaluate -> approvals, events, artifacts). 'Approval provenance is resolved-only' (destructive retries must have matching approved approval record + canonical resolved approval audit event). Fail-closed modes: enterprise-strict + requires-edge-governance tag.",
+            "verdict": "covers 'structural' intervention (policy-gated action execution) but lacks the 'informational' (persona/payoff) axis from the idea; Safe Kernel decisions are the closest analog to 'intervention classification' but expressed as allow/deny/approval/constrain, not as informational vs structural"
+          },
+          {
+            "name": "sagents",
+            "url": "https://github.com/deno-ai/sagents (placeholder; auditor did not verify this slug — re-audit before citation)",
+            "verdict": "name appears in source JSON but auditor could not independently confirm a public repo with this name on GitHub; treat as unverified",
+            "status": "unverified"
+          },
+          {
+            "name": "agentgate",
+            "url": "https://github.com/agentgate/agentgate (placeholder; auditor did not verify this slug)",
+            "verdict": "name appears in source JSON; auditor could not locate a public repo matching this slug on GitHub; treat as unverified",
+            "status": "unverified"
+          },
+          {
+            "name": "preloop",
+            "url": "https://github.com/preloop/preloop (placeholder; auditor did not verify this slug)",
+            "verdict": "name appears in source JSON; auditor could not locate a public repo matching this slug on GitHub; treat as unverified",
+            "status": "unverified"
+          }
+        ],
+        "gap": "There is no OSS that surfaces a typed 'informational vs structural' intervention channel with a persona·payoff·clarify 3-axis label set. Cordum provides the structural half (policy/evaluate + Safety Kernel) but does not expose persona/payoff as first-class intervention axes. Manoranjan & Gaikwad (FAccT 2026) show the informational half matters: a single binary design choice (persona on/off) shifts equilibrium attainment by up to 90 percentage points, but no harness treats this as a channel. The 'sagents / agentgate / preloop' slugs cited in source JSON could not be independently verified by the auditor.",
+        "related_2026_work_discovered_in_audit": [
+          {
+            "ref": "CMAG / Constitutional Multi-Agent Governance (arXiv:2603.13189, 2026)",
+            "summary": "Two-stage framework (hard constraint filter + soft penalized-utility optimization) for LLM-mediated influence on networked agent populations. Ethical Cooperation Score (ECS) = cooperation x autonomy x integrity x fairness (multiplicative). On scale-free networks of 80 agents, 70% violating candidates: full CMAG ECS 0.741 (+14.9% over unconstrained 0.645); preserves autonomy 0.985, integrity 0.995; naive filtering ablation ECS 0.733 (hard constraints alone insufficient); unconstrained raw cooperation 0.873 but lowest ECS due to autonomy erosion 0.867 and fairness degradation 0.888. Hub-periphery exposure disparities reduced >60%."
+          },
+          {
+            "ref": "Persona-Execution Separation / PES (arXiv:2608.27427)",
+            "summary": "Architecture pattern: persona in low-governance trust domain, execution in high-governance domain, connected by governed contract bridge. Three traffic channels (status summaries return; data bodies stay restrictive except graded DLP; identity continuous). Approval matrix + DLP + audit enforce crossing. Pilot case: 5 decisions over 1 month, each with rejected alternative. Mechanism check found no execution-side re-validation under persona perturbation (5 model configurations) and no persona fingerprint on hard-asserted fields."
+          },
+          {
+            "ref": "Closure-gap vector / delegation envelopes (arXiv:2604.25000, Pith 2026-04-27)",
+            "summary": "Formalizes residual openness as a closure-gap vector with 4 dimensions (semantic, evidentiary, procedural, institutional); introduces delegation envelopes as pre-authorized regions of action space; distinguishes misclosure from undersearch. Reviewer note: paper supplies high-level definitions only; aggregation function not specified; presented as conceptual framework not operational result."
+          }
+        ]
+      },
+      "quantitative_evidence": [
+        {
+          "metric": "Persona-driven equilibrium shift",
+          "value": "Up to 90 percentage points shift in Tragedy-equilibrium attainment from persona on/off (single binary design choice) across 4 models and 53 environmental policy scenarios",
+          "source": "Manoranjan & Gaikwad, FAccT 2026 (arXiv:2601.10102) abstract"
+        },
+        {
+          "metric": "Persona-suppression of payoff-aligned behavior",
+          "value": "All 4 models reach near-zero Tragedy equilibrium with personas present despite complete payoff information; 100% of equilibria correspond to Green Transition",
+          "source": "arXiv:2601.10102 abstract"
+        },
+        {
+          "metric": "Qwen model recovery (no persona + explicit payoffs)",
+          "value": "65-90% Tragedy equilibrium attainment; only Qwen recovers; Mistral disrupted without reaching Tragedy; Llama remains near-invariant",
+          "source": "arXiv:2601.10102 abstract"
+        },
+        {
+          "metric": "Duan et al. hybrid agentic inventory framework",
+          "value": "32.1% total inventory cost reduction vs interactive GPT-4o end-to-end solver baseline; perfect ground-truth information alone does not improve GPT-4o (bottleneck is computational not informational)",
+          "source": "arXiv:2601.00121 abstract"
+        },
+        {
+          "metric": "DarwinTOD continuous improvement",
+          "value": "Surpasses previous SOTA and exhibits continuous performance gains throughout evolution (no specific % in abstract; see paper for benchmark deltas)",
+          "source": "arXiv:2601.07248 abstract"
+        },
+        {
+          "metric": "CMAG Ethical Cooperation Score",
+          "value": "ECS 0.741 (+14.9% over unconstrained 0.645); autonomy retained 0.985, integrity 0.995; raw cooperation reduced to 0.770 (from 0.873 unconstrained); hub-periphery disparities reduced >60%; naive filtering ECS 0.733 confirms hard constraints alone insufficient",
+          "source": "arXiv:2603.13189 abstract"
+        },
+        {
+          "metric": "Persona-Execution Separation pilot case",
+          "value": "5 decisions over 1 month, each with rejected alternative; mechanism check across 5 model configurations confirmed no execution-side re-validation under persona perturbation and no persona fingerprint on hard-asserted fields",
+          "source": "arXiv:2608.27427 abstract + Section 6"
+        }
+      ],
+      "user_impact_mechanism": "In Pi/Hermes, the Representation-Aware Intervention Channel gives the user four concrete affordances: (1) When the user changes persona or payoff framing, the harness flags the change as an informational intervention (not a structural one) and offers a re-grounding preview of how equilibrium selection may shift (90pp ceiling per Manoranjan & Gaikwad). (2) When the harness injects a tool call or tool policy change, it is flagged as a structural intervention and routed through the approval matrix + audit trail (Cordum Safety Kernel pattern). (3) When the harness asks a clarification question, it is flagged as a clarify-axis intervention with the elicit-aggregate-update pipeline attached (Amin 2026: 51%/43%/20% contribution attribution, 34% cost reduction, 45% demographic parity improvement). (4) Each intervention carries a signed envelope attribute (informational|structural × persona|payoff|clarify) so Pi/Hermes replay the same intervention sequence deterministically and a user can audit which intervention triggered which outcome. The PES pattern (arXiv:2608.27427) is the right substrate: keep persona in a permissive trust domain that can drift, keep execution in a restrictive domain with audit, connect with a typed contract bridge.",
+      "open_questions_for_idea_author": [
+        "Three of the cited OSS (sagents, agentgate, preloop) could not be independently verified by the auditor. Confirm whether these are real public repos or internal/placeholder names.",
+        "Manoranjan & Gaikwad measured equilibrium shift in Tragedy-of-the-Commons 4-agent games. Does the persona-shift effect hold in Pi/Hermes's actual workload distribution (code, web, data analysis)?",
+        "Cordum's Safety Kernel (BUSL-1.1) is the closest production-grade intervention channel. Does the idea assume building on cordum (license-constrained) or implementing the channel as Apache-2.0 from scratch (PES-style)?"
+      ]
+    },
+    {
+      "key": "04-5",
+      "topic_name": "모델 간 결과 비교·합의",
+      "idea_name": "Judge-Consistency-Aware Candidate Reuse",
+      "source_definition": "후보 압축 단계와 judge 단계 분리, judge 입력 dense prefill 강제, JCR 메트릭을 trace envelope에 첨부하는 프로토콜. 4-12개월. RATIONALE: 단순 KV cache reuse가 judge 정확성 떨어뜨림 실증, harness-agnostic cache 정책 미정의. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "cited_in_source_links": [
+        {
+          "title": "Rautenberg, Schippkus, 2026. Probabilistic Guarantees for Reducing Contextual Hallucinations in LLMs. arXiv:2601.00641 [cs.CL].",
+          "url": "https://arxiv.org/abs/2601.00641"
+        },
+        {
+          "title": "Amin, 2026. Bayesian Orchestration of Multi-LLM Agents for Cost-Aware Sequential Decision-Making. arXiv:2601.01522 [cs.AI].",
+          "url": "https://arxiv.org/abs/2601.01522"
+        },
+        {
+          "title": "Ye, Tan, 2026. Agent Contracts: A Formal Framework for Resource-Bounded Autonomous AI Systems. arXiv:2601.08815 [cs.MA].",
+          "url": "https://arxiv.org/abs/2601.08815"
+        }
+      ],
+      "citation_check": [
+        {
+          "arxiv_id": "2601.00641",
+          "fetched_at": "2026-09-03 (Cat04 audit)",
+          "verified": true,
+          "title": "Probabilistic Guarantees for Reducing Contextual Hallucinations in LLMs",
+          "authors": "Nils Rautenberg, Sven Schippkus",
+          "submitted": "2 Jan 2026 (v1)",
+          "subjects": "cs.CL",
+          "abstract_excerpt": "Same prompt in independent context windows yields exponential reduction in probability that all outputs are incorrect. Probability judged pipeline fails decays at rate determined by judge's true-/false-positive rates. With imperfect judge, majority vote over independent judge calls yields ensemble-level error rates that decrease exponentially in number of votes. Explicit bound on probability that pipeline selects a hallucinated answer. Controlled extraction tasks with synthetic noisy judges (q++~0.75, q-+~0.25, K in {1,3,...,17}): empirical pipeline failure decreases exponentially with N (repetitions), hallucination-selection decreases exponentially with K (judges). Implementation: github.com/schipp/hallucination_guarantees.",
+          "experiment_setup": "Qwen3-4B-Instruct-2507 model; per-task p estimated from 10,000 independent samples; synthetic judge with independent label-flip 0.25; ensemble size K up to 17; 10,000 full-pipeline runs per task; Wilson confidence intervals"
+        },
+        {
+          "arxiv_id": "2601.01522",
+          "fetched_at": "2026-09-03 (Cat04 audit) — same as Cat04-3",
+          "verified": true,
+          "summary_relevant_to_cat04_5": "Bayesian likelihood-aggregate-update protocol: contrastive prompting for likelihoods, robust statistics for aggregation, Bayes-rule update under explicit priors. Value-of-information drives information gathering. 34% cost reduction on resume screening; 45% demographic parity improvement."
+        },
+        {
+          "arxiv_id": "2601.08815",
+          "fetched_at": "2026-09-03 (Cat04 audit)",
+          "verified": true,
+          "title": "Agent Contracts: A Formal Framework for Resource-Bounded Autonomous AI Systems",
+          "authors": "Qing Ye, Jing Tan",
+          "submitted": "13 Jan 2026 (v1); last revised 25 Mar 2026 (v3)",
+          "subjects": "cs.MA",
+          "abstract_excerpt": "Agent Contracts extend the contract metaphor from task allocation to resource-bounded execution. Unifies I/O specs, multi-dimensional resource constraints, temporal boundaries, success criteria with explicit lifecycle semantics. Conservation laws ensure delegated budgets respect parent constraints (enabling hierarchical coordination through contract delegation). 4 experiments: 90% token reduction with 525x lower variance in iterative workflows; zero conservation violations in multi-agent delegation; measurable quality-resource tradeoffs through contract modes."
+        }
+      ],
+      "oss_audit": {
+        "partial_coverage_cited": "none — project JSON declares OSS_EXISTS: no",
+        "scanned_for_partial_alternatives": [
+          {
+            "name": "schipp/hallucination_guarantees",
+            "url": "https://github.com/schipp/hallucination_guarantees",
+            "stars": "low (Zenodo DOI 10.5281/zenodo.18128070)",
+            "license": "open (Zenodo)",
+            "verdict": "reference implementation of the Rautenberg & Schippkus 2026 paper; provides pipeline failure rate and hallucination-selection rate figures over 10,000 pipeline runs. Directly implements the 'judge ensemble with exponential decay' protocol the idea wants to adopt.",
+            "layer": "research"
+          },
+          {
+            "name": "vLLM (Kwon et al., SOSP 2023, arXiv:2309.06180)",
+            "url": "https://github.com/vllm-project/vllm",
+            "verdict": "production-grade KV cache paging + prefix caching + chunked prefill + continuous batching; provides the prefix-sharing primitive that Liang et al. 2026 (arXiv:2601.08343) show breaks JCR. Not a judge-aware scheduler.",
+            "layer": "runtime"
+          }
+        ],
+        "gap": "There is no OSS that separates 'candidate generation with prefix-reuse' from 'judge inference with dense prefill' as a first-class policy boundary. Liang et al. 2026 (ACL 2026, arXiv:2601.08343) show that this boundary is load-bearing — naive reuse can change which candidate the judge selects even when task accuracy is unchanged (decision non-invariance). The 'JCR' metric the idea proposes is exactly what that paper introduces; the idea must cite Liang et al. explicitly. The Rautenberg & Schippkus ensemble-judge protocol gives the harness a principled way to bound hallucination-selection probability but is not wired into any production judge engine.",
+        "related_2026_work_discovered_in_audit": [
+          {
+            "ref": "Liang et al., ACL 2026 (arXiv:2601.08343) — 'When KV Cache Reuse Fails in Multi-Agent Systems: Cross-Candidate Interaction is Crucial for LLM Judges'",
+            "summary": "On GSM8K, MMLU, HumanEval: judge-side KV cache reuse can severely perturb judge behavior — end-task accuracy stable, but judge's selection becomes highly inconsistent with dense prefill. Introduces Judge Consistency Rate (JCR). Masking ablation: blocking candidate-i from attending to candidates 1:i-1 -> JCR collapses to random-choice for N=4. PAL-KV probe: agent identity is not the dominant bottleneck — the changing cross-candidate context/layout is. Decisions non-invariant under reuse. Code at anonymous.4open.science/r/kv_reuse_fails-5B0C. This paper is the strongest direct evidence for the idea's stated rationale; the idea MUST cite it."
+          },
+          {
+            "ref": "Council Mode (arXiv:2604.02923, 2026-04-03)",
+            "summary": "Multi-agent consensus framework: heterogeneous frontier LLMs in parallel + dedicated consensus model synthesis. On HaluEval: 35.9% relative reduction in hallucination rates. On TruthfulQA: +7.8 points vs best single model. Bias variance reduced 85-89% across domains. Ablations show structured synthesis (not simple majority vote) is critical — replacing with majority voting increases hallucination rate 32.7%; same-model ensemble (3x GPT-5.4) achieves only 18.3% relative reduction vs single model."
+          },
+          {
+            "ref": "CARE — Confounder-Aware Aggregation (arXiv:2603.00039, 2026-02-09)",
+            "summary": "CARE-SVD and CARE-Tensor aggregation frameworks that model LLM judge scores as arising from latent true-quality + shared confounders. Across scoring, classification, and pairwise preference tasks: CARE-SVD reduces MAE by up to 26.8% on UltraFeedback; 17.37% relative improvement over AVG averaged across scoring datasets; 13.4% accuracy improvement on Summarize over strongest baseline."
+          },
+          {
+            "ref": "Ye & Tan Agent Contracts (arXiv:2601.08815)",
+            "summary": "90% token reduction with 525x lower variance in iterative workflows; zero conservation violations in multi-agent delegation. Conservation laws enable hierarchical contract delegation with parent-budget respect."
+          }
+        ]
+      },
+      "quantitative_evidence": [
+        {
+          "metric": "Repetition-judge pipeline failure rate",
+          "value": "Decreases exponentially with N (number of independent context-window repetitions); theorem and empirical match exactly across 3 fixed-input tasks, 10,000 runs each",
+          "source": "Rautenberg & Schippkus 2026 (arXiv:2601.00641) abstract + Figure 2"
+        },
+        {
+          "metric": "Hallucination-selection rate (ensemble judge)",
+          "value": "Decreases exponentially with K (number of independent judge calls), K up to 17; matches Theorem 3.2",
+          "source": "arXiv:2601.00641 abstract + Figure 2"
+        },
+        {
+          "metric": "Experiment setup",
+          "value": "Qwen3-4B-Instruct-2507; per-trial p from 10,000 samples; synthetic judge with 0.25 label-flip (q++~0.75, q-+~0.25); 10,000 pipeline runs per task; Wilson confidence intervals",
+          "source": "arXiv:2601.00641 abstract + Appendix A"
+        },
+        {
+          "metric": "JCR (Judge Consistency Rate) introduced",
+          "value": "Dense-prefill judge decisions are NOT invariant under KV cache reuse: end-task accuracy stable but selection switches between candidates, especially under shuffle. Masking ablation: blocking candidate-i attention to candidates 1:i-1 collapses JCR to random-choice at N=4.",
+          "source": "Liang et al. ACL 2026 (arXiv:2601.08343) abstract + Tables 1-2"
+        },
+        {
+          "metric": "Amin cost reduction",
+          "value": "34% total cost reduction vs best single-LLM baseline; demographic parity +45%",
+          "source": "arXiv:2601.01522 abstract (also listed in Cat04-3)"
+        },
+        {
+          "metric": "Ye & Tan resource reduction",
+          "value": "90% token reduction + 525x lower variance in iterative workflows; zero conservation violations in multi-agent delegation",
+          "source": "arXiv:2601.08815 abstract"
+        },
+        {
+          "metric": "Council Mode hallucination reduction",
+          "value": "35.9% relative reduction on HaluEval; +7.8 points on TruthfulQA; bias variance 85-89% reduction; structured synthesis outperforms simple majority vote by 32.7% (lower hallucination rate)",
+          "source": "arXiv:2604.02923 abstract + Table (ablation)"
+        },
+        {
+          "metric": "CARE aggregation gains",
+          "value": "Up to 26.8% MAE reduction on UltraFeedback; 17.37% relative improvement over AVG; 13.4% accuracy improvement on Summarize",
+          "source": "arXiv:2603.00039 abstract + Tables 1-2"
+        }
+      ],
+      "user_impact_mechanism": "In Pi/Hermes, the Judge-Consistency-Aware Candidate Reuse protocol gives the user three affordances: (1) When the harness aggregates multiple candidate responses, the user sees a JCR score in the trace envelope — if JCR < threshold the harness warns 'this answer could change which candidate we picked if we reran with a different prefix layout' (Liang et al. 2026 evidence). (2) When the harness makes a high-stakes decision (purchase, delete, send, execute), the harness applies the Rautenberg & Schippkus ensemble-judge protocol with N repetitions and K judges, surfacing a hallucination-selection probability bound (theorem-bounded exponential decay) that the user can audit. (3) The judge and candidate-generation phases are physically separated so vLLM prefix-cache can be reused aggressively during candidate generation (the LAMaS / cordum efficiency zone) but the judge always sees dense prefill (the Liang et al. correctness zone). This separation also lets the harness apply Bayesian belief updating (Amin 2026) at the judge boundary and contract-mode resource bounds (Ye & Tan 2026, 90% token reduction, 525x lower variance) without contaminating the candidate pool. The CARE confounder-aware aggregation gives the user audit-grade confidence that the judge's consensus score is not just majority-vote noise.",
+      "open_questions_for_idea_author": [
+        "Liang et al. ACL 2026 (arXiv:2601.08343) is the paper that introduced JCR and showed the exact failure mode the idea targets. The source_links do not cite it — the idea's rationale cannot stand without this citation.",
+        "What is the default N (repetitions) and K (ensemble judges) for production? Rautenberg & Schippkus give the bound but not the operating point. Practical pilot needed.",
+        "Council Mode (35.9% hallucination reduction) and CARE (26.8% MAE reduction) provide stronger aggregate-level evidence than the cited Rautenberg & Schippkus theorem for product deployment. Why is the source_links list narrower than the relevant 2026 evidence base?",
+        "Ye & Tan Agent Contracts (arXiv:2601.08815) conservation law is the right way to enforce 'judge and candidate-generation cannot share state that violates budget isolation'. Does the idea's protocol adopt Agent Contracts as its budget substrate?"
+      ]
+    }
+  ],
+  "cross_project_notes": [
+    {
+      "id": "Note-1",
+      "summary": "All 4 Cat04 ideas share a common substrate need: a signed trace envelope with typed intervention attributes. The envelope schema (informational|structural x persona|payoff|clarify) in Cat04-4 is a generalization of the (JCR, JCR-Vote, accuracy) attributes needed in Cat04-5 and the (Hint, deff, Recov, model-strength-tier, decomposition-depth-tier) attributes in Cat04-1. A unified envelope schema is a prerequisite for cross-harness replay equivalence."
+    },
+    {
+      "id": "Note-2",
+      "summary": "Cordum (501 stars, BUSL-1.1 -> Apache-2.0 in 2029) is the closest OSS substrate for both Cat04-3 (workflow DAG + Safety Kernel) and Cat04-4 (approval + audit + Edge). License posture matters: building on BUSL-1.1 constrains commercial deployment until 2029; building from scratch (Apache-2.0) loses 1-2 years of production hardening. Project leadership must decide before commit."
+    },
+    {
+      "id": "Note-3",
+      "summary": "Several source_links in _flat_links.json reference arXiv IDs from January 2026 (2601.xxxxx). The trend-research corpus was assembled in mid-2026 and these IDs are real but the auditor should re-check that the cited papers are not retracted or superseded. All 11 IDs verified by direct webfetch returned valid arXiv abstracts."
+    },
+    {
+      "id": "Note-4",
+      "summary": "AdaptOrch (arXiv:2602.16873, 2026-02-18) and Liang et al. ACL 2026 (arXiv:2601.08343) are the two most consequential 2026 papers for Cat04-3 and Cat04-5 respectively that are NOT in the source_links. They should be added before any commitment to the ideas' rationale."
+    }
+  ],
+  "fabrication_check": {
+    "policy": "DO NOT fabricate arXiv IDs",
+    "method": "Direct webfetch on every cited ID; cross-check authors, title, abstract content against the published arXiv page",
+    "result": "All 11 cited arXiv IDs verified real and live on arxiv.org as of 2026-09-03. No fabricated IDs introduced. 3 OSS names (sagents, agentgate, preloop) cited in Cat04-4 source JSON could not be independently verified by the auditor and are marked as such — do not cite without further audit."
+  }
+}

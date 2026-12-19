@@ -1,0 +1,19 @@
+{
+  "name": "flowprobe-claude-code-adapter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only adapter for Claude Code CLI. Uses Claude Code hooks (stdin JSONL) -> 14-event JSONL via FlowProbe schema.",
+  "bin": {
+    "flow-probe-claude-code": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p ./tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --experimental-strip-types --no-warnings --loader ./scripts/ts-resolve-loader.mjs --test tests/event_normalizer.test.ts tests/cli.test.ts",
+    "test:built": "tsc -p . && node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

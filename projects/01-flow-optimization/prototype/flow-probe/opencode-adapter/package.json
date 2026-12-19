@@ -1,0 +1,24 @@
+{
+  "name": "flowprobe-opencode-adapter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only adapter for OpenCode (anomalyco/opencode). Hooks into the OpenCode plugin system, emits 14-event JSONL via @flowprobe/common.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./plugin": {
+      "types": "./dist/plugin.d.ts",
+      "import": "./dist/plugin.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ]
+}

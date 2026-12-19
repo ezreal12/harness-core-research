@@ -1,0 +1,112 @@
+{
+  "category": "10",
+  "category_name": "Error / Failure Recovery",
+  "assessed_at": "2026-09-05",
+  "scoring_rubric": {
+    "skill_portability": "1=framework-locked 5=drop-in across Pi/Hermes/LangGraph/OpenHands",
+    "hub_integration_effort": "1=trivial hookup 5=requires deep runtime surgery"
+  },
+  "projects": [
+    {
+      "id": "10-02-02",
+      "rank": 1,
+      "name": "Failure-cause-aware retry policy",
+      "tier": "A",
+      "score": 76,
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "rationale": "Pure decision-table artifact (MAST FM-x to retry-action) consumed by a small adapter in each harness's retry hook (LangGraph RetryPolicy.retry_on, ModelRetryMiddleware.on_failure, Temporal activity retry_policy). Logic is harness-neutral; the adapter is the only per-harness glue.",
+      "depends_on": [],
+      "enables": ["11-CC-idempotency-layer", "10-01-00-severity-quantifier", "10-03-04-dlq-envelope"],
+      "manifest_template": "retry_policy_v1: {modes: 14, mapping: {FM-1.3: {action: reprompt_pause}, FM-3.2: {action: append_verifier}, FM-2.4: {action: ask_clarify}}, backoff: {initial: 0.5, factor: 2.0, max: 128.0, jitter: true}, max_attempts: 3, dlq_target: 'pg://dlq/events'}",
+      "primary_artifacts": ["modes_to_actions.json (mapping table)", "policy_runner.py (interpreter)", "harness_adapters/{langgraph,langchain,temporal}.py"]
+    },
+    {
+      "id": "10-05-06",
+      "rank": 2,
+      "name": "Effect verification oracle cross-harness",
+      "tier": "A",
+      "score": 76,
+      "artifact_type": "harness",
+      "skill_portability": 3,
+      "hub_integration_effort": 4,
+      "rationale": "The oracle itself is a benchmark harness (sandbox + scenario runner + world-state capture) not a portable skill. It must execute inside the target harness's runtime to invoke tools, then capture external deltas via sandbox shims. Adapters per harness are non-trivial (different sandbox APIs) but the oracle core and scenario suite are reusable.",
+      "depends_on": ["12-XX-cross-harness-adapter"],
+      "enables": ["10-04-05-audit-trail", "10-06-07-replay-bench"],
+      "manifest_template": "oracle_run.yaml: {scenario: refund_sandbox_v1, harnesses: [langgraph@1.2.11, openai-agents@0.21.1, openhands@v1.0.0], capture: [stripe_charge_id, sendgrid_msg_id], asserts: {world_state_equality: true, claimed_vs_actual: true}, repeats: 160, seed: 42}",
+      "primary_artifacts": ["scenarios/{refund,email,file_rotate}/", "oracle_core.py", "harness_adapters/{langgraph,openai_agents,openhands}_adapter.py", "report_generator.py"]
+    },
+    {
+      "id": "10-04-05",
+      "rank": 3,
+      "name": "Audit trail for irreversible actions",
+      "tier": "A",
+      "score": 76,
+      "artifact_type": "hybrid",
+      "skill_portability": 5,
+      "hub_integration_effort": 2,
+      "rationale": "Pure library + format spec: hash-chained JSONL signed with Ed25519, optional Merkle anchoring, pluggable sink (SQLite/Postgres/WORM/Rekor). Each harness needs a thin pre-action hook to write the record; verification is CLI-only and network-free. Highest portability because the schema is the product, not the runtime integration.",
+      "depends_on": [],
+      "enables": ["10-06-07-replay-bench", "10-05-06-effect-oracle", "11-CC-idempotency-layer"],
+      "manifest_template": "audit_trail_v1: {record_fields: [record_id, timestamp, agent_id, agent_version, session_id, action_type, action_detail, outcome, trust_level, parent_record_id, prev_hash], hash: 'SHA-256', signature: 'Ed25519', chain_mode: 'hash_linked', merkle_anchor: 'rekor', sinks: ['sqlite', 'postgres', 'worm_s3']}",
+      "primary_artifacts": ["aat_schema.json (RFC 8785 JCS)", "audit_log.py (chain writer)", "verify_cli.py (offline verifier)", "harness_hooks/{langgraph,openai_agents,openhands,temporal}.py"]
+    },
+    {
+      "id": "10-06-07",
+      "rank": 4,
+      "name": "Cross-harness effect replay bench",
+      "tier": "A",
+      "score": 76,
+      "artifact_type": "harness",
+      "skill_portability": 3,
+      "hub_integration_effort": 4,
+      "rationale": "Benchmark harness with per-harness replay adapters (LangGraph time-travel, OpenAI Sessions, OpenHands Conversation persistence, Temporal workflow replay). Each replay semantics differs; adapters must translate 'replay from checkpoint X with same inputs' correctly. Reuses the oracle's scenario suite and sandbox capture.",
+      "depends_on": ["10-05-06-effect-oracle", "10-04-05-audit-trail"],
+      "enables": ["12-XX-migration-gate"],
+      "manifest_template": "replay_bench_v1: {scenario: refund_email_v1, harnesses: [{name: langgraph, version: '1.2.11', replay: 'time_travel'}, {name: openai-agents, version: '0.21.1', replay: 'session_resume'}, {name: openhands, version: 'v1.0.0', replay: 'conversation_persistence'}, {name: temporal-openai-agents, version: 'GA', replay: 'workflow_replay'}], assert: {external_effect_delta_match: true, replay_count: 5}}",
+      "primary_artifacts": ["replay_orchestrator.py", "harness_replay_adapters/{langgraph,openai_agents,openhands,temporal}.py", "scenario_suite/ (shared with oracle)", "upgrade_diff_report.md generator"]
+    },
+    {
+      "id": "10-01-00",
+      "rank": 5,
+      "name": "Failure Mode Severity Quantifier",
+      "tier": "A",
+      "score": 70,
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 2,
+      "rationale": "Scoring function: trace + business-context tags in, severity 0..1 out. Implemented as LLM-as-judge prompt + calibration layer; no harness state required at runtime. Each agent framework just needs to feed traces in (already available via OTel/LangSmith/OpenHands event log). One adapter per trace source.",
+      "depends_on": [],
+      "enables": ["10-02-02-retry-policy", "10-03-04-dlq-envelope", "10-XX-escalation-policy"],
+      "manifest_template": "severity_v1: {modes: ['MAST-14', 'inverse-scaling-5'], llm_judge: 'gpt-4o', calibration_set: 'refund+payment+compliance-2026Q3', output: {score: '0..1', mode: 'FM-x', escalation_threshold: 0.7}, context_tags: [domain, side_effect, blast_radius]}",
+      "primary_artifacts": ["modes.json (MAST+IS taxonomy)", "judge_prompt.txt", "calibration/labeled_outcomes.jsonl", "scorer.py (CLI + lib)"]
+    },
+    {
+      "id": "10-03-04",
+      "rank": 6,
+      "name": "Dead-letter queue with retry envelope",
+      "tier": "A",
+      "score": 70,
+      "artifact_type": "skill",
+      "skill_portability": 5,
+      "hub_integration_effort": 2,
+      "rationale": "Storage + schema artifact: a sink (Postgres/S3/Kafka/SQLite) plus a fixed envelope JSON shape. Hooks into each harness's terminal-failure callback (LangGraph error_handler, LangChain ModelRetryMiddleware on_failure, OpenAI Agents error_handlers, Temporal activity terminal-fail). Pure I/O and serialization; no runtime semantics required.",
+      "depends_on": ["10-02-02-retry-policy"],
+      "enables": ["10-01-00-severity-quantifier", "10-XX-sre-replay-tool"],
+      "manifest_template": "dlq_v1: {envelope_fields: [timestamp, attempt_count, input_hash, error_class, last_state_hash, decision, decision_reason, agent_id, session_id], sinks: ['postgres', 's3', 'kafka', 'sqlite'], retention_days: 90, replay_query: 'GET /dlq?session_id=...&decision=dlq'}",
+      "primary_artifacts": ["envelope_schema.json", "dlq_writer.py (pluggable sink)", "dlq_query_cli.py", "harness_terminal_hooks/{langgraph,langchain,openai_agents,temporal}.py"]
+    }
+  ],
+  "summary": {
+    "n_skill": 3,
+    "n_hybrid": 1,
+    "n_harness": 2,
+    "n_standard": 0,
+    "n_protocol": 0,
+    "average_skill_portability": 4.0,
+    "average_hub_integration_effort": 2.8,
+    "build_order": ["10-04-05-audit-trail", "10-01-00-severity-quantifier", "10-02-02-retry-policy", "10-03-04-dlq-envelope", "10-05-06-effect-oracle", "10-06-07-replay-bench"],
+    "notes": "Category 10 is schema-and-policy heavy: 4 of 6 projects are pure skills (mapping table, scoring fn, DLQ schema, retry policy); audit-trail is a hybrid (library + RFC 8785 schema); the two benchmark projects (oracle, replay-bench) are harnesses because they need per-framework replay/sandbox adapters. Highest-leverage build is the audit-trail (10-04-05): it underwrites the oracle, the replay bench, and the idempotency story, and its hash-chained signed-envelope format is what IETF draft-sharif-agent-audit-trail-01 already converges toward. Retry policy and DLQ envelope form a pair: policy decides, DLQ records the decision. Severity quantifier is the upstream input to the policy. The two cross-harness projects should be built last because they require the audit-trail schema and the oracle's scenario suite to be stable."
+  }
+}

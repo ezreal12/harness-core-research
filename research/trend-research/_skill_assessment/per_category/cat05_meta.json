@@ -1,0 +1,160 @@
+{
+  "category": "05",
+  "category_title_ko": "컨텍스트",
+  "category_title_en": "Context / Compression",
+  "project_count": 6,
+  "category_archetype": "LLM 컨텍스트 윈도우 안에서 무엇을 어디에 얼마나 보낼지를 결정하는 6축(budget / compression / faithfulness / atomic-fact boundary / chunking / graph decomposition)에 대해 결정 provenance와 faithfulness regression을 봉투(envelope)로 기록하는 메타-관측 레이어.",
+  "common_patterns": [
+    "oracle-on-top-of-OSS: LLMLingua/FActScore/Ragas/FaithJudge/Late Chunking/GraphRAG 같은 강한 OSS 위에 결정 provenance oracle 레이어를 얹는 형태",
+    "deterministic-comparison: 동일 corpus × 동일 retriever × 동일 LLM × 동일 query set 조건에서 chunker/boundary prompt/harness를 한 변수만 바꿔 비교",
+    "envelope-attached regression: 압축·재정렬·chunking·graph decomposition 결과에 faithfulness 손실과 결정 이유를 봉투로 동봉",
+    "silent-fail detection: 비용 최적화(압축·캐시·chunking)로 표면 점수는 통과지만 답이 거짓이 되는 hidden failure를 자동 탐지",
+    "cross-harness stability: LangGraph/OpenAI Agents SDK/DSPy에서 동일 RAG 시스템의 faithfulness 차이를 Cohen's kappa로 정량화",
+    "boundary-standardization: atomic-fact 분해·entity/relation 분해의 prompt 의존성을 cross-LLM 일치율로 표준화"
+  ],
+  "shared_interface_proposal": {
+    "interface_name": "ContextEnvelope",
+    "purpose": "컨텍스트 윈도우로 들어가는 모든 변환(budget allocation / compression / chunking / graph decomposition)에 대해 결정 provenance, faithfulness regression, 비용 trade-off를 봉투 이벤트로 기록하고 다른 하네스에서 동일 corpus에 대해 동일 envelope로 재생·비교·검증할 수 있게 하는 공통 계측 인터페이스.",
+    "inputs": [
+      "raw_context: 원본 프롬프트·문서·대화 이력·도구 설명·시스템 메시지",
+      "transform_config: 압축기 / chunker / decomposition prompt / budget 정책 파라미터",
+      "model_limits: 모델별 컨텍스트 윈도우·SLA·latency 제약",
+      "ground_truth_or_reference: 정답 또는 reference answer·corpus·entity set",
+      "query_set: 동일 비교를 위한 query 목록",
+      "policy_config: faithfulness threshold, Cohen's kappa target, Pareto axis"
+    ],
+    "outputs": [
+      "envelope: {transform_id, parent_hash, decision_rationale, fidelity_loss, cost_delta, latency_delta, jitter_class}",
+      "faithfulness_score: 압축/재정렬/재chunking 후 FActScore / Safe / HHEM 측정값",
+      "compression_ratio_and_loss: 압축 비율과 faithfulness 손실의 Pareto 점",
+      "chunking_pareto: chunker × retriever × dataset Pareto frontier",
+      "atomic_fact_set: 분해된 atomic fact 목록 + cross-LLM boundary 일치율",
+      "entity_relation_set: GraphRAG entity/relation set + Jaccard 유사도",
+      "budget_decision_provenance: 시스템·검색·이력·도구 설명에 할당된 토큰과 이유",
+      "hidden_failure_rate: 표면 메트릭은 통과지만 실제 답이 틀린 비율",
+      "harness_kappa: cross-harness 동일 측정 안정성"
+    ],
+    "events": [
+      "context-segment-recorded",
+      "budget-decided",
+      "budget-reallocated",
+      "compressed",
+      "decompressed",
+      "faithfulness-measured",
+      "silent-fail-flagged",
+      "chunked",
+      "entity-decomposed",
+      "atomic-fact-decomposed",
+      "boundary-mismatch-detected",
+      "cross-harness-compared",
+      "pareto-frontier-recorded",
+      "envelope-signed",
+      "replay-verified"
+    ],
+    "example_skills": [
+      "skill/context-budget-allocator",
+      "skill/compression-fidelity-oracle",
+      "skill/rag-cross-harness-oracle",
+      "skill/atomic-fact-boundary-detector",
+      "skill/semantic-chunking-oracle",
+      "skill/graphrag-boundary-detector"
+    ]
+  },
+  "skill_potential_count": 5,
+  "harness_potential_count": 1,
+  "standard_potential_count": 0,
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "05", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 85,
+      "name": "Adaptive context-budget allocator + envelope provenance",
+      "artifact_type": "skill",
+      "skill_portability": 5,
+      "hub_integration_effort": 4,
+      "depends_on": ["cat06-memory-portability", "cat13-cost-accuracy-frontier"],
+      "enables": ["cat07-task-provenance", "cat14-postmortem", "cat13-pareto-oracle"],
+      "manifest_template": "{name, version, inputs: [task_complexity, model_limits, sla, current_segments], outputs: [budget_allocation, envelope], allocator: 'BACM-style GRPO | heuristic', sla_targets: {p95_latency_ms, cost_per_call}, reallocation_policy: 'priority-queue', envelope_fields: [decision_rationale, parent_hash, jitter_class]}",
+      "one_line_summary": "작업 복잡도·모델·SLA 기반 동적 budget allocator가 50턴+ 장기 작업의 후반부 컨텍스트 고갈을 막고, 결정 이유를 envelope로 봉인해 LangGraph vs OpenAI Agents SDK 동일 task 결정 일치율 95% 이상을 보장."
+    },
+    {
+      "rank": 2,
+      "cat": "05", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 82,
+      "name": "Compression-decompression oracle",
+      "artifact_type": "skill",
+      "skill_portability": 5,
+      "hub_integration_effort": 4,
+      "depends_on": ["cat05-2-5"],
+      "enables": ["cat13-pareto-oracle", "cat09-near-miss-audit", "cat14-postmortem"],
+      "manifest_template": "{name, version, inputs: [raw_prompt, compressed_prompt, llm_response_pair], outputs: [envelope, faithfulness_loss, cost_delta, latency_delta], compressor: 'LLMLingua | LongLLMLingua | LLMLingua-2', scorer: 'FActScore | Safe | HHEM', thresholds: {faithfulness_loss_max: 0.02, compression_ratio_min: 2.0}, pareto_axes: [ratio, cost, accuracy]}",
+      "one_line_summary": "LLMLingua로 20배 압축한 뒤 FActScore atomic-fact 분해로 ±2% 이내 faithfulness 손실만 허용하고, ratio × cost × accuracy Pareto 곡선을 envelope에 자동 기록하는 silent-fail 차단 oracle."
+    },
+    {
+      "rank": 3,
+      "cat": "05", "topic_n": 2, "idea_idx": 4, "tier": "A", "total": 76,
+      "name": "RAG faithfulness cross-harness oracle",
+      "artifact_type": "skill",
+      "skill_portability": 5,
+      "hub_integration_effort": 5,
+      "depends_on": ["cat05-2-5", "cat05-3-8"],
+      "enables": ["cat09-near-miss-audit", "cat07-task-provenance"],
+      "manifest_template": "{name, version, inputs: [rag_system, query_set, harnesses: ['LangGraph','OpenAI Agents SDK']], outputs: [harness_faithfulness, kappa_score, hidden_failure_rate], metrics: ['Ragas-faithfulness','FaithJudge-HHEM','FaithEval','trajectory-scorer'], judge_model: optional, kappa_target: 0.6, hidden_failure_threshold: 0.3}",
+      "one_line_summary": "동일 RAG 시스템·동일 prompt·동일 context를 LangGraph·OpenAI Agents SDK에 동시 실행해 faithfulness 차이를 Cohen's kappa ≥ 0.6으로 안정화하고 RAGAS만 통과한 trajectory의 30~52% hidden failure를 자동 탐지."
+    },
+    {
+      "rank": 4,
+      "cat": "05", "topic_n": 2, "idea_idx": 5, "tier": "A", "total": 73,
+      "name": "Atomic-fact boundary detector + cross-LLM consistency oracle",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 4,
+      "depends_on": ["cat05-1-1"],
+      "enables": ["cat05-2-4", "cat13-factuality-benchmark"],
+      "manifest_template": "{name, version, inputs: [llm_response, target_llm_family], outputs: [atomic_fact_set, boundary_provenance, cross_llm_agreement], decomposer: 'FActScore | Safe | HHEM', target_llms: ['GPT','Claude','Gemini'], agreement_target: 0.85, schema: 'AtomicFactBoundary v1', fields: [fact_id, sentence_ref, granularity_level, parent_hash]}",
+      "one_line_summary": "FActScore·Safe·HHEM 분해 결과를 cross-LLM 동일 응답에 동시 적용해 85% 이상 boundary 일치율과 도구 간 점수 차이 5% 이내를 보장하는 의료·법률·규제 도메인용 표준 boundary schema."
+    },
+    {
+      "rank": 5,
+      "cat": "05", "topic_n": 3, "idea_idx": 8, "tier": "A", "total": 73,
+      "name": "Semantic chunking oracle (fixed / semantic / late Pareto)",
+      "artifact_type": "skill",
+      "skill_portability": 5,
+      "hub_integration_effort": 4,
+      "depends_on": ["cat05-2-4", "cat05-3-9"],
+      "enables": ["cat13-pareto-oracle"],
+      "manifest_template": "{name, version, inputs: [corpus, retriever, llm, query_set, chunkers: ['fixed','semantic','late','recursive']], outputs: [pareto_envelope, accuracy_delta, cost_delta, latency_delta], metrics: ['nDCG@10','RAGAS-context-precision'], accuracy_alert_threshold: 0.05, pareto_axes: [accuracy, latency, cost], envelope_fields: [chunker_id, retriever_id, dataset_id]}",
+      "one_line_summary": "동일 corpus × retriever × LLM × query 조건 하에 fixed-512·semantic·late·recursive chunker를 자동 비교해 Pareto frontier를 envelope에 기록하고 5% 이상 정확도 차이를 자동 알리는 chunker 비교 oracle."
+    },
+    {
+      "rank": 6,
+      "cat": "05", "topic_n": 3, "idea_idx": 9, "tier": "A", "total": 71,
+      "name": "GraphRAG entity-relation boundary detector",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 5,
+      "depends_on": ["cat05-3-8"],
+      "enables": ["cat13-cost-accuracy-frontier"],
+      "manifest_template": "{name, version, inputs: [corpus, llm, boundary_prompts: 5+, relevance_budgets: [100,500,1500]], outputs: [entity_set_per_prompt, jaccard_matrix, lazygraphrag_curve], graphrag_version: 'v2 | maintenance-mode', community_selector: 'static | DRIFT-dynamic', jaccard_target: 0.7, curve_axes: [budget, quality], envelope_fields: [prompt_id, entity_jaccard, lazygraphrag_budget]}",
+      "one_line_summary": "5개 이상 boundary prompt로 GraphRAG을 돌려 entity set Jaccard ≥ 0.7 안정성을 확보하고, LazyGraphRAG relevance budget 100/500/1500 cost-quality 곡선을 자동 노출해 Microsoft Discovery/Azure Local 운영자가 정량 튜닝하도록 돕는 boundary oracle."
+    }
+  ],
+  "inter_project_dependencies": [
+    {"from": "05-1-0", "to": "05-1-1", "why": "budget allocator가 압축 후보 segment를 정할 때 envelope이 동일 schema로 묶여야 Pareto 비교 가능"},
+    {"from": "05-1-1", "to": "05-2-5", "why": "compression oracle이 atomic-fact 분해를 faithfulness 측정으로 사용"},
+    {"from": "05-2-5", "to": "05-2-4", "why": "boundary detector가 cross-LLM 분해 일치를 보장해야 RAGAS hidden failure 분석이 안정화"},
+    {"from": "05-2-4", "to": "05-3-8", "why": "RAG faithfulness oracle이 chunker별 faithfulness 차이를 envelope에 기록"},
+    {"from": "05-3-8", "to": "05-3-9", "why": "semantic chunker oracle이 GraphRAG의 chunkless retrieval과 같은 corpus에서 비교되어야 함"},
+    {"from": "05-1-0", "to": "05-2-4", "why": "budget 결정 envelope이 faithfulness 검증의 입력으로 들어가 cross-harness 재현성 보장"},
+    {"from": "05-2-4", "to": "05-3-8", "why": "RAGAS faithfulness 측정값이 chunker Pareto frontier의 quality 축을 구성"}
+  ],
+  "cross_category_links": [
+    {"from": "05-1-0", "to": "cat06-memory-portability", "why": "메모리 이식성 측정 시 budget 결정 envelope이 동일 corpus에서 일관되어야 함"},
+    {"from": "05-1-0", "to": "cat13-cost-accuracy-frontier", "why": "예산 배분 Pareto 곡선과 비용-정확도 frontier oracle이 동일 envelope 인프라 공유"},
+    {"from": "05-1-1", "to": "cat09-near-miss-audit", "why": "압축으로 인한 faithfulness silent-fail을 near-miss 패턴으로 자동 추출"},
+    {"from": "05-2-4", "to": "cat09-near-miss-audit", "why": "cross-harness faithfulness 차이가 near-miss 사고의 입력"},
+    {"from": "05-2-5", "to": "cat13-factuality-benchmark", "why": "atomic-fact boundary schema가 표준 factuality benchmark의 분해 계층으로 채택 가능"},
+    {"from": "05-3-8", "to": "cat13-cost-accuracy-frontier", "why": "chunker Pareto 곡선이 비용-정확도 frontier 측정에서 한 축을 차지"},
+    {"from": "05-3-9", "to": "cat13-cost-accuracy-frontier", "why": "GraphRAG LazyGraphRAG relevance budget 곡선이 동일 frontier 인프라 활용"},
+    {"from": "05-2-4", "to": "cat14-postmortem", "why": "cross-harness hidden failure 30~52% 비율이 postmortem 사고 입력으로 자동 수집"},
+    {"from": "05-1-0", "to": "cat07-task-provenance", "why": "budget envelope이 task provenance envelope과 같은 schema로 통합 가능"}
+  ]
+}

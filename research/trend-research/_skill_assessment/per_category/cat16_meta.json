@@ -1,0 +1,148 @@
+{
+  "category": "16",
+  "category_title_ko": "평가",
+  "category_title_en": "Evaluation / Cross-domain Benchmark",
+  "project_count": 5,
+  "category_archetype": "에이전트의 능력을 단일 점수가 아닌 다축(다채널·다분야·다judge·다harness·다시간지평)으로 동시에 측정해 vendor가 잘하는 차원만 골라 점수를 부풀리는 구조를 깨는 메타-평가 레이어.",
+  "common_patterns": [
+    "multi-axis decomposition: 단일 점수에서 모달리티·judge·harness·horizon·cost/latency의 동시 측정으로 분해",
+    "cherry-pick defense: vendor가 유리한 벤치마크 하나만 고르는 행위를 매트릭스/전선(frontier) 시각화로 무력화",
+    "reference substrate reuse: SWE-bench, AgentBench, TheAgentCompany, LMArena, BiGGen-Bench 같은 2025-2026 검증 OSS 위에서 오케스트레이션",
+    "statistical rigor requirement: paired bootstrap CI, paired t-test, clustered SE, IPW estimator 같은 통계 검정이 first-class 출력",
+    "typed scoring schema: 모달리티·시간·judge 태그가 붙은 정형 점수 스키마(typed success, accuracy matrix, frontier JSON)",
+    "maintenance-mode awareness: HELM(2026-06 유지보수), BIG-bench(2026-04 archive) 같은 substrate 부패가 채택 결정에서 명시적으로 제외됨"
+  ],
+  "shared_interface_proposal": {
+    "interface_name": "EvalFrontierMatrix",
+    "purpose": "벤치마크 작업과 에이전트 trajectory를 받아 모달리티·도메인·judge·harness·horizon·cost/latency 다축 점수와 frontier 곡선을 first-class 객체로 산출하고, 다른 하네스/벤치마크에서도 동일 스키마로 재생·교차 비교할 수 있게 하는 공통 평가 인터페이스.",
+    "inputs": [
+      "task_suite: 작업 정의 + 모달리티/도메인/horizon 태그",
+      "agent_trajectory: 에이전트 실행 로그 (도구 호출, API 호출, FS 변경, DB 상태 변화)",
+      "judge_pool: 평가자 judge 리스트 (LLM judge + 결정론적 oracle)",
+      "harness_spec: 비교 대상 harness의 실행 환경 명세",
+      "cost_latency_profile: 토큰·시간·비용 측정값",
+      "rubric_config: 도메인·시간축 가중치, judge 다중화 옵션"
+    ],
+    "outputs": [
+      "modality_scores: 5채널(text/db/ui/api/fs) 0-1 점수 + 통합 점수",
+      "accuracy_matrix: 도메인 x 모델 x judge 정확도 매트릭스 + judge 불일치율",
+      "pareto_frontier: 4축(정확도/효율성/비용/지연) frontier 점 + 통계 유의성 마커",
+      "horizon_curve: horizon 단계별 pass-rate-over-horizon 곡선",
+      "harness_elo: cross-harness 인간 선호 Elo + 5개 point-wise 신호",
+      "judge_disagreement: judge 쌍별 Cohen kappa + 편향 방향",
+      "sla_recommendation: 사용자 SLA 입력에 대한 최적 harness 추천",
+      "confidence_intervals: 모든 점수에 부트스트랩 CI"
+    ],
+    "events": [
+      "task-loaded",
+      "trajectory-recorded",
+      "modality-scored",
+      "oracle-composed",
+      "accuracy-matrix-emitted",
+      "judge-disagreement-calculated",
+      "pareto-point-plotted",
+      "frontier-segment-identified",
+      "horizon-sample-drawn",
+      "horizon-curve-emitted",
+      "harness-session-logged",
+      "causal-trace-applied",
+      "ipw-estimator-applied",
+      "harness-elo-updated",
+      "sla-budget-matched"
+    ],
+    "example_skills": [
+      "skill/multi-modal-oracle",
+      "skill/cross-domain-judge-matrix",
+      "skill/pareto-frontier-plotter",
+      "skill/long-horizon-horizon-sampler",
+      "skill/cross-harness-causal-elo",
+      "skill/judge-bias-detector"
+    ]
+  },
+  "skill_potential_count": 4,
+  "harness_potential_count": 0,
+  "standard_potential_count": 1,
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "16", "topic_n": 3, "idea_idx": 4, "tier": "S", "total": 85,
+      "name": "Pareto frontier oracle",
+      "artifact_type": "skill",
+      "skill_portability": 5,
+      "hub_integration_effort": 4,
+      "depends_on": ["cat16-2-2"],
+      "enables": ["cat13-cost-accuracy-frontier", "cat17-multi-objective-metric", "cat16-4-6"],
+      "manifest_template": "{name, version, inputs: [task_suite, cost_latency_profile], outputs: [pareto_frontier, sla_recommendation, axis_p_values], axes: [accuracy, efficiency, cost, latency], statistical_test: 'paired_bootstrap_ci', substrate: ['agent_bench', 'theagentcompany']}",
+      "one_line_summary": "정확성x효율성x비용x지연 4축 frontier를 paired bootstrap CI로 그리고 SLA 입력에 최적 harness를 추천하는 plug-in oracle."
+    },
+    {
+      "rank": 2,
+      "cat": "16", "topic_n": 4, "idea_idx": 6, "tier": "S", "total": 85,
+      "name": "Long-horizon cross-domain benchmark",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 4,
+      "depends_on": ["cat16-1-0", "cat16-3-4"],
+      "enables": ["cat13-agentbench-integration", "cat09-tool-use-eval"],
+      "manifest_template": "{name, version, inputs: [task_pool_sampler, harness_spec], outputs: [horizon_curve, sustained_success_rate, jagged_profile], domains: ['swe','ml','security','ui','api'], horizon_levels: ['1h','4h','8h'], substrates: ['metr_hcast','agentbench','theagentcompany','osworld','toolbench']}",
+      "one_line_summary": "METR HCAST + AgentBench + TheAgentCompany에서 1h/4h/8h 작업을 추출해 도메인별 horizon 곡선과 sustained success rate를 그리는 통합 벤치마크 오케스트레이터."
+    },
+    {
+      "rank": 3,
+      "cat": "16", "topic_n": 2, "idea_idx": 2, "tier": "A", "total": 80,
+      "name": "Cross-domain accuracy benchmark",
+      "artifact_type": "skill",
+      "skill_portability": 5,
+      "hub_integration_effort": 4,
+      "depends_on": ["cat16-1-0"],
+      "enables": ["cat05-capability-profiling", "cat15-grader-bias-monitor", "cat16-5-8"],
+      "manifest_template": "{name, version, inputs: [domain_taxonomy, model_list, judge_pool], outputs: [accuracy_matrix, judge_disagreement_matrix, paired_t_pvalues], domains_min: 8, models_min: 5, judges_min: 3, statistical_method: 'paired_t_with_clustered_se'}",
+      "one_line_summary": "8도메인 x 5모델 x 다중 LLM-judge 매트릭스와 judge 불일치율을 paired t-test/clustered SE로 산출하는 pluggable 정확도 매트릭스."
+    },
+    {
+      "rank": 4,
+      "cat": "16", "topic_n": 5, "idea_idx": 8, "tier": "A", "total": 79,
+      "name": "Cross-harness real-user evaluation oracle",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 5,
+      "depends_on": ["cat03-harness-abstraction-layer"],
+      "enables": ["cat09-tool-use-eval", "cat11-clarification-budget"],
+      "manifest_template": "{name, version, inputs: [harness_list, user_task_log], outputs: [harness_elo, point_signals], method: 'causal_tracing_rct_with_self_normalized_ipw', signals: ['confirmed_success','praise_vs_complaint','steerability','bash_recovery','tool_hallucination'], minimum_sessions: 10000}",
+      "one_line_summary": "인과 추적 RCT + self-normalized IPW로 LangGraph/OpenHands/OpenAI Agents SDK 인간 선호 Elo를 5개 신호와 함께 산출하는 cross-harness 비교 oracle."
+    },
+    {
+      "rank": 5,
+      "cat": "16", "topic_n": 1, "idea_idx": 0, "tier": "A", "total": 73,
+      "name": "Multi-modal success criteria oracle",
+      "artifact_type": "standard",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "depends_on": [],
+      "enables": ["cat16-2-2", "cat16-3-4", "cat16-5-8", "cat09-tool-use-eval"],
+      "manifest_template": "{name, version, schema: 'TypedSuccessSchema v1', fields: [success_text, success_db, success_ui, success_api, success_fs, confidence_interval], substrate: 'inspect_ai_scoring_registry_plus_agentbench_oracles', scoring_methods: ['fail_to_pass','state_diff','functional_oracle','llm_judge']}",
+      "one_line_summary": "텍스트/DB/UI/API/FS 5채널 success 태그 스키마와 inspect_ai + AgentBench oracle 컴포저로 통합 점수와 통로별 약점을 노출하는 표준."
+    }
+  ],
+  "inter_project_dependencies": [
+    {"from": "16-1-0", "to": "16-2-2", "why": "5모달리티 oracle이 도메인 judge의 채널별 점수 산출 입력을 제공"},
+    {"from": "16-1-0", "to": "16-3-4", "why": "모달리티 oracle이 4축 Pareto의 정확도 축 측정값을 제공"},
+    {"from": "16-1-0", "to": "16-5-8", "why": "모달리티 oracle의 단일 harness 단위 채널 점수가 cross-harness 비교의 단위로 사용"},
+    {"from": "16-2-2", "to": "16-3-4", "why": "다judge 매트릭스의 정확도 값이 Pareto 정확도轴을 구성"},
+    {"from": "16-2-2", "to": "16-4-6", "why": "judge 불일치율 메트릭이 horizon 단계별 정확도 측정의 신뢰성 표시기로 활용"},
+    {"from": "16-3-4", "to": "16-4-6", "why": "Pareto oracle의 비용/지연 프로파일러가 long-horizon 작업의 자원 축 측정값을 제공"},
+    {"from": "16-4-6", "to": "16-5-8", "why": "long-horizon harness 비교 결과가 cross-harness Elo의 하위 메트릭으로 합류"},
+    {"from": "16-5-8", "to": "16-3-4", "why": "cross-harness Elo가 Pareto frontier의 harness별 점 위치에 영향"}
+  ],
+  "cross_category_links": [
+    {"from": "16-1-0", "to": "cat09-tool-use-eval", "why": "API/FS 모달리티 oracle이 도구 호출 평가의 채점기 슬롯에 끼움"},
+    {"from": "16-1-0", "to": "cat15-grader-bias-monitor", "why": "모달리티별 oracle 편향이 grader 편향 모니터의 입력 신호"},
+    {"from": "16-2-2", "to": "cat15-grader-bias-monitor", "why": "judge 불일치율과 Cohen kappa가 grader 편향 모니터와 동일 통계 기법"},
+    {"from": "16-2-2", "to": "cat05-capability-profiling", "why": "도메인 x 모델 매트릭스가 능력 프로파일의 표준 출력 형식"},
+    {"from": "16-3-4", "to": "cat13-cost-accuracy-frontier", "why": "4축 Pareto oracle이 비용-정확도 frontier의 확장판"},
+    {"from": "16-3-4", "to": "cat17-multi-objective-metric", "why": "다목적 최적화 메트릭이 Pareto 곡선 시각화로 표현"},
+    {"from": "16-4-6", "to": "cat13-agentbench-integration", "why": "AgentBench가 long-horizon harness의 도메인 substrate"},
+    {"from": "16-5-8", "to": "cat03-harness-abstraction-layer", "why": "harness 추상화 레이어가 cross-harness 비교의 실행 표준"},
+    {"from": "16-5-8", "to": "cat11-clarification-budget", "why": "human preference 결과가 clarification UX의 사용자 모드 결정 신호"}
+  ]
+}

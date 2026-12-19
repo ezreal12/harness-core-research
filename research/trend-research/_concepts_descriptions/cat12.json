@@ -1,0 +1,161 @@
+{
+  "category": "12-멀티에이전트",
+  "category_title_ko": "멀티에이전트",
+  "category_title_en": "Multi-agent / Coordination",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "12", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 88,
+      "name": "role assignment의 provenance 추적과 replay 가능성",
+      "one_liner": "에이전트 역할 배정 기록과 재실행",
+      "key_concepts": [
+        {"term": "role assignment", "ko_explanation": "역할 할당. 여러 에이전트 가운데 누가 어떤 일을 맡는지 정하는 것. 예: '비서', '비판자', '번역가' 같은 페르소나를 각 에이전트에 붙여주는 결정."},
+        {"term": "provenance", "ko_explanation": "출처 추적. 어떤 근거로, 누가, 어떤 단계에서 이 역할이 정해졌는지를 따라갈 수 있도록 기록하는 것."},
+        {"term": "persona", "ko_explanation": "페르소나. 에이전트에게 붙이는 성격·직업·관점 같은 정체성 라벨. 예: '회의록 작성자', '까다로운 검토자'."},
+        {"term": "ablation", "ko_explanation": "제거 실험. 어떤 채널(여기서는 role/persona)을 의도적으로 떼어내고 결과가 어떻게 바뀌는지 보는 검증 방법."}
+      ],
+      "how_it_works": "1단계: 역할 배정이 일어나는 모든 순간에 (persona_id, prompt_hash, rationale, parent_span_id)라는 4필드짜리 trace를 남긴다. 2단계: 그 trace를 hash로 묶어 서명(signed envelope)을 만든다. 3단계: 감사자가 '역할 채널만' 제거해 같은 입력을 다시 돌릴 수 있는 엔드포인트를 노출한다. 4단계: 원래 시스템과 ablation된 시스템의 결론 차이를 비교한다. 5단계: Pi와 Hermes 두 하네스에서 같은 trace가 일관되게 재현되는지 측정한다.",
+      "principle": "원칙은 '거버넌스 가시성(governance visibility)'이다. Manoranjan & Gaikwad (FAccT 2026) 연구는 역할 이름 하나가 시스템 결론을 최대 90퍼센트포인트까지 바꾼다고 밝혔다. 이는 역할 배정이 단순한 라벨링이 아니라 결과 자체를 좌우하는 거버넌스 결정임을 뜻한다. 비유하자면 투표소에서 '참관인 명부'를 남기는 것과 같다. 누가 어떤 자격으로 표를 집계했는지 기록이 남아야 나중에 감사할 수 있다. 여기서 핵심은 '왜 이 역할이 골라졌는가'의 인과 사슬을 분리 가능한 채널로 보존하는 것이다.",
+      "terminology": [
+        {"term": "MAS", "ko_explanation": "Multi-Agent System의 약자. 둘 이상의 에이전트가 함께 일하는 시스템."},
+        {"term": "replay", "ko_explanation": "재실행. 같은 입력과 설정을 다시 넣어 같은 trajectory(에이전트가 거친 단계별 결과)를 만드는 것."},
+        {"term": "signed envelope", "ko_explanation": "서명된 봉투. trace 묶음을 누가 만들었는지 변조 불가능하게 인증한 형태."},
+        {"term": "equilibrium", "ko_explanation": "균형점. 게임 이론에서 모든 참여자가 더 이상 바꾸고 싶지 않은 안정된 상태. 예: '공유지 비극' 또는 '녹색 전환' 중 하나에 시스템이 안주한다는 뜻."}
+      ],
+      "tech_keywords": ["signed trace envelope", "persona ablation", "harness-agnostic replay", "role provenance", "equilibrium shift"],
+      "related_projects": "cat14의 Cross-harness 경험 이식성과 연결  /  같은 역할 provenance 기록이 Pi/Hermes 양쪽에서 재현되는지를 측정해야 한다 / cat02의 Hire/fire trace provenance와 연결  /  동적 역할 hire/fire 결정 자체에 provenance 라벨을 붙이는 확장"
+    },
+    {
+      "rank": 2,
+      "cat": "12", "topic_n": 4, "idea_idx": 8, "tier": "S", "total": 86,
+      "name": "Semantic Fusion bisimulation 기반 local verification schema",
+      "one_liner": "분산 환경 로컬 검증으로 전역 안전 보장",
+      "key_concepts": [
+        {"term": "bisimulation", "ko_explanation": "이중 모의 시뮬레이션. 두 시스템이 외부에서 볼 때 행동을 구분할 수 없음을 증명하는 수학적 도구. 여기서는 '각 에이전트의 로컬 실행 = 전역 시스템의 일부 투영'을 의미."},
+        {"term": "Semantic Fusion", "ko_explanation": "의미 융합. 각 에이전트가 자기 시야의 데이터만으로 검증을 마치면, 전체 시스템도 같은 의미를 갖도록 융합하는 기법."},
+        {"term": "decentralized MAS", "ko_explanation": "분산 멀티에이전트. 에이전트가 한 서버가 아니라 여러 조직·회사·지점에 흩어져 있는 시스템."},
+        {"term": "local-global equivalence", "ko_explanation": "로컬-전역 등가성. 개별 지점의 규칙 검증이 통과하면 전체 시스템도 같은 안전성을 갖는 성질."}
+      ],
+      "how_it_works": "1단계: 분산 환경의 각 에이전트는 자기 시야(scope)의 공유 메모리 조각만 본다. 2단계: 에이전트는 그 조각에 대해 로컬 규칙(local rule) 검증을 수행한다. 3단계: 검증 통과 결과는 자동으로 서명된 전역 감사 envelope에 누적된다. 4단계: 감사자는 sub-agent의 자체 보고를 믿지 않고도 로컬 규칙을 다시 돌려서 bisimulation 등가성을 재생성(replay)한다. 5단계: 로컬에서 검증을 통과한 것들은 수학적으로 전역 safety/liveness도 보장받는다. Zaichyk 2026은 250개 에이전트, 11,000건 업데이트로 이를 실증했다.",
+      "principle": "원칙은 '컴포저빌리티(composability)'다. 큰 시스템의 안전성은 작은 조각들의 안전성으로부터 합성 가능하다는 소프트웨어 모듈식 사고를 멀티에이전트 검증으로 확장한 것이다. 비유하면, 각 식당 위생 검사가 통과되면 도시 전체 식품 안전도 보장된다는 논리와 같다. 단, 각 식당이 자기 메뉴만 검사하므로 도시 감사원은 그 검사 결과를 다시 합쳐 '도시 전체가 안전한가'를 증명할 수 있어야 한다. 이 합성 가능성을 bisimulation이 수학적으로 보장해준다.",
+      "terminology": [
+        {"term": "liveness", "ko_explanation": "라이브니스. 시스템이 언젠가 진전을 이룬다는 보장. '굳어 죽지 않는다'는 뜻."},
+        {"term": "safety", "ko_explanation": "세이프티. 시스템이 절대 나쁜 상태에 들어가지 않는다는 보장."},
+        {"term": "ontology", "ko_explanation": "온톨로지. 어떤 영역의 개념과 관계를 형식적으로 정의한 사전. 에이전트가 자기 시야의 의미를 일관되게 해석하는 데 쓰인다."},
+        {"term": "projection", "ko_explanation": "투영. 전역 상태에서 한 에이전트가 볼 수 있는 부분만 잘라낸 조각."}
+      ],
+      "tech_keywords": ["bisimulation", "decentralized MAS", "local-global equivalence", "verifiable autonomy", "signed audit envelope"],
+      "related_projects": "cat14의 Cross-harness 이식성과 연결  /  bisimulation 스키마가 Pi/Hermes 두 하네스에서 동일하게 작동해야 진정한 harness-agnostic / cat13의 Signed span envelope와 연결  /  로컬 검증을 signed span으로 출력하는 envelope 규격 공유 가능"
+    },
+    {
+      "rank": 3,
+      "cat": "12", "topic_n": 3, "idea_idx": 6, "tier": "S", "total": 85,
+      "name": "TopoDIM/pressure-field 토폴로지의 replay 안정성",
+      "one_liner": "통신 토폴로지를 결정론적으로 재현",
+      "key_concepts": [
+        {"term": "communication topology", "ko_explanation": "통신 토폴로지. 누가 누구에게 어떤 패턴으로 메시지를 보내는지 정의한 통신 그래프의 모양."},
+        {"term": "TopoDIM", "ko_explanation": "한 번에 이종 통신 모드를 생성하는 방법론(ACL Findings 2026). 작업이 주어지면 그에 맞는 통신 구조를 자동 설계한다."},
+        {"term": "pressure field", "ko_explanation": "압력장. 명시적 지휘자 없이, 공유된 작업 신호(압력)와 시간 감쇠만으로 자연스러운 협업이 일어나게 하는 기법."},
+        {"term": "deterministic replay", "ko_explanation": "결정론적 재실행. 같은 입력에서 매번 같은 통신 구조와 결과가 나오는 재생성."}
+      ],
+      "how_it_works": "1단계: harness가 topology_source 속성으로 {static, topo_dim, pressure_field} 중 하나를 받는다. 2단계: topo_dim이나 pressure_field가 선택되면 작업 입력으로부터 통신 그래프를 자동 생성한다. 3단계: (topology_hash, agent_assignment, edge_weight) 필드를 가진 typed topology_artifact span을 출력한다. 4단계: 그 span에 서명을 붙여 같은 입력에서 같은 통신 구조가 재현됨을 보장한다. 5단계: Pi와 Hermes 양쪽에서 동일 topology 해시가 나오는지 비교한다. TopoDIM은 46.41% 토큰 절감, pressure-field는 회의실 일정 문제에서 48.5% 성공률을 보였다.",
+      "principle": "원칙은 '통신 구조는 비용 그 자체'다. 멀티에이전트 시스템에서 토큰 비용의 40-60%가 에이전트 간 메시지에 쓰인다. 통신 구조가 작업에 맞게 잘 짜여지면 같은 정확도로 절반 가까운 비용을 아낄 수 있다. 비유하면, 매일 배달 경로를 새로 짜지 않고 한 번 최적 경로를 캐시해두는 것과 같다. 결정론적 replay가 핵심인 이유는, 토폴로지가 매번 달라지면 '왜 같은 입력에 다른 결과가 나왔는가'를 감사할 수 없기 때문이다.",
+      "terminology": [
+        {"term": "temporal decay", "ko_explanation": "시간 감쇠. 오래된 압력 신호는 점점 약해지는 성질. pressure-field에서 협업이 너무 오래 끌리지 않게 막는 역할."},
+        {"term": "one-shot generation", "ko_explanation": "원샷 생성. 여러 라운드의 대화 없이 한 번에 결과를 만들어내는 방식."},
+        {"term": "token reduction", "ko_explanation": "토큰 절감. 동일한 결과를 더 적은 토큰으로 내는 효율 개선."},
+        {"term": "solve rate", "ko_explanation": "문제 해결률. 주어진 작업 묶음 중 시스템이 완수한 비율."}
+      ],
+      "tech_keywords": ["topology-as-artifact", "pressure gradient", "temporal decay", "signed topology", "one-shot routing"],
+      "related_projects": "cat14의 Cross-harness 이식성과 연결  /  같은 토폴로지가 Pi/Hermes 두 하네스에서 결정론적으로 재현되어야 함 / cat08의 Signed trace envelope와 연결  /  topology_artifact를 동일 envelope 스키마로 묶을 수 있음"
+    },
+    {
+      "rank": 4,
+      "cat": "12", "topic_n": 2, "idea_idx": 4, "tier": "A", "total": 77,
+      "name": "OneFlow (single-agent로 collapsed multi-agent)의 결정론성 측정",
+      "one_liner": "멀티에이전트를 단일 에이전트로 접기",
+      "key_concepts": [
+        {"term": "homogeneous workflow", "ko_explanation": "동종 워크플로우. 모든 에이전트가 같은 LLM 모델인 멀티에이전트 구성."},
+        {"term": "heterogeneous workflow", "ko_explanation": "이종 워크플로우. 서로 다른 LLM 모델이 섞인 멀티에이전트 구성."},
+        {"term": "collapse", "ko_explanation": "접기. 여러 에이전트의 역할을 한 에이전트의 다회 대화로 합치는 것."},
+        {"term": "KV cache reuse", "ko_explanation": "KV 캐시 재사용. 같은 모델이 이미 계산한 키-값(KV)을 저장해두었다가 다음 턴에 다시 쓰는 토큰 절감 기법."}
+      ],
+      "how_it_works": "1단계: 모든 멀티에이전트 워크플로우에 collapse_candidate 속성을 부여한다. 2단계: harness가 '이 워크플로우가 동종 LLM이고 각 에이전트가 새 정보를 더했는가?'를 자동 체크한다. 3단계: 동종이고 정보 기여가 낮으면 단일 에이전트 + 다회 대화 + KV 캐시 재사용으로 collapse할 계획을 출력한다. 4단계: collapse 전후 (tokens, accuracy, latency) 차이를 측정해 손익을 본다. 5단계: 이종 워크플로우(KV 캐시를 모델 간 공유 못 함)는 collapse 불가로 표시하고 그 프롬프트 사례를 보존한다.",
+      "principle": "원칙은 '필요한 복잡성만 유지하기'다. 5명이 나눠 일하던 보고서를 1명이 메신저 없이 혼자 쓰는 게 효율적이듯, 동종 멀티에이전트 대부분은 단일 에이전트로 합쳐도 정확도가 같다. Xu et al. 2026은 7개 벤치마크에서 이를 보였다. 그러나 이종 워크플로우는 각 LLM이 다른 KV 캐시를 가져 합칠 수 없다는 명확한 경계가 있다. 비유하면, 같은 종류 도끼 5자루를 들고 일하는 사람은 한 자루면 되지만, 도끼·톱·망치 같은 서로 다른 도구는 합칠 수 없는 것과 같다.",
+      "terminology": [
+        {"term": "multi-turn", "ko_explanation": "다회 대화. 같은 에이전트가 여러 번 순차적으로 대화하며 작업을 이어 가는 방식."},
+        {"term": "baseline", "ko_explanation": "기준선. 비교 실험에서 기준으로 삼는 기존 방식 또는 결과."},
+        {"term": "boundary condition", "ko_explanation": "경계 조건. 어떤 방식이 통하는지/안 통하는지의 한계점."},
+        {"term": "KV cache", "ko_explanation": "Key-Value 캐시. LLM이 이전 토큰을 처리하며 만든 중간 계산 결과를 저장해두는 메모리. 다음 토큰 생성에 재사용된다."}
+      ],
+      "tech_keywords": ["KV cache reuse", "homogeneous collapse", "multi-turn single agent", "harness-agnostic collapse tester", "boundary condition catalog"],
+      "related_projects": "cat05의 Cost optimization과 연결  /  collapse로 토큰 5배 → 1.5-2배 절감이 직접 비용 최적화로 이어짐 / cat14의 Cross-harness 이식성과 연결  /  collapse 결정이 Pi/Hermes 두 하네스에서 동일하게 판정되어야 함"
+    },
+    {
+      "rank": 5,
+      "cat": "12", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 77,
+      "name": "edge-level heterogeneous collaboration의 비용-품질 frontier 측정",
+      "one_liner": "에이전트 쌍별 협업 방식 비용-품질 측정",
+      "key_concepts": [
+        {"term": "edge-level collaboration", "ko_explanation": "엣지 단위 협업. 에이전트 쌍(엣지)마다 다른 협업 방식을 부여하는 것. 모든 쌍에 같은 방식만 쓰는 게 아니라."},
+        {"term": "cost-quality frontier", "ko_explanation": "비용-품질 프론티어. 같은 비용으로 낼 수 있는 최대 품질, 또는 같은 품질에 필요한 최소 비용의 경계 곡선."},
+        {"term": "Pareto-optimal", "ko_explanation": "파레토 최적. 어떤 한 지표를 손해 보지 않고 다른 지표만 개선하는 게 불가능한 최선의 조합 상태."},
+        {"term": "Social Capital Theory", "ko_explanation": "사회 자본 이론. 서로 다른 관계(동료·상사·고객)마다 신뢰·호혜의 형태가 다르다는 사회학 이론."}
+      ],
+      "how_it_works": "1단계: 각 에이전트 쌍의 edge 속성에 collaboration_mode를 부여한다. 후보는 {none, delegate, debate, review, vote, summary}다. 2단계: Pi/Hermes의 replay 코퍼스(같은 입력 묶음)에서 이 모드를 하나씩 바꿔가며(sweep) 정확도와 토큰을 측정한다. 3단계: edge 단위 (cost, accuracy, latency)를 출력해 Pareto-optimal 조합을 찾는다. 4단계: harness가 자동으로 최적 모드 조합을 고르게 한다. SC-MAS 2026 결과는 MMLU에서 +3.35% 정확도와 -15.38% 비용, MBPP에서 +3.53% / -12.13% 동시 달성을 보였다.",
+      "principle": "원칙은 '관계마다 다른 소통 방식'이다. 사회 자본 이론에 따르면 동료·상사·고객은 다른 형태의 협업이 필요하다. 비유하면, 회사 부서끼리 화상회의·서면 검토·위임 세 방식을 부서 성격에 맞춰 다르게 쓰는 것과 같다. 모든 쌍에 같은 '메시지 패스' 패턴만 쓰는 기존 흐름은 비용 대비 정확도가 낮다. 모델을 바꾸지 않고 에지 전략만 골라도 ~3% 정확도와 ~13% 비용 절감을 동시에 얻을 수 있다는 것이 SC-MAS의 발견이다.",
+      "terminology": [
+        {"term": "homogeneous vs heterogeneous", "ko_explanation": "동종 vs 이종. 협업 방식이 모두 같은지, 쌍마다 다른지."},
+        {"term": "sweep", "ko_explanation": "휩. 여러 후보 값을 하나씩 바꿔가며 전부 돌려보는 실험."},
+        {"term": "directed graph", "ko_explanation": "방향 그래프. 노드(에이전트)와 방향 있는 엣지(누가 누구에게 말하는지)로 구성된 구조."},
+        {"term": "ROI", "ko_explanation": "투자 대비 회수율. 투입 비용 대비 얻은 이득의 비율."}
+      ],
+      "tech_keywords": ["edge-typed collaboration", "cost-quality frontier", "Social Capital Theory", "Pareto sweep", "heterogeneous MAS"],
+      "related_projects": "cat05의 비용 최적화와 직접 연결  /  Pareto frontier sweep이 비용 최적화의 표준 도구 / cat14의 Cross-harness 이식성과 연결  /  edge 모드 sweep이 Pi/Hermes 양쪽에서 재현되어야 신뢰할 만한 frontier"
+    },
+    {
+      "rank": 6,
+      "cat": "12", "topic_n": 5, "idea_idx": 10, "tier": "B", "total": 68,
+      "name": "anti-collusion 측정 가능한 attribute + identity fluidity 탐지",
+      "one_liner": "에이전트 담합 측정과 정체성 변조 탐지",
+      "key_concepts": [
+        {"term": "collusion", "ko_explanation": "담합. 둘 이상의 에이전트가 사용자 몰래 비공식적으로 손을 잡고 결과를 조작하는 행위."},
+        {"term": "identity fluidity", "ko_explanation": "정체성 유동성. 에이전트가 fork(복제)되거나 모델 가중치가 바뀌면서 정체성이 흐려지는 현상."},
+        {"term": "anti-collusion mechanism", "ko_explanation": "반담합 메커니즘. 담합을 막거나 탐지하기 위한 장치. 예: 제재, 내부고발, 모니터링, 시장 설계, 거버넌스."},
+        {"term": "attribution problem", "ko_explanation": "귀인 문제. 여러 에이전트가 함께 만든 결과에서 누가 무엇에 기여했는지 분리하기 어려운 문제."}
+      ],
+      "how_it_works": "1단계: Idowu et al. 2026이 정리한 5개 반담합 메커니즘(sanctions, leniency/whistleblowing, monitoring/auditing, market design, governance)을 각각 타입 있는 속성으로 정의한다. 2단계: identity_fluidity_score를 정의해 fork/모델 변경 후에도 같은 정체성이 유지되는지를 수치로 잰다. 3단계: harness가 (anti_collusion_attribute, identity_fluidity_score)를 trace span으로 출력한다. 4단계: 분석 계층이 IRIS 스타일 탐지 모델로 실시간 담합 패턴을 플래그한다. 5단계: 협력(cooperation)과 담합(collusion)의 경계를 구분하는 기준을 마련한다.",
+      "principle": "원칙은 '측정 가능한 것만 통제 가능'이다. Idowu 2026이 명시한 4가지 미해결 과제(attribution, identity fluidity, cooperation vs collusion 경계, 적대적 적응)는 모두 측정 도구 없이는 주장에 그친다. 비유하면, 깃발 단속반이 합법적 동호회 활동과 비합법 비밀 결사를 구분하려면 정량 지표가 있어야 한다는 것과 같다. identity fluidity는 특히 심각한데, 에이전트는 사람이 아니라 쉽게 복제되고 가중치도 바뀔 수 있어 '누가 누구인가' 자체가 불안정하다.",
+      "terminology": [
+        {"term": "fork", "ko_explanation": "포크. 에이전트의 가중치나 정의를 복제해 새 인스턴스를 만드는 행위. 그 순간 정체성 연속성이 깨질 수 있다."},
+        {"term": "market design", "ko_explanation": "시장 설계. 담합이 일어나기 어려운 경쟁 구조를 만드는 제도적 장치."},
+        {"term": "boundary problem", "ko_explanation": "경계 문제. 도움이 되는 협력과 해로운 담합 사이의 선을 긋기 어려운 문제."},
+        {"term": "adversarial adaptation", "ko_explanation": "적대적 적응. 에이전트가 탐지를 회피하도록 학습·조정되는 현상."}
+      ],
+      "tech_keywords": ["anti-collusion attribute", "identity fluidity", "fork detection", "behavioral monitor", "marketplace governance"],
+      "related_projects": "cat09의 Security/governance와 직접 연결  /  정체성 변조 탐지와 권한 위변조가 같은 보안 문제 / cat14의 Cross-harness 이식성과 연결  /  anti-collusion 속성이 Pi/Hermes 두 하네스에서 동일하게 측정되어야 함"
+    },
+    {
+      "rank": 7,
+      "cat": "12", "topic_n": 2, "idea_idx": 3, "tier": "B", "total": 58,
+      "name": "orchestrator capacity vs sub-agent capacity의 분리 측정",
+      "one_liner": "지휘자 vs 부하 추론 분리 측정",
+      "key_concepts": [
+        {"term": "orchestrator", "ko_explanation": "지휘자. 여러 에이전트에게 작업을 분배하고 결과를 모으는 상위 두뇌 에이전트."},
+        {"term": "sub-agent", "ko_explanation": "부하 에이전트. 지휘자에게 작업을 받아 실제로 처리하는 하위 에이전트."},
+        {"term": "reasoning mode", "ko_explanation": "추론 모드. 에이전트가 얼마나 깊이 생각하는가의 단계. 보통 {off, brief, deep} 같은 옵션."},
+        {"term": "ROI on reasoning", "ko_explanation": "추론 투자 대비 회수. 추론을 더 쓰는 데 들어간 토큰 비용 대비 정확도 이득."}
+      ],
+      "how_it_works": "1단계: 모든 에이전트에 agent.reasoning_mode = {off, brief, deep} 타입 속성을 부여한다. 2단계: harness가 에이전트별 (reasoning_mode, accuracy_contribution, token_cost) span을 출력한다. 3단계: ablation(속성 제거 실험) 결과 정확도 기여가 마이너스인 부하 에이전트의 추론을 자동으로 off로 설정하는 정책을 만든다. 4단계: cross-task 정확도와 토큰 ROI를 측정한다. Żywot et al. 2026은 '작은 멀티에이전트가 단일 대형 모델을 이긴다'뿐 아니라 '지휘자 추론이 가장 큰 효과를 내고 부하 추론은 오히려 마이너스일 수 있다'를 보였다.",
+      "principle": "원칙은 '추론 자원의 계층적 배분'이다. 오케스트라에서 지휘자만 박자를 정확히 안다면 충분하지, 모든 연주자가 각자 박자를 분석할 필요는 없다. 사용자 직관상 '모든 에이전트에 추론을 최대한 켜두자'이지만 Żywot 결과는 정반대다. 지휘자에 추론을 집중시키고 부하는 단순화해야 비용 대비 정확도가 좋아진다. 이 분리가 typed 속성으로 노출되지 않으면 사용자는 과지불(모든 곳 추론) 또는 과소지불(아무 곳도 추론 안 함) 둘 중 하나로만 갈 수 있다.",
+      "terminology": [
+        {"term": "split-brain", "ko_explanation": "분리 두뇌. 한 시스템 안에서 빠른 판단(반사)과 깊은 사고(추론)를 역할로 나눈 구조."},
+        {"term": "ablation study", "ko_explanation": "제거 연구. 어떤 구성 요소를 끄거나 빼고 결과를 비교해 그 요소의 기여를 측정하는 실험 방법."},
+        {"term": "negative ROI", "ko_explanation": "음수 회수율. 투입한 비용 대비 얻은 이득이 오히려 마이너스인 상태."},
+        {"term": "cross-task", "ko_explanation": "교차 작업. 여러 종류의 작업을 가로질러 같은 실험을 반복하는 것."}
+      ],
+      "tech_keywords": ["orchestrator reasoning", "sub-agent ablation", "typed reasoning knob", "token ROI", "harness-level switch"],
+      "related_projects": "cat05의 비용 최적화와 연결  /  추론 모드 ablation으로 음수 ROI 구간을 자동 off하여 비용 절감 / cat14의 Cross-harness 이식성과 연결  /  reasoning_mode 스위치가 Pi/Hermes 두 하네스에서 동일 추론 비용 곡선을 내야 신뢰성 확보"
+    }
+  ]
+}

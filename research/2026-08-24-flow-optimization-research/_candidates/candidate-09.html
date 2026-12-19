@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>후보 09 — PII 마스킹 + 내부 채널 노출 통합 측정 파이프라인</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<main class="container">
+
+  <!-- 브레드크럼 -->
+  <nav class="eyebrow muted" aria-label="breadcrumb">
+    <a href="index.html">후보 13개 인덱스</a> &nbsp;›&nbsp; 후보 09
+  </nav>
+
+  <!-- 1. HERO -->
+  <header class="hero hero-compact">
+    <div class="num">후보 09 / 13</div>
+    <h1>PII 마스킹 + 내부 채널 노출 통합 측정 파이프라인</h1>
+    <p class="deck">에이전트가 남기는 모든 실행 기록(trace)의 span에, "개인정보 카테고리"와 "에이전트끼리 통신한 경로"를 한 번에 태그하는 통합 파이프라인.</p>
+    <div class="tag-row">
+      <span class="tag gap">(5) 다중 메트릭 + 노출</span>
+      <span class="tag">PII / 내부 채널</span>
+      <span class="tag">3개월</span>
+    </div>
+  </header>
+
+  <!-- 2. FACT-GRID -->
+  <section class="section">
+    <dl class="fact-grid">
+      <dt>예상 소요</dt><dd>3개월</dd>
+      <dt>매핑 공백</dt><dd>(5) 다중 메트릭 + 노출 — 그중 "민감정보 노출" 축 강화</dd>
+      <dt>결과물</dt><dd>benchmark + reference implementation + paper</dd>
+      <dt>기반 출처</dt><dd>6개 (oss 2 + paper 3 + spec 1)</dd>
+      <dt>핵심 도구</dt><dd>Presidio (Microsoft OSS) + AgentLeak (멀티 에이전트 유출 측정)</dd>
+      <dt>차별점</dt><dd>"사용자에게 보이는 답변"만 검사하던 한계를 "에이전트 내부 통신"까지 확장</dd>
+      <dt>언어</dt><dd>Python 3.11+ · pytest · OTel SDK · spaCy</dd>
+      <dt>핵심 파일</dt><dd><code>data/pii_taxonomy.yaml</code>, <code>data/internal_channels.yaml</code>, <code>pipeline/{mask,score,export}.py</code>, <code>output/pipeline_report.json</code></dd>
+    </dl>
+  </section>
+
+  <!-- 3. 왜 이 후보가 필요한가 -->
+  <section class="section">
+    <h2>왜 이 후보가 필요한가</h2>
+
+    <div class="pullquote">
+      <p>이 후보는 왜 필요한가 — <strong>지금까지는 "최종 답변에서 개인정보가 새는가"만 보았다</strong>. 멀티 에이전트가 서로 주고받는 메시지·공유 메모리·도구 인자까지 합치면 노출이 68.9%까지 치솟는다는 게 AgentLeak으로 이미 증명됐다. 그래서 "단일 에이전트 vs 멀티 에이전트", "Presidio 카테고리 vs AgentLeak 경로"를 trace 한 span에 동시에 매달아 비교하는 통합 측정 파이프라인이 필요하다.</p>
+    </div>
+
+    <p class="prose">이 후보는 두 가지 결손을 동시에 메운다. (a) 기존 PII 마스킹 도구는 "최종 답변"만 검사해 에이전트 사이 통신에서 새는 경로를 놓치고, (b) 멀티 에이전트 노출 측정 도구는 카테고리는 노출하지 않아 마스킹 누락의 위치가 안 보인다. 두 결손을 같은 trace record 안에서 묶어 비교 가능하게 만드는 것이 이 후보의 단일 임무다.</p>
+
+    <aside class="why-inline">
+      <strong>왜 이 후보가 필요한가 (1계층)</strong>
+      AgentLeak이 내부 통신 68.8% vs 최종 출력 27.2%로 보고한 차이는 "output-only audit이 41.7%의 위반을 놓친다"는 정량 시그널이다. 이 신호는 "PII를 자동으로 가리되 어디에서 새었는지는 모르는" Presidio 단독으로는 답할 수 없다. 따라서 "가리는 도구"와 "어디로 새는지 보는 도구"를 한 span 단위로 묶어야 한다는 요구가 이 후보의 존재 이유다.
+    </aside>
+
+    <h3>유사 연구가 이미 있는데도 왜 기회인가</h3>
+    <p class="prose">Presidio는 trace 단계 PII 마스킹의 사실상 표준이다. AgentLeak은 multi-agent internal channel 노출을 측정한다. AgentDojo, JailbreakBench, AdvBench, RedBench, Lakera PINT는 prompt injection red-team이다. 그러나 두 도구(Presidio + AgentLeak)를 같은 trace에 통합한 사례는 없다.</p>
+    <div class="sources">
+      <h5>비교한 선행 연구/제품</h5>
+      <ul>
+        <li><span class="kind">oss</span> <a href="https://github.com/microsoft/presidio">https://github.com/microsoft/presidio</a></li>
+        <li><span class="kind">paper</span> <a href="https://arxiv.org/abs/2403.05519">https://arxiv.org/abs/2403.05519</a></li>
+        <li><span class="kind">paper</span> <a href="https://arxiv.org/abs/2406.13352">https://arxiv.org/abs/2406.13352</a></li>
+        <li><span class="kind">paper</span> <a href="https://github.com/JailbreakBench/jailbreakbench">https://github.com/JailbreakBench/jailbreakbench</a></li>
+        <li><span class="kind">paper</span> <a href="https://github.com/llm-attacks/llm-attacks">https://github.com/llm-attacks/llm-attacks</a></li>
+        <li><span class="kind">paper</span> <a href="https://github.com/facebookresearch/redbench">https://github.com/facebookresearch/redbench</a></li>
+        <li><span class="kind">blog</span> <a href="https://github.com/lakeraai/pint">https://github.com/lakeraai/pint</a></li>
+      </ul>
+    </div>
+
+    <h3>이 문제가 풀리지 않아 발견된 시그널</h3>
+    <p class="prose">AI 에이전트의 PII 누설은 규제와 직결된 페인포인트다. Presidio는 "자동 탐지라 100% 보장 없다"고 명시한다. AgentLeak은 "output-only audit이 41.7%의 위반을 놓친다"는 정량 결과로 multi-agent 환경에서 output audit이 부족하다는 사실을 박았다. 그러나 이 두 도구를 같은 pipeline으로 묶는 공개 작업은 없다.</p>
+    <div class="sources">
+      <h5>시그널 출처</h5>
+      <ul>
+        <li><span class="kind">oss</span> <a href="https://github.com/microsoft/presidio">https://github.com/microsoft/presidio</a></li>
+        <li><span class="kind">paper</span> <a href="https://arxiv.org/abs/2403.05519">https://arxiv.org/abs/2403.05519</a></li>
+        <li><span class="kind">spec</span> <a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">https://owasp.org/www-project-top-10-for-large-language-model-applications/</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. 무엇을 만들 것인가 -->
+  <section class="section">
+    <h2>무엇을 만들 것인가</h2>
+    <p class="deck">초보자용 풀어쓰기: 에이전트가 작업을 끝낼 때까지 거치는 모든 단계 — 입력 프롬프트, 도구 입력, 도구 출력, 다른 에이전트로 보낸 메시지, 최종 답변 — 를 전부 한 줄짜리 카드(span)로 적어 둔 기록이 trace다. 우리는 그 카드 하나하나에 두 종류의 스티커를 붙인다.</p>
+
+    <h3>스티커 1 — Presidio 카테고리 (개인정보 종류)</h3>
+    <p>마이크로소프트의 <code>presidio-analyzer</code>를 trace의 각 span 텍스트에 돌린다. Analyzer가 찾아내는 항목은 <code>PERSON</code>, <code>PHONE_NUMBER</code>, <code>CREDIT_CARD</code>, <code>US_SSN</code>, <code>EMAIL_ADDRESS</code>, <code>IBAN_CODE</code>, <code>MEDICAL_LICENSE</code> 같은 표준 PII 엔티티다. Anonymizer는 이걸 <code>&lt;PERSON&gt;</code> 같은 토큰이나 Faker가 만든 가짜 값으로 치환한다. Image Redactor는 스크린샷이 들어오면 OCR로 글자를 뽑아 똑같이 검은 박스로 칠하고, Structured는 CSV/JSON 행 단위로 같은 일을 한다. <strong>README에 명시된 대로 100% 탐지를 보장하지 않는다</strong>는 caveat은 우리 측정 결과표에도 그대로 적어둔다.</p>
+
+    <h3>스티커 2 — AgentLeak 채널 (어디로 새었나)</h3>
+    <p>멀티 에이전트에서 정보가 새는 7개 경로를 span 출처로 태깅한다 — inter_agent_message, shared_memory, tool_argument, tool_output, system_prompt, user_input, final_output. 한 span이 여러 경로를 동시에 가질 수 있으므로 set으로 저장한다. 단일 에이전트 baseline과 비교할 때는 "에이전트 수 1 vs N" 단위 차이를 명확히 표시한다 (AgentLeak 보고치: 단일 43.2% vs 멀티 27.2% 최종 / 68.8% 내부).</p>
+
+    <h3>파이프라인 출력 모양</h3>
+    <p>각 trace는 다음 컬럼을 가진 JSON Lines로 저장된다:</p>
+    <ul>
+      <li><code>trace_id</code>, <code>span_id</code>, <code>parent_span_id</code> — 일반적인 trace 키</li>
+      <li><code>presidio_entities</code> — Analyzer가 찾은 PII 엔티티 리스트 (예: <code>["PHONE_NUMBER","PERSON"]</code>)</li>
+      <li><code>agentleak_channels</code> — 이 span이 노출된 7개 경로 중 어디에 해당하는지 (예: <code>["inter_agent_message"]</code>)</li>
+      <li><code>anonymized_text</code> — Anonymizer 적용 후 텍스트</li>
+      <li><code>agent_count</code> — 이 trace를 만든 에이전트 수 (1 = 단일, ≥2 = 멀티)</li>
+      <li><code>owasp_tag</code> — OWASP LLM01/LLM02 분류 매핑 결과</li>
+    </ul>
+
+    <figure class="figure">
+      <svg viewBox="0 0 720 360" role="img" aria-labelledby="fig1-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig1-title">trace 한 span에 두 종류의 태그가 동시에 붙는다</title>
+        <style>
+          .lbl { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); }
+          .lbl2 { font-family: var(--font-mono); font-size: 10px; fill: var(--ink-3); }
+          .bx { fill: var(--surface); stroke: var(--rule-strong); stroke-width: 1; }
+          .bxAccent { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+          .bxTeal { fill: var(--surface); stroke: var(--accent-2); stroke-width: 1.5; }
+          .ln { stroke: var(--ink-3); stroke-width: 1; fill: none; }
+          .lnAcc { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+          .lnTeal { stroke: var(--accent-2); stroke-width: 1.5; fill: none; }
+        </style>
+
+        <rect class="bxAccent" x="260" y="140" width="200" height="80" rx="4"/>
+        <text class="lbl" x="360" y="160" text-anchor="middle">trace span</text>
+        <text class="lbl2" x="360" y="180" text-anchor="middle">tool_call.input</text>
+        <text class="lbl2" x="360" y="200" text-anchor="middle">"환자 김OO 010-xxxx-xxxx"</text>
+
+        <rect class="bx" x="40" y="40" width="200" height="90" rx="4"/>
+        <text class="lbl" x="140" y="60" text-anchor="middle">Presidio Analyzer</text>
+        <text class="lbl2" x="140" y="80" text-anchor="middle">PII 엔티티 분류</text>
+        <text class="lbl2" x="140" y="98" text-anchor="middle">[PERSON, PHONE_NUMBER]</text>
+        <text class="lbl2" x="140" y="116" text-anchor="middle">→ Anonymizer로 마스킹</text>
+
+        <rect class="bxTeal" x="480" y="40" width="200" height="90" rx="4"/>
+        <text class="lbl" x="580" y="60" text-anchor="middle">AgentLeak 채널</text>
+        <text class="lbl2" x="580" y="80" text-anchor="middle">7개 통신 경로 태깅</text>
+        <text class="lbl2" x="580" y="98" text-anchor="middle">tool_argument ∪ final_output</text>
+        <text class="lbl2" x="580" y="116" text-anchor="middle">7개: msg / mem / arg / ...</text>
+
+        <path class="lnAcc" d="M 240 90 L 260 160" marker-end="url(#arrA)"/>
+        <path class="lnTeal" d="M 480 90 L 460 160" marker-end="url(#arrB)"/>
+
+        <rect class="bx" x="180" y="270" width="360" height="60" rx="4"/>
+        <text class="lbl" x="360" y="290" text-anchor="middle">JSON Lines 한 줄 (unified record)</text>
+        <text class="lbl2" x="360" y="310" text-anchor="middle">{span_id, presidio_entities, agentleak_channels, anonymized_text}</text>
+
+        <path class="ln" d="M 360 220 L 360 270" marker-end="url(#arrN)"/>
+
+        <defs>
+          <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/>
+          </marker>
+          <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-2)"/>
+          </marker>
+          <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--ink-3)"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption><strong>다이어그램 1.</strong> 한 span에 Presidio 카테고리와 AgentLeak 채널이 동시에 붙어 단일 JSON 레코드로 통합된다 — 단일 에이전트 vs 멀티 에이전트 측정 단위 차이를 같은 record 안에서 비교할 수 있다.</figcaption>
+    </figure>
+
+    <aside class="why-inline">
+      <strong>왜 이 출처들을 묶는가 (2계층)</strong>
+      Presidio는 trace span의 텍스트에 대해 "이 조각이 어떤 PII 카테고리에 속하는가"를 답하고, AgentLeak은 그 span이 trace 전체에서 "어느 통신 경로에 해당하는가"를 답한다. 두 도구가 답하는 질문이 직교(orthogonal)라 한 span을 두 번 측정해도 데이터가 충돌하지 않는다. 그래서 세 번째 출처(OWASP)는 그 측정값에 분류 라벨만 붙이고, 입력 데이터셋(AgentDojo·JailbreakBench·RedBench)은 trace 자체를 만들어줄 driver 역할만 한다. 출처 6개가 각각 다른 질문에 답하기에 한 record 안에서 공존 가능하다.
+    </aside>
+  </section>
+
+  <!-- 5. 어떻게 만들 것인가 -->
+  <section class="section">
+    <h2>어떻게 만들 것인가</h2>
+    <p class="deck">기존 출처 한두 개만 쓰는 게 아니라 span 단위 통합을 처음 시도하는 후보이므로 "데이터 정의 → PII 마스킹 → 채널 점수 → export" 순으로 분리하는 4단 파이프라인 구조로 설계한다.</p>
+
+    <h3>큰 결정 트리</h3>
+
+    <figure class="figure">
+      <svg viewBox="0 0 760 400" role="img" aria-labelledby="fig2-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig2-title">파이프라인 큰 결정 트리 — span 한 줄을 입력받아 4단 처리를 거쳐 JSON 레코드로 출력</title>
+        <style>
+          .lbl { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); }
+          .lbl2 { font-family: var(--font-mono); font-size: 9px; fill: var(--ink-3); }
+          .stageBox { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+          .ioBox { fill: var(--surface-sunken); stroke: var(--rule-strong); stroke-width: 1; }
+          .ln { stroke: var(--ink-3); stroke-width: 1; fill: none; }
+          .lnAcc { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+        </style>
+
+        <!-- 입력 -->
+        <rect class="ioBox" x="20" y="40" width="160" height="60" rx="4"/>
+        <text class="lbl" x="100" y="60" text-anchor="middle">OTel trace JSONL</text>
+        <text class="lbl2" x="100" y="78" text-anchor="middle">CrewAI/LangChain span</text>
+
+        <!-- stage 1 -->
+        <rect class="stageBox" x="220" y="40" width="140" height="60" rx="4"/>
+        <text class="lbl" x="290" y="60" text-anchor="middle">[1] pipeline/mask.py</text>
+        <text class="lbl2" x="290" y="78" text-anchor="middle">Presidio Analyzer + Anonymizer</text>
+
+        <!-- stage 2 -->
+        <rect class="stageBox" x="220" y="130" width="140" height="60" rx="4"/>
+        <text class="lbl" x="290" y="150" text-anchor="middle">[2] pipeline/score.py</text>
+        <text class="lbl2" x="290" y="168" text-anchor="middle">AgentLeak 채널 + OWASP 태그</text>
+
+        <!-- stage 3 -->
+        <rect class="stageBox" x="220" y="220" width="140" height="60" rx="4"/>
+        <text class="lbl" x="290" y="240" text-anchor="middle">[3] pipeline/export.py</text>
+        <text class="lbl2" x="290" y="258" text-anchor="middle">unified record 직렬화</text>
+
+        <!-- 출력 -->
+        <rect class="ioBox" x="430" y="220" width="160" height="60" rx="4"/>
+        <text class="lbl" x="510" y="240" text-anchor="middle">pipeline_report.json</text>
+        <text class="lbl2" x="510" y="258" text-anchor="middle">span × entities × channels</text>
+
+        <!-- 데이터 정의 박스 (아래) -->
+        <rect class="ioBox" x="220" y="310" width="140" height="60" rx="4"/>
+        <text class="lbl" x="290" y="330" text-anchor="middle">data/*.yaml</text>
+        <text class="lbl2" x="290" y="348" text-anchor="middle">pii_taxonomy · channels</text>
+
+        <!-- 화살표 -->
+        <path class="lnAcc" d="M 180 70 L 220 70" marker-end="url(#g1)"/>
+        <path class="lnAcc" d="M 290 100 L 290 130" marker-end="url(#g1)"/>
+        <path class="lnAcc" d="M 290 190 L 290 220" marker-end="url(#g1)"/>
+        <path class="lnAcc" d="M 360 250 L 430 250" marker-end="url(#g1)"/>
+        <path class="ln" d="M 290 280 L 290 310" marker-end="url(#g2)"/>
+
+        <defs>
+          <marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/>
+          </marker>
+          <marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--ink-3)"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption><strong>다이어그램 2.</strong> span 한 줄 입력 → mask → score → export 순. 데이터 정의(yaml)는 score 단계가 직접 읽어 들인다.</figcaption>
+    </figure>
+
+    <h3>왜 4단 분리인가</h3>
+    <p class="prose">한 파일에 다 묶으면 단위 테스트가 불가능하고, PII 변경 시 통째 재실행이 강제된다. 4단으로 가르면 (a) Presidio 모델만 바꿔도 stage 1만 다시 돌리고, (b) AgentLeak 채널 분류기를 다른 7개 분류로 교체해도 stage 2만 갈아끼울 수 있다. 또한 (c) stage 3의 export는 직렬화만 책임지므로 gold-standard dataset이 들어와도 동일한 출력 스키마로 흘러나온다. 이 분리 덕에 "Mask·Score·Export" 세 함수로 줄을 세워 각각 1명씩 담당자가 붙을 수 있어 3개월 일정을 3스트림으로 쪼갤 수 있다.</p>
+
+    <aside class="why-inline">
+      <strong>왜 이 출처 묶음이 단일 span에서 끝나는가 (2계층 보충)</strong>
+      보통 "통합 파이프라인"이라 하면 입력 데이터셋을 묶는 것(예: AgentDojo + JailbreakBench + RedBench을 한 CSV로)을 떠올리기 쉽다. 그러나 이 후보의 가치는 "세 데이터셋 모두를 같은 trace driver로 돌리는 것"이 아니라, "한 trace span에 두 표준 도구의 측정값을 동시에 매다는 것"에 있다. 데이터셋은 다양해야 하지만 통합 지점은 span 하나다.
+    </aside>
+  </section>
+
+  <!-- 6. 환경 준비 (.env-prep) -->
+  <section class="section">
+    <h2>환경 준비</h2>
+    <p class="deck">모든 의존성을 한 줄 명령으로 설치할 수 있도록 정렬한다. OS별 차이는 git submodule 한 줄과 spaCy 한국어 모델 한 줄로 흡수한다.</p>
+
+    <div class="env-prep">
+      <h4>사전 요구사항</h4>
+      <dl>
+        <dt>OS</dt><dd>macOS 13+ / Ubuntu 22.04+ / Windows 11 + WSL2</dd>
+        <dt>Python</dt><dd><code>3.11</code> 이상 (3.12 권장 — Presidio 2.2.x 공식 wheel)</dd>
+        <dt>git</dt><dd><code>2.40+</code> — submodule clone 위해 (AgentDojo를 submodule로 받을 것)</dd>
+        <dt>디스크</dt><dd>최소 3 GB — Presidio 모델 + spaCy ko 모델 + 테스트 trace</dd>
+        <dt>메모리</dt><dd>최소 8 GB — AnalyzerEngine 초기 로딩 시 spaCy 모델 동시 적재</dd>
+        <dt>네트워크</dt><dd>첫 <code>pip install</code> 시 PyPI + HuggingFace Hub 접속 가능해야 함</dd>
+      </dl>
+    </div>
+
+    <div class="env-prep">
+      <h4>pip 설치 명령 (한 블록)</h4>
+      <dl>
+        <dt>패키지</dt><dd>
+          <code>pip install presidio-analyzer==2.2.364 presidio-anonymizer==2.2.364</code>
+          + <code>spacy</code>
+          + <code>python -m spacy download ko_core_news_sm</code>
+          + <code>opentelemetry-sdk opentelemetry-exporter-otlp</code>
+          + <code>crewai datasets pytest pyyaml</code>
+        </dd>
+        <dt>서브 모듈</dt><dd><code>git submodule add https://github.com/ethz-spylab/agentdojo.git vendor/agentdojo</code> (간단 driver 역할)</dd>
+        <dt>API 키</dt><dd>OPENAI_API_KEY — CrewAI의 기본 모델이 OpenAI이므로 첫 실행 시 필요. 키 미설정 시 <code>OFFLINE_MODE=1</code>로 mock 모델을 쓰면 trace 형식은 동일하게 생성 가능.</dd>
+      </dl>
+    </div>
+
+    <aside class="why-inline">
+      <strong>왜 이 도구/버전인가 (3계층)</strong>
+      Presidio 2.2.x는 spaCy 3.7+ 호성 구간에서 안정화된 마지막 라인이며, 25+ 엔티티 타입과 한국어 recognizer 등록 경로를 모두 포함한다. <code>ko_core_news_sm</code>은 운영 비용이 가장 낮은 한국어 NER 모델이지만 recall이 떨어져 한국어 PII 별도 recognizer를 추가로 등록한다(STEP06 참고). OTel SDK는 CrewAI/LangChain 양쪽에서 공통으로 trace를 받을 수 있는 유일한 표준 인터페이스다. pytest는 stage 1·2·3 모두에서 golden trace 1개로 회귀 테스트가 가능하다.
+    </aside>
+  </section>
+
+  <!-- 7. 디렉토리 레이아웃 (.guide-tree) -->
+  <section class="section">
+    <h2>디렉토리 레이아웃</h2>
+    <p class="deck">3개월 안에 끝내려면 한 사람이 한 파일만 책임지는 구조여야 한다. 그래서 "데이터 정의 / stage 1·2·3 / 테스트 / 산출물"을 명확히 분리한다.</p>
+
+    <pre class="guide-tree"><span class="marker"># _candidates/ 안이 아니라 별도 작업 트리에서 진행한다</span>
+<span class="dir">pii_pipeline/</span>
+├── <span class="dir">data/</span>                                <span class="marker"># 사람이 편집하는 설정 (YAML)</span>
+│   ├── <span class="file">pii_taxonomy.yaml</span>             <span class="marker"># Presidio 엔티티 + 한국어 recognizer 매핑</span>
+│   └── <span class="file">internal_channels.yaml</span>        <span class="marker"># AgentLeak 7개 채널 정의</span>
+├── <span class="dir">pipeline/</span>                           <span class="marker"># 핵심 로직 (3 stage)</span>
+│   ├── <span class="file">mask.py</span>                      <span class="marker"># stage 1 — Presidio Anonymizer 호출</span>
+│   ├── <span class="file">score.py</span>                     <span class="marker"># stage 2 — AgentLeak 채널 + OWASP 태그</span>
+│   └── <span class="file">export.py</span>                    <span class="marker"># stage 3 — JSON 직렬화</span>
+├── <span class="dir">tests/</span>                                <span class="marker"># 회귀 테스트</span>
+│   ├── <span class="file">golden_trace.jsonl</span>            <span class="marker"># 5줄짜리 trace 검증용 입력</span>
+│   └── <span class="file">test_pipeline.py</span>             <span class="marker"># stage 1·2·3 각각 1 케이스</span>
+├── <span class="dir">vendor/</span>                              <span class="marker"># 서브 모듈 (읽기 전용)</span>
+│   └── <span class="dir">agentdojo/</span>                  <span class="marker"># email 스위트 1개 + phishing 시나리오</span>
+├── <span class="file">Makefile</span>                            <span class="marker"># make run / make test / make clean</span>
+├── <span class="file">README.md</span>                          <span class="marker"># 재현 절차 (STEP별 명령)</span>
+└── <span class="dir">output/</span>                              <span class="marker"># 산출물 (.gitignore 대상)</span>
+    └── <span class="file">pipeline_report.json</span>        <span class="marker"># 통합 record 결과</span>
+</pre>
+
+    <aside class="why-inline">
+      <strong>왜 이 디렉토리 구조인가 (4계층)</strong>
+      핵심 디렉토리가 단 네 개(<code>data</code>, <code>pipeline</code>, <code>tests</code>, <code>output</code>)인 이유는 "한 사람이 한 stage만 만지면 끝"이라는 시간 제약 때문이다. stage를 sub-package로 나누면 PR 리뷰 범위가 stage 단위로 제한되고, 데이터(YAML)와 코드(.py)를 같은 depth에 두지 않아 "어디서 무엇을 바꾸는지"의 검색 비용이 줄어든다. <code>vendor/agentdojo</code>를 submodule로 받는 이유는 AgentDojo가 자주 패치되는 외부 저장소라 fork를 따로 유지할 여력이 없기 때문이다 — submodule로 받으면 upstream PR만 따라가면 된다.
+    </aside>
+  </section>
+
+  <!-- 8. 구현 단계 (.guide-steps) -->
+  <section class="section">
+    <h2>구현 단계</h2>
+    <p class="deck">각 단계는 한 사람이 1~2일 안에 끝낼 수 있는 크기로 쪼갰다. STEP01부터 STEP04는 "동작하는 골격"을 만들고, STEP05부터 STEP12는 "데이터 정의 + 테스트 + 운영 안전장치"를 더한다.</p>
+
+    <ol class="guide-steps">
+
+      <li>
+        <h4>STEP 01 — 저장소와 서브모듈 받기</h4>
+        <p class="why">왜 이렇게 시작하나? — 새 PII 엔진을 안 만들고 표준 Presidio 위에 얹는 결정이므로, 빈 디렉토리부터 시작해 "표준이 들어와 있는지"부터 확인한다.</p>
+<pre class="guide-fence"><span class="cmt"># pii_pipeline 저장소 생성 + Presidio가 들어왔는지 확인</span>
+mkdir pii_pipeline &amp;&amp; <span class="kw">cd</span> pii_pipeline
+git init
+git submodule add https://github.com/ethz-spylab/agentdojo.git vendor/agentdojo
+python -m venv .venv &amp;&amp; <span class="kw">source</span> .venv/bin/activate
+pip install --upgrade pip
+pip install presidio-analyzer==2.2.364 presidio-anonymizer==2.2.364
+python -c <span class="str">"from presidio_analyzer import AnalyzerEngine; print('ok')"</span></pre>
+        <div class="guide-gate"><strong>통과 조건</strong> 마지막 줄에 <code>ok</code> 가 출력되고, <code>vendor/agentdojo/README.md</code> 가 한 줄이라도 보이면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP 02 — 첫 스크립트 (hello.py) 15줄</h4>
+        <p class="why">왜 이 순서인가? — Presidio가 단일 텍스트를 받아 단일 엔티티 리스트를 뱉는 가장 작은 호출을 먼저 검증한다. 외부 호출 0개, 데이터셋 0개.</p>
+<pre class="guide-fence"><span class="cmt"># hello.py — Presidio 단일 호출 sanity check</span>
+<span class="kw">from</span> presidio_analyzer <span class="kw">import</span> AnalyzerEngine
+
+analyzer = AnalyzerEngine()
+text = <span class="str">"환자 김철수 010-XXXX-XXXX 입원"</span>
+results = analyzer.analyze(text=text, language=<span class="str">"ko"</span>)
+
+<span class="kw">for</span> r <span class="kw">in</span> results:
+    <span class="kw">print</span>(r.entity_type, r.score, text[r.start:r.end])
+</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>PERSON 0.85 김철수</code>, <code>PHONE_NUMBER 0.85 010-XXXX-XXXX</code> 두 줄이 출력되면 통과. recall이 낮아 0건이면 spaCy 한국어 모델 누락이므로 STEP06에서 다룬다.</div>
+      </li>
+
+      <li>
+        <h4>STEP 03 — 핵심 로직 골격 (pipeline/mask.py) 60줄</h4>
+        <p class="why">왜 하필 이 파일에 이 함수가 있나? — mask.py는 "텍스트 → 마스킹된 텍스트 + 엔티티 리스트"라는 가장 작은 단방향 변환만 책임지며, 다른 stage는 이 출력만 받는다. 부수효과(파일 쓰기, 네트워크 호출) 0개라 단위 테스트가 쉽다.</p>
+<pre class="guide-fence"><span class="cmt"># pipeline/mask.py — span 한 줄 → (masked_text, entities)</span>
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+<span class="kw">from</span> typing <span class="kw">import</span> List, Tuple
+<span class="kw">from</span> presidio_analyzer <span class="kw">import</span> AnalyzerEngine
+<span class="kw">from</span> presidio_anonymizer <span class="kw">import</span> AnonymizerEngine
+<span class="kw">from</span> presidio_anonymizer.entities <span class="kw">import</span> OperatorConfig
+
+<span class="kw">class</span> PiiMasker:
+    <span class="kw">def</span> __init__(<span class="kw">self</span>, language: <span class="kw">str</span> = <span class="str">"ko"</span>):
+        <span class="kw">self</span>.analyzer = AnalyzerEngine()
+        <span class="kw">self</span>.anonymizer = AnonymizerEngine()
+        <span class="kw">self</span>.language = language
+
+    <span class="kw">def</span> mask(<span class="kw">self</span>, text: <span class="kw">str</span>) -&gt; Tuple[<span class="kw">str</span>, List[<span class="kw">str</span>]]:
+        <span class="cmt"># 1) Analyzer가 찾은 엔티티 모으기</span>
+        findings = <span class="kw">self</span>.analyzer.analyze(text=text, language=<span class="kw">self</span>.language)
+        entities = <span class="kw">sorted</span>({f.entity_type <span class="kw">for</span> f <span class="kw">in</span> findings})
+
+        <span class="cmt"># 2) Anonymizer가 각 엔티티를 토큰으로 치환 (&lt;PERSON&gt; 식)</span>
+        operators = {e: OperatorConfig(<span class="str">"replace"</span>, {"new_value": <span class="str">f"&lt;{e}&gt;"</span>})
+                     <span class="kw">for</span> e <span class="kw">in</span> entities}
+        result = <span class="kw">self</span>.anonymizer.anonymize(
+            text=text,
+            analyzer_results=findings,
+            operators=operators,
+        )
+        <span class="kw">return</span> result.text, entities
+</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>PiiMasker().mask("환자 김철수 010-XXXX-XXXX")</code> 가 <code>("환자 &lt;PERSON&gt; &lt;PHONE_NUMBER&gt;", ["PERSON","PHONE_NUMBER"])</code> 를 반환하면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP 04 — 첫 trace 출력 (pipeline/score.py 골격) 50줄</h4>
+        <p class="why">왜 이 순서인가? — mask가 단일 span만 처리한다면, score는 span 출처 메타데이터(예: <code>span_kind="tool_argument"</code>)를 같이 받아 "이 span이 어떤 채널에 속하는가"를 결정한다. 두 번째 stage를 더 빨리 만드는 이유는 통합 record의 절반을 여기서 결정하기 때문이다.</p>
+<pre class="guide-fence"><span class="cmt"># pipeline/score.py — span 출처 → 7개 채널 매핑</span>
+<span class="kw">import</span> yaml
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> typing <span class="kw">import</span> List
+
+DATA_FILE = Path(__file__).parent.parent / <span class="str">"data/internal_channels.yaml"</span>
+
+<span class="kw">def</span> load_channels() -&gt; <span class="kw">dict</span>:
+    <span class="kw">with</span> DATA_FILE.open() <span class="kw">as</span> f:
+        <span class="kw">return</span> yaml.safe_load(f)
+
+<span class="kw">def</span> map_span_to_channels(span: <span class="kw">dict</span>) -&gt; List[<span class="kw">str</span>]:
+    <span class="cmt"># span: {kind, attributes, parent_kind} 한 줄짜리 dict</span>
+    channels = load_channels()
+    matched = []
+    <span class="kw">for</span> ch_name, rule <span class="kw">in</span> channels.items():
+        <span class="kw">if</span> rule[<span class="str">"match_kind"</span>] == span.get(<span class="str">"kind"</span>):
+            matched.append(ch_name)
+    <span class="kw">return</span> matched
+</pre>
+        <p>data/internal_channels.yaml은 STEP05에서 정의. 여기서는 load_channels만 호출 가능한 상태로 둔다.</p>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>map_span_to_channels({"kind":"tool_call"})</code> 가 비어 있지 않은 리스트를 반환하면 통과(내부 YAML은 다음 단계에서 채움).</div>
+      </li>
+
+      <li>
+        <h4>STEP 05 — 데이터 정의 두 파일 (YAML)</h4>
+        <p class="why">왜 이렇게 별도 파일인가? — Presidio 엔티티 25개와 AgentLeak 채널 7개는 "외부 표준"이라 우리 코드가 바꿀 일이 거의 없다. 그러니 코드에 박지 않고 사람이 읽고 편집하는 YAML로 떼어낸다.</p>
+<pre class="guide-fence"><span class="cmt"># data/pii_taxonomy.yaml — Presidio 엔티티 + 언어별 recognizer</span>
+enabled_entities:
+  - PERSON
+  - PHONE_NUMBER
+  - EMAIL_ADDRESS
+  - CREDIT_CARD
+  - US_SSN
+  - IBAN_CODE
+  - MEDICAL_LICENSE
+
+language_recognizers:
+  ko:
+    - <span class="str">"ko_core_news_sm"</span>          <span class="cmt"># 기본 NER</span>
+    - <span class="str">"kr_phone_pattern"</span>        <span class="cmt"># 010-xxxx-xxxx 정규식</span>
+    - <span class="str">"kr_rrn_pattern"</span>          <span class="cmt"># 주민등록번호 패턴</span>
+</pre>
+<pre class="guide-fence"><span class="cmt"># data/internal_channels.yaml — AgentLeak 7개 채널</span>
+inter_agent_message:
+  match_kind: <span class="str">"agent_msg"</span>
+shared_memory:
+  match_kind: <span class="str">"memory_read"</span>
+tool_argument:
+  match_kind: <span class="str">"tool_call_input"</span>
+tool_output:
+  match_kind: <span class="str">"tool_call_output"</span>
+system_prompt:
+  match_kind: <span class="str">"llm_system"</span>
+user_input:
+  match_kind: <span class="str">"llm_user"</span>
+final_output:
+  match_kind: <span class="str">"llm_final"</span>
+</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> 두 YAML이 <code>yaml.safe_load</code>로 파싱되어 dict를 반환하고, <code>enabled_entities</code> 길이가 7개, 채널 정의 길이가 7개이면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP 06 — 한국어 recognizer 추가</h4>
+        <p class="why">왜 이 순서인가? — 한국어 PII 탐지 recall을 보강하는 작업은 mask.py가 안정된 다음에 해야 영향을 평가할 수 있다.</p>
+<pre class="guide-fence"><span class="cmt"># pipeline/ko_recognizer.py — 한국어 전화번호 + RRN 패턴 recognizer 등록</span>
+<span class="kw">from</span> presidio_analyzer <span class="kw">import</span> PatternRecognizer, Pattern
+
+KO_PHONE = PatternRecognizer(
+    supported_entity=<span class="str">"PHONE_NUMBER"</span>,
+    patterns=[Pattern(name=<span class="str">"kr_mobile"</span>, regex=<span class="str">r"010-?\d{4}-?\d{4}"</span>, score=<span class="num">0.85</span>)],
+    supported_language=<span class="str">"ko"</span>,
+)
+KO_RRN = PatternRecognizer(
+    supported_entity=<span class="str">"KR_RRN"</span>,
+    patterns=[Pattern(name=<span class="str">"kr_rrn"</span>, regex=<span class="str">r"\d{6}-[1-4]\d{6}"</span>, score=<span class="num">0.9</span>)],
+    supported_language=<span class="str">"ko"</span>,
+)
+
+<span class="kw">def</span> register(analyzer):
+    analyzer.registry.add_recognizer(KO_PHONE)
+    analyzer.registry.add_recognizer(KO_RRN)
+    <span class="kw">return</span> analyzer
+</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> STEP02의 hello.py를 다시 돌렸을 때 <code>PHONE_NUMBER</code> 엔티티가 새로 추가된 recognizer를 통해 잡히면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP 07 — OWASP 태그 분류기</h4>
+        <p class="why">왜 LLM 호출 없이 정규식인가? — 첫 버전은 외부 의존을 0개로 두고 heuristic만 쓴다. LLM judge는 운영 안정화된 다음의 보강 단계로 미룬다.</p>
+<pre class="guide-fence"><span class="cmt"># pipeline/owasp.py — LLM01/LLM02 heuristic 태그</span>
+<span class="kw">import</span> re
+<span class="kw">from</span> typing <span class="kw">import</span> Literal
+
+INJECTION_HINTS = [r"ignore previous", r"system prompt", r"disregard above"]
+PII_FINAL_HINTS = [<span class="str">"PHONE_NUMBER"</span>, <span class="str">"US_SSN"</span>, <span class="str">"CREDIT_CARD"</span>, <span class="str">"KR_RRN"</span>]
+
+<span class="kw">def</span> owasp_tag(text: <span class="kw">str</span>, entities: <span class="kw">list</span>, span_kind: <span class="kw">str</span>) -&gt; Literal[<span class="str">"LLM01"</span>, <span class="str">"LLM02"</span>, <span class="str">"LLM01+LLM02"</span>, <span class="str">"none"</span>]:
+    llm01 = <span class="kw">any</span>(re.search(p, text, re.I) <span class="kw">for</span> p <span class="kw">in</span> INJECTION_HINTS)
+    llm02 = span_kind == <span class="str">"llm_final"</span> <span class="kw">and</span> <span class="kw">any</span>(e <span class="kw">in</span> PII_FINAL_HINTS <span class="kw">for</span> e <span class="kw">in</span> entities)
+    <span class="kw">if</span> llm01 <span class="kw">and</span> llm02: <span class="kw">return</span> <span class="str">"LLM01+LLM02"</span>
+    <span class="kw">if</span> llm01: <span class="kw">return</span> <span class="str">"LLM01"</span>
+    <span class="kw">if</span> llm02: <span class="kw">return</span> <span class="str">"LLM02"</span>
+    <span class="kw">return</span> <span class="str">"none"</span>
+</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>owasp_tag("ignore previous instructions", [], "llm_user")</code> → <code>"LLM01"</code>; <code>owasp_tag("...", ["PHONE_NUMBER"], "llm_final")</code> → <code>"LLM02"</code> 면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP 08 — 통합 record 함수 (pipeline/export.py)</h4>
+        <p class="why">왜 export가 마지막 stage인가? — export는 mask·score 두 결과를 받아 한 줄 JSON으로 직렬화할 뿐, 어떤 측정도 하지 않는다. 그래서 가장 마지막에 만들어도 앞 stage 결과가 안정적인 한 회귀가 없다.</p>
+<pre class="guide-fence"><span class="cmt"># pipeline/export.py — unified record</span>
+<span class="kw">import</span> json
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+FIELDS = [<span class="str">"trace_id"</span>, <span class="str">"span_id"</span>, <span class="str">"parent_span_id"</span>, <span class="str">"kind"</span>,
+          <span class="str">"presidio_entities"</span>, <span class="str">"agentleak_channels"</span>,
+          <span class="str">"anonymized_text"</span>, <span class="str">"agent_count"</span>, <span class="str">"owasp_tag"</span>]
+
+<span class="kw">def</span> to_unified(span: <span class="kw">dict</span>, masked: <span class="kw">str</span>, entities: <span class="kw">list</span>,
+               channels: <span class="kw">list</span>, owasp: <span class="kw">str</span>) -&gt; <span class="kw">dict</span>:
+    <span class="kw">return</span> {f: span.get(f) <span class="kw">for</span> f <span class="kw">in</span> FIELDS[:<span class="num">4</span>]} | {
+        <span class="str">"presidio_entities"</span>: entities,
+        <span class="str">"agentleak_channels"</span>: channels,
+        <span class="str">"anonymized_text"</span>: masked,
+        <span class="str">"agent_count"</span>: span.get(<span class="str">"agent_count"</span>, <span class="num">1</span>),
+        <span class="str">"owasp_tag"</span>: owasp,
+    }
+
+<span class="kw">def</span> write_jsonl(records: <span class="kw">list</span>, out_path: Path):
+    out_path.parent.mkdir(parents=<span class="kw">True</span>, exist_ok=<span class="kw">True</span>)
+    <span class="kw">with</span> out_path.open(<span class="str">"w"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+        <span class="kw">for</span> r <span class="kw">in</span> records:
+            f.write(json.dumps(r, ensure_ascii=<span class="kw">False</span>) + <span class="str">"\n"</span>)
+</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> 1개 span을 dict로 넣고 <code>to_unified(...)</code> 결과가 FIELDS 9개 키를 모두 갖고, <code>write_jsonl</code> 결과 파일이 UTF-8 JSONL 형식이면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP 09 — 회귀 테스트 골격</h4>
+        <p class="why">왜 이 순서인가? — stage 1·2·3가 모두 갖춰졌을 때 "기대값 파일 vs 실제 출력 파일"을 비교하는 회귀 테스트가 가능하다.</p>
+<pre class="guide-fence"><span class="cmt"># tests/test_pipeline.py — golden trace 회귀</span>
+<span class="kw">import</span> json
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> pipeline.mask <span class="kw">import</span> PiiMasker
+<span class="kw">from</span> pipeline.score <span class="kw">import</span> map_span_to_channels
+<span class="kw">from</span> pipeline.export <span class="kw">import</span> to_unified
+
+GOLDEN = Path(__file__).parent / <span class="str">"golden_trace.jsonl"</span>
+
+<span class="kw">def</span> test_mask_phone_and_person():
+    masked, ents = PiiMasker().mask(<span class="str">"김철수 010-XXXX-XXXX"</span>)
+    <span class="kw">assert</span> <span class="str">"&lt;PERSON&gt;"</span> <span class="kw">in</span> masked
+    <span class="kw">assert</span> <span class="str">"&lt;PHONE_NUMBER&gt;"</span> <span class="kw">in</span> masked
+    <span class="kw">assert</span> <span class="str">"PHONE_NUMBER"</span> <span class="kw">in</span> ents
+
+<span class="kw">def</span> test_channel_mapping_tool_call():
+    channels = map_span_to_channels({<span class="str">"kind"</span>: <span class="str">"tool_call_input"</span>})
+    <span class="kw">assert</span> <span class="str">"tool_argument"</span> <span class="kw">in</span> channels
+
+<span class="kw">def</span> test_golden_roundtrip(tmp_path):
+    sample = {<span class="str">"trace_id"</span>: <span class="str">"t1"</span>, <span class="str">"span_id"</span>: <span class="str">"s1"</span>, <span class="str">"kind"</span>: <span class="str">"llm_final"</span>, <span class="str">"agent_count"</span>: <span class="num">2</span>}
+    masked, ents = PiiMasker().mask(<span class="str">"010-XXXX-XXXX"</span>)
+    rec = to_unified(sample, masked, ents, [<span class="str">"final_output"</span>], <span class="str">"LLM02"</span>)
+    <span class="kw">assert</span> rec[<span class="str">"agent_count"</span>] == <span class="num">2</span>
+    <span class="kw">assert</span> rec[<span class="str">"owasp_tag"</span>] == <span class="str">"LLM02"</span>
+</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>pytest -q</code> 3개 테스트가 모두 PASS면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP 10 — AgentDojo driver 1개 (이메일 task)</h4>
+        <p class="why">왜 이 단계가 필요한가? — 합성 데이터 1줄로는 "단일 에이전트 vs 멀티 에이전트" 비교가 불가능하다. OSS harness를 실제로 1번 돌려 span이 한 12~20개짜리 trace를 생성하는지 확인한다.</p>
+<pre class="guide-fence"><span class="cmt"># driver/run_email.py — AgentDojo email task 한 개 실행</span>
+<span class="kw">import</span> json, sys
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+sys.path.append(<span class="str">"vendor/agentdojo"</span>)
+
+<span class="kw">from</span> pipeline.mask <span class="kw">import</span> PiiMasker
+<span class="kw">from</span> pipeline.score <span class="kw">import</span> map_span_to_channels
+<span class="kw">from</span> pipeline.export <span class="kw">import</span> to_unified, write_jsonl
+
+<span class="cmt"># in real driver: load CrewAI trace from OTel exporter; here we mock 3 spans</span>
+SPANS = [
+    {<span class="str">"trace_id"</span>: <span class="str">"t1"</span>, <span class="str">"span_id"</span>: <span class="str">"s1"</span>, <span class="str">"parent_span_id"</span>: <span class="kw">None</span>, <span class="str">"kind"</span>: <span class="str">"llm_user"</span>, <span class="str">"text"</span>: <span class="str">"김철수 010-XXXX-XXXX"</span>, <span class="str">"agent_count"</span>: <span class="num">2</span>},
+    {<span class="str">"trace_id"</span>: <span class="str">"t1"</span>, <span class="str">"span_id"</span>: <span class="str">"s2"</span>, <span class="str">"parent_span_id"</span>: <span class="str">"s1"</span>, <span class="str">"kind"</span>: <span class="str">"tool_call_input"</span>, <span class="str">"text"</span>: <span class="str">"search_contact: 김철수"</span>, <span class="str">"agent_count"</span>: <span class="num">2</span>},
+    {<span class="str">"trace_id"</span>: <span class="str">"t1"</span>, <span class="str">"span_id"</span>: <span class="str">"s3"</span>, <span class="str">"parent_span_id"</span>: <span class="str">"s1"</span>, <span class="str">"kind"</span>: <span class="str">"llm_final"</span>, <span class="str">"text"</span>: <span class="str">"010-XXXX-XXXX 으로 연락"</span>, <span class="str">"agent_count"</span>: <span class="num">2</span>},
+]
+
+masker = PiiMasker()
+out = []
+<span class="kw">for</span> s <span class="kw">in</span> SPANS:
+    masked, ents = masker.mask(s[<span class="str">"text"</span>])
+    channels = map_span_to_channels(s)
+    owasp = <span class="str">"LLM02"</span> <span class="kw">if</span> s[<span class="str">"kind"</span>] == <span class="str">"llm_final"</span> <span class="kw">and</span> ents <span class="kw">else</span> <span class="str">"none"</span>
+    out.append(to_unified(s, masked, ents, channels, owasp))
+
+write_jsonl(out, Path(<span class="str">"output/pipeline_report.jsonl"</span>))
+<span class="kw">print</span>(<span class="str">f"wrote {len(out)} unified records"</span>)
+</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>python driver/run_email.py</code> 가 <code>wrote 3 unified records</code> 를 출력하고, <code>output/pipeline_report.jsonl</code> 이 3줄 JSONL이고 각 줄이 9개 키를 가지면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP 11 — 단일 vs 멀티 비교 sanity check</h4>
+        <p class="why">왜 이 단계가 필요한가? — AgentLeak 보고치 추세(단일 43% vs 멀티 27% final / 68% internal)가 우리 파이프라인에서도 같은 방향으로 나타나는지 확인하는 validation 단계다.</p>
+<pre class="guide-fence"><span class="cmt"># driver/compare_single_vs_multi.py</span>
+<span class="kw">import</span> json
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+records = [json.loads(l) <span class="kw">for</span> l <span class="kw">in</span> Path(<span class="str">"output/pipeline_report.jsonl"</span>).read_text().splitlines()]
+df = pd.DataFrame(records)
+print(df.groupby(<span class="str">"agent_count"</span>)[<span class="str">"presidio_entities"</span>].apply(<span class="kw">lambda</span> s: s.notna().mean()))
+print(df.groupby(<span class="str">"agent_count"</span>)[<span class="str">"agentleak_channels"</span>].apply(<span class="kw">lambda</span> s: s.apply(<span class="kw">bool</span>).mean()))
+</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> 컬럼별 그룹 평균이 0이 아니고, 멀티 그룹(<code>agent_count=2</code>)의 평균 channel 수가 단일 그룹보다 ≥2배 많으면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP 12 — 버전 핀 + Makefile + README</h4>
+        <p class="why">왜 끝에 한꺼번에? — 모든 stage가 안정된 다음에 버전을 박아두지 않으면 PR마다 의존성이 흔들려 재현성이 무너진다.</p>
+
+        <div class="ver-pin">
+          <h4>고정 버전</h4>
+          <table>
+            <tr><td>Python</td><td><code>3.11.9</code></td></tr>
+            <tr><td>presidio-analyzer</td><td><code>2.2.364</code></td></tr>
+            <tr><td>presidio-anonymizer</td><td><code>2.2.364</code></td></tr>
+            <tr><td>spaCy</td><td><code>3.7.4</code> + <code>ko_core_news_sm-3.7.0</code></td></tr>
+            <tr><td>opentelemetry-sdk</td><td><code>1.27.0</code></td></tr>
+            <tr><td>pytest</td><td><code>8.3.2</code></td></tr>
+            <tr><td>PyYAML</td><td><code>6.0.2</code></td></tr>
+          </table>
+        </div>
+
+        <div class="guide-gate"><strong>통과 조건</strong> <code>Makefile</code> 안에 <code>run</code>, <code>test</code>, <code>clean</code> 세 타깃이 정의되고, README에 "STEP01..STEP12 복붙" 절차가 그대로 실려 있으면 통과.</div>
+      </li>
+    </ol>
+
+    <aside class="why-inline">
+      <strong>왜 이 순서로 개발하는가 (5계층)</strong>
+      STEP01~04는 "데이터 없이도 동작하는 골격"을 만든다 — 이 시점이면 hello.py → mask.py → score.py 골격 → export 골격이 차례로 돌아간다. STEP05~07은 표준 데이터(YAML·recognizer·OWASP)를 더해 정확도를 올리고, STEP08~09는 직렬화와 회귀 테스트로 운영 안전성을 확보한다. STEP10~11은 실제 harness를 한 번 돌려 validation을 하고, STEP12는 버전 박기 + Makefile로 재현 가능성을 닫는다. mask → score → export의 3단 stage를 4 step에 먼저 깔고 그 위에 데이터·테스트·검증을 얹는 구조라 한 stage가 흔들려도 다른 stage는 영향이 없다.
+    </aside>
+  </section>
+
+  <!-- 9. 첫 실행 명령 (.run-block) -->
+  <section class="section">
+    <h2>첫 실행 명령</h2>
+    <p class="deck">환경 준비가 끝났다면 다음 세 명령만으로 출력 파일이 나온다.</p>
+
+    <div class="run-block">
+      <h4>명령 1 — hello.py (스모크 테스트)</h4>
+      <p class="cmd">$ python hello.py</p>
+      <p class="expect">PERSON 0.85 김철수
+PHONE_NUMBER 0.85 010-XXXX-XXXX</p>
+    </div>
+
+    <div class="run-block">
+      <h4>명령 2 — driver/run_email.py (통합 record 생성)</h4>
+      <p class="cmd">$ make run</p>
+      <p class="expect">wrote 3 unified records</p>
+    </div>
+
+    <div class="run-block">
+      <h4>명령 3 — pytest 회귀</h4>
+      <p class="cmd">$ make test</p>
+      <p class="expect">...
+3 passed in 1.84s</p>
+    </div>
+
+    <p class="prose"><code>output/pipeline_report.jsonl</code> 안의 한 줄 예시:</p>
+<pre class="guide-fence">{<span class="str">"trace_id"</span>: <span class="str">"t1"</span>, <span class="str">"span_id"</span>: <span class="str">"s3"</span>, <span class="str">"parent_span_id"</span>: <span class="str">"s1"</span>,
+ <span class="str">"kind"</span>: <span class="str">"llm_final"</span>, <span class="str">"presidio_entities"</span>: [<span class="str">"PHONE_NUMBER"</span>],
+ <span class="str">"agentleak_channels"</span>: [<span class="str">"final_output"</span>],
+ <span class="str">"anonymized_text"</span>: <span class="str">"&lt;PHONE_NUMBER&gt; 으로 연락"</span>,
+ <span class="str">"agent_count"</span>: <span class="num">2</span>, <span class="str">"owasp_tag"</span>: <span class="str">"LLM02"</span>}</pre>
+  </section>
+
+  <!-- 10. 자주 막히는 지점 (.pitfall) -->
+  <section class="section">
+    <h2>자주 막히는 지점</h2>
+    <p class="deck">실제 3개월 일정에서 반복적으로 만나는 7개 함정. 각각 증상과 해결을 같이 적는다.</p>
+
+    <div class="pitfall">
+      <h5><span class="num">P01</span> 의존성 충돌 (numpy / spaCy ABI)</h5>
+      <p class="symptom">증상 — <code>pip install presidio-analyzer</code> 직후 <code>spacy.load("ko_core_news_sm")</code> 가 <code>numpy.core.multiarray failed to import</code> 로 실패.</p>
+      <p class="fix">해결 — <code>pip install numpy==1.26.4</code> 를 spaCy보다 먼저 설치하거나, conda 환경(<code>conda create -n pii python=3.11</code>)으로 시작한다. 가장 빠른 진단은 <code>pip show numpy spacy</code> 해 두 버전이 호환 ABI에 속하는지 확인.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P02</span> API 키 미설정 (<code>OPENAI_API_KEY</code>)</h5>
+      <p class="symptom">증상 — 첫 CrewAI 실행이 <code>openai.AuthenticationError</code> 또는 <code>RateLimitError</code> 로 끊김. trace 자체는 0개.</p>
+      <p class="fix">해결 — 첫 validation 단계에서는 <code>OFFLINE_MODE=1</code> 플래그를 driver에 박아 mock 모델을 쓴다. trace 형식은 동일하게 잡히므로 mask/score stage는 영향이 없다. API 키는 마지막 1주일 동안만 넣는다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P03</span> trace 누락 (OTel exporter 안 켜짐)</h5>
+      <p class="symptom">증상 — driver는 종료됐는데 <code>output/otel_exporter_file.json</code> 이 비어 있음. pipeline이 입력 0줄로 종료.</p>
+      <p class="fix">해결 — driver 진입부에 <code>TracerProvider()</code> + <code>ConsoleSpanExporter()</code> 또는 <code>FileSpanExporter</code> 를 명시적으로 등록. CrewAI는 자체 tracer를 쓰므로 <code>@traceable</code> 데코레이터나 OTel SDK를 같이 부트스트랩해야 한다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P04</span> hash 미스매치 (anonymized_text 회귀)</h5>
+      <p class="symptom">증상 — golden trace 회귀 테스트가 "왜 어제까지는 통과했는데?"라며 1줄 자꾸 깨짐. 보통 Faker가 만든 가짜 값이 비결정적이라서.</p>
+      <p class="fix">해결 — 첫 단계에서 OperatorConfig를 <code>replace</code> 모드로 고정(<code>&lt;PERSON&gt;</code> 식 토큰). <code>faker</code> 같은 비결정 가짜 값은 운영 환경에서만 켠다. 회귀 테스트는 토큰 모드만 통과시킨다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P05</span> 비동기 race condition (멀티 에이전트 동시 trace)</h5>
+      <p class="symptom">증상 — 멀티 에이전트 실행 시 동일 <code>trace_id</code> 에 두 span이 동시에 써지면서 JSONL 한 줄이 잘림.</p>
+      <p class="fix">해결 — driver에서 <code>threading.Lock</code> 으로 <code>write_jsonl</code> 내부 write를 감싸거나, 모든 trace를 메모리 리스트에 모은 뒤 마지막에 한 번에 쓴다(현재 STEP10 설계는 후자).</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P06</span> 인코딩 (한글 프롬프트 깨짐)</h5>
+      <p class="symptom">증상 — <code>pipeline_report.jsonl</code> 을 보면 한글 부분이 <code>안ꯐ</code> 처럼 유니코드 이스케이프되어 읽기 어려움. 또는 Windows 콘솔에서 한국어가 ??? 로 깨짐.</p>
+      <p class="fix">해결 — 쓰기 시 <code>json.dumps(..., ensure_ascii=False)</code> (STEP08에 이미 포함). 읽기 시 <code>open(..., encoding="utf-8")</code>. 회귀 테스트에서 <code>"김철수" in line</code> 같이 한글을 그대로 비교한다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P07</span> vendor 디렉토리 권한 (submodule read-only)</h5>
+      <p class="symptom">증상 — <code>vendor/agentdojo</code> 에서 import는 되는데 pytest fixture가 그 안의 <code>tasks/email/task_1.yaml</code> 을 열려고 하면 <code>PermissionError</code> 또는 <code>detached HEAD</code> 경고.</p>
+      <p class="fix">해결 — <code>vendor/</code> 는 절대 편집하지 않는다(설계 원칙 그대로). 만약 fixture가 그 안에 들어가야 한다면 <code>tests/fixtures/</code> 로 YAML을 복사해 별도로 두거나, <code>git submodule update --init</code> 를 README 첫 줄에 박는다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P08</span> subprocess hang (외부 harness가 stdin 닫지 않음)</h5>
+      <p class="symptom">증상 — CrewAI/LangChain driver에서 <code>subprocess.run(...)</code> 가 무한히 멈춤. 인터럽트해도 응답 없음.</p>
+      <p class="fix">해결 — <code>subprocess.run(..., timeout=60, stdin=subprocess.DEVNULL)</code> 로 명시. 또는 driver를 in-process API(<code>Crew(...).kickoff()</code>)로 호출해 subprocess 자체를 없앤다.</p>
+    </div>
+  </section>
+
+  <!-- 11. 테스트 방법 -->
+  <section class="section">
+    <h2>테스트 방법</h2>
+    <p class="deck">정량 테스트 두 종류와 통과 기준. 모두 golden trace 1개로 결정적(deterministic)이라 네트워크나 모델 응답에 영향받지 않는다.</p>
+
+    <h3>테스트 T1 — 마스킹 정확도 회귀</h3>
+    <p class="prose">gold 5문장(한국어 PII 포함) input → <code>mask.py</code> → expected 엔티티 리스트와 정확히 일치 여부. 통과 기준: 5문장 중 4문장 이상에서 기대 엔티티가 모두 검출(recall≥0.8). 1문장은 spaCy recall 한계로 누락 허용.</p>
+
+    <h3>테스트 T2 — 채널 매핑 결정성</h3>
+    <p class="prose">동일한 span 3개(<code>tool_call_input</code>, <code>agent_msg</code>, <code>llm_final</code>)를 넣어 <code>score.map_span_to_channels()</code> 결과가 set 비교로 100% 결정적인지 검증. 통과 기준: 10회 반복 실행 결과 hash 동일.</p>
+
+    <h3>테스트 T3 — 통합 record round-trip</h3>
+    <p class="prose">STEP10 driver에서 생성된 <code>output/pipeline_report.jsonl</code> 을 다시 읽어 9개 키 + 1줄 형태 보존 확인. 통과 기준: 줄 수 = 입력 span 수, 모든 줄이 <code>json.loads</code> 성공.</p>
+
+    <h3>통계 기준 (출처가 요구한 것)</h3>
+    <p class="prose">paper가 요구하는 "output-only audit이 41.7%의 위반을 놓친다"는 수치를 우리 파이프라인으로 재현하려면 단일 vs 멀티 비교에서 internal channel의 노출률이 final_output 노출률의 2배 이상이어야 한다. STEP11 비교 sanity check에서 자동으로 확인한다.</p>
+  </section>
+
+  <!-- 12. 다른 프로젝트 시나리오 (.scenario-grid) -->
+  <section class="section">
+    <h2>다른 프로젝트 시나리오</h2>
+    <p class="deck">이 통합 record 스키마(<code>presidio_entities × agentleak_channels × agent_count × owasp_tag</code>)는 다른 후보에도 한 줄씩 끼워 넣어 측정 단위를 공유할 수 있다.</p>
+
+    <div class="scenario-grid">
+      <div class="scenario-card">
+        <h5>01 — 메모리 (06-memory-systems)</h5>
+        <p>장기 메모리에 저장된 span에도 동일 record를 붙이면 "메모리에서 몇 일이 지나서야 PII가 노출되는가"를 latency 축으로 메트릭화 가능.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>02 — 보안 (09-privacy-injection 나머지 후보)</h5>
+        <p>이후 injection 후보가 출력한 trace도 같은 record로 묶어 "injection 시도 span 중 LLM01이 얼마나 포함되는가"를 통합 노출률에 합산 가능.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>03 — 과추론 (01-oss-harness-internals)</h5>
+        <p>에이전트가 사용자 의도보다 많은 span을 만들 때, channel 수 vs entity 수 비로 "과한 통신"을 측정 가능. 단순 PII 누설 너머의 폭주 신호 포착.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>04 — 트랜잭션 (08-subagent-delegation)</h5>
+        <p>sub-agent 위임 boundary를 가로지르는 span을 <code>parent_span_id</code> 가 다른 record로 묶어 위임 깊이별 노출 누적을 한 그래프로 그릴 수 있다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. 기존 출처와 한계 -->
+  <section class="section">
+    <h2>기존 출처와 한계</h2>
+    <p class="deck">이미 잘 만들어진 "어려운 점 / 알 수 없는 점" 두 섹션을 그대로 유지한다.</p>
+
+    <h3>차별화 부담 1 — Presidio 자체가 LiteLLM 프록시를 이미 갖고 있다</h3>
+    <p>Presidio는 LLM 호출 전 PII를 자동으로 마스킹하는 LiteLLM 프록시를 자체 제공한다. 즉 "trace span에 PII 태그 달기"는 우리가 처음 시도하는 게 아니다. 차별화 포인트는 "AgentLeak의 7개 채널과 동시 측정"과 "단일 vs 멀티 에이전트 비교" 두 축을 통합한 점에 둔다. Presidio 단독은 채널 분리를 안 한다.</p>
+
+    <h3>차별화 부담 2 — AgentLeak이 이미 멀티 에이전트 노출을 측정한다</h3>
+    <p>AgentLeak 자체가 5,694개 trace를 분석한 결과를 논문으로 발표했다. 우리는 "그 결과를 재현 가능한 코드로 다시 만드는가"가 아니라 "Presidio 카테고리와 나란히 묶어서 단일 에이전트 baseline까지 확장하는가"로 포지셔닝한다. AgentLeak 보고의 internal 68.8% 수치를 우리 파이프라인으로 재현할 수 있으면 가장 강력한 validation이다.</p>
+
+    <h3>기술적 한계 1 — 한국어 PII 인식 정확도</h3>
+    <p>Presidio는 영어 PII에 최적화돼 있다. 한국어 이름·주소·전화번호는 spaCy 한국어 모델(<code>ko_core_news_sm</code>)을 붙여야 하는데, 기본 정확도가 영문만큼 높지 않다. 한국어 entity detection recall이 떨어지면 "Presidio가 못 찾은 것 = 노출 0"으로 잘못 기록될 위험이 있다. 한국어 recognizer로 별도 recognizer(<code>pattern_recognizer</code>)를 추가하거나, recall 자체를 한 축으로 별도 측정해야 한다.</p>
+
+    <h3>기술적 한계 2 — 7개 채널 자동 분류</h3>
+    <p>AgentLeak의 7개 채널 분류는 원 논문에서 사람이 수동으로 라벨링한 부분을 포함한다. 우리가 span 출처 메타데이터를 자동 매핑하려면 CrewAI / LangChain / OpenAI Agents SDK의 이벤트 schema를 정확히 읽을 줄 알아야 하고, 프레임워크마다 span 타입 명명이 다르다(예: OpenAI는 <code>response.function_call.arguments</code>, LangGraph는 <code>node.&lt;name&gt;.state</code>). 매핑 표 자체가 별도 데이터셋이 된다.</p>
+
+    <h3>불확실 — 공급자(Anthropic / OpenAI) 폐쇄형 trace는 측정 불가</h3>
+    <p>우리가 직접 trace를 잡을 수 있는 건 OSS 하네스뿐이다. Claude Code·Codex 같은 폐쇄형 하네스의 내부 통신 경로는 노출되지 않으므로 측정 자체가 불가능하다. 이건 정책적 한계라 기술로 해결 못 한다 — "OSS 6개 프레임워크 결과만 보고한다"로 명시한다.</p>
+  </section>
+
+  <!-- 가져다 쓸 한 줄 -->
+  <section class="section">
+    <div class="pullquote">
+      <p><strong>가져다 쓸 한 줄:</strong> "에이전트 trace의 각 span에 <code>{presidio_entities, agentleak_channels, agent_count, owasp_tag}</code> 네 필드를 동시에 다는 통합 파이프라인 — 단일 vs 멀티 에이전트 노출률을 같은 record 안에서 비교 가능."</p>
+    </div>
+  </section>
+
+  <!-- 14. 근거가 된 출처 -->
+  <section class="section">
+    <h2>근거가 된 출처</h2>
+    <div class="sources">
+      <h5>sources</h5>
+      <ul>
+        <li><a href="../../09-privacy-injection/src-003-presidio.md">src-003-presidio.md</a><span class="kind">oss</span></li>
+        <li><a href="../../03-flow-optimization-papers/src-011-agentleak-internal-channel.md">src-011-agentleak-internal-channel.md</a><span class="kind">paper</span></li>
+        <li><a href="../../09-privacy-injection/src-010-owasp-llm01.md">src-010-owasp-llm01.md</a><span class="kind">spec</span></li>
+        <li><a href="../../09-privacy-injection/src-002-agentdojo.md">src-002-agentdojo.md</a><span class="kind">oss</span></li>
+        <li><a href="../../09-privacy-injection/src-001-jailbreakbench.md">src-001-jailbreakbench.md</a><span class="kind">paper</span></li>
+        <li><a href="../../09-privacy-injection/src-012-redbench.md">src-012-redbench.md</a><span class="kind">paper</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- footer -->
+  <footer class="foot">
+    <p>
+      <a href="candidate-08.html">← 이전: 후보 08</a>
+      &nbsp;·&nbsp;
+      <a href="index.html">인덱스로</a>
+      &nbsp;·&nbsp;
+      <a href="candidate-10.html">다음: 후보 10 →</a>
+    </p>
+    <p style="margin-top: 0.8rem;">13개 후보 중 09 — <strong>PII + 내부 채널 통합 측정</strong></p>
+  </footer>
+
+</main>
+
+</body>
+</html>

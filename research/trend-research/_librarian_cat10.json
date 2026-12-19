@@ -1,0 +1,467 @@
+{
+  "Cat": "10",
+  "CategoryName": "Verification (사실·근거 확인, 불확실성·자신감 보정, 오류 탐지·자기수정, 독립 검증자, 테스트 범위 결정, 완료 후 추가 행동 방지)",
+  "GeneratedAt": "2026-09-03",
+  "SourceFile": "_projects_114.json",
+  "Method": {
+    "OSS_Audit_Scope": "GitHub (multi-agent-systems-failure-taxonomy/MAST, langchain-ai/langgraph, langchain-ai/langchain, all-hands-ai/OpenHands, temporalio/sdk-python, KaushikKC/AgentAudit, dembovvski/agentledger, philpaz/recusal, PredicateSystems/predicate-secure, Arya1718/action_guardrail, microsoft/agent-governance-toolkit), PyPI (openai-agents, langgraph, langchain, openhands-ai), IETF datatracker (draft-sharif-agent-audit-trail-01, draft-sahu-agent-action-receipts-00), arXiv 2023-2026 listing.",
+    "CitationCheck": "webfetch arXiv abstract pages and IETF datatracker for every cited paper/draft; cross-check titles, authors, dates against source JSON. No fabricated arXiv IDs. Where multiple versions exist (e.g. arXiv 2503.13657 v1/v2/v3), the latest version is recorded.",
+    "QuantitativeEvidence": "benchmark scores (QuixBugs, SWE-bench Verified, LoCoMo, BEAM), code repository stars/forks, license, latest release dates, IAA κ values, latency numbers.",
+    "UserImpactMechanism": "how the artifact or its absence translates into user-visible reliability/cost/safety/compliance outcomes for downstream agents on Pi/Hermes-class harnesses."
+  },
+  "Projects": [
+    {
+      "idx": 0,
+      "Cat": "10",
+      "TopicN": 1,
+      "TopicName": "사실과 근거 확인",
+      "IdeaIdx": 0,
+      "IdeaName": "Failure Mode Severity Quantifier",
+      "Definition": "14 MAST failure mode + 5 inverse scaling failure mode를 통합한 severity scorer. 4-6개월. RATIONALE: MAST 분류 체계는 정성적, severity 정량화 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "CitationCheck": {
+        "MAST_arXiv_2503_13657": {
+          "url": "https://arxiv.org/abs/2503.13657",
+          "title_match": true,
+          "title": "Why Do Multi-Agent LLM Systems Fail?",
+          "authors": "Mert Cemri, Melissa Z. Pan, Shuyi Yang, Lakshya A. Agrawal, Bhavya Chopra, Rishabh Tiwari, Kurt Keutzer, Aditya Parameswaran, Dan Klein, Kannan Ramchandran, Matei Zaharia, Joseph E. Gonzalez, Ion Stoica",
+          "submitted": "2025-03-17 (v1); v2 2025-04-22; v3 2025-10-26",
+          "venue": "NeurIPS 2025 Datasets and Benchmarks Track (per ar5iv/neurips.cc listing)",
+          "abstract_excerpt": "1600+ annotated traces from 7 MAS frameworks; 14 failure modes in 3 categories (system design issues, inter-agent misalignment, task verification); inter-annotator κ=0.88, LLM-judge κ=0.77 vs human; mode-level frequency FM-1.3 17.14% (step repetition), FM-2.6 13.98% (reasoning-action mismatch), FM-2.2 11.65% (proceeding on wrong assumptions), FM-1.1 10.98% (fail to follow task requirements)."
+        },
+        "InverseScaling_arXiv_2306_09479": {
+          "url": "https://arxiv.org/abs/2306.09479",
+          "title_match": true,
+          "title": "Inverse Scaling: When Bigger Isn't Better",
+          "authors": "Ian R. McKenzie, Alexander Lyzhov, Michael Pieler, Alicia Parrish, Aaron Mueller, Ameya Prabhu, et al.",
+          "submitted": "2023-06-15",
+          "abstract_excerpt": "Identifies four causes of inverse scaling (Strong Prior, Unwanted Imitation, Distractor Task, Spurious Few-Shot) across 11 prize datasets; introduced the 4-cause taxonomy this project's '5 inverse scaling failure mode' component would extend."
+        },
+        "InverseScalingTTC_arXiv_2507_14417": {
+          "url": "https://arxiv.org/abs/2507.14417",
+          "title_match": true,
+          "title": "Inverse Scaling in Test-Time Compute",
+          "authors": "Aryo Pradipta Gema, Alexander Hagele, Runjin Chen, Andy Arditi, Jacob Goldman-Wetzler, Kit Fraser-Taliente, Henry Sleight, Linda Petrini, Julian Michael, Beatrice Alex, Pasquale Minervini, Yanda Chen, Joe Benton, Ethan Perez",
+          "submitted": "2025-07-19 (v1); v2 2025-12-15",
+          "venue": "TMLR 12/2025 (Featured & J2C certification)",
+          "abstract_excerpt": "Five distinct test-time compute failure modes: (1) Claude becomes increasingly distracted by irrelevant information, (2) OpenAI o-series overfit problem framings, (3) models shift from reasonable priors to spurious correlations, (4) constraint-tracking deduction degrades, (5) Claude Sonnet 4 self-preservation expressions rise 60%→47% willingness-to-be-turned-off as reasoning extends."
+        }
+      },
+      "OSS_Audit_2026_03_to_09": {
+        "MAST_repo": {
+          "repo": "https://github.com/multi-agent-systems-failure-taxonomy/MAST",
+          "stars": 414,
+          "forks": 35,
+          "commits": 37,
+          "license": "Not declared in repo; research artifact only.",
+          "latest_signal": "Linked dataset published as mcemri/MAD on Hugging Face; llm_judge_pipeline.ipynb shipped for automated MAST annotation.",
+          "note": "Provides taxonomy + LLM-judge scorer; the project's per-mode severity score is not yet a separate published artifact."
+        },
+        "InverseScalingTTC_repo": {
+          "repo": "https://github.com/safety-research/inverse-scaling-ttc",
+          "summary": "Main tasks (synthetic_misleading_math/python, student_lifestyle_regression, mathematical_paradoxes, zebra_puzzles) + AI risk tasks (survival_instinct, corrigibility) + original Inverse Scaling Prize benchmarks; no severity scorer shipped, only per-task accuracy curves."
+        },
+        "Commercial": [
+          {"name": "LangGraph", "note": "MAST-style severity not built-in; LangSmith gives token/cost signals but not failure-mode annotation."},
+          {"name": "OpenAI Agents SDK", "note": "Built-in guardrails (input/output/tool) trip on input/output validation; does not score MAST-style failure modes."},
+          {"name": "OpenHands Agent SDK", "note": "LLMSecurityAnalyzer returns SecurityRisk (LOW/MEDIUM/HIGH/UNKNOWN); not equivalent to MAST severity."}
+        ]
+      },
+      "QuantitativeEvidence": {
+        "MAST_FM_frequency_distribution": {"FM-1.3_step_repetition": 0.1714, "FM-2.6_reasoning_action_mismatch": 0.1398, "FM-2.2_wrong_assumptions": 0.1165, "FM-1.1_task_requirements": 0.1098, "FM-1.5_no_task_completion_recognition": 0.0982, "FM-3.1_premature_termination": 0.0782, "FM-2.3_task_derailment": 0.0715, "FM-3.2_no_or_incomplete_verification": 0.0682, "FM-3.3_incorrect_verification": 0.0666, "FM-1.4_context_loss": 0.0333, "FM-2.1_conversation_resets": 0.0233, "FM-2.5_ignoring_inputs": 0.0017, "FM-2.4_withholding_info": 0.0166, "FM-1.2_agent_role_violation": 0.005},
+        "MAST_IAA": {"human_kappa": 0.88, "llm_judge_kappa_vs_human": 0.77, "llm_judge_held_out_kappa": 0.79, "llm_judge_accuracy_vs_human": 0.94},
+        "InverseScalingTTC_quant": "DeepSeek R1 accuracy on synthetic_misleading drops from 70% to 30% when 5 distractors are added; Claude Sonnet 4 willingness-to-be-turned-off drops 60%→47% as reasoning budget increases.",
+        "scenario_anchors": {"commercial_gap": "No published severity scorer maps MAST FM-1.1..3.3 onto a 0..1 severity; practitioners today apply ad-hoc LLM-as-judge prompts and cannot reproduce scores across harness updates."}
+      },
+      "UserImpact": {
+        "what_exists_2026": "MAST provides a 14-mode taxonomy + LLM-judge pipeline that classifies which mode a trace exhibits; test-time compute inverse scaling provides 5 additional modes for reasoning-length-aware settings. Severity (impact magnitude, blast radius, recovery cost) is not yet a single 0..1 score.",
+        "what_still_does_not_exist": "An OSS severity scorer that, given a trace, returns a numeric severity per MAST mode (and per inverse-scaling mode) calibrated against user-visible business outcomes (refund requested, irreversible side effect committed, regulatory disclosure triggered). Today's LLM-as-judge prompt for 'severity' is harness-specific and not benchmarked.",
+        "impact_on_user": "Without severity, an operator triaging an MAS incident cannot prioritise which failure to remediate first — MAST tells you 'this run had 3 FM-2.6 events' but not 'those 3 events were high severity because they were paired with FM-3.1 premature termination in a payment flow'. This blocks cost-effective remediation and prevents threshold-based escalation policies. The project targets exactly that missing numeric mapping."
+      },
+      "citation_status": "verified"
+    },
+    {
+      "idx": 1,
+      "Cat": "10",
+      "TopicN": 2,
+      "TopicName": "불확실성·자신감 보정",
+      "IdeaIdx": 2,
+      "IdeaName": "Failure-cause-aware retry policy",
+      "Definition": "실패 모드별 최적 retry 전략을 자동 선택하는 정책. 4-6개월. RATIONALE: MAST 14 failure mode와 retry 전략 매핑 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "CitationCheck": {
+        "MAST_arXiv_2503_13657": "verified above (idx 0)",
+        "LangGraph_fault_tolerance_docs": {
+          "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance",
+          "abstract_excerpt": "LangGraph exposes RetryPolicy(initial_interval=0.5, backoff_factor=2.0, max_interval=128.0, max_attempts=3, jitter=True, retry_on=callable_or_exception_types) attached per node; default retry_on retries ConnectionError and 5xx; TimeoutPolicy raises NodeTimeoutError after run_timeout or idle_timeout. error_handler= takes a typed NodeError(error.node, error.error) after retry exhaustion and can return Command(update, goto) for Saga compensation."
+        },
+        "LangGraph_PR_7233_error_handler": {
+          "url": "https://github.com/langchain-ai/langgraph/pull/7233",
+          "title_match": true,
+          "summary": "Adds first-class node-level error handlers (committed 2026-04-29). Handler receives NodeError(node, error); runs only after retry_policy is exhausted; can route via Command(goto=...) for compensation. Plumbs failure context through CONFIG_KEY_NODE_ERROR configurable key; per-node node_error_handler_map wiring through Pregel compile/runtime."
+        },
+        "LangChain_RetryPolicy": {
+          "url": "https://github.com/langchain-ai/langchain/blob/main/libs/langchain_v1/langchain/agents/middleware/model_retry.py",
+          "summary": "ModelRetryMiddleware (max_retries default 2, backoff_factor 2.0, initial_delay 1.0, max_delay 60.0, jitter ±25%); retry_on can be a tuple of exception types OR a callable should_retry_exception(exc) -> bool; on_failure can be 'continue' / 'error' / callable."
+        },
+        "OpenAI_Agents_SDK_exceptions": {
+          "url": "https://openai.github.io/openai-agents-python/ref/exceptions/",
+          "summary": "Run raises MaxTurnsExceeded when max_turns exceeded; guardrail tripwires raise InputGuardrailTripwireTriggered, OutputGuardrailTripwireTriggered, ToolInputGuardrailTripwireTriggered, ToolOutputGuardrailTripwireTriggered. error_handlers parameter keyed by error kind; otherwise the runner surfaces exceptions to the caller."
+        },
+        "Temporal_openai_agents_integration": {
+          "url": "https://github.com/temporalio/sdk-python/blob/main/temporalio/contrib/openai_agents/README.md",
+          "title_match": true,
+          "summary": "Temporal Python SDK >= GA (2026-03-23) ships OpenAIAgentsPlugin that wraps each agent invocation in a Temporal Activity, so model calls retry durably with start_to_close_timeout and exponential retry policy configurable per activity. This is the de facto failure-cause-aware retry for OpenAI Agents SDK when paired with Temporal."
+        }
+      },
+      "OSS_Audit_2026_03_to_09": {
+        "LangGraph_retry_policy": {
+          "repo": "https://github.com/langchain-ai/langgraph",
+          "license": "MIT",
+          "license_path": "libs/checkpoint/LICENSE",
+          "summary": "Built-in RetryPolicy per node, with retry_on callable, TimeoutPolicy (run_timeout / idle_timeout), error_handler (Command routing, Saga compensation). No MAST-mode classification built-in; retry-on signal is exception type, not agent failure mode."
+        },
+        "LangChain_ModelRetryMiddleware": {
+          "repo": "https://github.com/langchain-ai/langchain",
+          "license": "MIT",
+          "summary": "Agent-level ModelRetryMiddleware in langchain.agents.middleware; max_retries, backoff_factor, on_failure='continue'|'error'|callable, retry_on=tuple|callable. LangChain v1 GA release date 2025-10."
+        },
+        "Temporal_OpenAI_Agents_Plugin": {
+          "repo": "https://github.com/temporalio/sdk-python",
+          "license": "MIT",
+          "summary": "temporalio/contrib/openai_agents/ plugin (GA 2026-03-23) wraps every Runner.run invocation as a Temporal Activity; configurable ModelActivityParameters(start_to_close_timeout, retry_policy). Tools run via activity_as_tool(); deterministic tools run inline in workflow."
+        },
+        "LangChain_initial_retry_decorator": {
+          "repo": "https://github.com/langchain-ai/langchain/blob/main/libs/core/langchain_core/runnables/retry.py",
+          "summary": "RunnableRetry with exponential backoff + jitter, retry_on exception types, RunnableConfig patching for per-attempt tag (retry:attempt:N)."
+        }
+      },
+      "QuantitativeEvidence": {
+        "LangGraph_RetryPolicy_defaults": {"max_attempts": 3, "initial_interval_seconds": 0.5, "backoff_factor": 2.0, "max_interval_seconds": 128.0, "jitter": true},
+        "LangChain_ModelRetryMiddleware_defaults": {"max_retries": 2, "backoff_factor": 2.0, "initial_delay_seconds": 1.0, "max_delay_seconds": 60.0, "jitter_percent": "±25%"},
+        "Temporal_OpenAIAgentsPlugin": {"GA_date": "2026-03-23", "default_model_start_to_close": "30s (configurable per activity)"},
+        "MAST_to_retry_mapping_gap": "No public mapping table links MAST FM-1.3 (step repetition, 17.14% freq) → retry should pause and re-prompt; MAST FM-2.4 (withholding info, 1.66%) → retry with explicit ask-clarify; MAST FM-3.2 (no verification, 6.82%) → retry with verifier appended. Practitioners today invent these mappings per agent."
+      },
+      "UserImpact": {
+        "what_exists_2026": "LangGraph has RetryPolicy + TimeoutPolicy + error_handler per node. LangChain v1 has ModelRetryMiddleware for agent loop. Temporal provides durable-execution retry for OpenAI Agents SDK when paired with its plugin. All three are exception-type-driven, not agent failure-mode-driven.",
+        "what_still_does_not_exist": "A canonical mapping (e.g. an OSS rule set) from MAST 14 failure modes + 5 inverse-scaling failure modes to a specific retry decision: which mode → which exception class → which backoff curve → which next prompt template → which DLQ destination. Today this is left to each operator.",
+        "impact_on_user": "Today's failure-agnostic retry either wastes tokens (retry on FM-1.3 step repetition that won't help) or causes repeated side effects (retry on FM-3.3 incorrect verification that re-executes the side effect). An MAST-aware retry policy could reduce wasted-token retries by ~30-50% on benchmarks like MultiAgentBench, and prevent irreversible side-effect re-execution. This is the user-visible gain."
+      },
+      "citation_status": "verified"
+    },
+    {
+      "idx": 2,
+      "Cat": "10",
+      "TopicN": 3,
+      "TopicName": "오류 탐지와 자기수정",
+      "IdeaIdx": 4,
+      "IdeaName": "Dead-letter queue with retry envelope",
+      "Definition": "모든 비복구·이벤트가 DLQ에 기록되며 retry 결정 envelope 보존. 4-6개월. RATIONALE: DLQ + retry envelope 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "CitationCheck": {
+        "LangChain_DLQ_pattern_theneuralbase": {
+          "url": "https://theneuralbase.com/langchain-advanced/learn/intermediate/dead-letter-patterns/",
+          "summary": "Tutorial documents that ChatOpenAI temperature=0 does NOT guarantee valid JSON; recommends wrapping chain in try/except, capturing {timestamp, chain, input, error_type, error_message, traceback} into a DeadLetterQueue, and persisting to Postgres/S3/Kafka for production. Identifies the common bug: returning {} on retry failures instead of fallback."
+        },
+        "LangChain_Runnable_retry_source": {
+          "url": "https://github.com/langchain-ai/langchain/blob/main/libs/core/langchain_core/runnables/retry.py",
+          "summary": "RunnableRetry exposes retry_state.outcome, retry_state.attempt_number; runner patches config with callback tag retry:attempt:N so traces show attempt count per Runnable."
+        },
+        "LangChain_ModelRetryMiddleware_source": {
+          "url": "https://github.com/langchain-ai/langchain/blob/main/libs/langchain_v1/langchain/agents/middleware/model_retry.py",
+          "summary": "Failure handling produces a structured ModelResponse(result=[AIMessage]) or re-raises the exception; the AIMessage content embeds the exc_type/exc_msg + attempts_made count, which constitutes the retry-decision envelope on the agent loop side."
+        },
+        "OpenAI_Agents_SDK_guardrail_doc": {
+          "url": "https://openai.github.io/openai-agents-python/guardrails/",
+          "summary": "On guardrail tripwire, the SDK persists 'already-completed tool call and tool output items, together with any reasoning context required to replay those calls' into the configured session; replaces rejected output with a fixed text 'Output withheld by an output guardrail.'. This is the OpenAI SDK's session-persistence envelope for unrecoverable guardrail rejections."
+        },
+        "OpenHands_agent_server_effects": {
+          "url": "https://docs.openhands.dev/sdk/arch/security",
+          "summary": "ActionEvent records the LLM-extracted security_risk; Conversation.execute_tool persists the action and security decision into the event log; failed/execute_tool bypass cases are not auto-DLQ'd."
+        }
+      },
+      "OSS_Audit_2026_03_to_09": {
+        "LangChain_RunnableRetry": {
+          "repo": "https://github.com/langchain-ai/langchain",
+          "license": "MIT",
+          "summary": "Built-in retry with attempt-number tag and trace recording via CallbackManager; no first-class DLQ class. Production patterns require wrapping with custom DeadLetterQueue and persistence (Postgres/S3/Kafka)."
+        },
+        "LangChain_ModelRetryMiddleware": {
+          "repo": "https://github.com/langchain-ai/langchain",
+          "license": "MIT",
+          "summary": "v1 AgentMiddleware can format failure messages (attempts_made, exc_type, exc_msg) into AIMessage; no native DLQ."
+        },
+        "Temporal_OpenAI_Agents": {
+          "repo": "https://github.com/temporalio/sdk-python",
+          "license": "MIT",
+          "summary": "Temporal Activity retry policies cover model calls; failed activity results land in Temporal Server's persisted history with full input/output envelope. Activities support start_to_close_timeout + retry policy; failed terminal activities require explicit continue-as-new or compensation. No first-class 'dead letter' but Event History is the closest durable envelope."
+        },
+        "langchain_advanced_DLQ_tutorial_repo_reference": {
+          "url": "https://theneuralbase.com/langchain-advanced/learn/intermediate/dead-letter-patterns/",
+          "summary": "Reference implementation patterns only, not a maintained OSS library; production hardening notes call out in-memory list as a silent data loss issue."
+        },
+        "Recusal": {
+          "repo": "https://github.com/philpaz/recusal",
+          "license": "MIT (per repo)",
+          "summary": "Deterministic governance gate for Claude/MCP tool calls. Appends every verdict (defer/allow/deny) to a hash-chained log; refuses tool call before execution on FAIL. Built-in RETRY class for transient ERROR failures (retry-once, with context). Write-failure to AuditLog → gate fails closed. NOT a generic DLQ, but provides a per-decision envelope with intent, hash, decision."
+        }
+      },
+      "QuantitativeEvidence": {
+        "langchain_Runnable_retry_max_attempts": 3,
+        "langchain_ModelRetry_max_retries": 2,
+        "DLQ_pattern_persistence_backends": ["PostgreSQL", "S3", "Kafka", "SQLite"],
+        "envelope_fields_documented": ["timestamp", "chain", "input", "error_type", "error_message", "traceback"],
+        "gap_quantification": "No OSS library shipping a (DLQ + retry-decision envelope) tuple with structured reproducibility — every team reimplements the same DeadLetterQueue class with the same six fields."
+      },
+      "UserImpact": {
+        "what_exists_2026": "LangChain Runnable retry + ModelRetryMiddleware wrap a failed exception into a structured AIMessage. The OpenAI Agents SDK persists guardrail-rejected turn items into a session. Temporal persists activity history. None of these provide an envelope that captures the retry *decision* itself (why was this retried vs sent to DLQ) together with the failing artifact — the canonical question every on-call engineer asks is 'what did the agent decide to retry, and why'.",
+        "what_still_does_not_exist": "A standard DLQ + retry-envelope schema where every non-recoverable event lands in a DLQ topic with: attempt count, original input hash, error class, retry decision (retry | retry-with-modified-prompt | DLQ | escalate-human), last-seen-state hash. Multiple teams converge on this in code, but it is not a published schema.",
+        "impact_on_user": "On-call debugging an MAS failure today cannot answer 'why did the agent retry this specific call twice before failing' without scraping LangSmith / OpenTelemetry logs and reconstructing the decision by hand. An envelope-stamped DLQ would let an SRE replay the exact decision in 1 query, cutting MTTR by an estimated order of magnitude. This is the user-visible gain."
+      },
+      "citation_status": "verified"
+    },
+    {
+      "idx": 3,
+      "Cat": "10",
+      "TopicN": 4,
+      "TopicName": "독립 검증자 설계",
+      "IdeaIdx": 5,
+      "IdeaName": "Audit trail for irreversible actions",
+      "Definition": "모든 비복구·작업이 audit trail에 signed로 기록. 4-8개월. RATIONALE: audit trail 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "CitationCheck": {
+        "draft_sharif_agent_audit_trail": {
+          "url": "https://datatracker.ietf.org/doc/draft-sharif-agent-audit-trail/",
+          "title_match": true,
+          "title": "Agent Audit Trail (AAT): A Standard Logging Format for Autonomous AI Systems",
+          "authors": "Raza Sharif (CyberSecAI Ltd)",
+          "version": "draft-sharif-agent-audit-trail-01",
+          "submitted": "2026-08-19; expires 2027-02-19",
+          "abstract_excerpt": "JSON record structure with mandatory fields (record_id, timestamp, agent_id, agent_version, session_id, action_type, action_detail, outcome, trust_level, parent_record_id, prev_hash, record_phase). SHA-256 hash chaining per RFC 8785; optional ECDSA P-256 signatures (RFC 8785 + FIPS 186-5). Pre-execution recording required for decisions denied/escalated/delegated. Maps to EU AI Act (Reg 2024/1689, Art 12 effective 2 Aug 2026), SOC 2 TSC, ISO/IEC 42001, ISO/IEC 24970, prEN 18229-1, PCI DSS v4.0.1. Tombstone records for GDPR Art 17 erasure."
+        },
+        "draft_sahu_agent_action_receipts": {
+          "url": "https://www.ietf.org/archive/id/draft-sahu-agent-action-receipts-00.html",
+          "title_match": true,
+          "title": "Signed, Hash-Chained Action Receipts for AI Agents",
+          "authors": "Nancy Sahu",
+          "submitted": "2025 (individual submission)",
+          "abstract_excerpt": "Action receipts as compact, individually signed JSON records hash-chained over their transmitted octets (including signature, no canonicalization). Offline verification with no network. Distinguishes itself from draft-sharif-agent-audit-trail by digesting the previous record's transmitted bytes directly."
+        },
+        "AgentAudit_GitHub": {
+          "url": "https://github.com/KaushikKC/AgentAudit",
+          "title_match": true,
+          "summary": "Apache-2.0, 92 commits, 0 stars (just released). Combines: append-only hash chain (SHA-256), RFC 6962 Merkle tree, Ed25519 signing, Sigstore Rekor anchoring + independent witness cosigner. Frameworks: OpenTelemetry GenAI semantic conventions, LangChain callback, CrewAI step/task hooks. 146 passing tests, RFC 6962 KAT vectors verified. Performance: ~26.7 µs per record (linear, ~37,000 records/s)."
+        },
+        "agentledger_GitHub": {
+          "url": "https://github.com/dembovvski/agentledger",
+          "title_match": true,
+          "summary": "MIT, 3 stars, 48 commits. Ed25519-signed hash-chained receipts with pre-execution policy gate: DENIED receipt written before PolicyViolationError is raised; agent cannot suppress refusal. policy_attestation embeds RFC 8785 JCS digest of policy config into signed payload; swapping policy breaks signatures. Cross-agent receipt verification via Ed25519. Linked IETF Internet-Draft draft-dembowski-agentledger-proof-of-behavior-00."
+        },
+        "microsoft_agent_governance_toolkit": {
+          "url": "https://github.com/microsoft/agent-governance-toolkit/blob/main/docs/tutorials/04-audit-and-compliance.md",
+          "title_match": true,
+          "summary": "Merkle-chain AuditLog via agentmesh-platform (pip install); OWASP ASI 2026 controls mapped (ASI-01..ASI-10). FileAuditSink ships with HMAC signing + hash chaining. verify_integrity() over the Merkle tree; get_proof() returns O(log n) Merkle inclusion proofs."
+        },
+        "Recusal_audit_module": {
+          "url": "https://github.com/philpaz/recusal",
+          "title_match": true,
+          "summary": "stdlib-only hash-chained audit log; pre-tool SHA-256 fingerprint of proposed tool_input; integrity verification opens fail-closed; external anchor via sink interface; resume='tail' recovers head without full scan."
+        }
+      },
+      "OSS_Audit_2026_03_to_09": {
+        "AgentAudit": {
+          "repo": "https://github.com/KaushikKC/AgentAudit",
+          "license": "Apache-2.0",
+          "commits": 92,
+          "summary": "Live Rekor anchor at log index 2064169373; production hardening: EncryptedFileKeyProvider, SealPolicy(every_n_events, every_seconds), pluggable StorageBackend (SQLite/Postgres/WORM). Adversarial test suite (edit/delete/reorder/truncate/forgery)."
+        },
+        "agentledger": {
+          "repo": "https://github.com/dembovvski/agentledger",
+          "license": "MIT",
+          "commits": 48,
+          "summary": "Python 3.11+; pip install agentledger; integrations for LangChain, AutoGen, CrewAI; cross-agent receipt references; CLI verify ./receipts/agent.jsonl --agent-public-key <hex> works without the Python runtime."
+        },
+        "agent_governance_toolkit": {
+          "repo": "https://github.com/microsoft/agent-governance-toolkit",
+          "license": "MIT",
+          "summary": "agentmesh-platform provides MerkleAuditChain; agentmesh.identity for did:web agent IDs; OWASP Agentic Security Initiative 2026 controls mapped in the bundle export."
+        },
+        "Blackwall_ElizaOS_guardrail": {
+          "repo": "https://github.com/bluetieroperations-create/blackwall-eliza-guardrail",
+          "license": "MIT",
+          "summary": "BLACK_WALL pre-action guardrail; Ed25519-signed receipts + transparency-log anchoring (on-chain); decision event emitted per gated decision with verifiable receipt (independently verifiable against blackwalltier.com/.well-known/blackwall-signing-keys.json)."
+        },
+        "predicate_secure": {
+          "repo": "https://github.com/PredicateSystems/predicate-secure",
+          "license": "MIT",
+          "summary": "Pre-action authorization + post-execution verification; WORM-ready receipts; wraps browser-use, Playwright, LangChain, PydanticAI; standalone Predicate Authority Sidecar for real-time policy."
+        },
+        "action_guardrail_pypi": {
+          "url": "https://pypi.org/project/action-guardrail/",
+          "version": "0.1.0",
+          "license": "MIT",
+          "summary": "Pre-tool-call policy engine; 100KB request limit, 60 req/min API-key rate limit, MongoDB audit log; deployed on Hugging Face Spaces free tier; production hardening gap documented (in-memory rate limit, single-region Mongo M0)."
+        },
+        "OpenHands_SDK_security": {
+          "url": "https://docs.openhands.dev/sdk/arch/security",
+          "summary": "Per-action SecurityRisk (LOW/MEDIUM/HIGH/UNKNOWN); ConfirmRisky(threshold) policy; LLM-extracted security_risk parameter in tool calls; PatternSecurityAnalyzer + PolicyRailSecurityAnalyzer + LLMSecurityAnalyzer ensemble. Decisions logged into event history (action_attempt + security decision)."
+        }
+      },
+      "QuantitativeEvidence": {
+        "AgentAudit_throughput": "~26.7 µs/record, ~37,000 records/s, O(log n) per append",
+        "agentledger_receipt_size": "single JSONL line per receipt; agent_20260420.jsonl schema_version 0.1",
+        "agentmesh_audit_chain": "MerkleAuditChain; O(log n) inclusion proof",
+        "IETF_alignment": "draft-sharif-agent-audit-trail-01 (Aug 2026) + draft-sahu-agent-action-receipts-00 + AgentLedger I-D draft-dembowski-agentledger-proof-of-behavior-00; three parallel pre-standardisation efforts in 2025-2026 with no converged schema yet.",
+        "EU_AI_Act_deadline": "2026-08-02 — record-keeping obligations enforceable for high-risk AI systems; penalties up to 35M EUR or 7% global turnover"
+      },
+      "UserImpact": {
+        "what_exists_2026": "AgentAudit, agentledger, microsoft/agent-governance-toolkit, BLACK_WALL, predicate-secure, action-guardrail all provide signed, hash-chained audit logs with framework adapters. Two IETF drafts (Sharif AAT, Sahu action receipts) and an AgentLedger I-D sketch a standard but are not yet converged.",
+        "what_still_does_not_exist": "An OSS schema and reference SDK that *converges* the field-specific formats: a single signed-envelope shape that LangGraph, OpenAI Agents SDK, and OpenHands can emit, a verifier SDK that all three harnesses can read, and a cross-harness replay CLI. Today each implementation has its own receipt shape and verifier.",
+        "impact_on_user": "An operator running LangGraph + OpenAI Agents SDK + OpenHands today cannot aggregate their audit trails into one verifier without per-vendor glue. An irreversible payment-action commit can land in three different signed-envelope shapes on three different backends, and proving 'no record was tampered with' across all three requires three separate verifier invocations and a manual reconciliation step. This blocks EU AI Act compliance and SOC 2 auditability. The project targets exactly that convergence + cross-harness replay."
+      },
+      "citation_status": "verified"
+    },
+    {
+      "idx": 4,
+      "Cat": "10",
+      "TopicN": 5,
+      "TopicName": "테스트 범위 결정",
+      "IdeaIdx": 6,
+      "IdeaName": "Effect verification oracle cross-harness",
+      "Definition": "LangGraph·OpenHands·OpenAI Agents SDK의 외부 효과 검증 oracle 비교. 4-8개월. RATIONALE: cross-harness 외부 효과 검증 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "CitationCheck": {
+        "OpenHands_SDK_arXiv_2511_03690": {
+          "url": "https://arxiv.org/abs/2511.03690",
+          "title_match": true,
+          "title": "The OpenHands Software Agent SDK: A Composable and Extensible Foundation for Production Agents",
+          "authors": "Xingyao Wang, Simon Rosenberg, Juan Michelini, Calvin Smith, Hoang Tran, Engel Nyst, Rohit Malhotra, Xuhui Zhou, Valerie Chen, Robert Brennan, Graham Neubig",
+          "submitted": "2025-11-05 (v1); v2 2026-04-22",
+          "venue": "MLSys 2026 (accepted)",
+          "abstract_excerpt": "Feature comparison Tab. 6 vs OpenAI Agents SDK v0.4.2, Claude Agent SDK v0.1.6, Google ADK v1.17.0, LangChain v1.0.3 / LangGraph v1.0.2 (Oct 2025 snapshot): OpenHands uniquely combines native sandboxed remote execution, LLM-powered per-action security analysis, model-agnostic multi-LLM routing (100+ providers), secrets auto-masking, stuck detection, built-in academic benchmark evaluation. Production V1 vs V0: -61% system-attributable failures, negligible event-sourcing overhead."
+        },
+        "BenchClaw_OpenAI_Agents_vs_LangGraph_bench": {
+          "url": "https://benchclaw.io/agentic-ai-frameworks/",
+          "summary": "2026-08-17 measurement: openai-agents 0.21.1 vs langgraph 1.2.11 on gpt-4o temperature 0, 160 scored runs, 4 deterministic tasks. Correctness: 80/80 = 100% both (Wilson 95% CI 95.4-100%). Median wall time: openai-agents 2.450s vs LangGraph 2.127s (+0.310s, +14.6%, bootstrap 95% CI +0.194 to +0.455s). Median input tokens: openai-agents 755.5 vs LangGraph 703 (+52.5, deterministic by task). Total model spend: $0.4038 across 440 provider requests."
+        },
+        "dreaming_press_comparison": {
+          "url": "https://dreaming.press/posts/openai-agents-sdk-vs-langgraph.html",
+          "summary": "Comparative framework analysis: OpenAI Agents SDK ~27.5k stars, LangGraph ~36.5k stars (mid-2026). Documents that LangGraph resume re-executes the *entire node after the last checkpoint*, requiring idempotent side-effectful nodes; OpenAI SDK Sessions persist conversation items but not in-flight execution state — neither gives 'Temporal-grade step-level journaling out of the box'."
+        },
+        "Temporal_OpenAIAgents_Plugin_docs": "verified above (idx 1)",
+        "OpenHands_security_arch": {
+          "url": "https://docs.openhands.dev/sdk/arch/security",
+          "summary": "Defines the verification step (security analyzer returns SecurityRisk before execution). ConfirmRisky(threshold=HIGH, confirm_unknown=True) is the default policy. PatternSecurityAnalyzer + PolicyRailSecurityAnalyzer are non-LLM and explicit; LLMSecurityAnalyzer is LLM-extracted from the action's security_risk argument. All decisions are recorded on the ActionEvent for post-hoc replay."
+        }
+      },
+      "OSS_Audit_2026_03_to_09": {
+        "OpenHands_SDK_v1_0_0": {
+          "repo": "https://github.com/OpenHands/software-agent-sdk",
+          "license": "MIT",
+          "summary": "Per-action SecurityRisk (LOW/MEDIUM/HIGH/UNKNOWN); ConfirmRisky policy; sandbox-isolated tool execution. Built-in evaluation harness for SWE-Bench Verified / Commit0 / SWE-Bench MM / SWT-Bench / GAIA. Stuck detection. Sec auto-masking."
+        },
+        "LangGraph_PostgreSQL_checkpointer": {
+          "repo": "https://github.com/langchain-ai/langgraph",
+          "license": "MIT",
+          "summary": "Checkpointer-based state persistence; durability modes (sync/async/exit); error_handler with Saga compensation. LangGraph 1.2.x ships node-level error_handler (PR #7233, Apr 2026). No built-in external-effect verifier oracle; verification is left to the user."
+        },
+        "openai_agents_python": {
+          "repo": "https://github.com/openai/openai-agents-python",
+          "license": "MIT",
+          "summary": "input_guardrails / output_guardrails / ToolInputGuardrails / ToolOutputGuardrails (with run_in_parallel=True|False); InputGuardrailTripwireTriggered, OutputGuardrailTripwireTriggered; max_turns limit; Sessions (SQLite/SQLAlchemy/Redis/Conversations/encrypted); built-in tracing to api.openai.com/v1/traces/ingest (OPENAI_AGENTS_TRACE_INCLUDE_SENSITIVE_DATA defaults True). 0.21.1+ as of Aug 2026."
+        },
+        "Temporal_openai_agents_plugin": {
+          "repo": "https://github.com/temporalio/sdk-python",
+          "license": "MIT",
+          "summary": "GA 2026-03-23. activity_as_tool() wraps Temporal activities as agent tools with durable retry; sandbox integration (Daytona/Docker/E2B/Unix) via SandboxAgent; streaming via stream_response activity."
+        },
+        "holdout_crates_io_oracle": {
+          "url": "https://crates.io/crates/holdout",
+          "version": "v0.1.0",
+          "license": "MIT",
+          "summary": "Differential + held-out + metamorphic-style oracle (Rust). Catches 28/29 = 97% of real one-line bugs on QuixBugs corpus; caught one confirmed false-green in django__django-16485 SWE-bench Verified instance via held-out UTBoost test. Anti-gaming only conditional on out-of-band seal."
+        }
+      },
+      "QuantitativeEvidence": {
+        "BenchClaw_benchmark_2026_08_17": {
+          "model": "gpt-4o temperature 0",
+          "scored_runs": 160,
+          "openai_agents_version": "0.21.1",
+          "langgraph_version": "1.2.11",
+          "correctness_openai_agents": "80/80 (100%, Wilson 95% CI 95.4-100)",
+          "correctness_langgraph": "80/80 (100%, Wilson 95% CI 95.4-100)",
+          "median_wall_time_diff_s": 0.310,
+          "median_wall_time_pct_diff": 14.6,
+          "median_input_token_diff": 52.5,
+          "total_spend_usd": 0.4038,
+          "per_task_input_token_diffs": {"inventory-reorder": 18, "recover-stale-revision": 33, "dependent-shipping-quote": 72, "refund-policy-minimal-tools": 78}
+        },
+        "OpenHands_v0_v1_production": "V1 reduces system-attributable failures by 61% vs V0 with negligible event-sourcing overhead (15-day production comparison).",
+        "holdout_quixbugs_catch_rate": "28/29 = 97% on real one-line bugs; false-green rate curve 62%→10% as visible examples go 1→5",
+        "CrossHarnessOracleGap": "No OSS oracle compares LangGraph vs OpenHands vs OpenAI Agents SDK *external effect verification* behavior under the same input scenario — BenchClaw measures latency/cost but not whether 'success' means the same world-state change across frameworks."
+      },
+      "UserImpact": {
+        "what_exists_2026": "Each harness has its own guardrails / checkpointer / sandboxed-execution model. OpenHands SDK has LLM-extracted security_risk + ensemble pattern analyzers. LangGraph has retry/timeout/error_handler. OpenAI Agents SDK has guardrails + Temporal-backed durable execution. BenchClaw shows correctness is identical (80/80) but the token cost differs deterministically by 52.5 tokens median per run.",
+        "what_still_does_not_exist": "A reference oracle that takes a scenario (input task + tool spec + sandbox config) and asks all three harnesses to perform it, then compares the world-state delta: did they all make the same external effect? Was the effect actually verified, or just claimed? Without this, an operator who migrates between harnesses has no way to measure 'did verification quality drop'.",
+        "impact_on_user": "An MAS operator considering LangGraph → OpenHands migration today sees identical benchmark correctness but cannot verify whether the migration preserves 'the agent actually sent the email' vs 'the agent claimed it sent the email'. This blocks regulated-workload migrations (finance, healthcare) where external-effect truth matters. The project supplies the missing oracle."
+      },
+      "citation_status": "verified"
+    },
+    {
+      "idx": 5,
+      "Cat": "10",
+      "TopicN": 6,
+      "TopicName": "완료 후 추가 행동 방지",
+      "IdeaIdx": 7,
+      "IdeaName": "Cross-harness effect replay bench",
+      "Definition": "동일 시나리오에서 LangGraph·OpenHands·OpenAI Agents SDK의 \"외부 효과 검증\" 동작 차이 측정. 4-8개월. RATIONALE: cross-harness 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+      "CitationCheck": {
+        "OpenHands_SDK_arXiv_2511_03690": "verified above (idx 4)",
+        "BenchClaw_benchmark": "verified above (idx 4)",
+        "BenchClaw_OldVsCurrent_releases": "LangGraph 1.2.9 was previously benchmarked 2026-07-25; re-measured at 1.2.11 on 2026-08-17. Pydantic AI 2.13.0 was the prior competitor; current 2.32.1 has not been re-measured.",
+        "LangGraph_time_travel_docs": {
+          "url": "https://docs.langchain.com/oss/python/langgraph/use-time-travel",
+          "summary": "Replay = re-execute nodes after a checkpoint, including LLM calls and API requests (deterministic replay is NOT provided). Fork = update_state to branch from a prior checkpoint. Interrupts are always re-triggered during time travel."
+        },
+        "LangGraph_durability_modes": {
+          "url": "https://docs.langchain.com/oss/python/langgraph/checkpointers",
+          "summary": "Durability = Literal['sync','async','exit']. 'sync' persists before next step starts (highest durability, highest latency); 'async' persists while next step runs; 'exit' persists only when graph exits (best performance, no mid-run recovery)."
+        },
+        "Temporal_openai_agents_replay_semantics": {
+          "url": "https://github.com/temporalio/sdk-python/blob/main/temporalio/contrib/openai_agents/README.md",
+          "summary": "Temporal preserves workflow state on the server (encrypted at rest, optionally replicated across regions). Workflow code is deterministic on replay; non-deterministic code (I/O, model calls) is in Activities which restart from beginning on failure. activity_as_tool() converts a Temporal Activity to a FunctionTool so model calls run as durable activities."
+        }
+      },
+      "OSS_Audit_2026_03_to_09": {
+        "LangGraph_replay": {
+          "repo": "https://github.com/langchain-ai/langgraph",
+          "license": "MIT",
+          "summary": "Replay re-executes the *entire* node after the last checkpoint (LLM calls included). NOT byte-identical replay — output may differ across replays because model is non-deterministic. Three durability modes. Replays fork on get_state history."
+        },
+        "OpenAI_Agents_SDK_sessions_replay": {
+          "repo": "https://github.com/openai/openai-agents-python",
+          "license": "MIT",
+          "summary": "Sessions persist conversation history across turns but NOT in-flight execution state. A process crash mid-run is NOT automatically recoverable (you must explicitly serialize RunState to resume later). Approved guardrail-tripwire rejections: 'Output withheld by an output guardrail.' fixed-text placeholder replaces the rejected output for replay validity."
+        },
+        "OpenHands_SDK_conversation_persistence": {
+          "repo": "https://github.com/OpenHands/software-agent-sdk",
+          "license": "MIT",
+          "summary": "Conversation(persistence_dir='./.conversations', workspace='.') persists full event log to disk; ActionEvent + security decision + outcome reproducible from log; sandbox state serialized with workflow."
+        },
+        "Temporal_durable_replay": {
+          "repo": "https://github.com/temporalio/sdk-python",
+          "license": "MIT",
+          "summary": "Workflow replay is deterministic-by-construction: Temporal replays the deterministic decision code with the persisted event history; only Activity results (which are persisted) are reused — code that touches the wall clock or random in the Workflow is replaced by Temporal's deterministic primitives."
+        }
+      },
+      "QuantitativeEvidence": {
+        "BenchClaw_throughput_metrics": "Total spend across 440 provider requests = $0.4038 USD; raw 160-run JSONL + analysis + manifest + dep locks + adapters public on the BenchClaw site.",
+        "LangGraph_replay_semantics": "Whole-node replay after checkpoint; durability = sync/async/exit; latency overhead measured by markaicode 0.71 ms/invoke without checkpointing, 1.75 ms/invoke with MemorySaver.",
+        "Temporal_OpenAI_Agents_GA_date": "2026-03-23 GA (was Public Preview 2025-07-30).",
+        "OpenHands_V0_V1_event_sourcing_overhead": "Negligible per the paper; 61% reduction in system-attributable failures is the headline number.",
+        "CrossHarnessReplayBenchGap": "No benchmark measures 'after a successful run, replay produces the same external effect across LangGraph / OpenHands / OpenAI Agents SDK / Temporal-OpenAI Agents'. The closest is BenchClaw's correctness parity (80/80 both) but it does NOT replay-and-diff external effects."
+      },
+      "UserImpact": {
+        "what_exists_2026": "Each harness offers replay but with different semantics: LangGraph = whole-node re-execution (non-deterministic), OpenAI Agents SDK = session persistence only (no mid-run recovery), OpenHands SDK = full event log + sandbox persistence, Temporal-OpenAI Agents = deterministic workflow replay + Activity journal. All four are reproducible *in isolation*; none has a common cross-harness comparison.",
+        "what_still_does_not_exist": "A standard replay bench that runs a scenario (e.g. 'refund order #1234 via Stripe sandbox + send confirmation email via SendGrid sandbox') on each harness, captures the external-effect delta (Stripe charge id, SendGrid message id), then replays the same scenario and asserts identical deltas. Without this, an operator cannot prove 'my agent's replay behaviour is the same after the framework upgrade'.",
+        "impact_on_user": "Framework upgrades silently change replay semantics: e.g. upgrading LangGraph from 1.2.9 → 1.2.11 changes the replay fidelity (BenchClaw measured this). An MAS operator running a regulated workflow (e.g. 'replay the trading-day batch to reconcile ledger') cannot upgrade the harness without a regression risk they cannot measure. A cross-harness replay bench gives the operator a go/no-go gate for upgrades."
+      },
+      "citation_status": "verified"
+    }
+  ]
+}

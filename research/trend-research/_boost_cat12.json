@@ -1,0 +1,170 @@
+[
+  {
+    "cat": "12",
+    "idea_idx": 107,
+    "name": "edge-level heterogeneous collaboration의 비용-품질 frontier 측정",
+    "rationale_extended": "SC-MAS(Zhao et al. 2026, arXiv:2601.09434)는 directed graph의 edge별 협업 모드 6종을 정의했지만 harness-agnostic frontier 곡선과 비용 절감 효과를 정량 측정한 reference는 공개되지 않았다. Adaptive Orchestration(Sampath & Baskaran 2026, arXiv:2601.09742)의 DMoE는 sub-agent hire/fire 결정 lineage를 보존할 뿐 edge 모드별 품질·비용 frontier는 분리 측정하지 못하며, Manoranjan & Gaikwad(FAccT 2026, arXiv:2601.10102)는 role 변동이 payoff를 90%p 흔드는 거버넌스 결과를 보였다. 본 연구는 ChatDev·MetaGPT·AutoGen·LangGraph 위에 SC-MAS edge 모드를 주입하고 signed envelope을 부착해 Pi/Hermes 동일 입력에 대한 frontier 결정성을 cross-harness replay corpus로 정량 측정한다.",
+    "source_links": [
+      {
+        "title": "Zhao et al., 2026. SC-MAS: Edge-Level Heterogeneous Collaboration in Multi-Agent Systems (arXiv:2601.09434)",
+        "url": "https://arxiv.org/abs/2601.09434"
+      },
+      {
+        "title": "Sampath & Baskaran, 2026. Adaptive Orchestration: Scalable Self-Evolving Multi-Agent Systems (arXiv:2601.09742)",
+        "url": "https://arxiv.org/abs/2601.09742"
+      },
+      {
+        "title": "Manoranjan & Gaikwad, 2026. Persona-Driven Variability in Multi-Agent Negotiation (FAccT 2026, arXiv:2601.10102)",
+        "url": "https://arxiv.org/abs/2601.10102"
+      },
+      {
+        "title": "microsoft/autogen GitHub repository — multi-agent orchestration reference (40k+ stars)",
+        "url": "https://github.com/microsoft/autogen"
+      }
+    ]
+  },
+  {
+    "cat": "12",
+    "idea_idx": 113,
+    "name": "Semantic Fusion bisimulation 기반 local verification schema",
+    "rationale_extended": "Zaichyk(arXiv:2601.12580)의 bisimulation 결과는 local rule 검증이 global safety 동치임을 보였지만 harness 통합 reference는 비공개다. Manoranjan & Gaikwad(FAccT 2026, arXiv:2601.10102)는 persona 변동이 payoff를 90%p 흔드는 결정성을 실증했으나 bisimulation 채널을 제공하지 않으며, Adaptive Orchestration(Sampath & Baskaran 2026, arXiv:2601.09742) DMoE는 sub-agent hire/fire lineage만 노출할 뿐 local rule 자동 검증은 부재하다. ApexRelay·Edict 같은 governance envelope OSS도 bisimulation oracle을 통합하지 않는다. 본 연구는 typed context schema에 bisimulation verifier를 통합해 local rule 통과 시 global audit envelope 기록까지 결정론적 replay되는지를 Pi/Hermes cross-harness로 측정한다.",
+    "source_links": [
+      {
+        "title": "Zaichyk, 2026. Semantic Fusion Bisimulation for Local Verification in Multi-Agent Systems (arXiv:2601.12580)",
+        "url": "https://arxiv.org/abs/2601.12580"
+      },
+      {
+        "title": "Manoranjan & Gaikwad, 2026. Persona-Driven Variability in Multi-Agent Negotiation (FAccT 2026, arXiv:2601.10102)",
+        "url": "https://arxiv.org/abs/2601.10102"
+      },
+      {
+        "title": "Sampath & Baskaran, 2026. Adaptive Orchestration: Scalable Self-Evolving Multi-Agent Systems — DMoE (arXiv:2601.09742)",
+        "url": "https://arxiv.org/abs/2601.09742"
+      },
+      {
+        "title": "LangGraph Persistence — Checkpointers & typed envelope for fault-tolerant execution",
+        "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+      }
+    ]
+  },
+  {
+    "cat": "12",
+    "idea_idx": 108,
+    "name": "orchestrator capacity vs sub-agent capacity의 분리 측정",
+    "rationale_extended": "Żywot et al.(arXiv:2601.11327)이 보고한 sub-agent reasoning의 음수 ROI는 비용 최적화에 직결되는 핵심 발견이지만 OSS harness는 orchestrator와 sub-agent reasoning을 분리 측정할 envelope을 제공하지 않는다. Adaptive Orchestration(Sampath & Baskaran 2026, arXiv:2601.09742)의 DMoE는 sub-agent hire/fire 이력은 노출하나 reasoning ROI 분리 oracle이 부재하며, Manoranjan & Gaikwad(FAccT 2026, arXiv:2601.10102)는 role·payoff 변동은 측정해도 reasoning 강제 on/off는 다루지 않는다. OpenHuman·Omnigent 등 multi-agent 시뮬레이션은 persona·payoff 변동만 측정하고 reasoning ROI는 비어 있다. 본 연구는 Pi/Hermes에서 두 계층 reasoning을 독립 토글하고 동일 task corpus에서 분리 ROI·성공률·토큰 차이를 cross-harness 측정한다.",
+    "source_links": [
+      {
+        "title": "Żywot et al., 2026. Orchestrator vs Sub-Agent Reasoning ROI in Multi-Agent LLM Systems (arXiv:2601.11327)",
+        "url": "https://arxiv.org/abs/2601.11327"
+      },
+      {
+        "title": "Sampath & Baskaran, 2026. Adaptive Orchestration — DMoE hire/fire decision lineage (arXiv:2601.09742)",
+        "url": "https://arxiv.org/abs/2601.09742"
+      },
+      {
+        "title": "Manoranjan & Gaikwad, 2026. Persona-Driven Variability in Multi-Agent Negotiation (FAccT 2026, arXiv:2601.10102)",
+        "url": "https://arxiv.org/abs/2601.10102"
+      },
+      {
+        "title": "microsoft/autogen GitHub — multi-agent reasoning toggle baseline (40k+ stars)",
+        "url": "https://github.com/microsoft/autogen"
+      }
+    ]
+  },
+  {
+    "cat": "12",
+    "idea_idx": 115,
+    "name": "anti-collusion 측정 가능한 attribute + identity fluidity 탐지",
+    "rationale_extended": "Idowu et al.(arXiv:2601.00360)이 실측 가능한 attribute로 분해한 5개 메커니즘(sanctions·leniency·monitoring·market·governance)은 학술 가치가 높으나 multi-agent fork 후 동일 attribution 유지 여부를 측정할 schema는 OSS에 부재하다. Manoranjan & Gaikwad(FAccT 2026, arXiv:2601.10102)는 role이 payoff를 90%p 변동시켜 collusion 결정이 role에 의존함을 보였으나 identity fluidity 검출 채널은 부재하며, Adaptive Orchestration(Sampath & Baskaran 2026, arXiv:2601.09742) DMoE는 agent swap lineage는 노출하나 anti-collusion 검증은 통합되지 않았다. 본 연구는 Pi/Hermes에서 5개 attribute와 identity swap 이벤트를 signed envelope에 첨부하고 동일 attribution의 harness 간 일치 여부를 cross-task로 측정한다.",
+    "source_links": [
+      {
+        "title": "Idowu et al., 2026. Anti-Collusion: 5 Measurable Mechanisms for Multi-Agent Attribute Auditing (arXiv:2601.00360)",
+        "url": "https://arxiv.org/abs/2601.00360"
+      },
+      {
+        "title": "Manoranjan & Gaikwad, 2026. Persona-Driven Variability in Multi-Agent Negotiation (FAccT 2026, arXiv:2601.10102)",
+        "url": "https://arxiv.org/abs/2601.10102"
+      },
+      {
+        "title": "Sampath & Baskaran, 2026. Adaptive Orchestration DMoE — agent swap lineage (arXiv:2601.09742)",
+        "url": "https://arxiv.org/abs/2601.09742"
+      },
+      {
+        "title": "microsoft/autogen GitHub — multi-agent fork simulation reference (40k+ stars)",
+        "url": "https://github.com/microsoft/autogen"
+      }
+    ]
+  },
+  {
+    "cat": "12",
+    "idea_idx": 106,
+    "name": "role assignment의 provenance 추적과 replay 가능성",
+    "rationale_extended": "Manoranjan & Gaikwad(FAccT 2026, arXiv:2601.10102)의 role-based payoff 90%p 변동 결과는 role 결정이 거버넌스 결정임을 실증했지만 그 결정을 signed envelope에 보존하는 표준은 부재하다. Adaptive Orchestration(Sampath & Baskaran 2026, arXiv:2601.09742)의 DMoE는 sub-agent hire/fire lineage는 노출하나 role assignment의 replay 결정성을 보장하지 않으며, OneFlow(Xu et al. 2026, arXiv:2601.12307)는 multi-agent role provenance를 다루지 않는다. Procedural Fairness(Caiata et al. 2026)는 voice·representation 토대를 제공하나 harness 통합이 없다. 본 연구는 AutoGen·MetaGPT·ApexRelay에 role 결정 envelope를 부착하고 persona ablation 결정 변동률과 replay 결정성을 Pi/Hermes cross-harness로 측정한다.",
+    "source_links": [
+      {
+        "title": "Manoranjan & Gaikwad, 2026. Persona-Driven Variability in Multi-Agent Negotiation (FAccT 2026, arXiv:2601.10102)",
+        "url": "https://arxiv.org/abs/2601.10102"
+      },
+      {
+        "title": "Sampath & Baskaran, 2026. Adaptive Orchestration DMoE — sub-agent hire/fire lineage (arXiv:2601.09742)",
+        "url": "https://arxiv.org/abs/2601.09742"
+      },
+      {
+        "title": "Xu et al., 2026. Rethinking Multi-Agent Workflows: OneFlow Single-Agent Collapse Baseline (arXiv:2601.12307)",
+        "url": "https://arxiv.org/abs/2601.12307"
+      },
+      {
+        "title": "microsoft/autogen GitHub — multi-agent role assignment baseline (40k+ stars)",
+        "url": "https://github.com/microsoft/autogen"
+      }
+    ]
+  },
+  {
+    "cat": "12",
+    "idea_idx": 109,
+    "name": "OneFlow (single-agent로 collapsed multi-agent)의 결정론성 측정",
+    "rationale_extended": "OneFlow(Xu et al. 2026, arXiv:2601.12307)는 single-agent + KV cache로 homogeneous multi-agent를 collapse할 수 있음을 보였지만 cross-harness 검증과 heterogeneous 보존 표준은 부재하다. Liang et al.(arXiv:2601.08343)의 KV cache reuse JCR 결과는 OneFlow collapse와 judge 정확성 trade-off를 정의하며, SC-MAS(Zhao et al. 2026, arXiv:2601.09434)의 edge-level heterogeneous collaboration은 collapse 불가 케이스의 정량 reference가 된다. Adaptive Orchestration(Sampath & Baskaran 2026, arXiv:2601.09742) DMoE는 swap lineage는 보존하지만 collapse 성공률은 측정하지 않는다. 본 연구는 Pi/Hermes에서 collapse boundary를 측정해 heterogeneous 잔존 케이스를 signed envelope 표준으로 보존한다.",
+    "source_links": [
+      {
+        "title": "Xu et al., 2026. Rethinking the Value of Multi-Agent Workflow: A Strong Single Agent Baseline (OneFlow, arXiv:2601.12307)",
+        "url": "https://arxiv.org/abs/2601.12307"
+      },
+      {
+        "title": "Liang et al., 2026. When KV Cache Reuse Fails in Multi-Agent Systems: JCR Trade-off (arXiv:2601.08343)",
+        "url": "https://arxiv.org/abs/2601.08343"
+      },
+      {
+        "title": "Zhao et al., 2026. SC-MAS Edge-Level Heterogeneous Collaboration (arXiv:2601.09434)",
+        "url": "https://arxiv.org/abs/2601.09434"
+      },
+      {
+        "title": "Sampath & Baskaran, 2026. Adaptive Orchestration DMoE — collapse boundary reference (arXiv:2601.09742)",
+        "url": "https://arxiv.org/abs/2601.09742"
+      }
+    ]
+  },
+  {
+    "cat": "12",
+    "idea_idx": 111,
+    "name": "TopoDIM/pressure-field 토폴로지의 replay 안정성",
+    "rationale_extended": "TopoDIM(arXiv:2601.10120)의 46% 토큰 감소와 pressure-field(arXiv:2601.08129)의 48.5% solve rate는 인상적이나 cross-harness 결정론성과 replay 안정성은 검증되지 않았다. SC-MAS(Zhao et al. 2026, arXiv:2601.09434)의 edge-level heterogeneous collaboration은 통신 topology 비교 reference를 제공하나 envelope 표준은 부재하며, Adaptive Orchestration(Sampath & Baskaran 2026, arXiv:2601.09742) DMoE는 swap lineage는 노출하나 communication topology 추적은 미통합이다. ApexRelay는 governance envelope를 제공하지만 communication-level topology 추적은 통합되지 않았다. 본 연구는 Pi/Hermes에서 두 방법을 동일 입력에 적용해 topology 결정성을 비교하고 signed envelope에 통신 topology provenance 보존 여부를 cross-harness로 측정한다.",
+    "source_links": [
+      {
+        "title": "TopoDIM, 2026. Topology-Driven Multi-Agent Information Minimization — 46% token reduction (arXiv:2601.10120)",
+        "url": "https://arxiv.org/abs/2601.10120"
+      },
+      {
+        "title": "Pressure Fields, 2026. Gradient-Based Multi-Agent Topology — 48.5% solve rate (arXiv:2601.08129)",
+        "url": "https://arxiv.org/abs/2601.08129"
+      },
+      {
+        "title": "Zhao et al., 2026. SC-MAS Edge-Level Heterogeneous Collaboration topology reference (arXiv:2601.09434)",
+        "url": "https://arxiv.org/abs/2601.09434"
+      },
+      {
+        "title": "LangGraph Persistence — typed checkpointers & signed envelope for replay stability",
+        "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+      }
+    ]
+  }
+]

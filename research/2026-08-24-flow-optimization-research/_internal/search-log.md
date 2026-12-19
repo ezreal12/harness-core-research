@@ -1,0 +1,120 @@
+## 08 subagent·위임 흐름
+- 검색 쿼리:
+  - "OpenHands subagent delegation context propagation architecture"
+  - "AutoGen group chat multi-agent context handoff pattern"
+  - "LangGraph state subgraph subagent delegation context propagation"
+  - "OpenAI Swarm handoffs pattern documentation agents SDK"
+  - "OpenAI Agents SDK handoff implementation tool calling context"
+  - "Microsoft Agent Framework orchestration handoff Python tutorial"
+  - "arxiv multi-agent delegation handoff context propagation 2025"
+  - "A2A protocol agent-to-agent context delegation Google announcement"
+  - "CrewAI agent delegation task tool handoff context propagation"
+  - "Strands Agents swarm multi-agent pattern documentation"
+  - "HandoffOrchestration Microsoft Agent Framework github sample"
+  - "LangGraph multi-agent subagent tool calling supervisor workflow"
+  - "subgraph parent graph state propagation LangGraph reducer"
+- 발견 URL:
+  - https://microsoft.github.io/autogen/stable//user-guide/core-user-guide/design-patterns/handoffs.html → src-001 (AutoGen Core Handoffs, primary)
+  - https://microsoft.github.io/autogen/stable//user-guide/agentchat-user-guide/swarm.html → src-002 (AutoGen Swarm, primary)
+  - https://openai.github.io/openai-agents-python/handoffs/ → src-003 (OpenAI Agents SDK Handoffs, primary)
+  - https://github.com/openai/swarm → src-004 (openai/swarm README, primary)
+  - https://docs.langchain.com/oss/python/langgraph/use-subgraphs → src-005 (LangGraph Subgraphs, primary)
+  - https://github.com/langchain-ai/langgraph/issues/3115 → src-006 (LangGraph Command.PARENT stream issue, community)
+  - https://github.com/OpenHands/software-agent-sdk/blob/main/examples/01_standalone_sdk/25_agent_delegation.py → src-007 (OpenHands SDK delegation example, oss-code)
+  - https://arxiv.org/html/2511.03690v2 → src-008 (OpenHands SDK arXiv paper, primary)
+  - https://strandsagents.com/docs/user-guide/concepts/multi-agent/swarm/ → src-009 (Strands Swarm docs, primary)
+  - https://docs.crewai.com/v1.15.16/en/concepts/collaboration → src-010 (CrewAI collaboration, primary)
+  - https://learn.microsoft.com/en-us/agent-framework/concepts/harness → src-011 (MS Agent Framework Harness, primary, 이미 LANDSCAPE 등재)
+  - https://github.com/microsoft/autogen/discussions/7144 → src-012 (AutoGen shared-state discussion, community)
+- 저장 파일:
+  - src-001-autogen-handoffs.md
+  - src-002-autogen-swarm.md
+  - src-003-openai-agents-sdk-handoff.md
+  - src-004-openai-swarm.md
+  - src-005-langgraph-subgraphs.md
+  - src-006-langgraph-command-parent.md
+  - src-007-openhands-delegation.md
+  - src-008-openhands-sdk-paper.md
+  - src-009-strands-swarm.md
+  - src-010-crewai-delegation.md
+  - src-011-microsoft-agent-framework-harness.md
+  - src-012-autogen-shared-state-discussion.md
+- 제외 사유:
+  - A2A(Google DeepMind) 페이지는 404 응답으로 본문 확보 실패. 별도 fetch 재시도에서도 동일하므로 제외. 추후 검증 항목으로 src 본문 내 메모.
+  - Medium / Subgraph 글, LangChain blog 글은 1차 출처(Official docs·OSS·논문)를 우선해 제외.
+  - YouTube / Galileo / Strands-Builds 블로그 등은 secondary로 평가해 이번 라운드 제외.
+  - Microsoft Agent Framework Harness 페이지는 LANDSCAPE_AND_SOURCES.md에 이미 등재되어 있으나, 08축의 "Background agents" 행 의미를 풀어 해석하기 위해 src-011로 보관.
+
+## 04 관측·counterfactual replay 도구
+
+- 검색 쿼리:
+  - "OpenTelemetry GenAI semantic conventions agent"
+  - "OpenInference Arize Phoenix agent tracing instrumentation LLM"
+  - "LangSmith trace replay counterfactual evaluation agent debugging"
+  - "counterfactual replay agent debug SDK"
+  - "Helicone LLM observability proxy trace replay prompt versioning"
+  - "data lineage SDK LLM agent trace OpenLineage MLflow"
+  - "counterfactual replay agent trace what-if LLM debugging"
+  - "OpenTelemetry GenAI agent spans MCP tool calling"
+  - "Arize Phoenix OpenInference agent evaluation datasets experiments"
+  - "LangSmith datasets replay evaluation comparison view"
+  - "OpenInference semantic conventions span attributes LLM agent"
+  - "black box agent observability trace SDK replay protocol paper"
+  - "OpenTelemetry GenAI semantic conventions MCP attributes mcp.* span"
+  - "LangSmith re-run trace SDK examples production compare experiments"
+  - "Traceloop OpenLLMetry OpenTelemetry instrumentation agent SDK"
+  - "LangSmith rerun_run API endpoint POST runs rerun replacement inputs"
+  - "LangSmith SDK tracing run re-execute examples Python"
+- 발견 URL (WebSearch + WebFetch 교집합):
+  - https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/ – OTel GenAI 속성 레지스트리(공식, deprecated 표시, 새 저장소로 이동)
+  - https://opentelemetry.io/docs/specs/semconv/registry/attributes/mcp/ – MCP 속성 4종 + well-known method 22종
+  - https://opentelemetry.io/docs/specs/semconv/gen-ai/ – 새 저장소 안내 redirect only
+  - https://opentelemetry.io/blog/2025/ai-agent-observability/ – OTel 공식 AI agent 관측 블로그 (replay 미언급)
+  - https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/gen-ai-agent-spans.md – 새 GitHub 저장소 agent spans 정의
+  - https://github.com/open-telemetry/semantic-conventions-genai – 새 저장소 landing
+  - https://github.com/Arize-ai/openinference/blob/main/spec/semantic_conventions.md – OpenInference 시맨틱 컨벤션 전체
+  - https://arize-ai.github.io/openinference/spec/ – OpenInference 사양 홈
+  - https://arize.com/docs/phoenix – Phoenix 공식 (tracing/datasets/evaluation/prompt/Span Replay 5영역)
+  - https://arize.com/docs/phoenix/tracing/concepts-tracing – 7 span kind + parent_id 계층
+  - https://github.com/traceloop/openllmetry – OpenLLMetry SDK (11 framework + 16 provider + 7 vector DB + MCP)
+  - https://www.arthur.ai/column/openinference-vs-opentelemetry-genai-conventions-agent-tracing – 두 사양 비교
+  - https://docs.langchain.com/langsmith/observability – LangSmith observability 개요
+  - https://docs.langchain.com/langsmith/observability-concepts – runs/traces/threads/trajectories 데이터 모델
+  - https://docs.langchain.com/langsmith/compare-experiment-results – 비교 뷰(diff/feedback/trace) 상세
+  - https://docs.langchain.com/langsmith/evaluation – evaluation 핵심 개념
+  - https://docs.langchain.com/langsmith/export-traces – list_runs/read_run/rerun_run SDK + filter query language
+  - https://docs.langchain.com/langsmith/run-evals-api-only – REST API (sessions/runs/feedback)
+  - https://docs.helicone.ai/features/sessions – Helicone Session 헤더 3종 + Path 계층
+  - https://arxiv.org/abs/2605.06890 – Beyond the Black Box: Interpretability of Agentic AI Tool Use (Tatsat & Shater, Barclays, SAE + Tool-Need/Risk probe, replay 760 episodes, ablation counterfactual)
+  - MLflow/OpenObserve/Greptime/Datadog/MintMCP 등 secondary blog: 본문 발췌 분량 부족 또는 1차 사양에 통합
+- 저장 파일:
+  - src-001-otel-genai-attribute-registry.md – OTel GenAI 레지스트리 (deprecated 표시, MCP 미수록)
+  - src-002-helicone-sessions-hierarchy.md – Helicone Session-Id/Path/Name 헤더 + 계층 규칙
+  - src-003-openinference-semantic-conventions.md – OpenInference llm./tool./retrieval./agent. 전체 표
+  - src-004-openinference-spec-overview.md – OpenInference 사양 홈 (OTLP 호환, EVALUATOR span, PII 마스킹)
+  - src-005-otel-mcp-attributes.md – mcp.* 속성 4종 + well-known method 22종
+  - src-006-otel-genai-agent-spans.md – OTel gen-ai-agent-spans (create_agent/invoke_agent/invoke_workflow/plan) + JSON 예시
+  - src-007-openinference-vs-otel-genai.md – Arthur AI의 두 사양 비교 (5차원)
+  - src-008-langsmith-evaluation.md – LangSmith 실험·데이터셋·온라인/오프라인 평가
+  - src-009-openllmetry-traceloop.md – OpenLLMetry SDK 인스트루먼트 대상
+  - src-010-phoenix-tracing-replay-features.md – Phoenix 5영역 + Span Replay
+  - src-011-phoenix-tracing-span-concepts.md – Phoenix 7 span kind + parent_id nesting + project 컨테이너
+  - src-012-langsmith-sdk-runs-api.md – list_runs/read_run SDK + filter query language + rate limit
+  - src-013-beyond-black-box-interpretability.md – SAE 기반 Tool-Need/Risk probe + replay 760 episodes + ablation counterfactual
+- 제외 사유:
+  - OTel 공식 gen-ai 페이지(redirect only): 새 GitHub raw URL로 대체
+  - MLflow/OpenObserve/Greptime/Datadog/MintMCP 등 secondary blog: 1차 사양에 통합 또는 본문 발� 분량 부족
+  - LangChain counterfactual evaluation blog (404): LangSmith 공식 문서로 커버
+  - LangSmith re_run_a_run how-to 가이드 (308 redirect root): SDK export-traces로 대체
+  - New Relic/Zylos/LoginRadius/Muthu 등 secondary 글: 본문 발췌 분량 부족으로 제외
+  - OpenTelemetry GitHub model/ 폴더 YAML: docs/ 폴더 발췌로 충분
+  - Phoenix tracing-integrations-auto (404): 메인 docs/phoenix로 통합
+  - Helicone docs.helicone.com DNS 만료: docs.helicone.ai로 대체
+- 핵심 인사이트:
+  1. **공백 (4) counterfactual replay의 표준 도구**: LangSmith re-run + Phoenix Span Replay + LangGraph time travel이 서로 다른 granularity의 동일 개념 — 우리 atlas는 같은 lineage 노드 키로 흡수 가능.
+  2. **공백 (6) 블랙박스 관측의 단일 OTLP 사실**: OTel GenAI, OpenInference, Helicone, OpenLLMetry가 모두 OTLP 호환 → 한 백엔드 통합 가능. PII 마스킹은 OpenInference에서 per-field granularity.
+  3. **공백 (2) lineage 스키마**: OpenInference llm./tool./retrieval./agent. + OTel gen_ai.* + mcp.* + graph.node.id/parent_id가 atlas 노드/속성 카탈로그의 1차 소스.
+  4. **공백 (3) 포함/제외 사유**: OTel gen_ai.input.messages/output.messages/tool.definitions의 PII 경고가 "왜 이 메시지가 잘렸는가" 추적 출발점. plan span이 분해/누락 결정의 단서.
+  5. **다중 메트릭 자동 측정**: OpenInference llm.cost.* + llm.token_count.* (cache_read/write 분리) + OTel gen_ai.usage.cache_creation/cache_read.input_tokens가 (5) 공백의 즉시 메트릭.
+  6. **학술 사례**: src-013의 SAE feature ablation은 counterfactual replay의 학술 정당화. held-out Nemotron replay 760 episodes + ablation-induced 3-4/10 prediction flips은 reference scale.
+  7. **MCP가 표준 트레이스의 일부**: OpenLLMetry + OTel mcp.* 양쪽이 MCP를 1차 시민으로 채택 → atlas는 MCP 도구 호출을 별도 layer 없이 표준 span에 통합 가능.

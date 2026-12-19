@@ -1,0 +1,73 @@
+{
+  "category": "10-오류",
+  "category_title_ko": "오류",
+  "category_title_en": "Error / Failure Recovery",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "10", "topic_n": 2, "idea_idx": 2, "tier": "A", "total": 76,
+      "name": "Failure-cause-aware retry policy",
+      "one_liner": "실패 원인별로 재시도 전략을 자동으로 골라주는 정책",
+      "what_is_this": "LLM 에이전트(Large Language Model, 대규모 언어모델)가 실패했을 때, 원인에 따라 가장 적절한 retry 전략을 자동으로 골라주는 정책이다. 병원의 응급실 triage(분류)처럼, 14가지 MAST(Multi-Agent System Troubleshooting) 실패 모드와 5가지 inverse scaling(추론이 길어질수록 성능이 떨어지는 현상) 실패 모드 각각에 맞는 회복 경로를 정한다. 오늘 LangGraph RetryPolicy나 Temporal은 예외 타입만 보고 결정한다.",
+      "what_to_build": "입력은 trace(실행 기록)와 분류된 실패 모드다. 구성요소는 MAST 14개 + inverse scaling 5개 모드를 retry 결정으로 매핑하는 룰 테이블, 모드별 backoff curve(대기 시간 점진 증가 곡선), 모드별 프롬프트 템플릿, DLQ(Dead-Letter Queue, 재시도 포기 대기열) 라우팅 규칙이다. 출력은 'FM-1.3 step repetition → 일시정지 후 재프롬프트' 같은 구체적 결정이다. LangGraph RetryPolicy(max_attempts=3, backoff_factor=2.0)와 연결된다.",
+      "why_it_matters": "오늘 retry는 실패 원인을 모르고 일률적으로 작동해, 같은 답을 반복하는 FM-1.3 step repetition(전체의 17.14%)을 재시도해 토큰을 낭비하거나, 결제 같은 부수 효과(FM-3.3 incorrect verification)를 다시 실행해 사고를 키운다. MultiAgentBench에서 잘못된 retry가 토큰 비용의 약 30-50%를 차지한다. 실패 모드별 최적 retry 표준화는 낭비를 줄이고 부수 효과 안전성을 높인다.",
+      "tech_keywords": ["MAST 14 failure modes", "inverse scaling failure modes", "LangGraph RetryPolicy", "backoff curve", "DLQ routing"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09 (LangGraph/LangChain/Temporal은 예외 타입 기반 retry만 제공하며 MAST 모드 매핑은 없음)"
+    },
+    {
+      "rank": 2,
+      "cat": "10", "topic_n": 5, "idea_idx": 6, "tier": "A", "total": 76,
+      "name": "Effect verification oracle cross-harness",
+      "one_liner": "여러 하네스의 외부 효과 검증을 비교하는 측정기",
+      "what_is_this": "서로 다른 에이전트 하네스(LangGraph, OpenHands, OpenAI Agents SDK)가 실제로 '외부 효과를 일으켰는지'를 어떻게 검증하는지, 동일 시나리오로 비교하는 oracle(객관적 참/거짓 판정기)이다. 여러 요리사가 같은 레시피로 blind test(블라인드 평가) 받는 심사단처럼, 같은 작업(예: Stripe 결제 + SendGrid 이메일 발송)을 세 하네스에 시키고 세계 상태 변화(world-state delta)를 비교한다. BenchClaw는 latency·cost만 측정하지 '성공'의 의미가 같은지 검증하지 않는다.",
+      "what_to_build": "입력은 동일한 시나리오(작업 + tool 사양 + sandbox 설정)다. 구성요소는 세 하네스용 adapter, 외부 효과 capture(Stripe charge id, SendGrid message id), world-state delta 비교기다. 출력은 '세 하네스가 동일한 외부 효과를 만들었는가' 보고서다. OpenHands의 SecurityRisk, LangGraph의 checkpointer, OpenAI Agents의 guardrail을 동일 입력으로 실행한다.",
+      "why_it_matters": "OpenHands SDK 논문(arXiv:2511.03690)은 V1이 V0 대비 system-attributable failure를 61% 줄였다고 보고하지만 단일 하네스 내부 비교다. 규제 대상(금융, 의료)에서는 '이메일을 보냈다'와 '보냈다고 주장'의 차이가 핵심이다. LangGraph에서 OpenHands로 마이그레이션할 때 검증 품질이 떨어졌는지 측정할 방법이 없다. BenchClaw 측정에서 openai-agents 0.21.1과 langgraph 1.2.11의 correctness는 둘 다 80/80 = 100%로 같지만, 외부 효과 검증은 따로 측정되지 않았다.",
+      "tech_keywords": ["world-state delta", "OpenHands SecurityRisk", "LangGraph checkpointer", "OpenAI Agents guardrails", "sandbox adapter"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09 (BenchClaw는 latency·cost만 측정하고 외부 효과 일치 여부는 측정하지 않음; holdout은 QuixBugs·SWE-bench 단일 코드 영역 oracle)"
+    },
+    {
+      "rank": 3,
+      "cat": "10", "topic_n": 4, "idea_idx": 5, "tier": "A", "total": 76,
+      "name": "Audit trail for irreversible actions",
+      "one_liner": "되돌릴 수 없는 작업을 서명된 기록으로 남기는 통합 감사 로그",
+      "what_is_this": "에이전트가 되돌릴 수 없는 작업(결제, 이메일 발송, 파일 삭제)을 할 때마다, 그 결정을 변조 불가능한 signed(서명된) hash-chained(해시 체인으로 연결된 변조 감지) 기록으로 남기는 시스템이다. 은행 거래 내역처럼 절대 수정되지 않고 모든 거래가 연결되어 보관된다. SHA-256 해시 체인 + Ed25519 전자서명을 쓰며, EU AI Act(2026-08-02 발효, 위반 시 최대 3,500만 EUR 또는 연매출 7%)와 SOC 2(서비스 조직 보안 감사) 규제를 만족하는 인프라다.",
+      "what_to_build": "입력은 도구 호출 + 정책 결정 + 실행 결과다. 구성요소는 RFC 8785 JCS(JSON 표준 직렬화) 기반 record 작성기, SHA-256 해시 체인, Ed25519 서명, Merkle inclusion proof(머클 포함 증명, O(log n) 시간 검증), Rekor(공개 투명 로그) anchor(외부 공증)다. 출력은 JSON record(record_id, timestamp, agent_id, action_type, outcome, prev_hash, signature)다. LangGraph, OpenAI Agents, OpenHands 세 하네스가 같은 envelope(기록 봉투) 형식으로 emit(내보내기) 가능해야 한다.",
+      "why_it_matters": "AgentAudit(Apache-2.0, ~26.7 µs/record, ~37,000 records/s), agentledger(MIT), microsoft/agent-governance-toolkit, BLACK_WALL, predicate-secure 같은 OSS는 이미 존재하지만 각자 다른 receipt(서명된 기록) 형식과 verifier를 쓴다. IETF(국제 인터넷 표준화 기구)에서도 draft-sharif-agent-audit-trail-01, draft-sahu-agent-action-receipts-00, draft-dembowski-agentledger-proof-of-behavior-00 세 초안이 병렬 진행 중이지만 수렴하지 못했다. 한 운영자가 세 하네스를 같이 쓰면 감사 로그가 세 가지 모양으로 흩어져 변조 부재를 입증하려면 세 번 검증 + 수동 조정이 필요하다.",
+      "tech_keywords": ["hash chain", "Ed25519 signing", "Merkle inclusion proof", "RFC 8785 JCS", "Rekor transparency log", "EU AI Act compliance"],
+      "oss_competition": "AgentAudit + agentledger + microsoft/agent-governance-toolkit은 각각 다른 envelope를 쓰는 분절된 segment (직접 경쟁자가 아닌). 본 프로젝트의 차별점은 세 envelope 수렴."
+    },
+    {
+      "rank": 4,
+      "cat": "10", "topic_n": 6, "idea_idx": 7, "tier": "A", "total": 76,
+      "name": "Cross-harness effect replay bench",
+      "one_liner": "여러 하네스에서 외부 효과를 재실행하는 벤치마크",
+      "what_is_this": "에이전트 하네스마다 replay(재실행) 의미가 다른데, 이를 같은 시나리오로 비교하는 벤치마크다. 같은 영화를 Blu-ray, DVD, 스트리밍, VHS로 재생했을 때 화질이 모두 다른 것처럼, LangGraph는 checkpoint(중간 저장) 후 node 전체를 재실행(모델 비결정적이라 결과가 달라질 수 있음), OpenAI Agents는 session(대화 기록)만 저장, OpenHands는 전체 event log + sandbox 상태 저장, Temporal은 workflow 결정을 결정적으로 재생한다.",
+      "what_to_build": "입력은 동일 시나리오(예: '주문 #1234 환불 + 확인 이메일')와 sandbox 설정이다. 구성요소는 각 하네스용 replay adapter(LangGraph time-travel, OpenAI Sessions, OpenHands Conversation persistence, Temporal workflow replay), 외부 효과 capture(Stripe charge id, SendGrid message id), replay-delta 비교기다. 출력은 '원본 vs replay 외부 효과가 동일한가' 보고서다.",
+      "why_it_matters": "BenchClaw 측정에서 LangGraph 1.2.9 → 1.2.11 사이에 replay 충실도가 변했다. 운영자가 하네스를 업그레이드할 때마다 replay가 달라질 수 있는데, '거래일 batch를 replay해 장부를 reconcile(대조)하는' 규제 워크플로우는 이 차이를 측정할 방법이 없어 업그레이드가 위험하다. LangGraph 1.2.11에서 checkpoint 없을 때 0.71 ms/invoke, MemorySaver 사용 시 1.75 ms/invoke로 latency 오버헤드도 변한다. 이 벤치마크는 업그레이드 전 go/no-go 게이트를 제공한다.",
+      "tech_keywords": ["LangGraph time-travel", "OpenAI Agents Sessions", "OpenHands Conversation persistence", "Temporal workflow replay", "durability modes"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09 (BenchClaw는 correctness parity 80/80만 측정하고 replay-diff 외부 효과는 측정하지 않음)"
+    },
+    {
+      "rank": 5,
+      "cat": "10", "topic_n": 1, "idea_idx": 0, "tier": "A", "total": 70,
+      "name": "Failure Mode Severity Quantifier",
+      "one_liner": "실패 모드에 0~1 심각도 점수를 매기는 정량 채점기",
+      "what_is_this": "MAST 14가지 실패 모드와 inverse scaling 5가지 실패 모드 각각에 0~1 사이의 severity score(심각도 점수)를 매기는 scorer(채점기)다. 병원이 '감기(가벼움)'와 '심근경색(위중함)'을 같은 '질병'으로 묶지 않고 별도 등급을 매기는 것처럼, 같은 모드라도 '결제 흐름에서 일어남'과 '인사말 생성에서 일어남'을 구분한다. MAST는 어떤 모드인지만 분류하고 심각도를 매기지 않는다.",
+      "what_to_build": "입력은 에이전트 trace + 분류된 실패 모드다. 구성요소는 MAST FM-1.1~3.3 14개 + inverse scaling 5개 모드별 severity model, 비즈니스 영향(환불 요청, 부수 효과 실행, 규제 신고) calibration(보정) 모듈이다. 출력은 0~1 severity + 영향 라벨이다. MAST의 LLM-judge 파이프라인(human κ=0.88, LLM judge κ=0.77 vs human, held-out κ=0.79, accuracy 0.94)에 severity head(채점 헤더)를 붙인다.",
+      "why_it_matters": "MAST FM 분포는 FM-1.3 step repetition 17.14%, FM-2.6 reasoning-action mismatch 13.98%, FM-2.2 wrong assumptions 11.65%, FM-1.1 task requirements 10.98%다. 운영자가 '이 run에서 FM-2.6가 3번 발생'을 알 수 있지만 '그 3번이 결제 흐름에서 FM-3.1 premature termination과 결합되어 high severity였음'을 알 수 없다. severity 없이는 우선순위 결정과 임계치 기반 escalation(에스컬레이션) 정책이 막힌다.",
+      "tech_keywords": ["MAST 14 failure modes", "inverse scaling 5 modes", "severity score 0..1", "LLM-as-judge", "business outcome calibration"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09 (MAST는 분류만 함; LangSmith는 token·cost 신호만; OpenHands의 LLMSecurityAnalyzer는 LOW/MEDIUM/HIGH/UNKNOWN 정성 등급만)"
+    },
+    {
+      "rank": 6,
+      "cat": "10", "topic_n": 3, "idea_idx": 4, "tier": "A", "total": 70,
+      "name": "Dead-letter queue with retry envelope",
+      "one_liner": "재시도 불가 실패와 그 결정 이유를 함께 보관하는 대기열",
+      "what_is_this": "에이전트의 비복구 불가 실패를 DLQ(Dead-Letter Queue, 재시도 포기 후 보내는 보관 대기열)에 보낼 때, '왜 retry 대신 DLQ로 보냈는지'까지 envelope(기록 봉투)에 담아 저장하는 시스템이다. 우체국이 '3회 시도 후 수신자 부재로 반송'이라는 사유까지 배달 명세서에 적는 것처럼, retry·retry-with-modified-prompt·DLQ·escalate-human 중 어떤 결정이 왜 내려졌는지 보존한다. LangChain RunnableRetry(max_attempts=3), OpenAI Agents의 guardrail session, Temporal Activity history는 결정 사유를 따로 기록하지 않는다.",
+      "what_to_build": "입력은 비복구 불가 이벤트다. 구성요소는 envelope schema(timestamp, original input hash, error class, attempt count, last-seen-state hash, retry decision, decision reason), DLQ backend(PostgreSQL/S3/Kafka/SQLite), replay 도구다. 출력은 '왜 두 번 retry 후 DLQ로 보냈는지'를 1 쿼리로 조회 가능한 durable record다.",
+      "why_it_matters": "MAS 장애 디버깅 시 '왜 이 호출을 두 번 retry 후 실패했는가'에 답하려면 LangSmith나 OpenTelemetry 로그를 긁어 손으로 재구성해야 한다. envelope-stamped DLQ가 있으면 SRE(사이트 신뢰성 엔지니어)가 1 쿼리로 결정 이유를 재현해 MTTR(평균 복구 시간)을 추정상 한 자리수로 줄일 수 있다. Cordon(arXiv:2606.17573)은 reversibility 분류 + retry exhaustion + DLQ를 결합했지만 표준 envelope schema는 정의하지 않았다. 매 팀이 같은 DeadLetterQueue 클래스를 같은 6개 필드로 재구현하는 중복이 발생한다.",
+      "tech_keywords": ["DLQ pattern", "retry decision envelope", "PostgreSQL/S3/Kafka/SQLite", "LangChain ModelRetryMiddleware", "LangGraph NodeError", "MTTR reduction"],
+      "oss_competition": "no_direct_competitor_as_of_2026_09 (LangChain RunnableRetry는 attempt count tag만 주고 결정 사유 envelope는 없음; Recusal은 governance audit 로그로 DLQ 아님; theneuralbase.com 튜토리얼은 maintained OSS가 아닌 reference pattern)"
+    }
+  ]
+}

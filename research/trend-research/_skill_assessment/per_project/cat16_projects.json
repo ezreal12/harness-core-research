@@ -1,0 +1,66 @@
+{
+  "category": "16",
+  "categoryName": "Evaluation / Cross-domain Benchmark",
+  "projects": [
+    {
+      "id": "16-03-4",
+      "name": "Pareto frontier oracle",
+      "tier": "S",
+      "total": 85,
+      "artifact_type": "harness",
+      "skill_portability": 2,
+      "hub_integration_effort": 4,
+      "depends_on": ["16-02-2", "16-01-0"],
+      "enables": ["13-cost-accuracy-frontier", "17-multi-objective-eval"],
+      "manifest_template": "pareto_oracle: {axes:[accuracy,cost,latency,efficiency], benchmarks:[list], profilers:{cost,latency}, output:{pareto_plot, json_spec, sla_budget}}"
+    },
+    {
+      "id": "16-04-6",
+      "name": "Long-horizon cross-domain benchmark",
+      "tier": "S",
+      "total": 85,
+      "artifact_type": "standard",
+      "skill_portability": 3,
+      "hub_integration_effort": 5,
+      "depends_on": ["13-agentbench-integration", "16-01-0"],
+      "enables": ["05-capability-profiling", "09-long-horizon-eval"],
+      "manifest_template": "long_horizon_bench: {domains:[SWE,ML,security,UI,API], horizons:[1h,4h,8h], sources:[METR,AgentBench,OSWorld,ToolBench], output:{pass_rate_curve, frontier_plot}}"
+    },
+    {
+      "id": "16-02-2",
+      "name": "Cross-domain accuracy benchmark",
+      "tier": "A",
+      "total": 80,
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "depends_on": ["16-01-0"],
+      "enables": ["05-capability-profiling", "16-03-4"],
+      "manifest_template": "cross_domain_accuracy: {domains:[8+], models:[5+], judges:[3+], output:{accuracy_matrix, judge_disagreement, paired_bootstrap_ci}}"
+    },
+    {
+      "id": "16-05-8",
+      "name": "Cross-harness real-user evaluation oracle",
+      "tier": "A",
+      "total": 79,
+      "artifact_type": "protocol",
+      "skill_portability": 2,
+      "hub_integration_effort": 5,
+      "depends_on": ["03-harness-abstraction-layer", "16-01-0"],
+      "enables": ["03-harness-selection", "16-02-2"],
+      "manifest_template": "cross_harness_oracle: {harnesses:[list], methodology:{causal_tracing, self_normalized_IPW}, min_sessions:10000, output:{elo_ranking, ipw_adjusted_score}}"
+    },
+    {
+      "id": "16-01-0",
+      "name": "Multi-modal success criteria oracle",
+      "tier": "A",
+      "total": 73,
+      "artifact_type": "skill",
+      "skill_portability": 5,
+      "hub_integration_effort": 2,
+      "depends_on": [],
+      "enables": ["16-02-2", "16-03-4", "16-04-6", "16-05-8", "09-tool-use-eval"],
+      "manifest_template": "multimodal_oracle: {modalities:[text,db,ui,api,filesystem], schema:{typed_success_score}, weights:{per_modality}, output:{unified_score, per_modality_breakdown}}"
+    }
+  ]
+}

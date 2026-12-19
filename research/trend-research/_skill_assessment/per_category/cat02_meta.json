@@ -1,0 +1,231 @@
+{
+  "category": "02",
+  "category_title_ko": "계획",
+  "category_title_en": "Planning / Cross-harness Contract",
+  "project_count": 12,
+  "category_archetype": "LLM 출력과 결정에 대한 typed envelope·schema·boundary를 걸어 하네스 간 동일한 contract로 해석 가능하게 만드는 cross-harness planning/contract 계층",
+  "common_patterns": [
+    "typed envelope / JSON Schema 한 장으로 결정·자원·결정론성·페르소나·수렴을 묶는 4-필드 스키마 패턴 (node_id, schema_ref, deterministic_primitive, llm_intent_translation 계열)",
+    "결정론적 primitive vs LLM 호출을 경계 검사기로 분리하는 probability isolation / contract 보존 패턴",
+    "각 하네스(Pi/Hermes/LangGraph/OpenAI Agents SDK/DSPy/AutoGen/MetaGPT)별로 동일 envelope을 발행하는 cross-harness adapter 패턴",
+    "trace envelope에 JCR·decision_id·support_graph link·convergence marker 같은 attribute를 부착해 사후 감사·재현을 가능하게 하는 provenance 패턴",
+    "동일 작업 입력으로 여러 하네스를 동시에 돌려 결정·구조·결정성을 비교하는 replay corpus / 회귀 테스트 묶음 패턴",
+    "signed receipt(HMAC/Ed25519)로 envelope 변조를 탐지해 거버넌스 요구(금융/의료/법률)를 충족시키는 provenance 패턴",
+    "MCTS 옵티마이저 출력에 사용자 라인 편집 단계를 결합해 자동 구조 통찰과 인간 도메인 지식을 잇는 human-in-the-loop 패턴"
+  ],
+  "shared_interface_proposal": {
+    "interface_name": "CrossHarnessPlanningContract (CHPC) envelope",
+    "purpose": "모든 하네스가 발행·소비할 수 있는 planning/contract envelope 한 종. 노드·결정·자원·결정론성·수렴·페르소나/보상을 한 schema로 묶어 Pi·Hermes·LangGraph·DSPy·OpenAI Agents SDK가 같은 의미로 해석하게 한다",
+    "inputs": [
+      "harness_native_node 또는 결정 이벤트(하네스별 원본 표현)",
+      "resource_contract(입출력 형식, 토큰 한도, 시간 한도, 성공 기준, 보존 법칙 옵션)",
+      "boundary_policy(probability isolation 화이트리스트 / contract 위반 임계값 / dense prefill 강제 여부)",
+      "persona 채널 + payoff 채널(직교 입력)",
+      "decision context(capability gap, 후보 풀, 결정 후보, 지원 dependency graph)"
+    ],
+    "outputs": [
+      "Canonical envelope(JSON Schema 기반; node_id, schema_ref, deterministic_primitive, llm_intent_translation, contract_state, provenance_link)",
+      "위반 보고서(contract violation / probability isolation breach / topology mismatch)",
+      "trace attribute(JCR, convergence_marker, hire_fire_event, decision_rationale)",
+      "replay corpus entry(동일 입력의 하네스별 결과 + 일치율 점수)"
+    ],
+    "events": [
+      "envelope.attached",
+      "contract.violated",
+      "boundary.breached",
+      "convergence.detected",
+      "subagent.hired",
+      "subagent.fired",
+      "cache.gated(dense_prefill_forced)",
+      "topology.diverged",
+      "node.canonicalized"
+    ],
+    "example_skills": [
+      "chpc-canonicalizer(하네스별 노드/결정 이벤트를 4-필드 canonical 노드로 변환)",
+      "contract-guard(Ye & Tan 90% token reduction 패턴을 Pi/Hermes 루프 시작점에 부착)",
+      "probability-isolation-enforcer(SAT-Graph/GxP 패턴을 typed boundary로 강제)",
+      "persona-payoff-orthogonalizer(Manoranjan/Gaikwad 패턴 직교 채널 API)",
+      "judge-cache-safety-gate(JCR 임계값 + dense prefill 강제, INV-15 패턴)",
+      "convergence-marker-emitter(Aegean/DarkForest/QuantEthnography 패턴을 envelope 속성으로 출력)",
+      "decision-envelope-attacher(provenex-core + SkillZip + Grade 패턴을 통합 envelope로 변환)",
+      "topology-divergence-metric(TopoDIM/Pressure-Field 패턴을 cross-harness 동형성 측정으로 일반화)",
+      "guideline-portability-runner(DSPy/AFlow/PromptAgent 출력을 동일 task에 동일 점수로 평가)",
+      "guideline-line-editor(MCTS 옵티마이저 출력에 라인 단위 편집 + 패턴 학습 부착)"
+    ]
+  },
+  "skill_potential_count": 6,
+  "harness_potential_count": 2,
+  "standard_potential_count": 2,
+  "protocol_potential_count": 1,
+  "hybrid_potential_count": 1,
+  "note_on_counts": "12 projects = 6 skill + 2 harness + 2 standard + 1 protocol + 1 hybrid. Largest share is skill (envelope attachers, boundary guards, recorders); two pure standards (canonical node schema, decision provenance envelope) act as cross-harness glue.",
+  "projects": [
+    {
+      "cat": "02", "topic_n": 2, "idea_idx": 3, "tier": "S", "total": 91,
+      "name": "Cross-harness atomic node schema 표준화",
+      "artifact_type": "standard",
+      "skill_portability": 5,
+      "hub_integration_effort": 4,
+      "depends_on": [],
+      "enables": ["cat02-topic2-idea4", "cat02-topic3-idea6", "cat02-topic3-idea7", "cat02-topic4-idea9"],
+      "manifest_template": "json_schema#canonical_node{node_id, schema_ref, deterministic_primitive, llm_intent_translation} + adapter/lib/{pi,hermes,langgraph,dspy,openai_agents_sdk}",
+      "one_line_summary": "모든 하네스가 공유할 4-필드 canonical atomic node JSON Schema + 양방향 adapter 라이브러리"
+    },
+    {
+      "rank": 2,
+      "cat": "02", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 91,
+      "name": "Cross-harness guideline portability bench",
+      "artifact_type": "hybrid",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "depends_on": [],
+      "enables": ["cat02-topic1-idea1", "cat02-topic3-idea6"],
+      "manifest_template": "benchmark/suite{task_set, harness_adapters[DSPy,LangGraph,OpenAI Agents SDK,AFlow], scorer, cost_quality_report}",
+      "one_line_summary": "동일 task에 대해 DSPy·LangGraph·OpenAI Agents SDK·AFlow이 만든 guideline을 같은 점수로 비교하는 cross-harness benchmark suite"
+    },
+    {
+      "rank": 3,
+      "cat": "02", "topic_n": 3, "idea_idx": 6, "tier": "S", "total": 89,
+      "name": "Contract 보존 검증 harness",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "depends_on": ["cat02-topic2-idea3"],
+      "enables": ["cat02-topic5-idea12", "cat02-topic5-idea13"],
+      "manifest_template": "skill/contract-guard{loop_adapter[pi,hermes,google-adk], contract_schema, violation_boundary_tests[50], runtime_budget_monitor}",
+      "one_line_summary": "Ye & Tan의 보존 법칙을 Pi/Hermes 루프에 부착해 토큰·시간·위반 경계를 자동 감시하는 runtime contract guard skill"
+    },
+    {
+      "rank": 4,
+      "cat": "02", "topic_n": 4, "idea_idx": 10, "tier": "S", "total": 89,
+      "name": "Persona/payoff 명시 채널",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "depends_on": ["cat02-topic4-idea9"],
+      "enables": ["cat02-topic4-idea9", "cat02-topic4-idea11"],
+      "manifest_template": "skill/persona-payoff-orthogonalizer{persona_channel_schema, payoff_channel_schema, orthogonality_test, resource_loader_adapter[pi,hermes]}",
+      "one_line_summary": "페르소나와 보상을 직교 채널로 받는 typed API + 직교성 검증 도구로 거버넌스 영향 90pp 변동을 통제"
+    },
+    {
+      "rank": 5,
+      "cat": "02", "topic_n": 5, "idea_idx": 12, "tier": "A", "total": 83,
+      "name": "cross-candidate judge interaction 보존 cache 정책",
+      "artifact_type": "protocol",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "depends_on": ["cat02-topic3-idea6"],
+      "enables": ["cat02-topic5-idea14"],
+      "manifest_template": "spec/inv-15-judge-cache{jcr_metric, dense_prefill_gate, trace_envelope_attribute, harness_hooks[vllm,langchain,openai_agents_sdk]}",
+      "one_line_summary": "JCR 임계값과 dense prefill 강제를 trace envelope에 부착하는 INV-15 기반 cache safety protocol"
+    },
+    {
+      "rank": 6,
+      "cat": "02", "topic_n": 2, "idea_idx": 4, "tier": "A", "total": 82,
+      "name": "Probability isolation enforcement",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "depends_on": ["cat02-topic2-idea3"],
+      "enables": ["cat02-topic3-idea6", "cat02-topic4-idea11"],
+      "manifest_template": "skill/probability-isolation-enforcer{primitive_type_system, boundary_checker, whitelist[intent_translation,semantic_anchor,narrative_synthesis], violation_report}",
+      "one_line_summary": "결정론적 primitive와 LLM 호출을 타입으로 구분해 의도 번역·의미 고정·최종 서술 외 호출을 차단하는 boundary enforcement skill"
+    },
+    {
+      "rank": 7,
+      "cat": "02", "topic_n": 4, "idea_idx": 9, "tier": "A", "total": 79,
+      "name": "Hire/fire trace provenance",
+      "artifact_type": "skill",
+      "skill_portability": 3,
+      "hub_integration_effort": 2,
+      "depends_on": ["cat02-topic4-idea10"],
+      "enables": ["cat02-topic3-idea7"],
+      "manifest_template": "skill/subagent-lifecycle-recorder{hire_fire_event_schema, capability_gap_field, replay_corpus, adapter[pi,hermes,autogen,metagpt]}",
+      "one_line_summary": "sub-agent 고용·해고 결정(누가·왜·언제·어떤 capability gap)을 표준 envelope에 기록하는 lifecycle provenance skill"
+    },
+    {
+      "rank": 8,
+      "cat": "02", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 70,
+      "name": "User-correctable guideline editor",
+      "artifact_type": "skill",
+      "skill_portability": 3,
+      "hub_integration_effort": 3,
+      "depends_on": ["cat02-topic1-idea0"],
+      "enables": [],
+      "manifest_template": "skill/guideline-line-editor{line_editor_ui, edit_history_store, edit_pattern_learner, optimizer_hooks[dspy,aflow,promptagent,gepa]}",
+      "one_line_summary": "MCTS 옵티마이저가 만든 guideline을 라인 단위로 편집·기록·학습하는 human-in-the-loop editor skill"
+    },
+    {
+      "rank": 9,
+      "cat": "02", "topic_n": 3, "idea_idx": 7, "tier": "A", "total": 70,
+      "name": "Decision provenance envelope",
+      "artifact_type": "standard",
+      "skill_portability": 5,
+      "hub_integration_effort": 3,
+      "depends_on": ["cat02-topic2-idea3"],
+      "enables": ["cat02-topic4-idea9", "cat02-topic5-idea14"],
+      "manifest_template": "standard/decision-envelope{decision_id, rationale, support_graph_link, signature[hmac-sha256|ed25519], harness_adapter[pi,hermes,langgraph,openai_agents_sdk]}",
+      "one_line_summary": "결정 + rationale + support_graph link를 서명된 envelope 한 장으로 묶는 signed provenance 표준"
+    },
+    {
+      "rank": 10,
+      "cat": "02", "topic_n": 5, "idea_idx": 14, "tier": "A", "total": 70,
+      "name": "Convergence-marker trace envelope",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "depends_on": ["cat02-topic3-idea7"],
+      "enables": ["cat02-topic5-idea13"],
+      "manifest_template": "skill/convergence-marker-emitter{detector[agreement,acknowledgement], envelope_attribute, overthinking_metric, adapter[aegean,darkforest,agentforest]}",
+      "one_line_summary": "Aegean/DarkForest/QuantEthnography 패턴으로 수렴 시점을 envelope에 부착해 overthinking·exploration·forgetting을 정량화"
+    },
+    {
+      "rank": 11,
+      "cat": "02", "topic_n": 4, "idea_idx": 11, "tier": "A", "total": 70,
+      "name": "Topology 변형 결정론성 측정",
+      "artifact_type": "harness",
+      "skill_portability": 3,
+      "hub_integration_effort": 2,
+      "depends_on": ["cat02-topic2-idea3"],
+      "enables": ["cat02-topic2-idea4"],
+      "manifest_template": "harness/topology-divergence-bench{task_set, topology_capture[pi,hermes], isomorphism_metric, divergence_catalog}",
+      "one_line_summary": "동일 입력으로 Pi와 Hermes가 생성한 topology를 그래프 동형성으로 비교·점수화하는 cross-harness 측정 harness"
+    },
+    {
+      "rank": 12,
+      "cat": "02", "topic_n": 5, "idea_idx": 13, "tier": "B", "total": 68,
+      "name": "Local-rule 기반 global safety harness-agnostic schema",
+      "artifact_type": "harness",
+      "skill_portability": 3,
+      "hub_integration_effort": 2,
+      "depends_on": ["cat02-topic2-idea4", "cat02-topic3-idea6"],
+      "enables": [],
+      "manifest_template": "harness/local-global-safety-bench{local_rule_validator, global_audit_envelope, bisimulation_checker, scenario_pack[250_agents,11325_updates]}",
+      "one_line_summary": "Zaichyk의 bisimulation 정리를 harness-agnostic schema에 옮겨 local rule 검증이 global safety entry를 자동 발행하게 하는 안전 harness"
+    }
+  ],
+  "inter_project_dependencies": [
+    {"from": "cat02-topic2-idea3", "to": "cat02-topic2-idea4", "kind": "feeds", "note": "atomic node schema의 deterministic_primitive 필드가 probability isolation enforcement의 타입 시스템과 직접 연결"},
+    {"from": "cat02-topic2-idea3", "to": "cat02-topic3-idea6", "kind": "feeds", "note": "canonical 노드 단위로 resource contract를 묶어야 contract boundary가 의미 있음"},
+    {"from": "cat02-topic2-idea3", "to": "cat02-topic3-idea7", "kind": "feeds", "note": "canonical 노드 link가 decision provenance envelope의 support_graph link가 됨"},
+    {"from": "cat02-topic2-idea3", "to": "cat02-topic4-idea9", "kind": "feeds", "note": "sub-agent node가 canonical이면 hire/fire 결정 envelope이 호환됨"},
+    {"from": "cat02-topic2-idea3", "to": "cat02-topic4-idea11", "kind": "feeds", "note": "topology 측정의 노드 비교 기준이 canonical schema"},
+    {"from": "cat02-topic1-idea0", "to": "cat02-topic1-idea1", "kind": "feeds", "note": "portability bench가 편집 후 guideline의 이식성 측정 baseline을 제공"},
+    {"from": "cat02-topic4-idea10", "to": "cat02-topic4-idea9", "kind": "feeds", "note": "persona/payoff 분리가 hire/fire 결정 envelope의 입력 정규화로 들어감"},
+    {"from": "cat02-topic3-idea7", "to": "cat02-topic5-idea14", "kind": "feeds", "note": "decision envelope의 trace 구조가 convergence-marker envelope 속성 자리를 제공"},
+    {"from": "cat02-topic3-idea6", "to": "cat02-topic5-idea12", "kind": "feeds", "note": "contract 보존 검증 위반 경계가 cache policy 안전 불변식과 같은 메커니즘"},
+    {"from": "cat02-topic3-idea6", "to": "cat02-topic5-idea13", "kind": "feeds", "note": "resource contract와 local rule 검증이 둘 다 envelope의 budget 필드를 채움"},
+    {"from": "cat02-topic2-idea4", "to": "cat02-topic5-idea13", "kind": "feeds", "note": "probability isolation boundary가 local rule validator와 같은 위치에 있음"},
+    {"from": "cat02-topic3-idea6", "to": "cat02-topic3-idea7", "kind": "composes_with", "note": "resource contract가 결정의 rationale 필드와 동시 발행되어야 사후 감사 가능"},
+    {"from": "cat02-topic4-idea9", "to": "cat02-topic3-idea7", "kind": "composes_with", "note": "sub-agent hire/fire 결정이 일반 decision provenance envelope과 같은 envelope 형식 사용"}
+  ],
+  "cross_category_links": [
+    {"to_category": "cat01", "to_project": "cat01 primitives (likely Cross-harness adapter layer)", "kind": "depends_on", "note": "cat02의 모든 envelope·adapter는 cat01의 cross-harness adapter primitive가 먼저 정의되어야 hub에 부착 가능"},
+    {"to_category": "cat05", "to_project": "cat05 Cross-harness consistency metrics", "kind": "feeds_into", "note": "cat02-idea11(topology determinism 측정)과 cat02-idea14(convergence marker)는 cat05의 일관성 메트릭에 원시 데이터 제공"},
+    {"to_category": "cat11", "to_project": "cat11 Persona governance metrics", "kind": "feeds_into", "note": "cat02-idea10(persona/payoff orthogonal channel)이 cat11의 페르소나 거버넌스 메트릭과 직접 연결"},
+    {"to_category": "cat12", "to_project": "cat12 MAS benchmark suite", "kind": "feeds_into", "note": "cat02-idea11 cross-harness topology 측정과 cat02-idea05 judge cache 정책이 cat12 MAS 벤치마크 suite에 통합 가능"},
+    {"to_category": "cat15", "to_project": "cat15 Cross-harness trace envelope", "kind": "integrates_with", "note": "cat02-idea07(decision envelope)·idea14(convergence envelope)이 cat15 trace envelope 표준의 attribute로 흡수되는 것이 자연스러움"},
+    {"to_category": "cat02", "to_project": "cat02-idea03(atomic node schema)", "kind": "backbone", "note": "cat02 내부 backbone: 거의 모든 다른 idea가 canonical node schema를 의존"},
+    {"to_category": "cat03", "to_project": "cat03 Evaluation framework", "kind": "composes_with", "note": "cat02-idea00 port bench와 cat02-idea01 line editor는 cat03 평가 지표와 결합돼 사용자 만족도·이식성 동시 측정 가능"}
+  ]
+}

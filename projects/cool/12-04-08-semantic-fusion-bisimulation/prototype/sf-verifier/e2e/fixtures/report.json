@@ -1,0 +1,30 @@
+{
+  "pass": 4,
+  "fail": 0,
+  "fixtures": [
+    {
+      "name": "main",
+      "expected": "PASS",
+      "actual": "PASS",
+      "ok": true
+    },
+    {
+      "name": "adv1-cross-slice-write",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "ok": true
+    },
+    {
+      "name": "adv2-state-hash-tamper",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "ok": true
+    },
+    {
+      "name": "adv3-lamport-regression",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "ok": true
+    }
+  ]
+}

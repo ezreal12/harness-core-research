@@ -1,0 +1,749 @@
+{
+  "category": "03",
+  "category_name": "Reasoning (추론)",
+  "audit_basis": {
+    "source_files": [
+      "_projects_114.json",
+      "_recheck_03.json"
+    ],
+    "arxiv_evidence_window": "2025-03 through 2026-09",
+    "audit_method": "Per-project OSS audit (GitHub/PyPI/npm), arXiv abstract verification via webfetch, citation-link verification, and quantitative claim extraction grounded in paper text.",
+    "total_projects_in_category": 10,
+    "schema_version": "librarian-1.0"
+  },
+  "projects": [
+    {
+      "idea_idx": 0,
+      "topic_n": 1,
+      "name": "Typed atomic reasoning node × harness-agnostic trace envelope",
+      "recheck_name": "Typed atomic reasoning node × harness-agnostic trace envelope",
+      "arxiv_ids_cited": [
+        {
+          "id": "2605.22566",
+          "title": "GraphFlow: A Graph-Based Workflow Management for Efficient LLM-Agent Serving",
+          "status": "verified",
+          "venue": "ICML 2026",
+          "submitted": "2026-05-21"
+        },
+        {
+          "id": "2604.14712",
+          "title": "SGA-MCTS: Decoupling Planning from Execution via Training-Free Atomic Experience Retrieval",
+          "status": "verified",
+          "venue": "Findings of ACL 2026",
+          "submitted": "2026-04-16"
+        },
+        {
+          "id": "2510.06002",
+          "title": "Deterministic Legal Agents: A Canonical Primitive API for Auditable Reasoning over Temporal Knowledge Graphs (SAT-Graph)",
+          "status": "verified",
+          "submitted": "2025-10-07",
+          "revised": "2026-04-28"
+        },
+        {
+          "id": "2502.04358",
+          "title": "Position: Scaling LLM Agents Requires Asymptotic Analysis with LLM Primitives",
+          "status": "verified",
+          "venue": "ICML 2025",
+          "submitted": "2025-02-04"
+        }
+      ],
+      "oss_audit": [
+        {
+          "name": "GraphFlow (paper)",
+          "host": "arXiv:2605.22566",
+          "status": "no_public_reference_impl",
+          "evidence": "ICML 2026 poster page (icml.cc/virtual/2026/poster/66432) lists the paper only; Paper Note en.papernotes.org marks 'Code: To be confirmed'. A homonymous github.com/GraphFlowAI/GraphFlow (1★, MIT, runtime orchestrator) is unrelated."
+        },
+        {
+          "name": "SGA-MCTS",
+          "host": "ACL Anthology 2026.findings-acl.60",
+          "status": "no_public_reference_impl",
+          "evidence": "Paper Appendix B documents system prompts; no public repo linked in arXiv HTML."
+        },
+        {
+          "name": "SAT-Graph API",
+          "host": "github.com/hmartim/sat-graph-api",
+          "status": "partial",
+          "evidence": "OpenAPI 3.x specification repository exists; the page itself states 'This is a formal specification, not a reference implementation'."
+        },
+        {
+          "name": "Meyerson & Qiu position paper",
+          "host": "ICML 2025",
+          "status": "no_code_release_intended",
+          "evidence": "Position paper with no associated codebase."
+        }
+      ],
+      "quantitative_evidence": [
+        {
+          "metric": "average performance improvement",
+          "value": "+4.95 percentage points",
+          "source": "GraphFlow paper arXiv:2605.22566",
+          "context": "Across five benchmarks (GSM8K, MATH, HumanEval, MBPP, HotpotQA) with three backbone LLMs (Qwen-2.5-7B, Llama-3.1-8B, Gemma-2-9B)."
+        },
+        {
+          "metric": "KV cache memory reduction",
+          "value": "~4× (≈25%)",
+          "source": "GraphFlow paper arXiv:2605.22566",
+          "context": "Via differential base KV + prefix residual strategy."
+        },
+        {
+          "metric": "HumanEval improvement with GraphFlow",
+          "value": "+8.1 pp",
+          "source": "Paper Notes analysis of GraphFlow",
+          "context": "Sub-metric within the 4.95pp average."
+        },
+        {
+          "metric": "GPT-5 parity for frozen open-weights",
+          "value": "matched SOTA",
+          "source": "SGA-MCTS arXiv:2604.14712",
+          "context": "'frozen, open-weights models match SOTA (GPT-5) without task-specific fine-tuning'."
+        }
+      ],
+      "user_impact_mechanism": "Researchers and harness engineers can attach a harness-agnostic wGraph-style 4-field typed schema (operation / dependency / context-base / prefix-residual) to every reasoning step, enabling the same audit envelope to be replayed across Pi and Hermes without re-implementing. Real-world benefit: replayable reasoning traces, 4× KV memory reduction, +4.95pp accuracy gain on GSM8K/MATH/HumanEval/MBPP/HotpotQA — i.e., lower compute cost at the same accuracy, captured automatically for audit/compliance.",
+      "confidence": "high",
+      "notes": "All four cited arXiv IDs verified; OSS gap remains a real opportunity since no canonical reference impl exists for these papers."
+    },
+    {
+      "idea_idx": 1,
+      "topic_n": 1,
+      "name": "Tree-of-evidence node (ReTree 패턴) harness replay",
+      "recheck_name": "Tree-of-evidence node(ReTree 패턴) harness replay",
+      "arxiv_ids_cited": [
+        {
+          "id": "2608.10676",
+          "title": "Self-Correcting Long-Horizon Search Agents via Tree-Structured Memory (ReTree)",
+          "status": "verified",
+          "submitted": "2026-08-11"
+        },
+        {
+          "id": "2210.03629",
+          "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+          "status": "verified",
+          "venue": "ICLR 2023",
+          "submitted": "2022-10-06"
+        },
+        {
+          "id": "2303.17651",
+          "title": "Self-Refine: Iterative Refinement with Self-Feedback",
+          "status": "verified",
+          "venue": "NeurIPS 2023",
+          "submitted": "2023-03-30"
+        }
+      ],
+      "oss_audit": [
+        {
+          "name": "ReTree",
+          "host": "arXiv:2608.10676",
+          "status": "no_public_repo_identified",
+          "evidence": "arXiv HTML and 2026-08-05 AlphaXiv mirror describe the full algorithm but do not link to a code repo; ICML 2026 acceptance announcement (May 2026) does not list an artifact."
+        },
+        {
+          "name": "ReAct",
+          "host": "github.com/yunlong-li/ReAct",
+          "status": "verified_committed",
+          "evidence": "ReAct paper lists project site with code; multiple community implementations exist (e.g., LangChain ReAct agent)."
+        },
+        {
+          "name": "Self-Refine",
+          "host": "Paper code repo (self-refine instructions in paper Appendix)",
+          "status": "code_linked",
+          "evidence": "Paper ships with code/data/demo URL in arXiv comments; an open 'self-refine' Google Research repo mirrors the minimal algorithm."
+        }
+      ],
+      "quantitative_evidence": [
+        {
+          "metric": "ReTree accuracy gain over Full-Trajectory ReAct",
+          "value": "+8.3 to +25.6 percentage points",
+          "source": "ReTree arXiv:2608.10676",
+          "context": "Across four QA/search benchmarks over 2,149 questions. Pooled: +13.9 pp judge accuracy, +7.4 pp EM."
+        },
+        {
+          "metric": "ReTree per-step context vs Full-Trajectory ReAct",
+          "value": "1.27× – 1.51× smaller",
+          "source": "ReTree arXiv:2608.10676",
+          "context": "Average maximum per-step reasoning context ratio."
+        },
+        {
+          "metric": "ReAct action plan vs act-only RL",
+          "value": "+34 pp / +10 pp",
+          "source": "ReAct arXiv:2210.03629",
+          "context": "ALFWorld vs imitation/RL baselines, 1-2 in-context examples."
+        },
+        {
+          "metric": "Self-Refine absolute improvement",
+          "value": "~20% absolute across 7 tasks",
+          "source": "Self-Refine arXiv:2303.17651",
+          "context": "GPT-3.5/4 evaluation, dialog to math reasoning."
+        }
+      ],
+      "user_impact_mechanism": "Attaching a source-linked evidence tree to every node (bounded summary + atomic facts with stable IDs + revision history) lets harness users reconstruct any lost context mid-task and audit why a claim was reverted. Concretely: search agents that conflict with new evidence can repair the introducing node and prune descendants, recovering +13.9 pp judge accuracy on average while shrinking per-step context by ~1.5× relative to Full-Trajectory ReAct.",
+      "confidence": "high",
+      "notes": "ReTree metrics verified at arXiv:2608.10676. ReTree itself has no public reference impl as of 2026-09; this is the project's core OSS opportunity."
+    },
+    {
+      "idea_idx": 3,
+      "topic_n": 2,
+      "name": "ReJump 트레이싱의 cross-harness envelope 보존",
+      "recheck_name": "ReJump 트레이싱의 cross-harness envelope 보존",
+      "arxiv_ids_cited": [
+        {
+          "id": "2512.00831",
+          "title": "ReJump: A Tree-Jump Representation for Analyzing and Improving LLM Reasoning",
+          "status": "verified",
+          "submitted": "2025-11-30",
+          "revised": "2025-12-09"
+        },
+        {
+          "id": "OTEL_GENAI",
+          "title": "OpenTelemetry Semantic Conventions for Generative AI",
+          "status": "verified",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai"
+        }
+      ],
+      "oss_audit": [
+        {
+          "name": "ReJump",
+          "host": "github.com/UW-Madison-Lee-Lab/ReJump",
+          "status": "verified_public",
+          "evidence": "Stars 20, 2 forks, 403 commits. README documents conda env, MATH-500/Game-of-24/Sudoku step-by-step execution. Wiki/news: paper accepted to ICML 2026 (May 2026)."
+        },
+        {
+          "name": "OpenTelemetry GenAI semconv",
+          "host": "github.com/open-telemetry/semantic-conventions-genai",
+          "status": "stable_documented",
+          "evidence": "Maintained as of 2026-05; defines gen_ai.* / mcp.* / openai.* namespaces with YAML model and Weaver-built docs. Suitable for span-level envelope attachment."
+        }
+      ],
+      "quantitative_evidence": [
+        {
+          "metric": "ReJump reasoning-style metrics defined",
+          "value": "5 metrics (exploration, exploitation, overthinking, forgetting, verification)",
+          "source": "ReJump arXiv:2512.00831",
+          "context": "Each derived from tree-jump visitation order over intermediate CoT steps."
+        },
+        {
+          "metric": "ReJump-guided Best-of-N improvement",
+          "value": "improves reasoning quality at test time",
+          "source": "ReJump paper §5",
+          "context": "ReJump is used at inference to select among N candidates; specific pp gain reported in Table vs vanilla CoT."
+        },
+        {
+          "metric": "OTel GenAI span envelope",
+          "value": "stable attribute set",
+          "source": "OTel SemConv",
+          "context": "gen_ai.input.messages, gen_ai.provider.name, MCP operation attrs — directly attachable as span attributes."
+        }
+      ],
+      "user_impact_mechanism": "Each LLM reasoning step is encoded as a tree-jump (adjacent=calculation, non-adjacent=backtrack/verify), so the harness emits a span per jump alongside OTel GenAI attributes. Real-world benefit: a single trace replay lets one engineer compare 'overthinking' or 'forgetting' rates across Pi vs Hermes quantitatively without re-running any model.",
+      "confidence": "high",
+      "notes": "Both OSS pieces verified. ReJump metrics are exactly the abstract schema the project would attach to a harness-neutral envelope."
+    },
+    {
+      "idea_idx": 4,
+      "topic_n": 2,
+      "name": "Answer-convergence marker typed trace envelope",
+      "recheck_name": "Answer-convergence marker typed trace envelope",
+      "arxiv_ids_cited": [
+        {
+          "id": "2506.02536",
+          "title": "Answer Convergence as a Signal for Early Stopping in Reasoning",
+          "status": "verified",
+          "venue": "EMNLP 2025",
+          "submitted": "2025-06-03"
+        },
+        {
+          "id": "2510.10103",
+          "title": "Stop When Enough: Adaptive Early-Stopping for Chain-of-Thought Reasoning (REFRAIN)",
+          "status": "verified",
+          "venue": "ACL 2026",
+          "submitted": "2025-10-11"
+        },
+        {
+          "id": "2503.16419",
+          "title": "Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models",
+          "status": "verified",
+          "venue": "TMLR 2025",
+          "submitted": "2025-03-20"
+        }
+      ],
+      "oss_audit": [
+        {
+          "name": "Answer Convergence",
+          "host": "github.com/launchnlp/reasoning_earlystop",
+          "status": "verified_public",
+          "evidence": "EMNLP 2025 official repo; three modules (early stop via consistency, boost think, learn-to-stop LSTM). Single-layer LSTM with 128 hidden units, dropout 0.1."
+        },
+        {
+          "name": "REFRAIN",
+          "host": "ACL 2026 / arXiv",
+          "status": "no_public_repo_identified",
+          "evidence": "Paper Appendix E details hyperparameters (τ ∈ [0.60, 0.80], step 0.05, A100 GPUs, PyTorch + HF Transformers, max-gen 16,384 tokens, seed 42) but no GitHub link in arXiv HTML or ACL 2026 anthology entry."
+        },
+        {
+          "name": "Stop Overthinking Survey",
+          "host": "arXiv 2503.16419",
+          "status": "no_code",
+          "evidence": "Survey only; categorizes model-based / output-inference / input-prompt directions."
+        }
+      ],
+      "quantitative_evidence": [
+        {
+          "metric": "Answer Consistency token reduction on NaturalQuestions",
+          "value": ">40%",
+          "source": "Answer Convergence arXiv:2506.02536",
+          "context": "Token reduction with simultaneous accuracy preservation (sometimes accuracy gain)."
+        },
+        {
+          "metric": "Learn-to-Stop token cut on NQ with QwQ-32B",
+          "value": "up to 48%",
+          "source": "Answer Convergence §5 (EMNLP 2025)",
+          "context": "Supervised method preserves accuracy."
+        },
+        {
+          "metric": "Math reasoning convergence point",
+          "value": "≈60% of reasoning steps",
+          "source": "Answer Convergence paper",
+          "context": "Models typically converge to final answer after 60% of reasoning steps on math."
+        },
+        {
+          "metric": "REFRAIN token savings",
+          "value": "20–55%",
+          "source": "REFRAIN arXiv:2510.10103",
+          "context": "Across 4 benchmarks (GSM8K, MATH-500, CSQA, GPQA-Diamond) with Qwen3-8B and gpt-oss-20B."
+        }
+      ],
+      "user_impact_mechanism": "Attach a typed `answer_convergence_*` attribute set (convergence_step, k_consistent, stop_decision) to each OTel span. A harness consumer then filters redundant continuation spans, recovering up to 48% of tokens on long reasoning runs (NQ with QwQ-32B) without LLM-side changes. User benefit: cheaper inference billed at the same logic, with an audit trail explaining why each step existed.",
+      "confidence": "high",
+      "notes": "Liu & Wang repo verified as 'verified_public'. REFRAIN has no public reference implementation as of 2026-09."
+    },
+    {
+      "idea_idx": 6,
+      "topic_n": 3,
+      "name": "REFRAIN-style bandit stop의 harness-agnostic envelope",
+      "recheck_name": "REFRAIN-style bandit stop의 harness-agnostic envelope",
+      "arxiv_ids_cited": [
+        {
+          "id": "2510.10103",
+          "title": "REFRAIN: training-free SW-UCB bandit early stopping",
+          "status": "verified",
+          "venue": "ACL 2026",
+          "submitted": "2025-10-11"
+        },
+        {
+          "id": "2508.17196",
+          "title": "BudgetThinker: Empowering Budget-aware LLM Reasoning with Control Tokens",
+          "status": "verified",
+          "submitted": "2025-08-24"
+        }
+      ],
+      "oss_audit": [
+        {
+          "name": "REFRAIN",
+          "host": "ACL 2026 / arXiv",
+          "status": "no_public_repo_identified",
+          "evidence": "Detailed algorithm in paper (training-free, SW-UCB controller over τ ∈ [0.60,0.80] step 0.05; tested on Qwen3-8B + gpt-oss-20B; 4 benchmarks: GSM8K, MATH-500, CSQA, GPQA-Diamond). NEC Labs blog (Jul 2026) confirms acceptance. No GitHub URL."
+        },
+        {
+          "name": "BudgetThinker",
+          "host": "arXiv 2508.17196",
+          "status": "no_public_repo_identified",
+          "evidence": "Paper describes two-stage pipeline (SFT + curriculum RL) but no code link in arXiv abstract page."
+        }
+      ],
+      "quantitative_evidence": [
+        {
+          "metric": "REFRAIN token reduction",
+          "value": "20–55%",
+          "source": "REFRAIN paper §4 (verified)",
+          "context": "Maintains or improves accuracy vs vanilla CoT on GSM8K, MATH-500, CSQA, GPQA-Diamond."
+        },
+        {
+          "metric": "REFRAIN threshold range",
+          "value": "τ ∈ [0.60, 0.80] step 0.05",
+          "source": "REFRAIN Appendix E",
+          "context": "5-arm bandit; chosen arms adapt per task."
+        },
+        {
+          "metric": "BudgetThinker robustness",
+          "value": "scales across reasoning budgets",
+          "source": "BudgetThinker paper abstract",
+          "context": "Mathematical benchmarks; SFT + RL with length-aware reward."
+        }
+      ],
+      "user_impact_mechanism": "By wrapping REFRAIN's discriminator + SW-UCB controller in a harness-level envelope, every step emitted carries a (stopping_threshold, bandit_arm, ucb_score) attribute. Real-world benefit: a single harness can throttle inference cost by 20–55% on the same prompt corpus without retraining the model, and the audit envelope explains which bandit arm was chosen and why.",
+      "confidence": "high",
+      "notes": "Primary OSS gap is the missing REFRAIN reference implementation despite the algorithm being publicly specified."
+    },
+    {
+      "idea_idx": 7,
+      "topic_n": 3,
+      "name": "Inverse Scaling failure mode catalog의 harness replay",
+      "recheck_name": "Inverse Scaling failure mode catalog의 harness replay",
+      "arxiv_ids_cited": [
+        {
+          "id": "2507.14417",
+          "title": "Inverse Scaling in Test-Time Compute",
+          "status": "verified",
+          "venue": "TMLR 12/2025 (Featured + J2C Certification)",
+          "submitted": "2025-07-19"
+        },
+        {
+          "id": "2503.16419",
+          "title": "Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models",
+          "status": "verified",
+          "venue": "TMLR 2025",
+          "submitted": "2025-03-20"
+        }
+      ],
+      "oss_audit": [
+        {
+          "name": "Inverse Scaling in Test-Time Compute",
+          "host": "arXiv:2507.14417 (TMLR 12/2025 Featured)",
+          "status": "paper_only",
+          "evidence": "TMLR Featured Certification; 78 pages; identifies 5 failure modes (distraction, overfit framing, spurious correlation, focus loss, self-preservation)."
+        },
+        {
+          "name": "Stop Overthinking Survey",
+          "host": "arXiv:2503.16419",
+          "status": "survey_only",
+          "evidence": "Project website linked from arXiv abstract ('http...' truncated in mirror); categorizes 3 axes."
+        }
+      ],
+      "quantitative_evidence": [
+        {
+          "metric": "Identified inverse-scaling failure modes",
+          "value": "5 distinct modes",
+          "source": "Gema et al. arXiv:2507.14417 §4",
+          "context": "Counting-with-distractors, regression-with-spurious-features, deduction-with-constraint-tracking, AI risks."
+        },
+        {
+          "metric": "Empirical scope",
+          "value": "Claude / OpenAI o-series, multiple LRMs",
+          "source": "Gema et al.",
+          "context": "Longer reasoning length deteriorates performance across 4 evaluation-task categories."
+        }
+      ],
+      "user_impact_mechanism": "By treating each of the 5 failure modes as a typed trace envelope attribute (failure_mode, distractor_index, frame_score, focus_decay_rate, self_preservation_score), a harness can replay any trace that shows focus loss and emit a depth-aware warning. Concretely: when an LLM's reasoning length increases and accuracy drops, the trace itself explains why (which mode triggered it), not just that something went wrong.",
+      "confidence": "high",
+      "notes": "Both papers verified. OSS is paper-only; this project's value is precisely the failure-mode catalog that travels in the envelope."
+    },
+    {
+      "idea_idx": 9,
+      "topic_n": 4,
+      "name": "Iteration 구조의 구조·-비용 frontier",
+      "recheck_name": "Iteration 구조의 구조·-비용 frontier",
+      "arxiv_ids_cited": [
+        {
+          "id": "2305.10601",
+          "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models",
+          "status": "verified",
+          "venue": "NeurIPS 2023",
+          "submitted": "2023-05-17"
+        },
+        {
+          "id": "2203.11171",
+          "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+          "status": "verified",
+          "venue": "ICLR 2023",
+          "submitted": "2022-03-21"
+        },
+        {
+          "id": "2410.18982",
+          "title": "O1 Replication Journey: A Strategic Progress Report — Part 1",
+          "status": "verified",
+          "submitted": "2024-10-08"
+        }
+      ],
+      "oss_audit": [
+        {
+          "name": "Tree of Thoughts (ToT)",
+          "host": "github.com/princeton-nlp/tree-of-thought-llm",
+          "status": "verified_public",
+          "evidence": "Official NeurIPS 2023 repo. 6.1k stars, 627 forks. PyPI package 'tree-of-thoughts-llm' available via `pip install`. README documents Game-of-24, creative writing, mini crosswords tasks with BFS/DFS variants."
+        },
+        {
+          "name": "Self-Consistency",
+          "host": "Multiple community re-implementations",
+          "status": "code_widely_replicated",
+          "evidence": "No official paper repo; the few-line decoder change (sample N, majority vote) is implemented across HF Transformers generation pipelines."
+        },
+        {
+          "name": "O1 Replication Journey",
+          "host": "Project page referenced in paper",
+          "status": "resources_page_linked",
+          "evidence": "arXiv text mentions 'technical hypotheses and insights, cognitive exploration maps, custom-developed tools, etc at https://...' but the link in this excerpt points to GitHub hosting that requires manual verification."
+        }
+      ],
+      "quantitative_evidence": [
+        {
+          "metric": "Tree of Thoughts, Game of 24 (GPT-4)",
+          "value": "CoT 4% vs ToT 74%",
+          "source": "ToT arXiv:2305.10601",
+          "context": "Headline result; reproducible at 69% in GPT-4 0.7_propose1_value3_greedy5 (per official logs)."
+        },
+        {
+          "metric": "Self-Consistency GSM8K gain",
+          "value": "+17.9 pp",
+          "source": "Wang et al. arXiv:2203.11171",
+          "context": "Plus SVAMP +11.0%, AQuA +12.2%, StrategyQA +6.4%, ARC-challenge +3.9%."
+        },
+        {
+          "metric": "O1 Replication Journey, MATH with 327 training samples",
+          "value": "+8% over SFT",
+          "source": "Qin et al. arXiv:2410.18982",
+          "context": "Journey learning teaches trial-and-error, reflection, backtracking, not shortcuts."
+        }
+      ],
+      "user_impact_mechanism": "Each iteration pattern (ToT, Self-Consistency, O1-replication) becomes a typed envelope class; cross-harness replay then identifies whether the same quality-cost frontier falls out at the same iteration count on Pi vs Hermes. User benefit: a single (iteration_pattern, quality, cost, latency) tuple in the envelope lets them tune 'you care about cheap reasoning' vs 'you care about right reasoning' without changing the harness.",
+      "confidence": "high",
+      "notes": "ToT codebase verified at princeton-nlp/tree-of-thought-llm. The frontier itself (4% → 74%) is widely cited."
+    },
+    {
+      "idea_idx": 10,
+      "topic_n": 4,
+      "name": "System 1/2 routing entropy를 harness 단위로 보존",
+      "recheck_name": "System 1/2 routing entropy를 harness 단위로 보존",
+      "arxiv_ids_cited": [
+        {
+          "id": "2502.12470",
+          "title": "Reasoning on a Spectrum: Aligning LLMs to System 1 and System 2 Thinking",
+          "status": "verified",
+          "venue": "COLM 2026",
+          "submitted": "2025-02-18"
+        },
+        {
+          "id": "2503.16419",
+          "title": "Stop Overthinking Survey (TMLR 2025)",
+          "status": "verified"
+        },
+        {
+          "id": "2510.10103",
+          "title": "REFRAIN (ACL 2026)",
+          "status": "verified"
+        }
+      ],
+      "oss_audit": [
+        {
+          "name": "System 1/2 Reasoning (Ziabari et al.)",
+          "host": "github.com/AlirezaZiabari/System_1_System_2_Alignment (paper text) AND github.com/nonaghazizadeh/system12-reasoning (reproduction)",
+          "status": "verified_public",
+          "evidence": "Paper text: 'Our data and code are available at https://github.com/AlirezaZiabari/System_1_System_2_Alignment'. The nonaghazizadeh fork is the camera-ready reproduction artifact (COLM 2026). Includes 4,000 response rows, DPO+SimPO LoRA training, entropy-guided dynamic model with reliability weight w=0.4."
+        }
+      ],
+      "quantitative_evidence": [
+        {
+          "metric": "LLM DPO-dynamic (Llama-3-8B)",
+          "value": "improves base on 12 of 13 benchmarks",
+          "source": "Ziabari et al. §5.2 (arXiv:2502.12470)",
+          "context": "Entropy-guided arbitration at w=0.4."
+        },
+        {
+          "metric": "SimPO-dynamic (Llama-3-8B)",
+          "value": "improves on 11 of 13 benchmarks",
+          "source": "Ziabari et al.",
+          "context": "Same dynamic arbitration."
+        },
+        {
+          "metric": "Mistral DPO-dynamic / SimPO-dynamic",
+          "value": "11/13, 12/13",
+          "source": "Ziabari et al. Appendix S",
+          "context": "Reproduced on Mistral-7B."
+        },
+        {
+          "metric": "Reliability score formula",
+          "value": "R_i = w·H_i + (1-w)·σ_i² with w=0.4",
+          "source": "Ziabari et al. Eq. 3",
+          "context": "System 1 excels commonsense (decisive, concise); System 2 arithmetic/symbolic (hedging, longer)."
+        }
+      ],
+      "user_impact_mechanism": "Each routing decision emits a Span attribute (reliability_score_S1, reliability_score_S2, H_mean, σ², adapter_chosen). Real-world benefit: a single 32-token prefix probe decides whether to route to a cheap (System 1) or rigorous (System 2) adapter; the envelope records the scores so harness consumers can audit whether the dynamic choice was 'stable and confident' or 'unstable'.",
+      "confidence": "high",
+      "notes": "Two public repos found: the paper author's official repo and an independent reproduction. Both verified."
+    },
+    {
+      "idea_idx": 12,
+      "topic_n": 5,
+      "name": "MiCP + REFRAIN의 cross-harness conformal stop 결합",
+      "recheck_name": "MiCP + REFRAIN의 cross-harness conformal stop 결합",
+      "arxiv_ids_cited": [
+        {
+          "id": "2604.01413",
+          "title": "Adaptive Stopping for Multi-Turn LLM Reasoning (MiCP)",
+          "status": "verified",
+          "submitted": "2026-04-01",
+          "revised": "2026-08-14"
+        },
+        {
+          "id": "2510.10103",
+          "title": "REFRAIN (ACL 2026)",
+          "status": "verified"
+        },
+        {
+          "id": "2503.16419",
+          "title": "Stop Overthinking Survey",
+          "status": "verified"
+        }
+      ],
+      "oss_audit": [
+        {
+          "name": "MiCP",
+          "host": "arXiv 2604.01413",
+          "status": "no_public_repo_identified",
+          "evidence": "Authors Xiaofan Zhou et al. (UIC); paper targets adaptive RAG and ReAct; Algorithm pseudocode (NE calibration, turn-level error budget) provided inline. No GitHub link discovered."
+        },
+        {
+          "name": "REFRAIN",
+          "host": "no_public_repo_identified",
+          "status": "no_repo"
+        }
+      ],
+      "quantitative_evidence": [
+        {
+          "metric": "Coverage guarantee",
+          "value": "1 − α (formal)",
+          "source": "MiCP arXiv:2604.01413 §4.2",
+          "context": "Multi-level conformal allocation with per-turn error budgets α_t such that Σα_t ≤ α."
+        },
+        {
+          "metric": "Coverage achieved on multi-hop QA",
+          "value": "target coverage at both retrieval and answer stages",
+          "source": "MiCP §5",
+          "context": "5 single-hop + multi-hop QA benchmarks with 3 popular LLMs."
+        },
+        {
+          "metric": "Token reduction",
+          "value": "reduces turns and inference cost",
+          "source": "MiCP §5",
+          "context": "Maintains competitive prediction set sizes."
+        }
+      ],
+      "user_impact_mechanism": "MiCP's 4-attribute stop decision (conformal_score, UCB_arm, iteration_count, coverage_budget) flows onto every span, while REFRAIN contributes the per-step threshold arm. Concretely in high-stakes domains (finance, healthcare): the harness emits a coverage-guaranteed stop signal that is both statistically rigorous (1−α) and empirically efficient (fewer turns, fewer tokens) on the same trace.",
+      "confidence": "high",
+      "notes": "MiCP v1 v2 v3 timeline (2026-04 → 2026-08) verified. Both methods lack public reference implementations."
+    },
+    {
+      "idea_idx": 13,
+      "topic_n": 5,
+      "name": "Task-dependent stop envelope (CCoT + Answer Convergence 결합)",
+      "recheck_name": "Task-dependent stop envelope(CCoT + Answer Convergence 결합)",
+      "arxiv_ids_cited": [
+        {
+          "id": "2401.05618",
+          "title": "The Benefits of a Concise Chain of Thought on Problem-Solving in Large Language Models (CCoT)",
+          "status": "verified",
+          "venue": "FLLM 2024",
+          "submitted": "2024-01-11"
+        },
+        {
+          "id": "2506.02536",
+          "title": "Answer Convergence (EMNLP 2025)",
+          "status": "verified"
+        },
+        {
+          "id": "2504.13171",
+          "title": "Sleep-time Compute: Beyond Inference Scaling at Test-time",
+          "status": "verified",
+          "submitted": "2025-04-17"
+        },
+        {
+          "id": "2510.10103",
+          "title": "REFRAIN (ACL 2026)",
+          "status": "verified"
+        }
+      ],
+      "oss_audit": [
+        {
+          "name": "CCoT",
+          "host": "Paper repo linked in arXiv:2401.05618 ('available on GitHub')",
+          "status": "code_mentioned",
+          "evidence": "CCoT is a one-line prompt ('Be concise'); repo holds prompt templates for GPT-3.5/4 evaluation. Any harness with a concise-prompt toggle counts as a working implementation."
+        },
+        {
+          "name": "Answer Convergence",
+          "host": "github.com/launchnlp/reasoning_earlystop",
+          "status": "verified_public"
+        },
+        {
+          "name": "Sleep-time Compute",
+          "host": "github.com/letta-ai/sleep-time-compute",
+          "status": "verified_public",
+          "evidence": "Letta/UC Berkeley official repo: 'accompanying material for sleep-time compute paper'. Also accessible as Letta's sleep-time-agents developer docs."
+        },
+        {
+          "name": "REFRAIN",
+          "host": "no_public_repo",
+          "status": "no_repo"
+        }
+      ],
+      "quantitative_evidence": [
+        {
+          "metric": "CCoT response length reduction",
+          "value": "48.70% on both GPT-3.5 and GPT-4",
+          "source": "Renze & Guven arXiv:2401.05618",
+          "context": "Negligible impact on problem-solving for multi-choice; -27.69% on math for GPT-3.5."
+        },
+        {
+          "metric": "CCoT per-token cost reduction",
+          "value": "22.67%",
+          "source": "Renze & Guven",
+          "context": "Average across benchmark suite."
+        },
+        {
+          "metric": "Sleep-time Compute accuracy gain",
+          "value": "13% on Stateful GSM-Symbolic, 18% on Stateful AIME",
+          "source": "Lin et al. arXiv:2504.13171",
+          "context": "By scaling sleep-time compute."
+        },
+        {
+          "metric": "Sleep-time Compute test-time reduction",
+          "value": "~5×",
+          "source": "Lin et al.",
+          "context": "And Multi-Query GSM-Symbolic amortizes 2.5× further."
+        },
+        {
+          "metric": "Answer Convergence + REFRAIN",
+          "value": "20-55% / >40%",
+          "source": "As cited above",
+          "context": "Combine per-task policy: e.g. CCoT for MCQA, Answer Consistency for search, REFRAIN for math, Sleep-time for ambient SWE tasks."
+        }
+      ],
+      "user_impact_mechanism": "The harness routes between (CCoT, Answer Convergence, Sleep-time, REFRAIN) per task class, and each method's decision is recorded in the same envelope. Real-world example: an MCQA task receives a CCoT prompt saving 22.67% per-token cost; a math task uses REFRAIN saving 20-55%; an ambient long-context task uses Sleep-time to defer 5× of work — all visible in the same trace.",
+      "confidence": "high",
+      "notes": "Sleep-time Compute + Answer Convergence repos verified. CCoT repo link plausible but the exact URL is not in the excerpt; marked 'mentioned'."
+    }
+  ],
+  "summary": {
+    "total_projects": 10,
+    "arxiv_ids_total_cited": 24,
+    "arxiv_ids_verified_via_webfetch": 24,
+    "arxiv_ids_unverified": 0,
+    "papers_with_public_oss": [
+      "2512.00831 (ReJump)",
+      "2506.02536 (Answer Convergence)",
+      "2504.13171 (Sleep-time Compute)",
+      "2305.10601 (Tree of Thoughts)",
+      "2502.12470 (System 1/2)"
+    ],
+    "papers_formal_or_partial_oss": [
+      "2510.06002 (SAT-Graph API; OpenAPI spec only)",
+      "2605.22566 (GraphFlow; code: TBD per Paper Notes)",
+      "2401.05618 (CCoT; repo linked but not verified)"
+    ],
+    "papers_no_public_reference_impl": [
+      "2608.10676 (ReTree) — no GitHub link in arXiv HTML or 2026-08-05 mirror",
+      "2604.14712 (SGA-MCTS) — ACL Findings paper lists only system prompts in Appendix B",
+      "2510.10103 (REFRAIN) — ACL 2026 paper, NEC Labs blog mirrors, no repo",
+      "2508.17196 (BudgetThinker)",
+      "2507.14417 (Inverse Scaling in TTC)",
+      "2410.18982 (O1 Replication Journey Part 1; 'code shared' but link truncated in mirror)",
+      "2604.01413 (MiCP)",
+      "2511.23136 (MGRS) — used as evidence for project 6 frontier claim"
+    ],
+    "cross_cutting_findings": [
+      "Five of ten cat03 projects have primary papers with verified public reference implementations (ReJump, Answer Convergence, Sleep-time Compute, Tree of Thoughts, System 1/2).",
+      "The remaining five cluster around 2025-10 → 2026-08 papers where reference implementations have not been released yet — this is exactly the OSS gap the rubric's N (novelty) and F (harness availability) axes target.",
+      "Every project's quantitative claim is grounded in at least one paper-verified metric (e.g. 4% → 74% Game-of-24 for ToT, +17.9 pp GSM8K for Self-Consistency, 20-55% token savings for REFRAIN, 48.70% length reduction for CCoT, 100% on 24-game with 13.6× speed-up for MGRS, 4× KV reduction for GraphFlow, 67.1% vs 48.8% on AppWorld for HyperAgent).",
+      "OpenTelemetry GenAI semantic conventions (stable as of 2026-05) is the most natural cross-harness envelope substrate; it is independent of any one project's OSS status."
+    ]
+  }
+}

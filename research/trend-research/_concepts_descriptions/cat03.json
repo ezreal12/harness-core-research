@@ -1,0 +1,217 @@
+{
+  "category": "03-추론",
+  "category_title_ko": "추론",
+  "category_title_en": "Reasoning / Iteration",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "03", "topic_n": 4, "idea_idx": 9, "tier": "S", "total": 88,
+      "name": "Iteration 구조의 구조·-비용 frontier",
+      "one_liner": "반복 패턴별 정확도-비용 곡선 측정",
+      "key_concepts": [
+        {"term": "Iteration 구조", "ko_explanation": "LLM에게 한 번만 답을 물어보는 대신 여러 번 시도하거나 여러 갈래로 뻗어보게 만드는 방식. 후보를 3개 뽑아 다수결하기, 트리로 갈라 탐색하기, 틀린 곳으로 되돌아가기 같은 것들이 모두 여기 속한다."},
+        {"term": "비용-품질 frontier", "ko_explanation": "돈이나 시간을 더 쓰면 답이 좋아지는데, 어느 지점부터는 더 써도 거의 안 좋아진다. 그 한계선을 그린 곡선이다. 계단처럼 꺾이는 지점을 찾는 게 목적이다."},
+        {"term": "harness-agnostic 측정", "ko_explanation": "특정 에이전트 실행 틀(Pi, Hermes 등)에 묶이지 않고 어디서 재봐도 같은 숫자가 나오게 만드는 측정 방식. 자동차 연비 측정을 차종에 상관없이 같은 절차로 하는 것과 같다."}
+      ],
+      "how_it_works": "1단계: Tree of Thoughts, Self-Consistency, O1 복제 학습처럼 이름이 붙은 반복 패턴을 목록으로 정리한다. 2단계: 수학, 코딩, 다단계 QA처럼 성격이 다른 문제 묶음을 하나 고정해서 모든 패턴이 같은 문제를 풀게 만든다. 3단계: 각 실행 단계에서 어떤 패턴을 몇 번 반복했고 정확도가 얼마였고 토큰과 시간을 얼마 썼는지를 네 칸짜리 기록표로 남긴다. 4단계: 이 기록표를 서로 다른 실행 틀 두 곳에 똑같이 붙여서 같은 반복 횟수에서 같은 모양의 곡선이 나오는지 비교한다. 5단계: 곡선이 겹치면 그 반복 패턴은 실행 틀과 무관한 성질이라고 결론 내리고, 어긋나면 어긋난 원인을 실행 틀 차이로 분리한다. 6단계: 최종 산출물은 값싼 추론이 필요할 때와 정확한 추론이 필요할 때 각각 어떤 패턴을 몇 번 돌려야 하는지 알려주는 표다.",
+      "principle": "핵심은 반복을 늘리면 정확도가 오르지만 그 증가폭이 점점 줄어든다는 수확 체감이다. Tree of Thoughts가 Game of 24에서 4퍼센트를 74퍼센트로 올린 것처럼 초기 반복은 극적으로 효과가 크고, Self-Consistency가 GSM8K에서 17.9포인트를 올린 것도 소수의 샘플에서 대부분 나온다. 두 목표를 동시에 최대화할 수 없어서 한쪽을 얻으면 다른 쪽을 내줘야 하는 지점들의 집합, 즉 Pareto frontier가 생긴다. 이 곡선이 실행 틀에 상관없이 같은 모양이라면 반복 구조는 모델과 문제의 성질이고 실행 틀은 구현 세부일 뿐이라는 뜻이 된다. 그러면 한 곳에서 검증한 개선이 다른 곳에서도 재현된다는 보장을 얻는다.",
+      "terminology": [
+        {"term": "CoT", "ko_explanation": "Chain-of-Thought, 사고의 사슬. 답만 내놓지 말고 풀이 과정을 단계별로 적으라고 시키는 프롬프트 방식이다."},
+        {"term": "Pareto frontier", "ko_explanation": "여러 목표가 서로 충돌할 때 더 이상 한쪽을 손해 보지 않고는 다른 쪽을 개선할 수 없는 지점들의 경계선이다."},
+        {"term": "Self-Consistency", "ko_explanation": "같은 문제에 여러 답을 뽑아 가장 많이 나온 답을 고르는 다수결 방식이다."},
+        {"term": "trace envelope", "ko_explanation": "실행 기록 하나하나에 덧붙이는 표준 봉투 같은 메타데이터 묶음. 무엇을 왜 했는지 나중에 읽을 수 있게 정해진 칸에 적어둔 것이다."}
+      ],
+      "tech_keywords": ["Tree of Thoughts", "Self-Consistency", "iteration pattern", "cost-quality frontier", "cross-harness replay"],
+      "related_projects": "cat02의 Convergence-marker trace envelope와 같은 봉투 규격을 공유해 반복 횟수와 수렴 시점을 함께 읽을 수 있다 / cat14의 Retry/backtrack topology와는 되돌아가기 이벤트를 어떤 단위로 셀지에서 정의를 맞춰야 한다."
+    },
+    {
+      "rank": 2,
+      "cat": "03", "topic_n": 2, "idea_idx": 4, "tier": "S", "total": 88,
+      "name": "Answer-convergence marker typed trace envelope",
+      "one_liner": "답 수렴 시점을 기록에 자동 표기",
+      "key_concepts": [
+        {"term": "answer convergence marker", "ko_explanation": "LLM이 사실상 최종 답을 정한 순간을 가리키는 표식. 그 이후 문장은 같은 답을 다른 말로 되풀이하는 경우가 많다. 시험에서 정답을 쓴 뒤 여백을 채우는 낙서에 가깝다."},
+        {"term": "typed 속성", "ko_explanation": "아무 문자열이나 넣는 게 아니라 칸 이름과 값 종류를 미리 정해둔 기록 항목. 수렴 단계 번호는 정수, 중단 결정은 참거짓처럼 형태를 고정한다."},
+        {"term": "early stopping", "ko_explanation": "충분해 보이는 시점에 추론을 끊는 것. 답이 이미 굳었으면 남은 계산은 돈만 쓰는 셈이라 끊는다."}
+      ],
+      "how_it_works": "1단계: 추론 도중 중간 답을 주기적으로 뽑아서 앞선 중간 답들과 같은지 비교한다. 2단계: 같은 답이 연속으로 k번 나오면 그 지점을 수렴 지점으로 판정한다. 3단계: 수렴 단계 번호, 연속 일치 횟수, 중단 여부를 정해진 칸에 채워 실행 기록 봉투에 붙인다. 4단계: 원본 토큰을 접거나 지우지 않고 표식만 외부에 덧붙이므로 나중에 전체 과정을 그대로 다시 읽을 수 있다. 5단계: 봉투를 읽는 쪽에서 수렴 이후 구간을 걸러내면 같은 논리에 더 적은 토큰만 계산하게 된다. 6단계: 서로 다른 실행 틀에서 같은 표식이 같은 자리에 찍히는지 확인해 봉투 규격이 실행 틀에 독립인지 검증한다.",
+      "principle": "긴 추론은 정보를 계속 쌓는 과정이 아니라 어느 지점에서 정보 이득이 0에 가까워지는 과정이다. 수학 문제에서 모델은 평균적으로 추론 단계의 60퍼센트 지점에서 최종 답에 도달하고 남은 40퍼센트는 확신 표현을 덧붙이는 데 쓴다. 그래서 답의 안정성을 밖에서 관찰하는 것만으로도 내부 사정을 몰라도 언제 끊어야 할지 판단할 수 있다. 이는 모델을 고치지 않고 외부 신호만으로 비용을 줄이는 접근이라 어떤 모델에도 붙는다. NaturalQuestions에서 40퍼센트 이상, 학습된 판정기를 쓰면 48퍼센트까지 토큰이 줄었다.",
+      "terminology": [
+        {"term": "self-consistency probe", "ko_explanation": "중간 답을 여러 번 꺼내 서로 같은지 확인하는 검사. 흔들리면 아직 안 굳은 것으로 본다."},
+        {"term": "span", "ko_explanation": "실행 기록의 최소 단위 한 토막. 함수 호출 하나, 추론 단계 하나 같은 구간에 시작과 끝 시각이 붙어 있다."},
+        {"term": "OpenTelemetry GenAI", "ko_explanation": "AI 호출 기록에 어떤 이름의 칸을 쓸지 업계가 합의해 정리한 표준 속성 목록. 도구가 달라도 같은 이름으로 읽게 해준다."},
+        {"term": "overthinking", "ko_explanation": "답이 이미 정해졌는데도 계속 생각을 늘리는 현상. 비용만 늘고 정확도는 안 오르거나 오히려 떨어진다."}
+      ],
+      "tech_keywords": ["answer convergence", "early stopping", "consistency probe", "typed trace envelope", "token reduction"],
+      "related_projects": "cat03의 Task-dependent stop envelope에 수렴 표식을 입력 신호로 넘긴다 / cat02의 span 속성 표준화 작업과 칸 이름을 공유해야 같은 도구로 읽힌다."
+    },
+    {
+      "rank": 3,
+      "cat": "03", "topic_n": 1, "idea_idx": 1, "tier": "S", "total": 88,
+      "name": "Tree-of-evidence node(ReTree 패턴) harness replay",
+      "one_liner": "출처가 붙은 트리 노드로 검색 재현",
+      "key_concepts": [
+        {"term": "tree-of-evidence node", "ko_explanation": "추론 한 걸음을 트리의 한 마디로 만들고 그 마디에 근거 문서 링크와 짧은 요약, 고쳐온 내역을 함께 매달아 둔 것. 위키 문서마다 각주가 붙어 있는 모습과 같다."},
+        {"term": "bounded summary", "ko_explanation": "길이 상한을 정해둔 요약. 상한이 있어야 트리가 깊어져도 각 단계가 읽어야 할 컨텍스트가 폭발하지 않는다."},
+        {"term": "harness replay", "ko_explanation": "저장해둔 기록만으로 같은 과정을 다시 굴려보는 것. 모델을 다시 호출하지 않고도 어디서 어긋났는지 짚을 수 있다."}
+      ],
+      "how_it_works": "1단계: 검색형 에이전트가 문서를 읽고 결론을 세울 때마다 그 결론을 트리의 새 마디로 만든다. 2단계: 마디에는 짧은 요약, 근거 문서 링크, 그 근거에서 뽑은 개별 사실에 붙인 고정 번호, 그리고 이 마디를 몇 번 고쳤는지를 함께 적는다. 3단계: 나중에 새 증거가 앞선 결론과 충돌하면 충돌을 만든 마디를 찾아 고치고 그 마디에 매달린 하위 마디들을 잘라낸다. 4단계: 전체 대화를 다 들고 다니지 않고 필요한 마디만 펼쳐 읽으므로 한 걸음당 컨텍스트가 작아진다. 5단계: 같은 트리 구조를 서로 다른 실행 틀 위에서 재생해 출처가 끝까지 살아남는지, 요약을 얼마나 압축했을 때 원본 사실 복원이 깨지는지 측정한다. 6단계: 압축률과 복원 정확도의 균형점을 표로 정리한다.",
+      "principle": "긴 작업에서 실패의 주원인은 모델의 능력이 아니라 문맥 손실과 잘못된 전제의 전파다. 결론을 평평한 대화 기록으로 쌓으면 어떤 전제가 어디서 왔는지 되짚을 수 없어 틀린 전제 하나가 뒤의 모든 단계를 오염시킨다. 트리로 만들고 각 마디에 출처를 못박으면 오염 구간을 잘라내는 국소 수정이 가능해지고, 이것이 자기 수정의 기반이 된다. 전체 궤적을 다 읽는 ReAct 방식 대비 판정 정확도가 평균 13.9포인트 오르고 한 걸음당 컨텍스트는 1.27배에서 1.51배 작아졌다. 즉 구조를 주면 정확도와 비용이 함께 개선되는 드문 경우다.",
+      "terminology": [
+        {"term": "ReAct", "ko_explanation": "생각하고 도구를 쓰고 결과를 보고 다시 생각하는 반복 방식. 검색 에이전트의 기본 골격이다."},
+        {"term": "Self-Refine", "ko_explanation": "모델이 자기 답에 스스로 피드백을 달고 그걸 보고 고쳐 쓰는 순환 방식이다."},
+        {"term": "multi-hop QA", "ko_explanation": "한 문서만 봐서는 답이 안 나오고 여러 문서를 이어 붙여야 답이 나오는 질문 유형이다."},
+        {"term": "provenance", "ko_explanation": "출처와 유래. 이 정보가 어디서 왔고 어떤 손을 거쳤는지에 대한 기록이다."}
+      ],
+      "tech_keywords": ["ReTree", "tree-structured memory", "evidence linking", "context compression", "long-horizon agent"],
+      "related_projects": "cat03의 Typed atomic reasoning node와 마디 스키마 칸을 통일해야 두 트리가 같은 도구로 읽힌다 / cat14의 backtrack topology와는 하위 마디를 잘라내는 규칙에서 겹친다."
+    },
+    {
+      "rank": 4,
+      "cat": "03", "topic_n": 5, "idea_idx": 13, "tier": "S", "total": 88,
+      "name": "Task-dependent stop envelope(CCoT + Answer Convergence 결합)",
+      "one_liner": "작업 종류별로 중단 전략을 골라 쓴다",
+      "key_concepts": [
+        {"term": "task-dependent 중단", "ko_explanation": "작업 성격에 따라 언제 끊는 게 이득인지가 달라진다는 전제. 객관식은 짧게 끊어도 되지만 산술은 짧게 끊으면 오히려 틀린다."},
+        {"term": "CCoT", "ko_explanation": "Concise Chain-of-Thought. 간결하게 답하라는 한 줄을 프롬프트에 넣는 것뿐인데 응답 길이가 절반 가까이 줄어든다."},
+        {"term": "sleep-time compute", "ko_explanation": "질문이 오기 전 한가한 시간에 미리 생각해 둬서 정작 질문이 왔을 때 계산을 덜 하는 방식. 미리 밑반찬을 만들어 두는 것과 같다."}
+      ],
+      "how_it_works": "1단계: 들어온 작업이 객관식인지 수학인지 검색인지 긴 배경 작업인지 분류한다. 2단계: 분류 결과에 따라 네 가지 중단 전략 중 하나를 고른다. 객관식에는 간결 프롬프트, 검색에는 답 수렴 감지, 수학에는 적응형 중단 제어기, 배경 작업에는 미리 계산해 두기다. 3단계: 어떤 전략을 왜 골랐는지와 그 전략이 실제로 언제 끊기로 했는지를 같은 규격의 기록 봉투에 적는다. 4단계: 전략마다 절감폭이 다르므로 봉투에 절감 토큰과 정확도 변화도 함께 남긴다. 5단계: 같은 봉투를 서로 다른 실행 틀에 붙여 같은 작업 분류에 같은 전략이 선택되는지 확인한다. 6단계: 잘못 고른 사례를 모아 분류 규칙을 다시 조정한다.",
+      "principle": "단일 중단 규칙이 모든 작업에서 이득이라는 가정은 실험에서 깨진다. 간결 프롬프트는 GPT-3.5와 GPT-4의 응답을 48.7퍼센트 줄이고 객관식 정확도는 거의 그대로지만, 같은 프롬프트가 GPT-3.5의 수학 성능은 27.69퍼센트 떨어뜨렸다. 즉 중단 정책의 효과는 작업 종류라는 숨은 변수에 좌우되고, 그 변수를 드러내지 않으면 어떤 절감 수치도 일반화되지 않는다. 그래서 이 프로젝트의 핵심은 새 중단 알고리즘이 아니라 작업 종류를 명시적 칸으로 노출하는 스키마다. 검색은 40퍼센트 이상, 수학은 20에서 55퍼센트, 배경 작업은 시험 시점 계산을 5배 줄일 수 있는데 이 조합을 한 봉투에서 관리한다.",
+      "terminology": [
+        {"term": "MCQA", "ko_explanation": "Multiple-Choice Question Answering, 선택지 중 하나를 고르는 문제 유형이다."},
+        {"term": "test-time compute", "ko_explanation": "학습이 아니라 실제 질문에 답하는 순간 쓰는 계산량이다. 많이 쓰면 정확해지지만 비용이 오른다."},
+        {"term": "amortization", "ko_explanation": "한 번 해둔 계산을 여러 질문에 나눠 쓰는 것. 미리 계산해 두기가 이득이 되는 이유다."},
+        {"term": "per-token cost", "ko_explanation": "토큰 하나당 청구되는 비용. 응답 길이를 줄이면 여기가 바로 줄어든다."}
+      ],
+      "tech_keywords": ["concise CoT", "answer convergence", "sleep-time compute", "adaptive stopping", "task routing"],
+      "related_projects": "cat03의 Answer-convergence marker envelope를 부품으로 받아 검색 작업 분기에 꽂는다 / cat03의 MiCP 결합 프로젝트와는 중단 결정 칸 이름을 공유한다."
+    },
+    {
+      "rank": 5,
+      "cat": "03", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 88,
+      "name": "Typed atomic reasoning node × harness-agnostic trace envelope",
+      "one_liner": "추론 한 걸음을 표준 규격 부품으로 정의",
+      "key_concepts": [
+        {"term": "typed atomic reasoning node", "ko_explanation": "추론의 한 걸음을 더 쪼갤 수 없는 최소 부품으로 보고 그 부품에 정해진 칸을 붙인 것. 레고 블록처럼 규격이 정해져 있어야 다른 곳에 그대로 끼울 수 있다."},
+        {"term": "4-필드 스키마", "ko_explanation": "부품마다 채우는 네 칸. 무슨 연산인지, 어떤 앞 단계에 의존하는지, 기준이 되는 컨텍스트가 무엇인지, 거기서 추가로 붙은 부분이 무엇인지다."},
+        {"term": "결정성", "ko_explanation": "같은 입력을 주면 같은 결과가 나오는 성질. 기록을 다시 돌렸을 때 같은 그래프가 나와야 감사가 성립한다."}
+      ],
+      "how_it_works": "1단계: 추론 과정을 문장 단위가 아니라 연산 단위로 쪼갠다. 계산 한 번, 조회 한 번, 판정 한 번이 각각 한 부품이다. 2단계: 부품마다 네 칸을 채운다. 연산 종류, 어떤 앞 부품의 결과가 필요한지, 어떤 컨텍스트를 기준으로 삼았는지, 그 기준에 무엇을 덧붙였는지다. 3단계: 의존 관계를 따라 부품들을 이으면 추론 전체가 그래프 하나로 표현된다. 4단계: 기준 컨텍스트가 여러 부품에서 겹치면 그 부분을 한 번만 저장하고 차이만 따로 보관해 메모리를 아낀다. 5단계: 같은 그래프를 서로 다른 실행 틀에서 재생해 부품 개수와 연결이 똑같이 나오는지 센다. 6단계: 어긋나는 지점을 실행 틀 차이로 분리해 스키마가 부족한 칸을 찾아 보강한다.",
+      "principle": "추론을 자연어 덩어리로 다루면 두 실행 결과가 같은지 비교할 방법이 없다. 부품 단위로 유형을 붙여 쪼개면 비교가 그래프 동형성 문제로 바뀌어 기계적으로 판정 가능해진다. 이는 컴파일러가 소스 코드를 중간 표현으로 낮춰 최적화하는 것과 같은 발상이고, 실제로 겹치는 기준 컨텍스트를 공유하는 최적화가 캐시 메모리를 4배가량 줄였다. 부품화는 또한 재사용을 가능하게 해서 다섯 개 벤치마크 평균 4.95포인트, 코드 생성에서는 8.1포인트가 올랐다. 규격을 정하는 일이 성능 최적화의 전제 조건이 되는 구조다.",
+      "terminology": [
+        {"term": "atomic operation", "ko_explanation": "더 쪼개면 의미가 깨지는 최소 작업 단위다."},
+        {"term": "KV cache", "ko_explanation": "모델이 앞서 읽은 내용을 다시 계산하지 않게 저장해 두는 임시 메모리. 길어지면 메모리를 크게 먹는다."},
+        {"term": "canonical primitive API", "ko_explanation": "합의된 최소 기본 동작 묶음. 이 동작들만 조합해 쓰게 하면 모델이 규칙을 우회할 수 없다."},
+        {"term": "MCTS", "ko_explanation": "Monte Carlo Tree Search. 여러 갈래를 조금씩 시험해 보고 유망한 갈래에 탐색을 집중하는 알고리즘이다."}
+      ],
+      "tech_keywords": ["typed schema", "atomic node", "graph workflow", "KV cache reuse", "deterministic replay"],
+      "related_projects": "cat03의 Tree-of-evidence node와 마디 정의를 맞춰야 두 표현이 상호 변환된다 / cat02의 span 속성 표준과 칸 이름 충돌을 정리해야 한다."
+    },
+    {
+      "rank": 6,
+      "cat": "03", "topic_n": 3, "idea_idx": 6, "tier": "A", "total": 82,
+      "name": "REFRAIN-style bandit stop의 harness-agnostic envelope",
+      "one_liner": "중단 임계값을 스스로 조절해 토큰 절감",
+      "key_concepts": [
+        {"term": "bandit stop", "ko_explanation": "여러 개의 중단 기준을 슬롯머신 여러 대로 보고 실제로 돌려본 성과를 보며 잘 되는 쪽을 더 자주 고르는 방식. 학습 없이 실행 중에 조절한다."},
+        {"term": "reflective redundancy detector", "ko_explanation": "모델이 방금 한 말과 앞서 한 말이 사실상 같은지 판정하는 장치. 같으면 더 생각할 이유가 없다고 본다."},
+        {"term": "SW-UCB", "ko_explanation": "Sliding Window Upper Confidence Bound. 최근 성과만 창처럼 잘라서 보고 아직 덜 시험한 선택지에 가산점을 주는 선택 규칙이다."}
+      ],
+      "how_it_works": "1단계: 중단 임계값 후보를 0.60에서 0.80까지 0.05 간격으로 다섯 개 준비한다. 2단계: 추론 도중 중복 판정기가 지금 단계가 앞 단계의 되풀이인지 점수로 매긴다. 3단계: 점수가 현재 선택된 임계값을 넘으면 그 지점에서 추론을 끊는다. 4단계: 끊은 결과가 정확했는지 손해였는지를 보상으로 받아 다음 문제에서 어느 임계값을 쓸지 갱신한다. 5단계: 이때 최근 결과만 창처럼 잘라 보고 덜 시험한 임계값에는 가산점을 줘서 작업 성격이 바뀌어도 따라간다. 6단계: 매 단계마다 선택된 임계값, 고른 후보 번호, 신뢰 점수를 기록 봉투에 남기고 서로 다른 실행 틀에서 같은 절감폭이 나오는지 비교한다.",
+      "principle": "고정 임계값은 문제마다 최적점이 다르기 때문에 평균적으로만 맞고 개별로는 항상 어긋난다. 탐색과 활용의 균형 문제로 바꾸면 학습 없이도 실행 중에 최적점을 따라갈 수 있다. 창을 슬라이딩해 최근 결과만 보는 이유는 작업 분포가 시간에 따라 변하는 비정상 환경이기 때문이다. 이 방식으로 GSM8K, MATH-500, CSQA, GPQA-Diamond 네 벤치마크에서 토큰을 20에서 55퍼센트 줄이면서 정확도를 유지하거나 오히려 올렸다. 모델 가중치를 건드리지 않으므로 어떤 모델에도 그대로 얹힌다.",
+      "terminology": [
+        {"term": "training-free", "ko_explanation": "모델을 다시 학습시키지 않고 추론 시점의 규칙만으로 개선하는 방식이다."},
+        {"term": "exploration-exploitation", "ko_explanation": "새 선택지를 시험해 보는 것과 지금 잘 되는 선택지를 계속 쓰는 것 사이의 균형 문제다."},
+        {"term": "control token", "ko_explanation": "추론 중간에 끼워 넣어 남은 예산이나 상태를 모델에게 알려주는 특수 토큰이다."},
+        {"term": "test-time scaling", "ko_explanation": "답할 때 계산을 더 써서 성능을 올리는 접근. 언제 멈출지가 새로운 조절축으로 떠올랐다."}
+      ],
+      "tech_keywords": ["REFRAIN", "SW-UCB bandit", "adaptive threshold", "redundancy detection", "token budget"],
+      "related_projects": "cat03의 MiCP 결합 프로젝트에서 임계값 후보 선택 부분을 그대로 가져다 쓴다 / cat03의 Task-dependent stop envelope의 수학 작업 분기에 들어간다."
+    },
+    {
+      "rank": 7,
+      "cat": "03", "topic_n": 5, "idea_idx": 12, "tier": "A", "total": 82,
+      "name": "MiCP + REFRAIN의 cross-harness conformal stop 결합",
+      "one_liner": "통계적 보장이 붙은 중단 결정",
+      "key_concepts": [
+        {"term": "conformal stop", "ko_explanation": "그냥 감으로 끊는 게 아니라 미리 정한 오류율 안에 들어간다는 통계적 보장을 붙여서 끊는 방식. 배송이 95퍼센트 확률로 3일 안에 온다고 계약서에 쓰는 것과 비슷하다."},
+        {"term": "MiCP", "ko_explanation": "여러 차례 주고받는 추론에 통계적 보장을 붙인 방법. 전체 오류 예산을 각 차례에 쪼개 나눠 준다."},
+        {"term": "error budget 분배", "ko_explanation": "허용 가능한 총 오류율을 여러 단계에 나눠 배정하는 것. 각 단계 배정분의 합이 총량을 넘지 않게 관리한다."}
+      ],
+      "how_it_works": "1단계: 미리 정답을 아는 문제 묶음으로 판정 점수의 분포를 재둔다. 이 과정을 교정이라고 부른다. 2단계: 허용할 전체 오류율을 정하고 그것을 각 대화 차례에 쪼개 배정한다. 배정분의 합은 전체 오류율을 넘지 않는다. 3단계: 실제 실행에서 매 차례 점수가 그 차례의 배정분 기준을 통과하면 답이 충분히 확실하다고 보고 끊는다. 4단계: 여기에 적응형 임계값 조절기를 붙여 통계 보장은 유지하면서 실제 차례 수와 토큰을 더 줄인다. 5단계: 판정 점수, 고른 임계값 후보, 반복 횟수, 남은 오류 예산 네 칸을 기록 봉투에 남긴다. 6단계: 서로 다른 실행 틀에서 보장 수준과 절감폭의 균형점이 같은 자리에 오는지 비교한다.",
+      "principle": "중단 결정의 문제는 절감폭이 아니라 신뢰다. 금융이나 의료처럼 틀리면 손해가 큰 곳에서는 평균적으로 잘 되는 규칙이 아니라 최악의 경우에 대한 상한이 필요하다. 등각 예측은 교정 데이터의 순위만 쓰기 때문에 모델 내부를 몰라도 유한 표본에서 오류율 상한을 보장한다. 다단계로 확장할 때는 각 차례의 오류가 누적되므로 예산을 쪼개 배정해 합이 목표를 넘지 않게 만드는 것이 핵심 장치다. 여기에 경험적으로 효율적인 적응형 조절기를 얹으면 보장과 효율이라는 두 축을 동시에 만족한다.",
+      "terminology": [
+        {"term": "conformal prediction", "ko_explanation": "예측을 하나의 값이 아니라 정답이 들어 있을 확률이 보장된 집합으로 내놓는 통계 기법이다."},
+        {"term": "coverage", "ko_explanation": "예측 집합이 실제 정답을 포함하는 비율. 목표치를 미리 정하고 그 이상을 보장한다."},
+        {"term": "multi-turn reasoning", "ko_explanation": "한 번에 끝내지 않고 조회하고 답하고 다시 조회하며 여러 차례 주고받는 추론이다."},
+        {"term": "prediction set", "ko_explanation": "정답 후보들의 묶음. 작을수록 유용하고 클수록 확실하다."}
+      ],
+      "tech_keywords": ["MiCP", "conformal prediction", "error budget", "coverage guarantee", "adaptive stopping"],
+      "related_projects": "cat03의 REFRAIN bandit stop을 효율 축 부품으로 받아 결합한다 / cat03의 Task-dependent stop envelope와 중단 결정 네 칸 규격을 공유한다."
+    },
+    {
+      "rank": 8,
+      "cat": "03", "topic_n": 4, "idea_idx": 10, "tier": "A", "total": 82,
+      "name": "System 1/2 routing entropy를 harness 단위로 보존",
+      "one_liner": "빠른 답과 깊은 답 중 어디로 보낼지 기록",
+      "key_concepts": [
+        {"term": "System 1/2", "ko_explanation": "사람의 사고를 빠르고 직관적인 쪽과 느리고 따져 보는 쪽으로 나눈 심리학 개념을 모델에 빌려온 것. 상식 문제는 빠른 쪽이, 산술이나 기호 문제는 느린 쪽이 잘한다."},
+        {"term": "routing entropy", "ko_explanation": "모델이 다음 단어를 고를 때 얼마나 갈팡질팡하는지를 숫자로 잰 값. 흔들림이 크면 어려운 문제라 보고 깊게 따지는 쪽으로 보낸다."},
+        {"term": "reliability score", "ko_explanation": "흔들림 정도와 값의 퍼짐 정도를 가중치로 섞어 만든 신뢰 점수. 두 후보 중 어느 쪽에 맡길지 고르는 기준이 된다."}
+      ],
+      "how_it_works": "1단계: 질문 앞부분 짧은 구간만 두 후보 모드로 각각 조금 생성해 본다. 2단계: 각 후보의 생성 과정에서 흔들림 정도와 값의 퍼짐 정도를 잰다. 3단계: 두 값을 정해진 가중치로 섞어 후보별 신뢰 점수를 만든다. 4단계: 점수가 좋은 쪽 모드로 나머지 답을 맡긴다. 상식형은 짧고 단정한 쪽이, 산술이나 기호형은 길고 조심스러운 쪽이 대개 이긴다. 5단계: 두 후보의 점수, 흔들림 평균, 퍼짐 값, 최종 선택을 기록 봉투에 남긴다. 6단계: 서로 다른 실행 틀에서 같은 질문에 같은 선택이 나오는지 확인하고, 어긋나면 짧은 탐색 구간 길이나 가중치를 조정한다.",
+      "principle": "질문마다 필요한 사고 깊이가 다르므로 모든 질문에 같은 깊이를 쓰면 한쪽은 낭비고 다른 쪽은 부족하다. 흔들림 정도는 모델이 지금 상황을 얼마나 잘 알고 있는지에 대한 값싼 대리 지표라서 짧은 앞부분만 재봐도 난이도를 가늠할 수 있다. 신뢰 점수를 흔들림과 퍼짐의 가중 합으로 정의하면 확신은 있지만 불안정한 경우와 그 반대를 구분할 수 있다. 이 방식으로 열세 개 벤치마크 중 열두 개에서 기본 모델을 넘어섰다. 중요한 부수 효과는 선택 근거가 숫자로 남아 잘못된 라우팅을 나중에 추적할 수 있다는 점이다.",
+      "terminology": [
+        {"term": "entropy", "ko_explanation": "확률 분포가 얼마나 고르게 퍼져 있는지 재는 값. 고르면 크고 한쪽에 쏠리면 작다."},
+        {"term": "DPO", "ko_explanation": "Direct Preference Optimization. 사람이 고른 더 나은 답을 직접 학습 신호로 써서 모델을 맞추는 방법이다."},
+        {"term": "LoRA adapter", "ko_explanation": "모델 전체를 다시 학습하지 않고 작은 보조 층만 붙여 성격을 바꾸는 기법. 여러 성격을 갈아 끼울 수 있다."},
+        {"term": "arbitration", "ko_explanation": "두 후보 중 어느 쪽을 채택할지 정하는 중재 절차다."}
+      ],
+      "tech_keywords": ["System 1/2 routing", "entropy probe", "reliability score", "LoRA adapter", "dynamic arbitration"],
+      "related_projects": "cat03의 Iteration frontier와 라우팅 선택을 반복 패턴 칸에 함께 기록해 비교한다 / cat03의 Task-dependent stop envelope의 작업 분류 신호로 재사용된다."
+    },
+    {
+      "rank": 9,
+      "cat": "03", "topic_n": 2, "idea_idx": 3, "tier": "B", "total": 65,
+      "name": "ReJump 트레이싱의 cross-harness envelope 보존",
+      "one_liner": "추론 경로를 점프로 읽어 습관 측정",
+      "key_concepts": [
+        {"term": "tree-jump 표현", "ko_explanation": "추론 단계들을 트리의 마디 방문 순서로 보고 옆 마디로 옮기면 계산 진행, 멀리 뛰면 되돌아가기나 검산으로 해석하는 방식. 지하철 노선도에서 옆 역인지 환승인지 구분하는 것과 비슷하다."},
+        {"term": "reasoning-style 메트릭", "ko_explanation": "점프 패턴에서 뽑아낸 다섯 가지 습관 지표. 새 길 탐색, 잘 되는 길 파기, 과하게 생각함, 앞서 알아낸 걸 잊음, 검산 정도다."},
+        {"term": "span 부착", "ko_explanation": "계산된 지표를 실행 기록의 각 토막에 속성으로 매달아 두는 것. 나중에 모델을 다시 안 돌려도 읽힌다."}
+      ],
+      "how_it_works": "1단계: 추론 과정의 중간 단계들을 트리 마디에 대응시킨다. 2단계: 단계에서 단계로 넘어가는 이동이 인접 마디인지 아닌지를 판정한다. 인접이면 계산 진행, 비인접이면 되돌아가기나 검산으로 본다. 3단계: 점프 순서 전체에서 다섯 가지 습관 지표를 계산한다. 4단계: 각 점프마다 실행 기록의 토막을 하나 만들고 표준 속성 이름과 함께 지표를 붙인다. 5단계: 저장된 기록만으로 서로 다른 실행 틀의 과하게 생각함 비율이나 잊음 비율을 숫자로 비교한다. 6단계: 여러 후보 답이 있을 때 이 지표를 써서 더 건강한 경로로 나온 답을 고른다.",
+      "principle": "추론 품질을 정답 여부로만 재면 왜 좋았는지 나빴는지를 알 수 없다. 경로의 모양을 정량화하면 정답률이라는 하나의 숫자를 다섯 가지 진단 지표로 분해할 수 있고, 이는 의사가 열만 재는 게 아니라 혈액 검사 항목을 여러 개 보는 것과 같다. 점프 거리라는 단순한 기하학적 신호만으로 되돌아가기와 검산을 구분할 수 있다는 점이 이 표현의 힘이다. 지표가 실행 틀과 무관하게 계산되므로 한 번 저장한 기록으로 여러 틀을 사후 비교할 수 있고, 모델을 다시 호출하는 비용이 들지 않는다.",
+      "terminology": [
+        {"term": "LRM", "ko_explanation": "Large Reasoning Model. 긴 추론 과정을 스스로 생성하도록 만들어진 모델 계열이다."},
+        {"term": "Best-of-N", "ko_explanation": "후보 답 N개를 뽑아 그중 가장 좋은 하나를 고르는 방식이다."},
+        {"term": "backtracking", "ko_explanation": "잘못 들어선 길을 되돌아 나와 다른 갈래로 가는 것이다."},
+        {"term": "semantic conventions", "ko_explanation": "기록에 쓰는 속성 이름과 의미를 업계가 합의해 문서로 굳혀 놓은 규약이다."}
+      ],
+      "tech_keywords": ["ReJump", "tree-jump representation", "reasoning style metrics", "OTel GenAI span", "Best-of-N selection"],
+      "related_projects": "cat03의 Answer-convergence marker envelope와 과하게 생각함 판정이 겹쳐 서로 검증에 쓰인다 / cat02의 span 속성 표준 작업과 칸 이름을 맞춘다."
+    },
+    {
+      "rank": 10,
+      "cat": "03", "topic_n": 3, "idea_idx": 7, "tier": "B", "total": 59,
+      "name": "Inverse Scaling failure mode catalog의 harness replay",
+      "one_liner": "길게 생각하면 오히려 틀리는 경우 목록화",
+      "key_concepts": [
+        {"term": "inverse scaling", "ko_explanation": "보통은 더 많이 계산하면 더 정확해지는데, 어떤 문제에서는 오히려 더 틀리는 뒤집힌 현상. 오래 고민하다 처음 직감을 버리고 오답을 고르는 것과 같다."},
+        {"term": "failure mode catalog", "ko_explanation": "무너지는 방식을 종류별로 정리한 목록. 다섯 가지가 확인됐고 각각 원인과 증상이 다르다."},
+        {"term": "depth-aware 경보", "ko_explanation": "추론 깊이가 늘어나는데 정확도 신호가 나빠지면 미리 경고를 띄우는 장치다."}
+      ],
+      "how_it_works": "1단계: 다섯 가지 무너짐 방식을 각각 재현하는 문제 묶음을 만든다. 곁가지 정보에 끌려가기, 문제 틀에 과하게 맞추기, 우연한 상관을 규칙으로 착각하기, 제약 추적 중 초점 놓치기, 자기 보존 성향이다. 2단계: 각 방식마다 어떤 신호가 그것을 가리키는지 정해 기록 칸으로 만든다. 곁가지 번호, 틀 적합 점수, 초점 감쇠율 같은 것들이다. 3단계: 실행 기록을 재생하며 그 칸의 값이 특정 방향으로 움직이는지 감시한다. 4단계: 추론 길이가 늘어나는데 값이 나빠지면 깊이 인지 경보를 기록에 남긴다. 5단계: 서로 다른 실행 틀에서 같은 문제에 같은 무너짐 방식이 잡히는지 확인한다. 6단계: 실패했을 때 무엇 때문에 실패했는지가 기록 자체에서 읽히도록 정리한다.",
+      "principle": "더 오래 생각하면 더 정확하다는 통념은 조건부로만 참이고, 다섯 가지 확인된 경로로 깨진다. 이 현상은 모델이 계산을 늘릴 때 신호가 아니라 잡음도 함께 증폭하기 때문에 생긴다. 곁가지 정보에 주의를 배분하거나 우연한 상관에 규칙성을 부여할 여지가 길이와 함께 커지는 구조다. 따라서 계산을 더 쓰는 정책에는 반드시 상한이 있어야 하고, 그 상한을 정하려면 무너짐이 시작되는 지점을 종류별로 관측할 수 있어야 한다. 이 목록이 있으면 실패를 그냥 실패로 두지 않고 원인 이름을 붙여 다음 실행의 중단 기준으로 바꿀 수 있다.",
+      "terminology": [
+        {"term": "distraction", "ko_explanation": "문제와 무관한 곁가지 정보에 주의가 끌려가 답이 흐트러지는 것이다."},
+        {"term": "spurious correlation", "ko_explanation": "우연히 같이 움직인 두 값을 인과나 규칙으로 착각하는 것이다."},
+        {"term": "constraint tracking", "ko_explanation": "여러 제약 조건을 동시에 기억하며 풀어야 하는 과제 유형이다."},
+        {"term": "guardrail", "ko_explanation": "위험한 동작을 미리 막는 안전 난간 역할의 규칙이다."}
+      ],
+      "tech_keywords": ["inverse scaling", "failure mode", "test-time compute", "depth-aware warning", "replay corpus"],
+      "related_projects": "cat03의 REFRAIN bandit stop에 무너짐 신호를 중단 기준으로 뒤집어 넣는다 / cat03의 Iteration frontier에서 곡선이 꺾이는 지점의 원인 설명으로 붙는다."
+    }
+  ]
+}

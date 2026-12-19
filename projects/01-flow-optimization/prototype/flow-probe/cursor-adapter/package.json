@@ -1,0 +1,20 @@
+{
+  "name": "flowprobe-cursor-adapter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only adapter for Cursor. Uses Cursor Hooks API (.cursor/hooks.json) → 14-event JSONL via FlowProbe schema.",
+  "bin": {
+    "flow-probe-cursor": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --experimental-strip-types --no-warnings --loader ./scripts/ts-resolve-loader.mjs --test tests/hooks_config.test.ts tests/event_normalizer.test.ts tests/cli.test.ts",
+    "test:built": "tsc -p . && node --test tests/*.test.js",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

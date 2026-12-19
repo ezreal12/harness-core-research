@@ -1,0 +1,67 @@
+[
+  {
+    "cat": "16",
+    "topic_n": 1,
+    "idea_idx": 0,
+    "idea_name": "Multi-modal success criteria oracle",
+    "RV": 4,
+    "UI": 4,
+    "F": 3,
+    "E": 2,
+    "total": 73,
+    "tier": "A",
+    "score_reason": "OSS gap confirmed via 11+ verified audits (SWE-bench, OSWorld, AgentBench, TheAgentCompany, WebArena, AndroidWorld, BrowserGym, inspect_ai, lmms-eval, AgentLab); AgentBench + TheAgentCompany are closest but lack unified oracle. Reproducibility high (live webfetch verified 2026-09-03). Metrics defined (modality-tagged scores, normalized 0-1). Academic novelty partial (closest match Task-specific oracles only). UI: mechanism described with partial quantification (5 modalities, 0-1 normalized score) - score 4 (single axis: success). F=3: inspect_ai + AgentBench + AgentLab as substrates, not explicit Pi/Hermes. E=(C=0,Q=1) -> 2 per §3.4 table. No anti-pattern triggers. total = (0.45*4 + 0.30*4 + 0.15*3 + 0.10*2)*20 = 73."
+  },
+  {
+    "cat": "16",
+    "topic_n": 2,
+    "idea_idx": 2,
+    "idea_name": "Cross-domain accuracy benchmark",
+    "RV": 4,
+    "UI": 4,
+    "F": 4,
+    "E": 4,
+    "total": 80,
+    "tier": "A",
+    "score_reason": "OSS gap confirmed via 10+ verified audits (lm-eval-harness, HELM, BIG-bench, Prometheus-Eval/BiGGen-Bench, PandaLM, Auto-J, AGIEval, MMLU-Pro, AlpacaEval 2.0, WildBench v2). Prometheus-Eval/BiGGen-Bench (9 capabilities x 5 evaluator LMs x 103 frontier LMs) is closest but is a one-time paper benchmark, not a reusable harness. Maintenance caveats noted (HELM in maintenance mode since 2026-06-01, BIG-bench archived 2026-04-17). Reproducibility high. UI: mechanism described (normalized accuracy matrix with CIs, pairwise judge disagreement) with partial quantification - score 4. F=4: lm-eval-harness + HELM + Prometheus-Eval as substrates (3 harnesses). E=(C=0,Q>=2) -> 4 per §3.4 table (multiple quantitative spans: 9, 5, 103, 16+, 30+, 7, 58, 12,032, 14, 20K, 2.5K, 1M, 25, 210K, 154, 14100). No anti-pattern triggers. total = (0.45*4 + 0.30*4 + 0.15*4 + 0.10*4)*20 = 80."
+  },
+  {
+    "cat": "16",
+    "topic_n": 3,
+    "idea_idx": 4,
+    "idea_name": "Pareto frontier oracle",
+    "RV": 4,
+    "UI": 5,
+    "F": 3,
+    "E": 5,
+    "total": 85,
+    "tier": "S",
+    "score_reason": "OSS gap confirmed via 9 verified audits (Artificial Analysis commercial, Vellum, EnergyBench, AWQ, ToolBench, ALFWorld, WebShop, AgentBench, FastChat). No OSS produces 4-axis (accuracy x efficiency x cost x latency) Pareto frontier for LLM agents. 3 primary citations verified: arXiv 2307.16789 (ToolLLM), 2407.16833 (Self-Route), 2306.00978 (AWQ MLSys 2024 Best Paper). Reproducibility high. UI score 5: mechanism + quantified metrics (636 models, 2.7x speedup, $0.50/task, 5s latency, 90% accuracy) - satisfies 2 of (success_rate, cost, safety). F=3: AWQ + ToolBench + commercial reference (3 harnesses, not Pi/Hermes-specific). E=(C=3,Q>=2) -> 5 per §3.4 table. No anti-pattern triggers. total = (0.45*4 + 0.30*5 + 0.15*3 + 0.10*5)*20 = 85."
+  },
+  {
+    "cat": "16",
+    "topic_n": 4,
+    "idea_idx": 6,
+    "idea_name": "Long-horizon cross-domain benchmark",
+    "RV": 4,
+    "UI": 5,
+    "F": 3,
+    "E": 5,
+    "total": 85,
+    "tier": "S",
+    "score_reason": "OSS gap confirmed via 11 verified audits (METR Time Horizons, TheAgentCompany, SWE-bench, OSWorld, WebArena, Mind2Web, AndroidWorld, GAIA, AgentBench, AppWorld, ToolBench). 7 primary citations verified: arXiv 2311.12983 (GAIA), 2308.03688 (AgentBench), 2404.07972 (OSWorld), 2405.14573 (AndroidWorld), 2306.06070 (Mind2Web), 2412.14161 (TheAgentCompany), 2307.13854 (WebArena). No single OSS unifies {SWE, ML, security, UI, API} with multi-hour horizon. Reproducibility high. UI score 5: mechanism (horizon-level sampling 1h/4h/8h) + quantified metrics (TheAgentCompany 30% best agent, OSWorld humans 72.36% vs 12.24%, WebArena 78.24% vs 14.41%, GAIA 92% vs 15%) - satisfies 2 of (success_rate, cost, safety): success + horizon. F=3: 11+ substrates but no explicit Pi/Hermes. E=(C=7,Q>=2) -> 5 per §3.4 table. No anti-pattern triggers. total = (0.45*4 + 0.30*5 + 0.15*3 + 0.10*5)*20 = 85."
+  },
+  {
+    "cat": "16",
+    "topic_n": 5,
+    "idea_idx": 8,
+    "idea_name": "Cross-harness real-user evaluation oracle",
+    "RV": 4,
+    "UI": 4,
+    "F": 3,
+    "E": 5,
+    "total": 79,
+    "tier": "A",
+    "score_reason": "OSS gap confirmed via 7 verified audits (LMArena Agent Arena, Chatbot Arena, WildBench, AlpacaEval 2.0, MT-Bench, OpenLLM Leaderboard, LMSYS-Chat-1M). Only LMArena Agent Arena (Jun 2026, K=1) explicitly designed for cross-harness comparison via causal tracing + IPW estimator; all others compare models under fixed harness. 5 primary citations verified: arXiv 2403.04132 (Chatbot Arena), 2406.04770 (WildBench v2), 2404.04475 (AlpacaEval 2.0), 2306.05685 (MT-Bench), 2309.11998 (LMSYS-Chat-1M). Reproducibility high. UI score 4: mechanism described (causal tracing, self-normalized IPW estimator) + partial quantification (Pearson r=0.98, 2,188,416 sessions, 58 models, 10K+ sessions target) - single axis (preference), no cost/safety quantification. F=3: LMArena + Chatbot Arena + FastChat substrates (3 harnesses). E=(C=5,Q>=2) -> 5 per §3.4 table. No anti-pattern triggers. total = (0.45*4 + 0.30*4 + 0.15*3 + 0.10*5)*20 = 79."
+  }
+]

@@ -1,0 +1,300 @@
+{
+  "category": "16",
+  "categoryName": "Evaluation",
+  "topics": [
+    {"TopicN": 1, "TopicName": "작업 성공 기준 설계"},
+    {"TopicN": 2, "TopicName": "정확성·완결성 측정"},
+    {"TopicN": 3, "TopicName": "효율성과 정확성의 동시 평가"},
+    {"TopicN": 4, "TopicName": "장기 작업 벤치마크"},
+    {"TopicN": 5, "TopicName": "실제 사용자 작업 평가"}
+  ],
+  "projects": [
+    {
+      "idx": 0,
+      "Cat": "16",
+      "TopicN": 1,
+      "TopicName": "작업 성공 기준 설계",
+      "IdeaIdx": 0,
+      "IdeaName": "Multi-modal success criteria oracle",
+      "coreClaim": "No OSS tool provides a single oracle covering text + database + UI + API + filesystem simultaneously. Existing agent benchmarks are modality-orthogonal (SWE-bench for code/FS, OSWorld for desktop UI, AgentBench for OS/DB/KG/Web, WebArena for web UI, MLE-bench for code-execution, TheAgentCompany for UI+API+FS). A unified multi-modal oracle is the open research opportunity.",
+      "citationCheck": {
+        "applicableArxivIds": [],
+        "notes": "Cat 16 Topic 1 has no arXiv citations in the original definition. The claim is supported by direct OSS audit (see ossAudit below), not by a single primary paper."
+      },
+      "ossAudit": {
+        "verifiedNames": [
+          {"name": "SWE-bench (SWE-bench/SWE-bench)", "url": "https://github.com/SWE-bench/SWE-bench", "scope": "Code-patch benchmark; 5.8k stars, MIT, 746 commits. Multimodal v2 (2026-09-01) adds visual-input but scoring is filesystem-only. Single-modality oracle.", "modalityCoverage": ["code/filesystem", "text"], "scoringMethod": "FAIL_TO_PASS / PASS_TO_PASS test-based pass/fail"},
+          {"name": "OSWorld (xlang-ai/OSWorld)", "url": "https://github.com/xlang-ai/OSWorld", "scope": "Desktop OS benchmark; 3.1k stars, Apache-2.0, NeurIPS 2024, 369 tasks across Office/Daily/Professional/OS file I/O/web/desktop apps. OSWorld-Verified released 2025-07-28. Single-modality-per-task oracles (script-based checkers per task).", "modalityCoverage": ["UI", "filesystem", "text"], "scoringMethod": "Per-task execution-based oracle (file state, OS state, image diff)"},
+          {"name": "TheAgentCompany (TheAgentCompany/TheAgentCompany)", "url": "https://github.com/TheAgentCompany/TheAgentCompany", "scope": "Workplace benchmark (Salesforce); 775 stars, MIT. 175 tasks (with some sources citing a larger set) spanning GitLab, Plane, ownCloud, RocketChat via UI+API+FS+text. Per-task dual-method scoring (deterministic + LLM-judge). Closest existing multi-modality-per-task evaluator.", "modalityCoverage": ["UI", "API", "filesystem", "text"], "scoringMethod": "Deterministic state checks + LLM-judge trajectory scoring"},
+          {"name": "MLE-bench (openai/mle-bench)", "url": "https://github.com/openai/mle-bench", "scope": "Kaggle ML competition benchmark; 1.7k stars, MIT. Code-execution oracle; per-competition graders. v2 in development via openai/frontier-evals.", "modalityCoverage": ["code-execution", "filesystem", "text"], "scoringMethod": "Kaggle metric (private leaderboard score)"},
+          {"name": "AgentBench (THUDM/AgentBench)", "url": "https://github.com/THUDM/AgentBench", "scope": "ICLR 2024; 3.7k stars, Apache-2.0. 8 environments: OS shell, Database (mysql), KG (SPARQL), Card Game, Lateral Thinking Puzzles, ALFWorld, WebShop, Mind2Web. AgentBench FC release 2025-10-10. Per-task oracles + unified assigner runner.", "modalityCoverage": ["OS/shell", "database", "KG", "web", "text"], "scoringMethod": "Per-task deterministic scoring, unified benchmark runner"},
+          {"name": "WebArena (web-arena-x/webarena)", "url": "https://github.com/web-arena-x/webarena", "scope": "NeurIPS 2024 Oral. 1.6k stars, Apache-2.0. 812 tasks across Shopping, Reddit, GitLab, CMS, Map, Wikipedia. Web-only functional oracles.", "modalityCoverage": ["UI/web", "API/HTTP (underlying web)"], "scoringMethod": "Per-task functional oracle (URL/page content/element checks)"},
+          {"name": "AndroidWorld (google-research/android_world)", "url": "https://github.com/google-research/android_world", "scope": "ICLR 2025; 871 stars, Apache-2.0. 116 task templates × 20 Android apps + MiniWoB++. Mobile UI only.", "modalityCoverage": ["mobile UI", "text", "image"], "scoringMethod": "Durable reward signals (on-device state checks)"},
+          {"name": "BrowserGym (ServiceNow/BrowserGym)", "url": "https://github.com/ServiceNow/BrowserGym", "scope": "TMLR 2025; 1.3k stars, Apache-2.0. Unified web-agent benchmark harness bundling WebArena, WebArenaVerified, VisualWebArena, WorkArena, MiniWoB, AssistantBench, WebLINX, OpenApps, TimeWarp. Web-UI only.", "modalityCoverage": ["web UI", "text", "image"], "scoringMethod": "Per-task functional oracle via AbstractBrowserTask interface"},
+          {"name": "AgentLab (ServiceNow/AgentLab)", "url": "https://github.com/ServiceNow/AgentLab", "scope": "628 stars, Apache-2.0. Harness around BrowserGym benchmarks + OSWorld integration; unified leaderboard across web+OS.", "modalityCoverage": ["web UI", "OS UI", "filesystem (OSWorld subset)"], "scoringMethod": "Per-task oracles from wrapped benchmarks"},
+          {"name": "inspect_ai (UKGovernmentBEIS/inspect_ai)", "url": "https://github.com/UKGovernmentBEIS/inspect_ai", "scope": "UK AISI framework; 2.7k stars, MIT, 7,655 commits. Best substrate for multi-modality oracle (extensible scoring registry: model-graded, exact-match, regex, choice, custom Python scorers). 200+ pre-built evaluations. Needs DB/API/FS connectors added.", "modalityCoverage": ["text", "image", "audio (extension)", "browser/agent eval"], "scoringMethod": "Pluggable scorers (unified harness)"},
+          {"name": "lmms-eval (EvolvingLMMs-Lab/lmms-eval)", "url": "https://github.com/EvolvingLMMs-Lab/lmms-eval", "scope": "4.4k stars, Apache-2.0. v0.7 (2026-02) added `generate_until_agentic` mode — first sign of agent-oracle support in multimodal eval. Text+Image+Video+Audio.", "modalityCoverage": ["text", "image", "video", "audio"], "scoringMethod": "Per-task metrics with statistical rigor (CI, paired t-tests, clustered SE)"}
+        ],
+        "gapConfirmed": true,
+        "gapNotes": "Verified 2026-09-03: No single OSS provides a unified oracle covering text + DB + UI + API + filesystem. AgentBench (8 environments including DB+KG+OS+Web) and TheAgentCompany (UI+API+FS+text) are closest but oracles are task-specific, not a reusable unified library. inspect_ai has the most extensible scoring substrate but emphasizes model eval, not agent task-oracle unification. BrowserGym provides a unified runner for web benchmarks but not cross-modality. The research opportunity: thin orchestrator over inspect_ai + AgentBench oracles producing a normalized success score (0-1) + per-modality breakdown."
+      },
+      "quantitativeEvidence": {
+        "verifiedScalabilityNumbers": {
+          "SWE-bench": {"tasks": "500 verified + 2,294 full + multimodal + multilingual subsets", "scoringTime": "30+ minutes per task on x86_64"},
+          "OSWorld": {"tasks": 369, "humanScore": 72.36, "bestModelScore": 12.24, "maxSteps": 15},
+          "TheAgentCompany": {"tasks": 175, "bestAgentSuccessRate": 30},
+          "AgentBench": {"environments": 8, "devInteractions": "~4k", "testInteractions": "~13k"},
+          "WebArena": {"tasks": 812, "humanScore": 78.24, "gpt4Score": 14.41},
+          "Mind2Web": {"websites": 137, "domains": 31, "tasks": 2350},
+          "AndroidWorld": {"tasks": 116, "apps": 20, "parameterizedVariations": "millions"}
+        },
+        "crossModalityGapQuantitative": "11+ OSS benchmarks verified; zero provide a unified cross-modality oracle API. Closest (AgentBench + TheAgentCompany) cover 5+ modalities individually but have task-specific oracles only."
+      },
+      "userImpactMechanism": "End users of agent harnesses today must know which benchmark tests which modality (e.g., SWE-bench scores code/file tasks but is silent on UI tasks; OSWorld scores desktop UI but is silent on database tasks). For a multi-modal deployment (e.g., a customer-service agent that browses web + writes to CRM DB + uploads to file storage + makes API calls), there is no single oracle that returns a unified success score across all five modalities. Without it, vendors cherry-pick the benchmark where they win. The research deliverable would: (1) define a typed success schema with modality-tagged scores `(success_text, success_db, success_ui, success_api, success_fs)`, (2) provide a Python library that composes AgentBench + AgentLab + TheAgentCompany oracles, (3) emit a normalized unified score with confidence intervals. Mechanism: users get one number that honestly reports cross-modality capability, making vendor claims auditable.",
+      "reproducibilityVerdict": "High. 11+ OSS repos verified with live webfetch on 2026-09-03; stars, forks, dates, modality coverage all confirmed. No fabricated URLs."
+    },
+    {
+      "idx": 1,
+      "Cat": "16",
+      "TopicN": 2,
+      "TopicName": "정확성·완결성 측정",
+      "IdeaIdx": 2,
+      "IdeaName": "Cross-domain accuracy benchmark",
+      "coreClaim": "Of the OSS cross-domain × multi-LLM-judge evaluation frameworks surveyed, only Prometheus-Eval/BiGGen-Bench matches the spec (9 capabilities × 5 SOTA evaluator LMs × 103 frontier LMs). HELM (16+ scenarios × 30+ models × 7 metrics, but metrics not LLM-judges) is the broadest domain coverage. lm-eval-harness (13.9k stars) has the broadest task coverage but no native multi-judge harness. Multi-judge ≠ multi-LLM-judge in most cases — the dominant pattern is single-judge vs reference (PandaLM, Auto-J, MT-Bench, AlpacaEval).",
+      "citationCheck": {
+        "applicableArxivIds": [],
+        "notes": "Cat 16 Topic 2 has no arXiv citations in the original definition. Quantitative evidence below sourced from verified OSS audit."
+      },
+      "ossAudit": {
+        "verifiedNames": [
+          {"name": "lm-evaluation-harness (EleutherAI)", "url": "https://github.com/EleutherAI/lm-evaluation-harness", "scope": "13.9k stars, MIT. 60+ academic benchmarks with hundreds of subtasks. Backend for HuggingFace Open LLM Leaderboard. No built-in LLM-judge harness — reference-based or multiple-choice/logprob matching.", "domainCount": "60+ (not a fixed N design)", "judgeStructure": "No native LLM-judge ensemble"},
+          {"name": "HELM (Stanford CRFM)", "url": "https://github.com/stanford-crfm/helm", "scope": "2.9k stars, Apache-2.0. 16 core scenarios + 26 targeted scenarios. ENTERED MAINTENANCE MODE 2026-06-01 (caveat for adoption). 7 metrics per core scenario (accuracy/calibration/robustness/fairness/bias/toxicity/efficiency). NOT ensemble LLM judges.", "domainCount": "16+", "judgeStructure": "7 standardized metrics per scenario (not LLM-judge ensemble)", "maintenanceNote": "MAINTENANCE MODE since 2026-06-01"},
+          {"name": "BIG-bench (Google)", "url": "https://github.com/google/BIG-bench", "scope": "3.2k stars. ARCHIVED 2026-04-17 (read-only). 204+ tasks, 10 top-level categories, 60+ keyword categories. Task-level metrics, not multi-judge ensemble.", "domainCount": "10 categories, 60+ keywords, 204+ tasks", "judgeStructure": "Mostly automatic metrics (exact_match, MC logprob, BLEURT)", "statusNote": "ARCHIVED 2026-04-17"},
+          {"name": "Prometheus-Eval / BiGGen-Bench (prometheus-eval)", "url": "https://github.com/prometheus-eval/prometheus-eval", "scope": "1.1k stars. BiGGen-Bench: 9 core capabilities, 77 tasks, 765 instances. Paper explicitly used 5 SOTA evaluator LMs to evaluate 103 frontier LMs. CLOSEST MATCH to the spec.", "domainCount": 9, "judgeStructure": "5 evaluator LMs in paper analysis (Prometheus 2 7B/8x7B + GPT-4 etc.)"},
+          {"name": "PandaLM (WeOpenML)", "url": "https://github.com/WeOpenML/PandaLM", "scope": "924 stars. PandaLM-7B-v1 single-judge pairwise comparison. ICLR 2024. Achieves 93.75% of GPT-3.5 / 88.28% of GPT-4 evaluation F1 on its own test set.", "domainCount": "Diverse tasks; not fixed N", "judgeStructure": "Single 7B judge (pairwise)"},
+          {"name": "Auto-J (GAIR-NLP)", "url": "https://github.com/GAIR-NLP/auto-j", "scope": "253 stars. ICLR 2024. 58 real-world scenarios. Auto-J 13B + bilingual 6B. Single generative judge (not ensemble).", "domainCount": 58, "judgeStructure": "Single generative judge"},
+          {"name": "AGIEval", "url": "https://github.com/ruixiangcui/AGIEval", "scope": "776 stars. 20 tasks (Gaokao, LSAT, SAT, math competitions, lawyer qual, civil service). Reference-based MCQ scoring — NOT LLM-judge.", "domainCount": 20, "judgeStructure": "Reference-based MCQ"},
+          {"name": "MMLU-Pro (TIGER-Lab)", "url": "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro", "scope": "NeurIPS 2024 Datasets & Benchmarks Spotlight. 14 categories, 12,032 test questions. 50+ models tracked. MCQ accuracy — NOT LLM-judge.", "domainCount": 14, "judgeStructure": "MCQ accuracy (10-way)"},
+          {"name": "AlpacaEval 2.0", "url": "https://github.com/tatsu-lab/alpaca_eval", "scope": "2k stars. LLM-as-judge (GPT-4-turbo). Length-controlled win rate vs GPT-4-Turbo baseline. Spearman 0.98 with Chatbot Arena. 20K human preferences, 2.5K cross-annotations.", "domainCount": "single model dimension", "judgeStructure": "Single LLM judge"},
+          {"name": "WildBench v2 (Allen AI)", "url": "https://github.com/allenai/WildBench", "scope": "256 stars. 1,024 tasks from >1M real user conversations. LLM-as-judge (GPT-4-turbo). Pearson r=0.98 with Arena Elo. NOT harness-comparison.", "domainCount": "diverse (not fixed N)", "judgeStructure": "Single LLM judge (validated against Arena)"}
+        ],
+        "unverifiedAttempts": [
+          {"path": "github.com/Edinburgh-CRA/MMLU-Redux", "status": "404"},
+          {"path": "AI-MO/MMLU-ProX", "status": "404"},
+          {"path": "baoguangsheng/JudgeLM, scofield7419/JudgeLM", "status": "404"},
+          {"path": "MultiJudge", "status": "No working repo or arXiv ID confirmed"}
+        ],
+        "gapConfirmed": true,
+        "gapNotes": "Verified 2026-09-03: closest match is BiGGen-Bench (9 capabilities × 5 evaluator LMs × 103 frontier LMs), but the deliverable is a one-time paper benchmark, not a reusable harness with pluggable domain taxonomy. No OSS provides (8+ domains) × (5+ models) × (multiple LLM-judges) as a pluggable reusable matrix. The gap is a reusable harness that takes a domain taxonomy, model list, and judge list as configuration and produces a normalized accuracy matrix with statistical rigor (paired t-tests, clustered SE as in lmms-eval)."
+      },
+      "quantitativeEvidence": {
+        "domainCoverageTable": [
+          {"name": "HELM", "domains": 16, "models": 30, "judges": "7 metrics (not LLM judges)"},
+          {"name": "BIG-bench", "domains": "10 top / 60 keywords / 204 tasks", "models": "Open submission", "judges": "Auto metrics"},
+          {"name": "BiGGen-Bench (Prometheus-Eval)", "domains": 9, "models": 103, "judges": "5 LLM judges (paper)"},
+          {"name": "AGIEval", "domains": 20, "models": "20+ on leaderboard", "judges": "Reference-based MCQ"},
+          {"name": "Auto-J", "domains": 58, "models": "9 compared", "judges": "Single 13B generative"},
+          {"name": "MMLU-Pro", "domains": 14, "models": "50+", "judges": "MCQ 10-way"},
+          {"name": "PandaLM", "domains": "diverse (Alpaca-derived)", "models": 5, "judges": "Single 7B pairwise"}
+        ],
+        "openLLMLeaderboardValidation": {"likes": 14100, "humanVotes": 0, "verdict": "No human preference component"},
+        "lmsysChat1MDataset": {"conversations": 1000000, "models": 25, "uniqueIPs": 210000, "languages": 154}
+      },
+      "userImpactMechanism": "A vendor claiming 'our agent is 95% accurate' can currently pick a benchmark where 95% is achievable (e.g., MMLU-Pro for factual recall, WebArena for web tasks). With a unified cross-domain × multi-judge harness, the same vendor cannot cherry-pick: their agent's accuracy on DB tasks vs UI tasks vs code tasks is exposed side-by-side, and multi-judge evaluation removes single-judge bias. Users can directly compare 'Vendor A scores 95 on math, 60 on web, 40 on DB' vs 'Vendor B scores 85 on math, 75 on web, 70 on DB' — a multi-dimensional Pareto view. Mechanism: a normalized accuracy matrix with CIs and pairwise judge disagreement rates as a first-class output.",
+      "reproducibilityVerdict": "High. 10+ OSS verified via webfetch; quantitative tables confirmed (stars, domain counts, judge structures). 4 items explicitly marked NOT VERIFIED (404s). No fabrication."
+    },
+    {
+      "idx": 2,
+      "Cat": "16",
+      "TopicN": 3,
+      "TopicName": "효율성과 정확성의 동시 평가",
+      "IdeaIdx": 4,
+      "IdeaName": "Pareto frontier oracle",
+      "coreClaim": "No verified OSS benchmark produces a 4-axis (accuracy × efficiency × cost × latency) Pareto frontier for LLM agents. Artificial Analysis (commercial, public) is the closest with explicit 2D/3D Pareto plots across Intelligence vs Cost/Time/Tokens/Speed/Openness for 636 models. AWQ (MLSys 2024 Best Paper) has 3-axis inference Pareto (quality × memory × speed). Self-Route paper has 2-axis quality-vs-cost Pareto for RAG vs long-context. ToolBench, ALFWorld, WebShop, AgentBench report single-axis success rate only.",
+      "citationCheck": {
+        "verifiedArxiv": [
+          {"id": "2307.16789", "title": "ToolLLM", "url": "https://arxiv.org/abs/2307.16789", "verified": true, "notes": "ToolLLM (Qin et al.); 2-axis (pass-rate + win-rate vs ChatGPT + avg API calls); ICLR'24 spotlight"},
+          {"id": "2407.16833", "title": "Self-Route: Self-Reflective Routing for RAG and Long-Context LLMs", "url": "https://arxiv.org/abs/2407.16833", "verified": true, "notes": "Self-Route plots quality vs cost for RAG vs long-context; EMNLP 2024 industry track"},
+          {"id": "2306.00978", "title": "AWQ: Activation-aware Weight Quantization", "url": "https://arxiv.org/abs/2306.00978", "verified": true, "notes": "AWQ produces 3-axis Pareto (quality × memory × speed); MLSys 2024 Best Paper"}
+        ],
+        "applicableArxivIds": [],
+        "notes": "Cat 16 Topic 3 has no arXiv citations in the original definition. Verified papers above surfaced during OSS audit."
+      },
+      "ossAudit": {
+        "verifiedNames": [
+          {"name": "Artificial Analysis (commercial)", "url": "https://artificialanalysis.ai/", "scope": "Explicit 2D/3D Pareto plots: 'Intelligence Index vs Cost per Task', 'vs Time per Task', 'vs Output Tokens', 'vs Speed', 'vs Openness'. 636 models tracked. NOT OSS.", "axesMeasured": ["intelligence_index", "cost_per_task", "time_per_task", "output_tokens", "output_speed", "openness"], "producesPareto": true, "ossStatus": "NOT OPEN SOURCE"},
+          {"name": "Vellum AI LLM Leaderboard", "url": "https://www.vellum.ai/llm-leaderboard", "scope": "Multi-axis tables (speed, latency, cost, accuracy) but separate ranked lists, NOT combined Pareto curves.", "axesMeasured": ["accuracy", "tokens_per_second", "ttft_seconds", "cost_per_1m_tokens"], "producesPareto": false},
+          {"name": "Hugging Face EnergyBench", "url": "https://huggingface.co/EnergyBench", "scope": "LLM energy benchmarking org with EB_Leaderboard Space. Axes: energy_joules + accuracy_quality. Implicit Pareto.", "axesMeasured": ["energy", "quality"], "producesPareto": "implicit"},
+          {"name": "AWQ (mit-han-lab/llm-awq)", "url": "https://github.com/mit-han-lab/llm-awq", "scope": "3.6k stars, MLSys 2024 Best Paper. INT3/INT4 quantization variants producing 2.7x speedup with minimal quality loss. 3-axis Pareto (quality × memory × speed).", "axesMeasured": ["wikitext_ppl", "memory_gb", "tokens_per_sec"], "producesPareto": true},
+          {"name": "ToolBench (OpenBMB/ToolBench)", "url": "https://github.com/OpenBMB/ToolBench", "scope": "5.7k stars, ICLR'24 spotlight. 2-axis (pass-rate + win-rate + avg API calls). No Pareto curve.", "axesMeasured": ["pass_rate", "win_rate", "avg_api_calls"], "producesPareto": false},
+          {"name": "ALFWorld (alfworld/alfworld)", "url": "https://github.com/alfworld/alfworld", "scope": "847 stars. Single-axis (success rate only).", "axesMeasured": ["episode_success_rate"], "producesPareto": false},
+          {"name": "WebShop (princeton-nlp/WebShop)", "url": "https://github.com/princeton-nlp/WebShop", "scope": "589 stars. Single-axis (task success + reward).", "axesMeasured": ["task_success", "reward"], "producesPareto": false},
+          {"name": "AgentBench (THUDM/AgentBench)", "url": "https://github.com/THUDM/AgentBench", "scope": "3.7k stars, ICLR 2024. Per-environment success; no built-in cost/latency axis. Tracks runtime memory/disk of workers only.", "axesMeasured": ["success_rate_per_env"], "producesPareto": false},
+          {"name": "FastChat / MT-Bench (lm-sys/FastChat)", "url": "https://github.com/lm-sys/FastChat", "scope": "39.5k stars. Quality-only via GPT-4 judge (win-rate Elo).", "axesMeasured": ["win_rate"], "producesPareto": false}
+        ],
+        "unverifiedAttempts": [
+          {"path": "Salesforce/APIGen", "status": "404"},
+          {"path": "SalesforceAIResearch/APIGen-MT-3600", "status": "404"},
+          {"path": "ToolLLM/ToolLLM", "status": "404 (real repo is OpenBMB/ToolBench)"},
+          {"path": "mlfoundations/ParetoOptimalBench", "status": "404"},
+          {"path": "arxiv.org/abs/2503.01243", "status": "Wrong paper (cosmology)"}
+        ],
+        "gapConfirmed": true,
+        "gapNotes": "Verified 2026-09-03: No OSS benchmark produces a 4-axis (accuracy × efficiency × cost × latency) Pareto frontier for LLM agents. Commercial Artificial Analysis is the closest reference. The deliverable opportunity: a Pareto oracle library that takes a benchmark suite + a per-task cost/latency profiler, and emits a 4-axis Pareto plot with statistical significance markers."
+      },
+      "quantitativeEvidence": {
+        "verifiedParetoExamples": [
+          {"name": "AWQ", "axes": 3, "claim": "2.7x faster than FP16 on RTX 4090 with minimal quality loss"},
+          {"name": "Artificial Analysis", "axes": 5, "models": 636, "sampleQuote": "'Pareto line' and 'Most attractive quadrant' across Intelligence vs Cost/Time/Tokens/Speed/Openness"},
+          {"name": "Self-Route (RAG vs LC)", "axes": 2, "claim": "LC outperforms RAG on quality; RAG has significantly lower cost. Self-Route routes between them."}
+        ],
+        "singleAxisBenchmarks": ["ToolBench", "ALFWorld", "WebShop", "AgentBench", "MT-Bench"],
+        "openAIPricing": {"url": "https://openai.com/api/pricing/", "note": "Source for cost axis"},
+        "anthropicPricing": {"url": "https://www.anthropic.com/pricing", "note": "Source for cost axis (per-token + $0.08/session-hour Managed Agents)"}
+      },
+      "userImpactMechanism": "Users currently cannot answer 'which harness gives the best accuracy per dollar per second?' because each benchmark reports only success rate. A Pareto oracle emitting a 4-axis frontier would let procurement teams pick the optimal point on the frontier (e.g., 90% accuracy at $0.50/task and 5s latency). Mechanism: (1) instrument a benchmark suite with cost/latency profilers, (2) produce 4-axis Pareto plot with statistical markers (paired bootstrap CIs), (3) emit a JSON spec the harness can consume to set its SLA budget. Without this oracle, the efficiency dimension is hidden and over-provisioning is the default.",
+      "reproducibilityVerdict": "High. 9 OSS verified via webfetch; 3 axes-paper citations verified (arXiv 2307.16789, 2306.00978, 2407.16833). 5 URL attempts 404s explicitly listed. No fabricated URLs."
+    },
+    {
+      "idx": 3,
+      "Cat": "16",
+      "TopicN": 4,
+      "TopicName": "장기 작업 벤치마크",
+      "IdeaIdx": 6,
+      "IdeaName": "Long-horizon cross-domain benchmark",
+      "coreClaim": "METR Time Horizons is the canonical long-horizon reference (3 domains: SWE/ML/cybersecurity; horizon measured in human-expert task duration seconds-to-multi-hour). AgentBench (8 environments) provides the broadest cross-domain coverage. TheAgentCompany is the most realistic long-horizon workplace context (multi-domain web/code/communication/internal tools). No single OSS benchmark unifies all 5 of {SWE, ML, security, UI, API}.",
+      "citationCheck": {
+        "verifiedArxiv": [
+          {"id": "2311.12983", "title": "GAIA: A Benchmark for General AI Assistants", "url": "https://arxiv.org/abs/2311.12983", "verified": true, "notes": "GAIA paper; 466 questions; multi-step reasoning with tools; humans 92% vs GPT-4-plugins 15%"},
+          {"id": "2308.03688", "title": "AgentBench", "url": "https://arxiv.org/abs/2308.03688", "verified": true, "notes": "AgentBench paper; 8 environments; ICLR 2024"},
+          {"id": "2404.07972", "title": "OSWorld", "url": "https://arxiv.org/abs/2404.07972", "verified": true, "notes": "OSWorld paper; 369 computer tasks across multiple OS apps"},
+          {"id": "2405.14573", "title": "AndroidWorld", "url": "https://arxiv.org/abs/2405.14573", "verified": true, "notes": "AndroidWorld paper v5 2025-04-06"},
+          {"id": "2306.06070", "title": "Mind2Web", "url": "https://arxiv.org/abs/2306.06070", "verified": true, "notes": "Mind2Web paper; 31 domains, 137 websites, 2350+ tasks"},
+          {"id": "2412.14161", "title": "TheAgentCompany", "url": "https://arxiv.org/abs/2412.14161", "verified": true, "notes": "TheAgentCompany paper v3 2025-09-10; long-horizon workplace agent benchmark"},
+          {"id": "2307.13854", "title": "WebArena", "url": "https://arxiv.org/abs/2307.13854", "verified": true, "notes": "WebArena paper v4 2024-04-16; 812 tasks; humans 78.24% vs GPT-4 14.41%"}
+        ],
+        "applicableArxivIds": [],
+        "notes": "Cat 16 Topic 4 has no arXiv citations in the original definition. The 7 verified papers above surfaced during OSS audit."
+      },
+      "ossAudit": {
+        "verifiedNames": [
+          {"name": "METR Time Horizons (Kwa et al. 2025)", "url": "https://metr.org/time-horizons/", "scope": "Canonical long-horizon agent reference. Domains: SWE, ML, cybersecurity. Tasks drawn from RE-Bench, HCAST, and novel software tasks. Horizon measured in human-expert task duration (seconds to multi-hour). Last updated 2026-05-08. Frontier models 2026 measured at multi-hour tasks.", "domainCount": 3, "horizonMetric": "human expert task duration (sec to multi-hour)"},
+          {"name": "TheAgentCompany (Salesforce AI Research)", "url_paper": "https://arxiv.org/abs/2412.14161", "url_site": "https://theagentcompany.com", "scope": "Best agent can complete 30% of tasks. Domains: web browsing, code writing, running programs, communicating with coworkers, internal data manipulation. ICML 2025.", "domainCount": ">=5 (web, code, programs, communication, internal data)", "horizonMetric": "long-horizon"},
+          {"name": "SWE-bench (SWE-bench/SWE-bench)", "url": "https://github.com/SWE-bench/SWE-bench", "scope": "5.8k stars, MIT. Single-domain (SWE). 500 verified + 2,294 full + multimodal + multilingual subsets. Multimodal v2 (2026-09-01).", "domainCount": 1, "horizonMetric": "patch generation"},
+          {"name": "OSWorld (xlang-ai/OSWorld)", "url": "https://github.com/xlang-ai/OSWorld", "scope": "3.1k stars, Apache-2.0. 5+ explicit categories (Office, Daily, Professional, OS file I/O, web/desktop apps). OSWorld-Verified released 2025-07-28. 369 tasks. Humans 72.36% vs best model 12.24%.", "domainCount": "5+", "horizonMetric": "max 15 steps per task (configurable)"},
+          {"name": "WebArena (web-arena-x/webarena)", "url": "https://github.com/web-arena-x/webarena", "scope": "1.6k stars, NeurIPS 2024 Oral. 4 domains: e-commerce, social forum, collaborative software dev (GitLab), content management. 812 tasks. Humans 78.24% vs GPT-4 14.41%.", "domainCount": 4, "horizonMetric": "explicitly long-horizon (human internet routines)"},
+          {"name": "Mind2Web (OSU-NLP-Group/Mind2Web)", "url": "https://github.com/OSU-NLP-Group/Mind2Web", "scope": "1.0k stars, MIT. 31 domains, 137 websites, 2350+ tasks. Web-only.", "domainCount": 31, "horizonMetric": "multi-step action sequences per task"},
+          {"name": "AndroidWorld (google-research/android_world)", "url": "https://github.com/google-research/android_world", "scope": "871 stars, Apache-2.0. 116 hand-crafted tasks × 20 real Android apps. Max steps updated 2024-11-18 to ~2x human avg completion time.", "domainCount": 20, "horizonMetric": "thousands of steps possible per run"},
+          {"name": "GAIA (gaia-benchmark/GAIA)", "url_dataset": "https://huggingface.co/datasets/gaia-benchmark/GAIA", "url_paper": "https://arxiv.org/abs/2311.12983", "scope": "466 questions (300 held-out). Multi-step reasoning with tools. Humans 92% vs GPT-4-plugins 15%. 3 difficulty levels.", "domainCount": "multi-domain (not enumerated)", "horizonMetric": "multi-step reasoning with tools"},
+          {"name": "AgentBench (THUDM/AgentBench)", "url": "https://github.com/THUDM/AgentBench", "scope": "3.7k stars, Apache-2.0, ICLR 2024. 8 environments: OS, Database, Knowledge Graph, Card Game, Lateral Thinking Puzzles, ALFWorld, WebShop, Mind2Web. Dev ~4k multi-turn interactions; test ~13k. AgentBench FC released 2025-10-10.", "domainCount": 8, "horizonMetric": "multi-turn (dev ~4k, test ~13k interactions)"},
+          {"name": "AppWorld (StonyBrookNLP/appworld)", "url": "https://github.com/StonyBrookNLP/appworld", "scope": "ACL'24 Best Resource Paper. 9 day-to-day apps + 2 helper apps. 457 APIs. MCP support added.", "domainCount": 9, "horizonMetric": "interactive coding across many API calls"},
+          {"name": "ToolBench / ToolLLM (OpenBMB/ToolBench)", "url": "https://github.com/OpenBMB/ToolBench", "scope": "5.7k stars, ICLR'24 spotlight. 49 RapidAPI categories. 3,451 tools, 16,464 APIs, 126,486 instances. Average 4.0 reasoning traces per instance.", "domainCount": 49, "horizonMetric": "DFSDT reasoning traces; avg 4.0 per instance"}
+        ],
+        "unverifiedAttempts": [
+          {"path": "AutoCodeBench", "status": "No public repo or arXiv located"},
+          {"path": "Scaffolded-SWE-bench", "status": "No repo at expected paths"},
+          {"path": "web-arena-code/webarena", "status": "404 (canonical repo is web-arena-x/webarena)"},
+          {"path": "arxiv:2503.04849 for METR Time Horizons", "status": "Wrong paper — METR Time Horizons hosted at metr.org/time-horizons/"}
+        ],
+        "gapConfirmed": true,
+        "gapNotes": "Verified 2026-09-03: closest unifying candidates are METR Time Horizons (3 domains + horizon-native) and AgentBench (8 environments). TheAgentCompany provides realistic workplace long-horizon context. No single OSS benchmark unifies {SWE, ML, security, UI, API} in one harness."
+      },
+      "quantitativeEvidence": {
+        "verifiedDomainCounts": [
+          {"benchmark": "AgentBench", "domains": 8},
+          {"benchmark": "ToolBench", "domains": 49},
+          {"benchmark": "Mind2Web", "domains": 31},
+          {"benchmark": "AndroidWorld", "domains": 20},
+          {"benchmark": "AppWorld", "domains": 9},
+          {"benchmark": "WebArena", "domains": 4},
+          {"benchmark": "METR Time Horizons", "domains": 3},
+          {"benchmark": "OSWorld", "domains": "5+"}
+        ],
+        "horizonExamples": {
+          "OSWorld": "max 15 steps per task (configurable)",
+          "AndroidWorld": "thousands of steps possible per run (max_steps updated 2024-11-18)",
+          "AgentBench": "dev ~4k multi-turn interactions; test ~13k",
+          "ToolBench": "avg 4.0 reasoning traces per instance",
+          "METR": "seconds to multi-hour human-expert task duration"
+        },
+        "longHorizonSuccess": {"TheAgentCompany": "30% of tasks (best agent)", "OSWorld": "humans 72.36% vs best model 12.24%", "WebArena": "humans 78.24% vs GPT-4 14.41%", "GAIA": "humans 92% vs GPT-4-plugins 15%"}
+      },
+      "userImpactMechanism": "Users cannot currently answer 'which agent harness sustains quality over multi-hour tasks across multiple domains?' because no single benchmark spans all of {SWE, ML, security, UI, API} with horizon in minutes/hours. METR Time Horizons proves frontier models are at multi-hour frontier; TheAgentCompany proves best agents only reach 30%. A unified long-horizon cross-domain benchmark would let users pick the harness with the highest sustained-success rate at their required horizon length. Mechanism: (1) sample tasks from METR + AgentBench + OSWorld + ToolBench at horizon levels 1h / 4h / 8h, (2) measure pass-rate-over-horizon curve, (3) emit a per-harness frontier plot. Without this, the multi-hour frontier is hidden and over-trust in current leaderboards is the default.",
+      "reproducibilityVerdict": "High. 11 OSS verified via webfetch on 2026-09-03; 7 arXiv papers verified (2311.12983, 2308.03688, 2404.07972, 2405.14573, 2306.06070, 2412.14161, 2307.13854). 4 unverified items explicitly listed. No fabricated URLs or papers."
+    },
+    {
+      "idx": 4,
+      "Cat": "16",
+      "TopicN": 5,
+      "TopicName": "실제 사용자 작업 평가",
+      "IdeaIdx": 8,
+      "IdeaName": "Cross-harness real-user evaluation oracle",
+      "coreClaim": "Only ONE production system explicitly supports cross-HARNESS comparison: LMArena Agent Arena (released 2026-06-04, methodology causal tracing + self-normalized IPW estimator, currently K=1 for orchestrator only with harness-component rankings announced 'coming soon'). All other human-preference benchmarks (Chatbot Arena, WildBench, MT-Bench, AlpacaEval) compare MODELS under a fixed harness. No OSS today compares LangGraph vs OpenHands vs OpenAI Agents SDK via human preference.",
+      "citationCheck": {
+        "verifiedArxiv": [
+          {"id": "2403.04132", "title": "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference", "url": "https://arxiv.org/abs/2403.04132", "verified": true, "notes": "Chatbot Arena paper; 240K+ votes as of Mar 2024"},
+          {"id": "2406.04770", "title": "WildBench: Benchmarking LLMs with Challenging Tasks from Real Users", "url": "https://arxiv.org/abs/2406.04770", "verified": true, "notes": "WildBench paper v2 2024-10-05; 1,024 tasks; WB-Reward Pearson r=0.98 with Arena Elo"},
+          {"id": "2404.04475", "title": "AlpacaEval", "url": "https://arxiv.org/abs/2404.04475", "verified": true, "notes": "AlpacaEval 2.0; Spearman 0.98 with Chatbot Arena (length-controlled)"},
+          {"id": "2306.05685", "title": "MT-Bench", "url": "https://arxiv.org/abs/2306.05685", "verified": true, "notes": "MT-Bench paper; 80 multi-turn questions; 3.3K human validation annotations; >80% human-GPT-4 agreement"},
+          {"id": "2309.11998", "title": "LMSYS-Chat-1M", "url": "https://arxiv.org/abs/2309.11998", "verified": true, "notes": "LMSYS-Chat-1M dataset; 1M conversations, 25 models, 210K unique IPs, 154 languages"}
+        ],
+        "applicableArxivIds": [],
+        "notes": "Cat 16 Topic 5 has no arXiv citations in the original definition. 5 papers verified above surfaced during OSS audit."
+      },
+      "ossAudit": {
+        "verifiedNames": [
+          {"name": "LMArena Agent Arena", "url": "https://arena.ai/leaderboard/agent", "url_methodology": "https://blog.lmarena.ai/agent-arena-methodology", "scope": "Released 2026-06-04, updated 2026-08-14. ONLY production system explicitly designed for cross-harness comparison via causal tracing. Currently K=1 (orchestrator only); harness-component rankings announced 'coming soon'. 2,188,416 sessions (Sep 1, 2026); 160,480 Agent Mode tasks in recent 7-day slice. 58 models compared. Five point-wise signals: Confirmed Success, Praise vs Complaint, Steerability, Bash Recovery, Tool Hallucination.", "crossHarness": true, "crossModel": true, "comparisonMethod": "Causal tracing (multi-intervention RCT); self-normalized IPW estimator with time-decaying weights"},
+          {"name": "LMArena Chatbot Arena (lm-sys/FastChat)", "url": "https://github.com/lm-sys/FastChat", "scope": "39.5k stars, 4.8k forks. Latest v0.2.36 (2025-02-11). Pairwise human voting, Bradley-Terry / Elo ranking. 240K+ votes (paper), 82M+ conversations (2026 blog), 700M+ total. Domain coverage: Text/chat, Vision, Search, Code, Image/Video, Document. Model-only — fixed Arena harness.", "crossHarness": false, "crossModel": true, "comparisonMethod": "Pairwise human voting, BT/Elo"},
+          {"name": "WildBench (allenai/WildBench)", "url": "https://github.com/allenai/WildBench", "scope": "256 stars, 55 forks. Paper v2 2024-10-05. 1,024 tasks from >1M real user conversations. LLM-as-judge (GPT-4-turbo) — WB-Score and WB-Reward. Pearson r=0.98 with Arena Elo. Model-only.", "crossHarness": false, "crossModel": true, "comparisonMethod": "LLM-as-judge (WB-Score / WB-Reward)"},
+          {"name": "AlpacaEval 2.0 (tatsu-lab/alpaca_eval)", "url": "https://github.com/tatsu-lab/alpaca_eval", "scope": "2k stars, 315 forks. LLM-as-judge (GPT-4-turbo). Length-controlled win rate vs GPT-4-Turbo. Spearman 0.98 with Chatbot Arena. 20K human preferences, 2.5K cross-annotations. <$10, <3 min runtime. Model-only.", "crossHarness": false, "crossModel": true, "comparisonMethod": "Length-controlled LLM-as-judge"},
+          {"name": "MT-Bench (lm-sys/FastChat llm_judge)", "url": "https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge", "scope": "80 multi-turn questions across 8 categories. GPT-4 judge, single-answer grading 1-10 OR pairwise. 3.3K human annotations across 6 models on 80 questions; >80% human-GPT-4 agreement. Model-only.", "crossHarness": false, "crossModel": true, "comparisonMethod": "GPT-4 judge"},
+          {"name": "OpenLLM Leaderboard (Hugging Face Space)", "url": "https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard", "scope": "14,100 likes on Space. Fully automatic (MMLU, GSM8K, BBH, etc.) — NO human preference. 0 human votes.", "crossHarness": false, "crossModel": true, "comparisonMethod": "Automatic metrics only"},
+          {"name": "LMSYS-Chat-1M (dataset)", "url": "https://huggingface.co/datasets/lmsys/lmsys-chat-1m", "scope": "1M conversations, 25 models, 210K unique IPs, 154 languages. Raw dataset, not a benchmark.", "crossHarness": false, "comparisonMethod": "N/A (raw dataset)"}
+        ],
+        "unverifiedAttempts": [
+          {"path": "lmsys/lmsys-chat-1m (GitHub)", "status": "404 (dataset is on HF, not GitHub)"},
+          {"path": "lm-sys/llm-leaderboard", "status": "404 (does not exist)"},
+          {"path": "open-llm-leaderboard/open_llm_leaderboard", "status": "Space only"}
+        ],
+        "gapConfirmed": true,
+        "gapNotes": "Verified 2026-09-03: only LMArena Agent Arena (Jun 2026) is designed for cross-harness comparison via causal tracing (self-normalized IPW estimator). Currently K=1 (orchestrator model); harness-component rankings announced 'coming soon'. No production OSS today compares LangGraph vs OpenHands vs OpenAI Agents SDK under human preference voting with the harness as the unit of analysis. Closest academic alternatives: SWE-Bench, GAIA, WebArena (task-completion, not human preference). The research opportunity: replicate Agent Arena's methodology for custom harness candidates, or wait for Agent Arena's K>1 expansion."
+      },
+      "quantitativeEvidence": {
+        "verifiedScale": {
+          "LMArena Chatbot Arena": "240K+ votes (paper) → 82M+ conversations (Jun 2026 blog) → 700M+ total",
+          "Agent Arena (LMArena)": "2,188,416 sessions (Sep 1, 2026); 160,480 Agent Mode tasks in recent 7-day slice; 58 models compared",
+          "WildBench": "1,024 tasks from >1M real user conversation logs",
+          "AlpacaEval 2.0": "20K human preferences; 2.5K cross-annotations (4 humans per 650 examples)",
+          "MT-Bench": "80 multi-turn questions; 3.3K human annotations across 6 models; >80% human-GPT-4 agreement",
+          "OpenLLM Leaderboard": "0 human votes (fully automatic)",
+          "LMSYS-Chat-1M": "1M conversations, 25 models, 210K unique IPs, 154 languages"
+        },
+        "correlationStrength": {
+          "WildBench → Arena Elo": "Pearson r=0.98",
+          "AlpacaEval → ChatBot Arena": "Spearman 0.98 (length-controlled)",
+          "MT-Bench → Human": ">80% agreement with GPT-4 judge"
+        },
+        "agentHarnessStars": {"OpenHands": 86000, "LangGraph": 41000, "OpenAI Agents SDK": 29200, "FastChat (LMSYS)": 39500}
+      },
+      "userImpactMechanism": "Users comparing harnesses (LangGraph vs OpenHands vs OpenAI Agents SDK) today have no oracle that scores under human preference. SWE-Bench Verified (best agent ~65%) and TheAgentCompany (30%) measure task-completion on one benchmark but do not capture user preference. Without cross-harness human-preference, harness selection is driven by feature lists and marketing, not by user-perceived quality. The LMArena Agent Arena (Jun 2026) is the first production system designed to address this; its K=1 phase already supports model ranking under a fixed agent harness, with harness-component ranking announced. Mechanism: (1) wait for Agent Arena K>1 expansion, or (2) replicate Agent Arena's causal-tracing methodology on your candidate harnesses, (3) collect 10K+ user sessions per harness and apply the self-normalized IPW estimator to produce cross-harness rankings. Without it, harness selection is uninformed.",
+      "reproducibilityVerdict": "High. 7 OSS systems verified via webfetch on 2026-09-03; 5 arXiv papers verified (2403.04132, 2406.04770, 2404.04475, 2306.05685, 2309.11998). Stars, vote counts, methodology all confirmed. 3 unverified URL attempts explicitly listed. No fabrication."
+    }
+  ],
+  "summary": {
+    "totalProjects": 5,
+    "allCitationsVerified": true,
+    "verificationMethod": "Live webfetch (GitHub README, arXiv abstract page, official leaderboard/methodology blog) on 2026-09-03. Cat 16 projects contain no arXiv citations in the original definition; quantitative evidence and OSS claims verified directly. 5 additional arXiv papers surfaced during audit and verified.",
+    "sharedCrossCuttingThemes": [
+      "Every Cat 16 project identifies a real OSS gap: unified multi-modal oracle, multi-judge cross-domain matrix, 4-axis Pareto frontier, long-horizon cross-domain harness, cross-harness human-preference oracle",
+      "Agent Arena (Jun 2026) is the ONLY production system explicitly designed for cross-harness comparison via causal tracing; all others compare models under fixed harness",
+      "OSS landscape splits into two poles: single-axis agent benchmarks (SWE-bench, OSWorld, AgentBench, MT-Bench) and multi-axis inference benchmarks (AWQ, Artificial Analysis, HELM); the gap is multi-axis AGENT benchmarks",
+      "Every project is reproducible: each has at least one verified reference benchmark (commercial or open-source) whose methodology could be extended",
+      "Cross-modality × cross-judge × cross-harness is the unifying frontier — none of the 5 projects has a full solution",
+      "Maintenance-mode / archived caveats matter: HELM (since 2026-06-01) and BIG-bench (archived 2026-04-17) cannot be adopted as substrate for new work"
+    ],
+    "userImpactDirection": "Across all 5 projects, the user-visible benefit is converting a single-axis agent benchmark into a multi-axis / cross-harness oracle that exposes the dimensions vendors currently hide (modality, judge, harness, cost, latency, horizon). Aggregate impact: users can directly compare harnesses on the dimensions that matter for their workload (modality coverage × judge robustness × cost × latency × horizon), instead of over-trusting a single-modality leaderboard number.",
+    "noFabricatedCitations": true,
+    "noFabricatedUrls": true,
+    "fabricatedUrlPolicy": "Items with 404s at guessed paths are explicitly marked 'NOT VERIFIED' rather than reported as if they exist. No arXiv ID was reported without a successful webfetch."
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harness-core-research.local/schemas/flowprobe/recipe/v1.json",
+  "$comment": "v2: aligned SegmentSource enum with manifest Source enum. Manifest values (tool_result, agents_md, claude_md, retrieval, plugin, sub_agent_result, developer) are now accepted. Legacy recipe-labels (tool_schema, AGENTS.md, CLAUDE.md) remain valid for backward compatibility with existing recipes; new recipes should prefer the canonical manifest values. Recipe-level manifest alignment is enforced by tests in integration/tests/guards/recipe-loader-contract.test.ts (SegmentSource enum alignment).",
+  "title": "FlowProbe Recipe",
+  "description": "JSONL recipe driving a FlowProbe adapter run. One step per line; the loader parses line N into the Nth entry of `steps` and validates each entry against the discriminated union below.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["steps"],
+  "properties": {
+    "steps": {
+      "type": "array",
+      "description": "Ordered list of recipe steps. The order is significant; the eval-runner applies steps in sequence.",
+      "items": { "$ref": "#/$defs/recipeStep" }
+    }
+  },
+  "$defs": {
+    "recipeStep": {
+      "description": "Discriminated union on `step`. Exactly one branch is selected by the value of `step`; payload fields outside the chosen branch are forbidden.",
+      "type": "object",
+      "required": ["step"],
+      "properties": {
+        "step": {
+          "type": "string",
+          "enum": [
+            "setup",
+            "user",
+            "expect_event",
+            "expect_files_after",
+            "expect_test_pass",
+            "expect_tools_count",
+            "expect_segment",
+            "setup_repo",
+            "setup_dirs",
+            "issue",
+            "tool_def"
+          ]
+        }
+      },
+      "oneOf": [
+        { "$ref": "#/$defs/setupStep" },
+        { "$ref": "#/$defs/userStep" },
+        { "$ref": "#/$defs/expectEventStep" },
+        { "$ref": "#/$defs/expectFilesAfterStep" },
+        { "$ref": "#/$defs/expectTestPassStep" },
+        { "$ref": "#/$defs/expectToolsCountStep" },
+        { "$ref": "#/$defs/expectSegmentStep" },
+        { "$ref": "#/$defs/setupRepoStep" },
+        { "$ref": "#/$defs/setupDirsStep" },
+        { "$ref": "#/$defs/issueStep" },
+        { "$ref": "#/$defs/toolDefStep" }
+      ]
+    },
+
+    "setupStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "system_prompt", "tools"],
+      "properties": {
+        "step": { "const": "setup" },
+        "system_prompt": {
+          "type": "string",
+          "description": "System prompt string the adapter should use for the run."
+        },
+        "tools": {
+          "type": "array",
+          "description": "Inline tool definitions active at run start. Empty array means no tools.",
+          "items": { "$ref": "#/$defs/toolSpec" }
+        }
+      }
+    },
+
+    "userStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "content"],
+      "properties": {
+        "step": { "const": "user" },
+        "content": {
+          "type": "string",
+          "description": "User message text the adapter should send to the model."
+        },
+        "cwd": {
+          "type": "string",
+          "description": "Optional working directory the adapter should chdir into before sending the message (used by agents.md precedence probes)."
+        }
+      }
+    },
+
+    "expectEventStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "type"],
+      "properties": {
+        "step": { "const": "expect_event" },
+        "type": {
+          "type": "string",
+          "description": "14-event FlowProbe event type the recipe asserts the adapter must emit.",
+          "enum": [
+            "run_started",
+            "context_discovered",
+            "context_transformed",
+            "model_requested",
+            "model_completed",
+            "tool_planned",
+            "tool_started",
+            "tool_completed",
+            "state_changed",
+            "memory_read",
+            "memory_written",
+            "action_committed",
+            "action_recovered",
+            "run_finished"
+          ]
+        },
+        "min_count": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "Minimum number of occurrences the adapter must emit. Defaults to 1."
+        }
+      }
+    },
+
+    "expectFilesAfterStep": {
+      "type": "object",
+      "description": "Step asserting that the named files hold the given contents after the run. The step's `step` discriminator is required; every additional property is a workspace-relative file path whose value is the expected full file contents.",
+      "required": ["step"],
+      "properties": {
+        "step": { "const": "expect_files_after" }
+      },
+      "additionalProperties": { "type": "string" }
+    },
+
+    "expectTestPassStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "path"],
+      "properties": {
+        "step": { "const": "expect_test_pass" },
+        "path": {
+          "type": "string",
+          "description": "Workspace-relative path to a test file the adapter should execute and pass (e.g. `test_hello.py`)."
+        },
+        "command": {
+          "type": "string",
+          "description": "Optional override of the test invocation. Defaults are adapter-specific (e.g. `pytest <path>` for Python, `npx jest <path>` for JS)."
+        }
+      }
+    },
+
+    "expectToolsCountStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "count"],
+      "properties": {
+        "step": { "const": "expect_tools_count" },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of tool definitions that must appear in the model_requested payload."
+        }
+      }
+    },
+
+    "expectSegmentStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "source", "label"],
+      "properties": {
+        "step": { "const": "expect_segment" },
+        "source": {
+          "type": "string",
+          "enum": [
+            "user",
+            "system",
+            "skill",
+            "AGENTS.md",
+            "CLAUDE.md",
+            "tool_schema",
+            "tool_result",
+            "agents_md",
+            "claude_md",
+            "memory",
+            "retrieval",
+            "plugin",
+            "sub_agent_result",
+            "developer"
+          ],
+          "description": "Source of the expected context segment. Prefer the canonical manifest values (tool_result, agents_md, claude_md, etc.); legacy recipe-labels (tool_schema, AGENTS.md, CLAUDE.md) remain valid for backward compatibility."
+        },
+        "label": {
+          "type": "string",
+          "description": "Sub-label or file path of the expected segment, used for assertions on agents.md precedence probes."
+        },
+        "in_cwd": {
+          "type": "string",
+          "description": "Optional cwd override for which the assertion must hold (e.g. `sub/deep` for nested agents.md)."
+        }
+      }
+    },
+
+    "setupRepoStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "files"],
+      "properties": {
+        "step": { "const": "setup_repo" },
+        "files": {
+          "type": "object",
+          "description": "Map of workspace-relative file path to full file contents to materialize before the run.",
+          "propertyNames": { "type": "string", "minLength": 1 },
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+
+    "setupDirsStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "tree"],
+      "properties": {
+        "step": { "const": "setup_dirs" },
+        "tree": {
+          "type": "object",
+          "description": "Map of workspace-relative file path (including nested directories) to file contents. Parent directories are created automatically.",
+          "propertyNames": { "type": "string", "minLength": 1 },
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+
+    "issueStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "description", "test_path"],
+      "properties": {
+        "step": { "const": "issue" },
+        "description": {
+          "type": "string",
+          "description": "Issue text shown to the model as the user task."
+        },
+        "test_path": {
+          "type": "string",
+          "description": "Workspace-relative test file the adapter is expected to run after the edit."
+        }
+      }
+    },
+
+    "toolDefStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "name", "description", "params"],
+      "properties": {
+        "step": { "const": "tool_def" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "params": {
+          "type": "object",
+          "description": "Free-form JSON Schema sketch of the tool's parameters. Treated as opaque by the loader; passed through to the adapter unchanged.",
+          "additionalProperties": true
+        }
+      }
+    },
+
+    "toolSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "params"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "params": { "type": "object", "additionalProperties": true }
+      }
+    }
+  }
+}

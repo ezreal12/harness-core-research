@@ -1,0 +1,134 @@
+[
+  {
+    "cat": "05",
+    "idea_idx": 0,
+    "name": "Adaptive context-budget allocator",
+    "rationale_extended": "컨텍스트 윈도우를 task 복잡도·모델·SLA에 따라 동적으로 재할당하는 allocator는 hard-coded 한 budget 휴리스틱에서 벗어나기 위한 핵심 primitive다. 2026년 들어 BACM(arxiv 2604.01664, 2026-04)이 budget-conditioned sequential decision problem + curriculum GRPO로 long-horizon 에이전트의 context 압축 정책을 학습했고, CLEAR(arxiv 2606.03092)는 economic shadow price 기반 batch-level 최적화로 scarcity regime에서 3x 정확도 향상을 보였다. AdaCtx(clawRxiv 2604.02042, 2026-04)는 multi-agent sub-system에서 marginal utility 기반 water-filling으로 31% 토큰 절감을 보고했다. 본 아이디어는 이 세 방향(adaptive per-query / batch-level / multi-agent)을 harness-level envelope에 통합해 Pi/Hermes 양쪽에서 동일 budget 결정의 replayability를 측정한다.",
+    "source_links": [
+      {"title": "Budget-Aware Context Management for Long-Horizon LLM Agents (BACM, arXiv:2604.01664)", "url": "https://arxiv.org/abs/2604.01664"},
+      {"title": "CLEAR: Optimal Budget Allocation for LLMs via Shadow Price (arXiv:2606.03092)", "url": "https://arxiv.org/abs/2606.03092"},
+      {"title": "Dynamic Context-Window Allocation Across Sub-Agents in Hierarchical LLM Systems (AdaCtx, clawRxiv:2604.02042)", "url": "https://clawrxiv.io/abs/2604.02042"}
+    ]
+  },
+  {
+    "cat": "05",
+    "idea_idx": 1,
+    "name": "Compression-decompression oracle",
+    "rationale_extended": "LongLLMLingua(Jiang et al., ACL 2024; arXiv 2310.06839)는 question-aware coarse-to-fine 압축 + document reordering + subsequence recovery로 NaturalQuestions에서 4x 적은 토큰으로 +21.4% 성능 향상을 입증했다. 그러나 압축이 downstream 정확도에 미치는 영향은 silent하게 발생하므로 oracle이 필요하다. 본 아이디어는 LongLLMLingua를 Pi/Hermes의 retrieval·prune 단계 직전에 끼워넣고 (a) 압축률별 downstream accuracy envelope, (c) cross-harness 동일 압축 결정의 trace를 보존한다. LLMLingua repo는 압축 파라미터와 condition/reorder/dynamic ratio 옵션을 API로 노출해 oracle 구현에 그대로 활용할 수 있다.",
+    "source_links": [
+      {"title": "LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression (ACL 2024 / arXiv:2310.06839)", "url": "https://aclanthology.org/2024.acl-long.91/"},
+      {"title": "microsoft/llmlingua GitHub Repository (official code & API)", "url": "https://github.com/microsoft/llmlingua"},
+      {"title": "LongLLMLingua Microsoft Research Project Page", "url": "https://www.microsoft.com/en-us/research/publication/longllmlingua-accelerating-and-enhancing-llms-in-long-context-scenarios-via-prompt-compression/"}
+    ]
+  },
+  {
+    "cat": "05",
+    "idea_idx": 2,
+    "name": "Position-aware envelope reordering",
+    "rationale_extended": "Lost in the Middle(Liu et al., TACL 2024; arXiv 2307.03172)는 multi-document QA에서 relevant info가 prompt 중간에 위치하면 GPT-3.5/Claude 모두 closed-book보다 성능이 떨어지는 U-shaped curve를 보였다. 이 위치 편향은 harness가 context를 어떻게 적재하는지에 직접 영향을 주므로, query-time reordering envelope이 필요하다. 본 아이디어는 (a) 위치별 손실 메트릭을 envelope attribute로 보존, (b) harness가 동일 segment set을 받았을 때 동일 reorder 정책이 적용되는지 cross-harness 검증. Stanford TACL 버전이 canonical academic reference다.",
+    "source_links": [
+      {"title": "Lost in the Middle: How Language Models Use Long Contexts (arXiv:2307.03172)", "url": "https://arxiv.org/abs/2307.03172"},
+      {"title": "Lost in the Middle (TACL 2024 / aclanthology.org)", "url": "https://aclanthology.org/2024.tacl-1.9/"},
+      {"title": "LongLLMLingua reorder_context option implementation (microsoft/llmlingua)", "url": "https://github.com/microsoft/llmlingua"}
+    ]
+  },
+  {
+    "cat": "05",
+    "idea_idx": 3,
+    "name": "Typed segment placement optimizer",
+    "rationale_extended": "Instruction 위치는 단순한 prompt 디자인이 아니라 transformer attention 구조에 기인한 architectural decision이다. Post-Ins(ACL Findings 2024; aclanthology 2024.findings-acl.693)은 instruction을 input 뒤에 두면 LLaMA/BLOOMZ에서 zero-shot 번역이 최대 +9.7 BLEU 향상됨을 보였다. DPP bias(Cobbina & Zhou, EMNLP 2025)는 demonstration block 위치만 바꿔도 정확도가 최대 50pp 변동하며 hard-to-easy 순서가 최적이었음을 보였다. 본 아이디어는 typed segment(schema: instruction / fact / capability / observation / decision / memory)별로 learned placement policy를 학습하고 harness 간 동일 segment set → 동일 placement 결정성을 보장한다.",
+    "source_links": [
+      {"title": "Instruction Position Matters in Sequence Generation with LLMs (ACL Findings 2024)", "url": "https://aclanthology.org/2024.findings-acl.693/"},
+      {"title": "Where to show Demos in Your Prompt: A Positional Bias of In-Context Learning (EMNLP 2025)", "url": "https://aclanthology.org/2025.emnlp-main.1503/"},
+      {"title": "Order Matters: Investigate the Position Bias in Multi-constraint Instruction Following (arXiv:2502.17204)", "url": "https://arxiv.org/abs/2502.17204"}
+    ]
+  },
+  {
+    "cat": "05",
+    "idea_idx": 4,
+    "name": "RAG faithfulness cross-harness oracle",
+    "rationale_extended": "Faithfulness란 답변이 retrieved context에서 추론 가능해야 한다는 RAGAS의 3대 축(faithfulness/answer relevance/context relevance) 중 하나다. RAGAS(Es et al., EACL 2024 demo; arXiv 2309.15217)는 reference-free oracle로 statement 분해 + LLM verification → F=|V|/|S| 비율을 산출하며, LangChain/LlamaIndex와 통합되어 cross-harness 동일 oracle 실행이 가능하다. 본 아이디어는 LangGraph·OpenAI Agents SDK·DSPy에서 동일 RAG system을 실행하고 RAGAS로 faithfulness·context relevance를 측정해 harness 간 retrieval+생성 일치율 차이를 정량화한다. 공식 RAGAS docs가 faithfulness metric 정의를 canonical source로 제시한다.",
+    "source_links": [
+      {"title": "RAGAS: Automated Evaluation of Retrieval Augmented Generation (arXiv:2309.15217)", "url": "https://arxiv.org/abs/2309.15217"},
+      {"title": "RAGAS: Automated Evaluation of Retrieval Augmented Generation (EACL 2024 demo, aclanthology)", "url": "https://aclanthology.org/2024.eacl-demo.16/"},
+      {"title": "RAGAS Faithfulness metric documentation (docs.ragas.io)", "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/"}
+    ]
+  },
+  {
+    "cat": "05",
+    "idea_idx": 5,
+    "name": "Atomic-fact boundary detector",
+    "rationale_extended": "FActScore(Min et al., EMNLP 2023; arXiv 2305.14251)는 long-form 생성을 atomic fact 단위로 분해하고 knowledge source 대비 support ratio로 사실성을 측정하는 reference oracle이다. 그러나 'atomic fact의 granularity를 어디까지 분해할지'에 대한 boundary 기준이 표준화되지 않아 harness 간 분해 결정이 달라진다. ChatGPT FActScore가 58%로 측정된 사례처럼 boundary 선택이 결과에 직접 영향을 준다. 본 아이디어는 typed schema(fact / capability / claim / decision)별 분해 boundary 기준을 정의하고 cross-harness 동일 boundary 적용을 강제하는 reference oracle을 만든다. Meta Research 페이지도 canonical 출처다.",
+    "source_links": [
+      {"title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation (arXiv:2305.14251)", "url": "https://arxiv.org/abs/2305.14251"},
+      {"title": "FActScore (EMNLP 2023 / aclanthology)", "url": "https://aclanthology.org/2023.emnlp-main.741/"},
+      {"title": "FActScore official GitHub (shmsw25/FActScore)", "url": "https://github.com/shmsw25/FActScore"}
+    ]
+  },
+  {
+    "cat": "05",
+    "idea_idx": 6,
+    "name": "Cross-harness selective context benchmark",
+    "rationale_extended": "Selective Context(Li et al., 2023)와 LLMLingua(Jiang et al., EMNLP 2023)는 information entropy / perplexity 기반 prompt compression으로 무관 토큰을 제거하지만, harness 간 동일 corpus에 대해 어느 segment를 retain/drop할지가 표준화되어 있지 않다. LLMLingua는 `compress_prompt` API에서 rank_method, condition_compare, dynamic_context_compression_ratio 등 harness 차원의 결정 변수를 노출한다. 본 아이디어는 LangGraph·OpenAI Agents SDK·DSPy에서 동일한 retrieval corpus에 대해 selective context를 적용하고 (a) top-k 보존 일치율, (b) drop 결정 provenance, (c) 압축 후 downstream 정확도 envelope을 측정하는 cross-harness benchmark를 만든다.",
+    "source_links": [
+      {"title": "LLMLingua / LongLLMLingua compress_prompt API (microsoft/llmlingua)", "url": "https://github.com/microsoft/llmlingua/blob/main/DOCUMENT.md"},
+      {"title": "LLMLingua: Compressing prompts for accelerated inference of large language models (EMNLP 2023, arXiv:2310.05736)", "url": "https://arxiv.org/abs/2310.05736"},
+      {"title": "LongLLMLingua (arXiv:2310.06839) — Selective-Context comparison baseline", "url": "https://arxiv.org/abs/2310.06839"}
+    ]
+  },
+  {
+    "cat": "05",
+    "idea_idx": 7,
+    "name": "Reranker calibration oracle",
+    "rationale_extended": "Cross-encoder reranker의 raw 점수는 listwise softmax loss 특성상 per-query constant offset이 unconstrained이므로 fixed threshold(예: 0.5)는 의미 있는 probability로 해석될 수 없다(CapCal 2026; A-SHOJAEI/msmarco-calibrated-reranker). 이는 well-known 'score drift pitfall'로 documented되어 있다(HuggingFace skills/sentence-transformers cross-encoder losses 가이드도 activation_fn=Identity 사용을 명시). 본 아이디어는 (a) anchor-passage injection으로 per-query baseline을 추정, (b) isotonic / temperature scaling을 shift-invariant statistic에 fit, (c) 캘리브레이션 결과를 envelope에 부착해 harness 간 동일 calibrated probability 출력을 보장한다.",
+    "source_links": [
+      {"title": "Learning from Emptiness: De-biasing Listwise Rerankers with Content-Agnostic Probability Calibration (CapCal, ACL 2026 short)", "url": "https://aclanthology.org/2026.acl-short.68.pdf/"},
+      {"title": "Cross-Encoder Reranker Score Calibration: Why 0.5 Cutoffs Fail (DEV community, 2026-07)", "url": "https://dev.to/ji_ai/cross-encoder-reranker-score-calibration-why-05-cutoffs-fail-1k9b"},
+      {"title": "HuggingFace sentence-transformers Cross-Encoder losses reference (official)", "url": "https://github.com/huggingface/skills/blob/main/skills/train-sentence-transformers/references/losses_cross_encoder.md"}
+    ]
+  },
+  {
+    "cat": "05",
+    "idea_idx": 8,
+    "name": "Semantic chunking oracle",
+    "rationale_extended": "Qu et al.(NAACL Findings 2025; arXiv 2410.13070)은 10 BEIR dataset에서 semantic chunking이 fixed-size 대비 일관된 이득을 보이지 못하며, native long documents에서는 fixed-size가 더 안정적임을 보였다(추천: 'just use fixed-size chunking in practice'). 대안으로 Late Chunking(Günther et al., arXiv 2409.04701)은 long-context embedding 모델로 전체 문서를 먼저 encode한 뒤 token vector를 chunk 별로 mean-pool해 BM25/리랭커 단계를 거치지 않고도 문맥 인식 chunk embedding을 얻는다. Anthropic의 Contextual Retrieval(2024-09 블로그)은 LLM으로 chunk마다 50–100 token context blurb를 prepend하여 top-20 retrieval 실패를 49%–67% 감소시켰다. 본 아이디어는 동일 corpus에서 4가지 chunk 전략을 harness 안에서 비교 oracle로 노출한다.",
+    "source_links": [
+      {"title": "Is Semantic Chunking Worth the Computational Cost? (NAACL Findings 2025 / arXiv:2410.13070)", "url": "https://arxiv.org/abs/2410.13070"},
+      {"title": "Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models (arXiv:2409.04701)", "url": "https://arxiv.org/abs/2409.04701"},
+      {"title": "Anthropic: Introducing Contextual Retrieval (engineering blog 2024-09-19)", "url": "https://www.anthropic.com/engineering/contextual-retrieval"}
+    ]
+  },
+  {
+    "cat": "05",
+    "idea_idx": 9,
+    "name": "GraphRAG entity-relation boundary detector",
+    "rationale_extended": "From Local to Global: A Graph RAG Approach(Edge et al., arXiv 2404.16130, Microsoft Research)는 LLM으로 entity knowledge graph를 구축한 뒤 Louvain/Leiden community detection으로 모듈러 클러스터별 query-focused summarization을 수행한다. Podcast/News dataset에서 naive RAG 대비 comprehensiveness 72–83%, diversity 75–82% 승률을 보였다. 그러나 entity/relation 분해의 boundary(언제 entity로 끊고 relation으로 묶을지)는 모델·prompt에 따라 다르다. 본 아이디어는 entity/relation schema, community resolution 정책, summarization granularity를 typed envelope에 기록하고 cross-harness 동일 boundary 결정성을 검증한다. microsoft/GraphRAG repo는 reference implementation을 제공한다.",
+    "source_links": [
+      {"title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization (arXiv:2404.16130)", "url": "https://arxiv.org/abs/2404.16130"},
+      {"title": "microsoft/GraphRAG GitHub Repository (official reference implementation)", "url": "https://github.com/microsoft/GraphRAG"},
+      {"title": "GraphRAG: Unlocking LLM discovery on narrative private data (Microsoft Research blog)", "url": "https://www.microsoft.com/en-us/research/blog/graphrag-unlocking-llm-discovery-on-narrative-private-data/"}
+    ]
+  },
+  {
+    "cat": "05",
+    "idea_idx": 10,
+    "name": "Cross-harness retrieval oracle",
+    "rationale_extended": "LangGraph는 `ToolNode(retriever_tool)`로 retriever를 graph 노드로 wrap하고 conditional edge로 grade/retry/rewrite 흐름을 표현하는 agentic RAG 패턴을 canonical tutorial로 제공한다. DSPy는 `dspy.Retrieve` + `dspy.Embeddings(corpus, k)`로 같은 corpus에 대해 top-k 검색을, `SemanticF1` metric으로 faithfulness를 harness-native로 측정한다. 본 아이디어는 동일 corpus·동일 query·동일 embedding model로 두 harness를 실행해 (a) top-k recall, (b) rerank 순서 일치, (c) generator faithfulness를 비교하는 cross-harness retrieval oracle을 정의한다. 두 harness의 공식 documentation이 reference schema의 소스다.",
+    "source_links": [
+      {"title": "Build a custom RAG agent with LangGraph (docs.langchain.com)", "url": "https://docs.langchain.com/oss/python/langgraph/agentic-rag"},
+      {"title": "LangChain Retrieval documentation (docs.langchain.com/oss/python/langchain/retrieval)", "url": "https://docs.langchain.com/oss/python/langchain/retrieval"},
+      {"title": "DSPy RAG tutorial — dspy.Retrieve and SemanticF1 (stanfordnlp/dspy)", "url": "https://github.com/stanfordnlp/dspy/blob/main/docs/docs/tutorials/rag/index.ipynb"}
+    ]
+  },
+  {
+    "cat": "05",
+    "idea_idx": 11,
+    "name": "Preprocessing provenance envelope",
+    "rationale_extended": "OpenTelemetry GenAI Semantic Conventions(open-telemetry/semantic-conventions-genai)은 inference/embeddings/retrievals/execute_tool spans를 표준화하고 gen_ai.operation.name·provider.name·request.model·usage.input_tokens·retrieval.documents 같은 attributes로 LLM 호출 provenance를 typed envelope에 기록한다. 별도로 Microsoft Semantic Kernel의 process()처럼 preprocessing 단계(예: chunking, PII redaction, citation lookup)를 typed step으로 분리하고 span에 attach할 수 있다. 본 아이디어는 모든 preprocessing 단계(chunker 선택·PII filter·contextual embed blurb·reranker calibration)를 OTel GenAI span attribute로 부착해 cross-harness에서 동일 preprocessing 결정성을 보장한다.",
+    "source_links": [
+      {"title": "OpenTelemetry GenAI Semantic Conventions (open-telemetry/semantic-conventions-genai)", "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md"},
+      {"title": "OpenTelemetry Semantic Conventions — GenAI spans (v1.37.0 official spec)", "url": "https://github.com/open-telemetry/semantic-conventions/blob/v1.37.0/docs/gen-ai/gen-ai-spans.md"},
+      {"title": "Inside the LLM Call: GenAI Observability with OpenTelemetry (official OpenTelemetry blog 2026-05-14)", "url": "https://opentelemetry.io/blog/2026/genai-observability/"}
+    ]
+  }
+]

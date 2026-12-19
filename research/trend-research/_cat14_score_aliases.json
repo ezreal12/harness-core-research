@@ -1,0 +1,10 @@
+[
+  {"score_name": "실행 가능한 postmortem — replayable failure case library", "parsed_idx": 4, "cat": "14"},
+  {"score_name": "자기 강건성(self-grounded) 반성 품질 측정기", "parsed_idx": 0, "cat": "14"},
+  {"score_name": "Cross-harness 경험 이식성 측정 — skill library portability bench", "parsed_idx": 1, "cat": "14"},
+  {"score_name": "Bandit-based strategy selector — online per-task strategy evaluator", "parsed_idx": 9, "cat": "14"},
+  {"score_name": "자동 tool schema refinement — 도구 설명·인자 자동 재작성기", "parsed_idx": 13, "cat": "14"},
+  {"score_name": "Anti-pattern injection을 막는 실패 카드뭉치 — negative skill library", "parsed_idx": 5, "cat": "14"},
+  {"score_name": "feature-conditioned playbook index", "parsed_idx": 8, "cat": "14"},
+  {"score_name": "Retry/backtrack topology 자동 탐색 — 에이전트 회복 정책 optimizer", "parsed_idx": 12, "cat": "14"}
+]

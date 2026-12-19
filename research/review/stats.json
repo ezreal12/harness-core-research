@@ -1,0 +1,706 @@
+{
+  "total": 114,
+  "stats": {
+    "A": 24,
+    "B": 38,
+    "C": 52,
+    "D": 0
+  },
+  "byTier": {
+    "S": {
+      "A": 5,
+      "B": 3,
+      "C": 15,
+      "D": 0
+    },
+    "A": {
+      "A": 19,
+      "B": 34,
+      "C": 37,
+      "D": 0
+    },
+    "B": {
+      "A": 0,
+      "B": 1,
+      "C": 0,
+      "D": 0
+    }
+  },
+  "boilerplate": {
+    "DSPy/MIPROv2.*LangGraph.*OpenAI Agents SDK.*partial": 0,
+    "완전한 표준 부재": 0,
+    "본 프로젝트 README": 0,
+    "안전성.*비용.*품질.*동시.*보존": 0,
+    "cross-harness 적용 가능성": 0,
+    "Pi/Hermes 두 baseline": 0
+  },
+  "examplesByGrade": {
+    "A": [
+      {
+        "rank": "2",
+        "title": "Cross-harness memory portability bench",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "91",
+        "rationale": "LangMem(mem0ai 메모0와 별개), mem0, Letta 세 OSS 메모리 시스템은 모두 typed memory API를 제공하지만 schema·저장소·retrieval semantics가 harness별로 달라 동일 사용자 입력에서도 portable memory 표현이 보장되지 않는다. mem0(Chhikara et al., arXiv:2504.19413, 2025)는 extraction+update+ADD/UPDATE/DELETE/NOOP 4-tool 파이프라인으로 LOCOMO 4개 카테고리에서 OpenAI 대비 +26"
+      },
+      {
+        "rank": "5",
+        "title": "실행 가능한 postmortem — replayable failure case library",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "88",
+        "rationale": "Voyager·Reflexion은 trajectory를 재생성 가능한 형태로 보존하지 않고, MAST(Cemri et al., 2025, arXiv:2503.13657)는 1,600 trace의 14개 실패 mode를 분류만 했다. ASPI(Sehwag et al., 2026, arXiv:2605.17324)는 ambiguity clarification이 prompt injection 표면을 1.8%→34.0%로 확장하며 결정론적 replay 인프라 부재를 강조했다. 본 연구는 (a) 실패 trajectory를 executable "
+      },
+      {
+        "rank": "7",
+        "title": "Compression-decompression oracle",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "88",
+        "rationale": "LongLLMLingua(Jiang et al., ACL 2024; arXiv 2310.06839)는 question-aware coarse-to-fine 압축 + document reordering + subsequence recovery로 NaturalQuestions에서 4x 적은 토큰으로 +21.4% 성능 향상을 입증했다. 그러나 압축이 downstream 정확도에 미치는 영향은 silent하게 발생하므로 oracle이 필요하다. 본 아이디어는 LongLLMLingua를 Pi/Hermes의 retrieval·prune 단계 "
+      },
+      {
+        "rank": "12",
+        "title": "Adaptive context-budget allocator",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "86",
+        "rationale": "컨텍스트 윈도우를 task 복잡도·모델·SLA에 따라 동적으로 재할당하는 allocator는 hard-coded 한 budget 휴리스틱에서 벗어나기 위한 핵심 primitive다. 2026년 들어 BACM(arxiv 2604.01664, 2026-04)이 budget-conditioned sequential decision problem + curriculum GRPO로 long-horizon 에이전트의 context 압축 정책을 학습했고, CLEAR(arxiv 2606.03092)는 economic shadow price 기반 "
+      },
+      {
+        "rank": "20",
+        "title": "MIDTRAJ-AUDIT",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "85",
+        "rationale": "tool-using trajectory 중간에 verifier를 주입하는 pluggable middleware 표준이 부재하다. ReAct(Yao et al., ICLR 2023)의 Thought/Action/Observation interleaving은 next-action을 발생시키기 전에 reasoning 단계를 강제하지만 그 reasoning이 정책/도메인 제약을 위배하는지 검증하지는 못한다. WebVoyager(He et al., ACL 2024)는 매 step fresh screenshot으로 agent state를 검증"
+      },
+      {
+        "rank": "26",
+        "title": "Cross-harness 경험 이식성 측정 — skill library portability bench",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "84",
+        "rationale": "Voyager(Wang et al., 2023, arXiv:2305.16291)는 Minecraft skill을 code+embedding으로 저장하지만 harness-specific 자료구조에 갇혀 cross-harness 이식이 안 된다. OS-Copilot(Wu et al., 2024, arXiv:2402.07456)은 Python-centric storage로 이식이 안 되고, DSPy(dspy.ai)는 JSON-serializable 모듈로 가장 portable하지만 explicit skill abstraction은 아니다"
+      },
+      {
+        "rank": "28",
+        "title": "자동 tool schema refinement — 도구 설명·인자 자동 재작성기",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "83",
+        "rationale": "DSPy의 MIPROv2(Khattab et al., 2024, arXiv:2406.11695)는 prompt instruction만 자동 최적화하고 tool description은 손대지 않으며, GEPA(ICLR 2026 oral, arXiv:2507.19457)는 AIME-2025 +12% 정확도를 보이지만 schema 모호성은 다루지 않는다. TextGrad(arXiv:2406.07496)는 textual gradient로 prompt·code를 공동 최적화하지만 schema는 fixed input으로 가정한다. ADAS(H"
+      },
+      {
+        "rank": "37",
+        "title": "REFLECTOR",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "82",
+        "rationale": "자기수정 루프는 모델 능력이 충분하지 않으면 외부 피드백 없이 오히려 성능을 저하시킬 수 있다. Huang et al.(ICLR 2024, arXiv:2310.01798)는 intrinsic self-correction이 외부 검증자/도구 없이 reasoning을 교정하지 못하며 때때로 성능을 떨어뜨렸다고 보였고, Advani(AAAI TrustAgent 2026, arXiv:2601.00513)는 7~9B 소형 모델의 50~69% 정답이 결함 reasoning을 포함한다는 'Right-for-Wrong-Reasons' 현상을 10"
+      },
+      {
+        "rank": "44",
+        "title": "Pareto frontier oracle",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "80",
+        "rationale": "정확성 × 효율성 × 비용 × latency 4축 Pareto frontier 표준화. Multi-Agent Reasoning Improves Compute Efficiency(ACL 2026 SRW)는 self-consistency·debate·MoA·self-refinement 34개 구성에서 MMLU-Pro·BBH에 대해 정확도-비용 Pareto frontier를 측정해 MoA가 동일 비용에서 +2.7pp 정확도를 달성함을 보였다. Capability Frontier(arXiv:2606.26836)는 21 LLM × 16 be"
+      },
+      {
+        "rank": "45",
+        "title": "Retry/backtrack topology 자동 탐색 — 에이전트 회복 정책 optimizer",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "80",
+        "rationale": "AFlow(Zhang et al., 2024/2025, arXiv:2410.10762)는 forward graph를 MCTS로 search해 +5.7% 개선을 입증했지만 backtrack edge는 자동 탐색하지 않는다. ADAS(Hu, Lu, Clune, 2024/2025, arXiv:2408.08435)는 노드 단위 search를 수행하지만 회복 동작은 forward execution 가정으로 통합되지 않는다. TextGrad(arXiv:2406.07496)는 textual gradient로 prompt를 최적화하지만 retry"
+      },
+      {
+        "rank": "50",
+        "title": "edge-level heterogeneous collaboration의 비용-품질 frontier 측정",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "80",
+        "rationale": "SC-MAS(Zhao et al. 2026, arXiv:2601.09434)는 directed graph의 edge별 협업 모드 6종을 정의했지만 harness-agnostic frontier 곡선과 비용 절감 효과를 정량 측정한 reference는 공개되지 않았다. Adaptive Orchestration(Sampath &amp; Baskaran 2026, arXiv:2601.09742)의 DMoE는 sub-agent hire/fire 결정 lineage를 보존할 뿐 edge 모드별 품질·비용 frontier는 분리 측정하지 못하"
+      },
+      {
+        "rank": "51",
+        "title": "feature-conditioned playbook index",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "80",
+        "rationale": "WebRL(Qi et al., ICLR 2025, arXiv:2411.02337)은 curriculum RL로 web agent를 online 학습시키지만 training-free 적응 라우터는 부재하고, PromptAgent(Wang et al., 2023, arXiv:2310.16427)는 expert-written prompt를 MCTS로 발견하지만 training cost가 크다. GEPA(ICLR 2026 oral, arXiv:2507.19457)는 reflective prompt evolution으로 training-fr"
+      },
+      {
+        "rank": "54",
+        "title": "Waste pattern catalog",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "80",
+        "rationale": "AgentSysBench(arXiv:2608.15127)은 원단에서 cross-request redundancy in search queries and web fetches을 공유하고, tool-result caching으로 redundant search call의 35.2%를 제거할 수 있음을 보여주었다. AgentDiet(arXiv:2509.23586, 2026-03-15)는 useless, redundant, expired information이 trajectory에 많을 수 있으며, reflection module으로 inp"
+      },
+      {
+        "rank": "55",
+        "title": "Cost-accuracy frontier oracle cross-harness",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "80",
+        "rationale": "LangGraph·OpenAI의 cascade &amp; routing 정책 비교 표준 부재 상황에서 본 연구는 cost-accuracy frontier를 단일 oracle로 측정해 cross-harness 재현성을 보장한다. FrugalGPT(Chen et al., arXiv:2305.05176, 2023)는 prompt adaptation·LLM approximation·LLM cascade 3전략으로 GPT-4 성능을 유지하며 비용 98% 절감을 입증해 cascade 정책의 reference baseline이 된다. AutoM"
+      },
+      {
+        "rank": "63",
+        "title": "Adaptive token budget allocator",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "78",
+        "rationale": "동적 토큰 budget 결정 표준이 부재한 영역에 OpenAI prompt caching(platform.openai.com/docs/guides/prompt-caching)은 GPT-5.6+ 기준 minimum cacheable prefix 1,024 tokens·cache_read 0.1x·cache_write 1.25x의 표준 가격 모델을 명시하고, prompt_cache_options.mode='explicit'과 prompt_cache_key로 break-point를 외부에서 결정할 수 있어 결정 provenance env"
+      },
+      {
+        "rank": "64",
+        "title": "Root cause envelope",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "78",
+        "rationale": "RAFFLES(arXiv:2509.06822)는 Judge-Evaluator 이터레이터 아키텍트를 통해 Who&amp;When Alg-Generated 덱어매크의 step-level accuracy를 51.59%까지 올렸다. AgentDebugX(arXiv:2607.18754, 2026-07-21)는 Detect/Attribute/Recover/Rerun 단단 워크플로로 DeepDebug 단순회 root cause 진단을 통해 GAIA에서 13/73 failed task를 한 번의 rerun으로 수리하여 정확도를 55.8% 에서 6"
+      },
+      {
+        "rank": "72",
+        "title": "Semantic Fusion bisimulation 기반 local verification schema",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "78",
+        "rationale": "Zaichyk(arXiv:2601.12580)의 bisimulation 결과는 local rule 검증이 global safety 동치임을 보였지만 harness 통합 reference는 비공개다. Manoranjan &amp; Gaikwad(FAccT 2026, arXiv:2601.10102)는 persona 변동이 payoff를 90%p 흔드는 결정성을 실증했으나 bisimulation 채널을 제공하지 않으며, Adaptive Orchestration(Sampath &amp; Baskaran 2026, arXiv:2601.097"
+      },
+      {
+        "rank": "85",
+        "title": "Cross-harness bottleneck detection oracle",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "76",
+        "rationale": "AgentSysBench(arXiv:2608.15127, 2026-08-15)는 10개 대표 agentic application와 unified systems-level instrumentation을 통해 178,799 생산 session를 분석하여 bottleneck이 고정되지 않으므로 안일 수 있다는 것을 6개 트찔으로 부각하였다. 특히 request/모델/배포먼트 별로 이동되는 세 번째 트찔은 동일 항목에도 이동되어 안일 수 있다. PASTE(arXiv:2603.18897, 2026-03-19)는 LLM-tool loop의 직"
+      },
+      {
+        "rank": "91",
+        "title": "Cross-domain accuracy benchmark",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "74",
+        "rationale": "8개 이상 도메인 × 5개 이상 모델 × 다중 LLM-judge 비교 표준. MMLU-Pro(arXiv:2406.01574)는 14개 도메인 12,032문제로 CoT 시 16-33% 정확도 하락을 보이며 multi-domain reasoning benchmark 표준이 됐고, BIG-bench(arXiv:2206.04615)는 204 task × 450 authors × 132 institutions의 200k+ 문제 풀을 제공해 cross-domain 일반 평가의 reference 역할을 한다. HELM(arXiv:2211.091"
+      },
+      {
+        "rank": "94",
+        "title": "Cross-harness reproducibility benchmark",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "74",
+        "rationale": "Deterministic Replay for AI Agent Systems(arXiv:2607.16200, 2026-04-30, agrepl CLI)는 MITM proxy로 외부 연상을 교차하고 zero outbound network으로 단일 환경에서 replay하여 replay fidelity F=1.0을 달성하였다. How Consistent Are LLM Agents?(arXiv:2605.28840, 2026-04-23)는 6개 모델 x 19 tasks x 1,140 trace에서 동일 input에 대해 TSS=0.87 / A"
+      }
+    ],
+    "B": [
+      {
+        "rank": "4",
+        "title": "NearMiss-Audit",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "90",
+        "rationale": "LLM 에이전트가 정책 준수 결정을 우회했음에도 우연히 정답에 도달하는 'near-miss / latent policy failure'는 기존 ground-truth 기반 평가로는 탐지되지 않는 blind spot이다. Rabinovich et al.(2026, GEM@ACL2026)의 Near-Miss/τ²-verified Airlines 분석은 frontier LLM도 변형 도구 호출 trajectory의 8~17%에서 잠재 정책 실패를 보인다고 실증했다. 본 프로젝트는 (a) ToolGuard식 정책을 executable gu"
+      },
+      {
+        "rank": "6",
+        "title": "자기 강건성(self-grounded) 반성 품질 측정기",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "88",
+        "rationale": "Reflexion(Shinn et al., 2023, arXiv:2303.11366)은 반성=좋음을 가정하지만 품질을 독립 측정하지 못한다. Huang et al.(ICLR 2024, arXiv:2310.01798)은 intrinsic self-correction이 외부 feedback 없이 일관되게 실패함을 실증해 그 가정을 부정했다. ExpeL(arXiv:2308.10144)은 successful trajectory에서만 insight를 추출해 self-confirming 편향에 빠지고, GEPA(ICLR 2026 oral, a"
+      },
+      {
+        "rank": "21",
+        "title": "LOOP-DETECTOR",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "85",
+        "rationale": "trajectory에서 의미적 중복 action 자동 감지 표준이 부재하다. Cemri et al.(2025, MAST-Data)는 1,600 trace 분석으로 14가지 multi-agent 실패 모드를 카탈로그화하고 'system design issues'에 redundant step·repeat tool call·loop을 포함시켰다. ReAct(Yao et al., ICLR 2023, arXiv:2210.03629)는 stop sequence + max action budget으로 명시적 종료를 강제하지만 의미적으로 다른 p"
+      },
+      {
+        "rank": "29",
+        "title": "Bandit-based strategy selector — online per-task strategy evaluator",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "83",
+        "rationale": "WebRL(Qi et al., ICLR 2025, arXiv:2411.02337)은 curriculum RL로 web agent를 학습하지만 per-task online strategy selection은 다루지 않고, GEPA(ICLR 2026 oral, arXiv:2507.19457)는 reflective prompt evolution으로 GRPO 대비 35x 적은 rollout으로 Pareto frontier를 최적화하지만 streaming 작업 분포에 즉시 적응하지 못한다. Lattimore &amp; Szepesvári(2"
+      },
+      {
+        "rank": "30",
+        "title": "Multi-modal success criteria oracle",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "82",
+        "rationale": "다중 modality 성공 기준 통합 oracle은 텍스트/이미지/오디오/도구 호출을 동시에 평가할 수 있는 통합 reference oracle이 부재하다는 문제를 다룬다. 2025-2026에 등장한 multi-modal benchmark들은 modality-aware alignment와 process-verified oracle을 결합해 모달리티별 partial success와 tool call fidelity를 분리 측정하기 시작했다. M3-Bench(MCP multimodal tool use, Hungarian matching"
+      },
+      {
+        "rank": "32",
+        "title": "삼치 불확실성 기반 실행 게이트 — &quot;indeterminacy gate&quot;",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "82",
+        "rationale": "24.7% 재량 영역과 진짜 결여 정보가 동일 취급되는 안전성·비용 문제를 직접 해결하며 사용자 영향이 매우 크지만 TraceGrant 외 실행 게이트 표준은 부재하다."
+      },
+      {
+        "rank": "33",
+        "title": "Critical-Path-Aware Execution DAG Emitter",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "82",
+        "rationale": "작업 분해 트리를 입력받아 critical-path-aware DAG로 컴파일하고 latency·cost·dependency를 signed envelope으로 trace 첨부하는 결정론적 컴파일러가 부재하다. LAMaS는 학습 기반이지만 harness-agnostic하고 결정론적으로 동작하는 컴파일러 형태가 아니며, Adaptive Orchestration의 DMoE는 sub-agent hire/fire 결정의 provenance 보존이 약하다. OneFlow는 homogeneous workflow를 single-agent로 col"
+      },
+      {
+        "rank": "36",
+        "title": "Anti-pattern injection을 막는 실패 카드뭉치 — negative skill library",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "82",
+        "rationale": "Voyager(arXiv:2305.16291)는 positive skill만 누적하고 negative skill library는 부재하며, Reflexion(Shinn et al., 2023, arXiv:2303.11366)은 verbal self-reflection을 trajectory에 부착하지만 별도 negative library로 인덱싱하지 않는다. ExpeL(arXiv:2308.10144)은 successful trajectories에서만 insight를 추출해 실패 패턴 인덱싱이 없고, GEPA(ICLR 2026 oral"
+      },
+      {
+        "rank": "41",
+        "title": "Right-to-be-forgotten protocol for memory systems",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "82",
+        "rationale": "Right-to-be-forgotten(RTBF) protocol은 사용자 deletion 요청 시 (a) primary memory store, (b) cache·vector embedding·derived summary를 포함한 trace propagation 전파에서 동일 시점에 동일 데이터가 제거됨을 보장하는 harness-agnostic schema다. GDPR Article 17(gdpr-info.eu/art-17-gdpr/)은 personal data에 대해 'without undue delay' erasure를 con"
+      },
+      {
+        "rank": "46",
+        "title": "Long-horizon cross-domain benchmark",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "80",
+        "rationale": "SWE·ML·보안·UI·API 도메인별 long-horizon 작업 표준화. METR Time Horizons(arXiv:2503.14499)는 RE-Bench·HCAST·SWAA 170 task에 대해 인간 전문가 시간을 gold label로 사용해 50% time horizon이 2019~2025년 7개월마다 doubling하는 추세를 정량화했다. metr.org/time-horizons/는 2026-05 시점까지 48+ frontier 모델의 p50·p80 horizon을 공개하고 있다. GAIA(arXiv:2311.12983"
+      },
+      {
+        "rank": "47",
+        "title": "Cross-Task Metacognitive State Vector (MSV) 벤치마크",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "80",
+        "rationale": "Courchaine et al. WWW 2026 Companion의 Metacognition Framework은 self-monitoring·self-regulation·self-evaluation 3축으로 메타인지를 formalize하지만 cross-domain transfer 평가는 제시하지 않는다. Aggarwal(2026)의 Calibrated Enough to Know, Not Calibrated to Act은 모델이 calibrated 여부와 별개로 action-level decision로 이어지지 못하는 갭을 정량화한다"
+      },
+      {
+        "rank": "53",
+        "title": "Cross-harness real-user evaluation oracle",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "80",
+        "rationale": "LMArena·WildBench의 harness 간 비교 표준. Chatbot Arena(LMSYS, arXiv:2403.04132, ICML 2024)는 익명 pairwise battle + Bradley-Terry ranking으로 240K+ human votes를 수집한 real-user preference oracle로, chat.lmsys.org와 lm-sys/FastChat GitHub에서 live 데이터·평가 인프라를 공개한다. WildBench(arXiv:2406.04770, AI2)는 WildChat 100만 대화에"
+      },
+      {
+        "rank": "56",
+        "title": "사양 커버리지 대 안전 커버리지 격차계 — &quot;spec-vs-safety coverage gap meter&quot;",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "78",
+        "rationale": "정제 진행 시 안전이 개선되는지 추적하는 쌍방향 메트릭이 부재해 실무 의사결정 가치가 크고, 기존 OSS가 이중 커버리지를 함께 보지 않는다."
+      },
+      {
+        "rank": "58",
+        "title": "GraphRAG entity-relation boundary detector",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "78",
+        "rationale": "From Local to Global: A Graph RAG Approach(Edge et al., arXiv 2404.16130, Microsoft Research)는 LLM으로 entity knowledge graph를 구축한 뒤 Louvain/Leiden community detection으로 모듈러 클러스터별 query-focused summarization을 수행한다. Podcast/News dataset에서 naive RAG 대비 comprehensiveness 72–83%, diversity 75–82% 승률을 보였다."
+      },
+      {
+        "rank": "59",
+        "title": "External change adaptation envelope",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "78",
+        "rationale": "외부 변화 적응 결정 provenance를 envelope에 부착하면 (a) 적응 trigger 시점, (b) 어떤 전략이 선택되었는지, (c) 그 결정의 signed lineage이 보존돼야 한다. Voyager (arXiv:2305.16291)는 Minecraft 환경 상태에 따라 automatic curriculum으로 다음 도전 과제와 사용할 skill을 결정하고 ever-growing skill library에 executable code로 저장해 적응 결정의 lineage 보존 reference가 된다. MetaGPT ("
+      },
+      {
+        "rank": "61",
+        "title": "Decision provenance envelope",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "78",
+        "rationale": "HyperAgent의 support graph는 tool selection 결정을 deficit-oriented expansion으로 보존하지만, 더 일반적인 dependency 결정의 provenance 표준 envelope는 부재하다. Advani의 Reasoning Integrity Score는 small model의 Right-for-Wrong-Reasons를 50-69% 측정했지만 provenance envelope 표준은 없다. 본 연구는 두 결과를 결합해 표준 envelope을 정의한다."
+      },
+      {
+        "rank": "62",
+        "title": "Semantic cache coherence oracle",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "78",
+        "rationale": "GPTCache·LangCache·vLLM Automatic Prefix Caching 셋의 cross-harness 일관성 비교 표준이 부재한 현실에서, 본 연구는 semantic cache 결정이 harness 간 동일하게 일치하는지를 측정하는 oracle을 정의한다. GPTCache(Bang, NLP-OSS 2023, ACL Anthology 2023.nlposs-1.24)는 LLM 응답을 embedding·vector store·similarity evaluator 모듈로 저장해 10x 비용 절감·100x 속도 향상을 보이며"
+      },
+      {
+        "rank": "66",
+        "title": "anti-collusion 측정 가능한 attribute + identity fluidity 탐지",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "78",
+        "rationale": "Idowu et al.(arXiv:2601.00360)이 실측 가능한 attribute로 분해한 5개 메커니즘(sanctions·leniency·monitoring·market·governance)은 학술 가치가 높으나 multi-agent fork 후 동일 attribution 유지 여부를 측정할 schema는 OSS에 부재하다. Manoranjan &amp; Gaikwad(FAccT 2026, arXiv:2601.10102)는 role이 payoff를 90%p 변동시켜 collusion 결정이 role에 의존함을 보였으나 ide"
+      },
+      {
+        "rank": "67",
+        "title": "ADVERSARIAL-AGENT-TESTGEN",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "78",
+        "rationale": "에이전트 자체를 테스트하는 도구는 부재하다. SWE-bench Verified(Jimenez et al., ICLR 2024)는 500개 GitHub issue로 모델의 issue 해결 능력을 평가하지만 adversarial 입력은 포함하지 않는다. OpenComputer(Wei et al., arXiv:2605.19769, 2026)는 33개 desktop app × 1,000 auditable task로 computer-use agent를 평가하고, hard-coded verifier가 LLM-as-judge보다 human ad"
+      },
+      {
+        "rank": "70",
+        "title": "Task-dependent stop envelope(CCoT + Answer Convergence 결합)",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "78",
+        "rationale": "CCoT(Renze &amp; Guven, FLLM 2024)는 &quot;Be concise&quot; 한 줄 추가로 GPT-3.5/4 응답을 48.7% 단축시켰으나 GPT-3.5 arithmetic에서 -27.69% 정확도 손실을 보였다 — stop 정책은 작업 의존적임을 실증했다. Answer Convergence(Liu &amp; Wang 2025)는 모델이 약 60% 지점에서 수렴함을 보였고, Sleep-time Compute·REFRAIN은 추가 stop 축을 제시한다. 본 연구는 작업 종류별로 4가지 stop 기법을 다"
+      }
+    ],
+    "C": [
+      {
+        "rank": "1",
+        "title": "Cross harness tool registry portability",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "93",
+        "rationale": "MCP가 도구 등록 표준으로 수렴하면서 OpenAI function calling·LangChain Tools 간 상호 운용성 문제가 부각된다. 본 연구는 세 표준을 bridging하는 schema normalization layer를 정의하고 동일 도구 명세를 MCP·OpenAI JSON schema·LangChain @tool decorator 형태로 직렬화했을 때 의미 동치성을 측정한다. 특히 tool search·namespace 같은 후속 기능이 호환성을 깨뜨리는지 식별하는 게 핵심이다."
+      },
+      {
+        "rank": "3",
+        "title": "Failure Mode Severity Quantifier",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "90",
+        "rationale": "MAST(Cemri et al., 2025, arXiv:2503.13657, v3 2025-10-26)는 14개 multi-agent failure mode를 3개 카테고리(specification/inter-agent misalignment/task verification)로 분류한 정성적 taxonomy만 제시하고 LLM-as-a-Judge 파이프라인을 공개했으나 severity 정량화(impact, recoverability, blast radius 등)는 비어 있음. 본 연구는 (a) MAST 14 mode × Inverse"
+      },
+      {
+        "rank": "8",
+        "title": "Confirmation Channel Security Analyzer",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "88",
+        "rationale": "ASPI는 clarification-seeking 상태가 prompt injection 표면을 18~33배 증폭시킴을 728 task-attack 시나리오와 10개 frontier LLM으로 입증했다. Claude Code의 permission prompt는 bash/edit/webfetch 별 tiered rule과 PreToolUse hook으로 직렬화·채널 분리의 출발점을 제공하지만 confirmation payload를 LLM 자연어 해석에서 분리하지는 않는다. Restate Sagas는 human review를 pause "
+      },
+      {
+        "rank": "9",
+        "title": "Semantic Compensation Library for Cross-Domain Effects",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "88",
+        "rationale": "Cordon의 task-level execution boundary는 intent와 staged effect를 묶어 외부 효과의 commit/rollback을 표준화하지만 reference 구현이 비공개다. LangGraph fault tolerance의 error_handler 패턴은 Saga 보상 흐름을 graph node에 직접 매핑하는 reference로 작동하며, Microsoft Compensating Transaction 패턴은 결국 일관성 모델에서 undo의 설계 원칙을 정립한다. 본 연구는 위 세 기반 위에 결제 환"
+      },
+      {
+        "rank": "10",
+        "title": "Semantic Effect Oracle for Tool-Using Agents",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "88",
+        "rationale": "Cordon의 semantic transaction shadow-state + effect outbox는 &quot;성공&quot; 자기보고 vs 실제 외부 상태 차이를 분리할 수 있는 reference oracle을 제공한다. SWE-bench의 실행 기반 검증은 영향 검증 oracle이 결정적이어야 함을 보여주며, PAE는 절차 비일치가 false success를 27~78% 범위로 가져온다는 실측치를 제시한다. 본 연구는 두 하네스(LangGraph/OpenHands)에서 동일 oracle로 의도-vs-결과 비율을 측정한다."
+      },
+      {
+        "rank": "11",
+        "title": "Action-Commitment Idempotency Layer",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "88",
+        "rationale": "OpenHands V1 SDK의 Action–Execution–Observation 패턴은 tool argument의 deterministic type-검증을 제공하지만 cross-call 의미적 idempotency는 보장하지 않는다. OpenAI Cookbook의 Building Reliable Agents는 Compaction()·Memory() capability로 long-running 컨텍스트와 메모리를 분리하지만 두 의도 호출에 대한 외부 효과는 한 번만 일어나도록 강제하지 않는다. Stripe idempotency는 "
+      },
+      {
+        "rank": "13",
+        "title": "의도-행동 provenance 봉투 — &quot;intent-to-action provenance envelope&quot;",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "86",
+        "rationale": "사용자 의도-실행 provenance 보존은 어떤 OSS/상용도 제공하지 않으며 본 harness의 trace integrity·provenance 차원과 직결되는 핵심 공백이다."
+      },
+      {
+        "rank": "14",
+        "title": "Corrupt-Success 정량 분류기 + Inspect AI Scorer 통합",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "86",
+        "rationale": "PAE(Cao et al. 2026)는 tau-bench에서 GPT-5·Kimi-K2-Thinking·Mistral-Large-3 모델별 corrupt success 비율을 27~78%로 정량화하며 utility/efficiency/interaction/integrity 4축을 정의했지만 harness에 pluggable scorer API는 제공하지 않는다. Inspect AI(UK AISI, 2.7k stars)는 200+ built-in evaluation과 pluggable solver·scorer 인터페이스를 제공하며 ta"
+      },
+      {
+        "rank": "15",
+        "title": "Audit trail for irreversible actions",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "86",
+        "rationale": "Microsoft Compensating Transaction pattern은 'correlation IDs와 original/compensation 양쪽을 correlate·audit end-to-end'할 것을 명시 요구하고, LangGraph error_handler는 NodeError에 (state, error: NodeError, config: RunnableConfig) signature로 (thread_id, node, exception, attempt number, first_attempt_time)을 구조화해 che"
+      },
+      {
+        "rank": "16",
+        "title": "Failure-aware retry policy",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "86",
+        "rationale": "실패 모드를 분류하고 모드별 최적 retry 전략을 자동 선택하는 정책이다. MAST taxonomy 14 failure mode를 분류 체계로 채택하고, Stripe idempotency·LangGraph Functional API의 idempotency 가이드라인을 retry safety 패턴으로 통합한다. 특히 transient error vs spec violation vs schema mismatch를 구분해 retry vs replan 결정을 내리는 reference policy를 정의한다."
+      },
+      {
+        "rank": "17",
+        "title": "Tool selection cost-benefit oracle",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "86",
+        "rationale": "도구 호출의 토큰 비용과 정확도 이득을 OTel GenAI span envelope에 부착해 자동 trade-off 결정을 내리는 oracle을 정의한다. OpenAI tool search(deferred loading)와 ToolLLM의 ToolEval metric(pass rate / win rate)에서 출발해, HyperAgent의 deficit-oriented expansion을 비용 oracle의 결정 절차로 채택한다. cross-harness 동일 cost-benefit 점수 비교 가능."
+      },
+      {
+        "rank": "18",
+        "title": "Tool call budget allocator",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "86",
+        "rationale": "task complexity에 따라 tool 호출 횟수·token·latency 예산을 동적으로 할당하는 allocator이다. ToolLLM/ToolEval의 pass rate 기준 budget 결과와 OpenAI tool search의 deferred loading 메커니즘, HyperAgent의 deficit-oriented expansion 결정성을 결합해, MAST FM-1.3 (step repetitions) 발생 시 자동 budget reallocation 정책을 정의한다. OTel GenAI span당 budget a"
+      },
+      {
+        "rank": "19",
+        "title": "Failure-cause-aware retry policy",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "85",
+        "rationale": "MAST 14 failure mode(Cemri et al., 2025)는 FC1 specification / FC2 inter-agent misalignment / FC3 task verification로 분류되지만, mode별 최적 retry 전략(transient retry vs strategy swap vs abort with compensation) 매핑은 정의되어 있지 않다. LangGraph의 RetryPolicy는 exception type 기반으로만 분기하고(default_retry_on은 9개 core except"
+      },
+      {
+        "rank": "22",
+        "title": "Effect verification oracle cross-harness",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "85",
+        "rationale": "LangGraph fault-tolerance docs는 error_handler + Command goto로 graph-level effect commit/compensation을 노출하고, OpenAI Agents SDK docs는 function calling의 strict mode, tool_choice, parallel tool call, programmatic tool calling을 통해 외부 효과 호출을 제어한다. OpenHands Software Agent SDK는 typed actions/observations 위"
+      },
+      {
+        "rank": "23",
+        "title": "Cross-Harness Effect Replay Bench",
+        "tier": "S",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "85",
+        "rationale": "TraceGrant은 신뢰된 user intent-실행 evidence-실제 결과 chain을 fixed benchmark 세팅에서 949+400 attack case에 대해 0 attack success를 보이며 검증 모델을 제시한다. OpenHands V1 SDK는 event-sourced state로 결정적 replay를, PAE는 procedural integrity gate로 false success의 27~78% 가 발생함을 입증한다. 본 연구는 두 harness의 외부 효과 검증 차이를 동일 시나리오로 측정하는 표준이다"
+      },
+      {
+        "rank": "24",
+        "title": "Tool schema evolution detector",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "84",
+        "rationale": "도구 schema가 변경(필드 추가/제거, 타입 변경, deprecation)될 때 agent가 retrain 없이 적응하도록 표준 신호를 정의한다. OTel GenAI semantic conventions의 attribute versioning과 OpenAI strict mode의 schema version 메타데이터를 결합해 호환성 깨짐 여부를 자동 감지하는 reference detector를 제안한다. harness-agnostic signal로 cross-harness schema drift를 측정할 수 있다."
+      },
+      {
+        "rank": "25",
+        "title": "LLM-Plan-Changed Compensation Audit",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "84",
+        "rationale": "Cordon의 recovery metadata는 intent와 effect의 binding을 보존하지만 plan change 이벤트를 별도로 audit하지 않는다. OpenHands V1 SDK는 PauseEvent·CondensationEvent 등 immutable event envelope으로 plan 변동을 기록하지만 &quot;이전 의도와 새 의도의 매칭&quot;은 사용자에게 보이지 않는다. Trace Integrity(CAIT Rate 45~59%)는 답-정답 일치만으로 감사 가능한 trace를 보증하지 못함을 보이며,"
+      },
+      {
+        "rank": "27",
+        "title": "VISITED-SEMANTIC",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "84",
+        "rationale": "visited state의 exact match cache는 UI/API의 미세 변경으로 무용지물이 된다. Koh et al.(v4 2026, arXiv:2407.01476)의 Tree Search for LM Agents는 best-first tree search로 explicit visited-set을 유지하면서도 production agent framework는 보통 visited-set을 명시적으로 두지 않는다. Cemri et al.(2025, MAST-Data)은 multi-agent 시스템의 redundant step·"
+      },
+      {
+        "rank": "31",
+        "title": "Cross-harness effect replay bench",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "82",
+        "rationale": "LangGraph persistence docs는 'Replay re-executes steps from a prior checkpoint — invoke the graph with a prior checkpoint_id to re-run nodes after that checkpoint'로 정의된 replay API를 제공하고, checkpoint가 thread-scoped state snapshot과 task-level pending writes를 보존해 deterministic replay를 가능케 한다. OpenAI Agen"
+      },
+      {
+        "rank": "34",
+        "title": "RAG faithfulness cross-harness oracle",
+        "tier": "A",
+        "rv": null,
+        "ui": null,
+        "f": null,
+        "n": null,
+        "score": "82",
+        "rationale": "Faithfulness란 답변이 retrieved context에서 추론 가능해야 한다는 RAGAS의 3대 축(faithfulness/answer relevance/context relevance) 중 하나다. RAGAS(Es et al., EACL 2024 demo; arXiv 2309.15217)는 reference-free oracle로 statement 분해 + LLM verification → F=|V|/|S| 비율을 산출하며, LangChain/LlamaIndex와 통합되어 cross-harness 동일 oracle 실행"
+      }
+    ],
+    "D": []
+  }
+}

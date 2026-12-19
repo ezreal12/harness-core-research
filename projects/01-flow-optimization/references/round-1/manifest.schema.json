@@ -1,0 +1,790 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harness-core-research.local/schemas/flowprobe/manifest/v1.json",
+  "title": "FlowProbe Manifest v1",
+  "description": "Harness-neutral session envelope emitted by Pi and Hermes adapters. Mirrors the eight P0 context-piece columns from landscape §3.1 and the 14-event common observation format from briefing §공통 연구 방식.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "session_id",
+    "harness",
+    "harness_version",
+    "recipe",
+    "started_at",
+    "flow_probe_version",
+    "events"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "flowprobe.manifest/v1"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$|^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "ULID or UUIDv7. Stable id used for replay references. Maps to OpenInference `session.id` and OTel `gen_ai.conversation.id`."
+    },
+    "harness": {
+      "type": "string",
+      "enum": ["pi", "hermes", "other"],
+      "description": "Emitting harness. Values match landscape and pi-hermes-baseline.md."
+    },
+    "harness_version": {
+      "type": "string",
+      "description": "Semver or upstream short commit of the harness binary that produced this manifest."
+    },
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "commit"],
+      "properties": {
+        "name": { "type": "string" },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "description": "Full 40-char SHA-1 of the pinned harness commit (e.g. a1f955e9f47fd3379b44f4aace65ab916c80519a for Pi baseline)."
+        },
+        "source": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional URL to the pinned commit for reproducibility."
+        }
+      }
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ended_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "flow_probe_version": {
+      "type": "string",
+      "description": "Semver of the emitting FlowProbe adapter."
+    },
+    "otel_mapping_version": { "type": "string" },
+    "openinference_mapping_version": { "type": "string" },
+    "environment": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "model_requested": { "type": "string" },
+        "provider": { "type": "string" },
+        "host_os": { "type": "string" }
+      }
+    },
+    "spans": {
+      "type": "array",
+      "description": "Optional OTel-shaped span tree. When present, every Event.span_id MUST refer to a SpanRef.",
+      "items": { "$ref": "#/$defs/SpanRef" }
+    },
+    "events": {
+      "type": "array",
+      "description": "The 14-event common observation stream. Ordered by ts_ns then event_id.",
+      "items": { "$ref": "#/$defs/Event" }
+    },
+    "trajectory": {
+      "type": "array",
+      "description": "Optional denormalized per-model-call summary.",
+      "items": { "$ref": "#/$defs/TrajectoryStep" }
+    }
+  },
+  "$defs": {
+    "PiiPolicy": {
+      "type": "string",
+      "enum": ["local-only", "hash-only", "aggregate-only", "unrestricted"],
+      "description": "Privacy policy. See §8 of 01-manifest-schema-v1.md."
+    },
+    "Sensitivity": {
+      "type": "string",
+      "enum": ["public", "personal", "org_internal", "secret", "regulated"]
+    },
+    "Source": {
+      "type": "string",
+      "enum": [
+        "user",
+        "system",
+        "skill",
+        "agents_md",
+        "claude_md",
+        "memory",
+        "retrieval",
+        "tool_result",
+        "plugin",
+        "sub_agent_result",
+        "developer"
+      ]
+    },
+    "TransformKind": {
+      "type": "string",
+      "enum": [
+        "passthrough",
+        "select",
+        "exclude",
+        "dedup",
+        "summarize",
+        "compress",
+        "redact",
+        "serialize",
+        "opaque_compaction",
+        "re_encode",
+        "tool_discover"
+      ]
+    },
+    "Trust": {
+      "type": "string",
+      "enum": ["system", "developer", "user", "tool", "untrusted"]
+    },
+    "CacheHit": {
+      "type": "string",
+      "enum": ["unknown", "hit", "miss", "write"]
+    },
+    "RedactedField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash"],
+      "properties": {
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "tokens": { "type": "integer", "minimum": 0 },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "truncated": { "type": "boolean" },
+        "arg_keys": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "For tool arguments: list of argument keys, never values."
+        }
+      }
+    },
+    "TransformRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "before_hash", "after_hash", "after_tokens", "reason", "opaque"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/TransformKind" },
+        "before_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$|^null$"
+        },
+        "after_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "before_tokens": { "type": "integer", "minimum": 0 },
+        "after_tokens": { "type": "integer", "minimum": 0 },
+        "reason": { "type": "string" },
+        "rule": { "type": "string" },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "opaque": {
+          "type": "boolean",
+          "description": "true iff this is a vendor-opaque item (OpenAI compaction, Anthropic redacted_thinking, etc.)."
+        },
+        "vendor_metadata": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "vendor": { "type": "string" },
+            "compaction_kind": { "type": "string" }
+          }
+        }
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["uri", "content_hash", "acquired_at"],
+      "properties": {
+        "uri": { "type": "string" },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "version": { "type": "string" },
+        "acquired_at": { "type": "string", "format": "date-time" },
+        "harness_path": { "type": "string" }
+      }
+    },
+    "RoleAndPriority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tier", "trust", "label"],
+      "properties": {
+        "tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "1 = system root, 10 = volatile tail."
+        },
+        "trust": { "$ref": "#/$defs/Trust" },
+        "label": { "type": "string" }
+      }
+    },
+    "Budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_tokens", "selected_tokens", "omitted_tokens", "tool_schema_tokens"],
+      "properties": {
+        "candidate_tokens": { "type": "integer", "minimum": 0 },
+        "selected_tokens": { "type": "integer", "minimum": 0 },
+        "omitted_tokens": { "type": "integer", "minimum": 0 },
+        "tool_schema_tokens": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "CacheRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["segment_hash", "breakpoint_after", "hit"],
+      "properties": {
+        "segment_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "provider_cache_key": { "type": "string" },
+        "breakpoint_after": { "type": "boolean" },
+        "ttl_seconds": { "type": "integer", "minimum": 0 },
+        "hit": { "$ref": "#/$defs/CacheHit" },
+        "miss_reason": {
+          "type": ["string", "null"],
+          "enum": [null, "prefix_changed", "expired", "evicted", "below_min"]
+        }
+      }
+    },
+    "Effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["included"],
+      "properties": {
+        "included": { "type": "boolean" },
+        "excluded_reason": {
+          "type": ["string", "null"],
+          "enum": [null, "budget", "policy", "sensitivity", "tool_discovery", "dup", "memory.top_k_filter", "memory.budget"]
+        },
+        "downstream_token_count": { "type": "integer", "minimum": 0 },
+        "downstream_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "ContextSegment": {
+      "type": "object",
+      "description": "Atomic unit recorded by context_discovered / context_transformed / model_requested.",
+      "additionalProperties": false,
+      "required": [
+        "segment_id",
+        "source",
+        "provenance",
+        "role_and_priority",
+        "sensitivity",
+        "transforms",
+        "budget",
+        "pii_policy"
+      ],
+      "properties": {
+        "segment_id": { "type": "string" },
+        "source": { "$ref": "#/$defs/Source" },
+        "provenance": { "$ref": "#/$defs/Provenance" },
+        "role_and_priority": { "$ref": "#/$defs/RoleAndPriority" },
+        "sensitivity": { "$ref": "#/$defs/Sensitivity" },
+        "transforms": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TransformRecord" }
+        },
+        "budget": { "$ref": "#/$defs/Budget" },
+        "cache": { "$ref": "#/$defs/CacheRecord" },
+        "effect": { "$ref": "#/$defs/Effect" },
+        "pii_policy": { "$ref": "#/$defs/PiiPolicy" }
+      }
+    },
+    "SpanRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["span_id", "name", "kind", "start_ns"],
+      "properties": {
+        "span_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$",
+          "description": "16-byte hex, OTel-shaped."
+        },
+        "parent_span_id": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "name": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "LLM",
+            "EMBEDDING",
+            "CHAIN",
+            "RETRIEVER",
+            "RERANKER",
+            "TOOL",
+            "AGENT",
+            "GUARDRAIL",
+            "EVALUATOR",
+            "PROMPT"
+          ]
+        },
+        "start_ns": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Nanoseconds since epoch (monotonic)."
+        },
+        "end_ns": { "type": ["integer", "null"], "minimum": 0 },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "OTel/OpenInference attributes; flattened dot-separated keys."
+        }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "description": "Discriminated union over the 14 briefing event types.",
+      "additionalProperties": false,
+      "required": ["event_id", "type", "ts_ns", "turn", "payload"],
+      "properties": {
+        "event_id": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "run_started",
+            "context_discovered",
+            "context_transformed",
+            "model_requested",
+            "model_completed",
+            "tool_planned",
+            "tool_started",
+            "tool_completed",
+            "state_changed",
+            "memory_read",
+            "memory_written",
+            "action_committed",
+            "action_recovered",
+            "run_finished"
+          ]
+        },
+        "ts_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "turn": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Session-relative turn index. 0 for session-level events."
+        },
+        "span_id": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "parent_event_id": {
+          "type": ["string", "null"]
+        },
+        "payload": {
+          "oneOf": [
+            { "$ref": "#/$defs/Payload/RunStarted" },
+            { "$ref": "#/$defs/Payload/ContextDiscovered" },
+            { "$ref": "#/$defs/Payload/ContextTransformed" },
+            { "$ref": "#/$defs/Payload/ModelRequested" },
+            { "$ref": "#/$defs/Payload/ModelCompleted" },
+            { "$ref": "#/$defs/Payload/ToolPlanned" },
+            { "$ref": "#/$defs/Payload/ToolStarted" },
+            { "$ref": "#/$defs/Payload/ToolCompleted" },
+            { "$ref": "#/$defs/Payload/StateChanged" },
+            { "$ref": "#/$defs/Payload/MemoryRead" },
+            { "$ref": "#/$defs/Payload/MemoryWritten" },
+            { "$ref": "#/$defs/Payload/ActionCommitted" },
+            { "$ref": "#/$defs/Payload/ActionRecovered" },
+            { "$ref": "#/$defs/Payload/RunFinished" }
+          ]
+        }
+      }
+    },
+    "Usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_tokens", "output_tokens"],
+      "properties": {
+        "input_tokens": { "type": "integer", "minimum": 0 },
+        "output_tokens": { "type": "integer", "minimum": 0 },
+        "cached_read_tokens": { "type": "integer", "minimum": 0 },
+        "cached_write_tokens": { "type": "integer", "minimum": 0 },
+        "reasoning_tokens": { "type": "integer", "minimum": 0 },
+        "tool_calls": { "type": "integer", "minimum": 0 },
+        "sub_agent_calls": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict"],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": ["granted", "denied", "ask", "not_required"]
+        },
+        "approver": { "type": "string" },
+        "at_ns": { "type": "integer", "minimum": 0 },
+        "rule": { "type": "string" }
+      }
+    },
+    "Payload": {
+      "RunStarted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task_id", "user_input", "recipe"],
+        "properties": {
+          "task_id": { "type": "string" },
+          "user_input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["redacted", "hash"],
+            "properties": {
+              "redacted": { "type": "boolean", "const": true },
+              "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+              "token_estimate": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "recipe": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "commit"],
+            "properties": {
+              "name": { "type": "string" },
+              "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+            }
+          },
+          "environment": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "harness_config": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "max_tokens": { "type": "integer" },
+              "temperature": { "type": "number" },
+              "reasoning_effort": { "type": "string" }
+            }
+          },
+          "pii_policy": { "$ref": "#/$defs/PiiPolicy" }
+        }
+      },
+      "ContextDiscovered": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "count", "candidate_tokens", "segment_ids"],
+        "properties": {
+          "source": { "$ref": "#/$defs/Source" },
+          "count": { "type": "integer", "minimum": 0 },
+          "candidate_tokens": { "type": "integer", "minimum": 0 },
+          "segment_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "ContextTransformed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["segment_id", "applied_transforms", "before_hash", "after_hash"],
+        "properties": {
+          "segment_id": { "type": "string" },
+          "source_before": { "$ref": "#/$defs/Source" },
+          "source_after": { "$ref": "#/$defs/Source" },
+          "applied_transforms": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/TransformRecord" }
+          },
+          "before_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "after_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "pii_policy": { "$ref": "#/$defs/PiiPolicy" }
+        }
+      },
+      "ModelRequested": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "model_requested",
+          "operation",
+          "messages_count",
+          "tools_count",
+          "segments",
+          "included_tokens",
+          "excluded_tokens",
+          "cacheable_tokens"
+        ],
+        "properties": {
+          "request_id": { "type": "string" },
+          "model_requested": { "type": "string" },
+          "operation": {
+            "type": "string",
+            "enum": ["chat", "text_completion", "generate_content", "responses"],
+            "description": "Maps to OTel `gen_ai.operation.name`."
+          },
+          "messages_count": { "type": "integer", "minimum": 0 },
+          "tools_count": { "type": "integer", "minimum": 0 },
+          "segments": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Ordered list of ContextSegment ids."
+          },
+          "system_prompt_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "included_tokens": { "type": "integer", "minimum": 0 },
+          "excluded_tokens": { "type": "integer", "minimum": 0 },
+          "cacheable_tokens": { "type": "integer", "minimum": 0 },
+          "estimated_cost_usd": { "type": "number", "minimum": 0 },
+          "otel_attrs": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Subset of OTel GenAI attributes actually sent to the provider."
+          },
+          "pii_policy": { "$ref": "#/$defs/PiiPolicy" }
+        }
+      },
+      "ModelCompleted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["request_id", "model_actual", "finish_reason", "usage", "latency_ms"],
+        "properties": {
+          "request_id": { "type": "string" },
+          "response_id": { "type": "string" },
+          "model_actual": { "type": "string" },
+          "finish_reason": {
+            "type": "string",
+            "enum": ["end_turn", "stop", "length", "tool_use", "content_filter", "error"]
+          },
+          "usage": { "$ref": "#/$defs/Usage" },
+          "latency_ms": { "type": "integer", "minimum": 0 },
+          "cost_usd": { "type": "number", "minimum": 0 },
+          "otel_attrs": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "compaction_marker": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["compacted"],
+            "properties": {
+              "compacted": { "type": "boolean" },
+              "kind": { "type": "string", "enum": ["vendor-opaque", "client-summary"] },
+              "vendor_item_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+            }
+          }
+        }
+      },
+      "ToolPlanned": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tool_call_id", "tool_name", "arguments_redacted", "parent_request_id", "risk_class"],
+        "properties": {
+          "tool_call_id": { "type": "string" },
+          "tool_name": { "type": "string" },
+          "arguments_redacted": { "$ref": "#/$defs/RedactedField" },
+          "parent_request_id": { "type": "string" },
+          "risk_class": {
+            "type": "string",
+            "enum": ["read", "write", "send", "purchase", "delete", "execute", "network_egress"]
+          },
+          "approval_required": { "type": "boolean" },
+          "policy_decision": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "verdict": { "type": "string" },
+              "rule": { "type": "string" }
+            }
+          }
+        }
+      },
+      "ToolStarted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tool_call_id", "started_at_ns"],
+        "properties": {
+          "tool_call_id": { "type": "string" },
+          "started_at_ns": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "ToolCompleted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tool_call_id", "status", "result_redacted", "latency_ms"],
+        "properties": {
+          "tool_call_id": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["ok", "error", "timeout", "denied"]
+          },
+          "result_redacted": { "$ref": "#/$defs/RedactedField" },
+          "latency_ms": { "type": "integer", "minimum": 0 },
+          "effect_summary": { "type": "string" }
+        }
+      },
+      "StateChanged": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "before_hash", "after_hash", "scope"],
+        "properties": {
+          "key": { "type": "string" },
+          "before_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "after_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "reason": { "type": "string" },
+          "scope": {
+            "type": "string",
+            "enum": ["session", "working_dir", "repo", "global"]
+          }
+        }
+      },
+      "MemoryRead": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["memory_id", "kind", "result_segment_ids", "cache_hit"],
+        "properties": {
+          "memory_id": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": ["user_preference", "project_fact", "decision", "experience", "inference"]
+          },
+          "query_redacted": { "$ref": "#/$defs/RedactedField" },
+          "result_segment_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "cache_hit": { "type": "boolean" },
+          "pii_policy": { "$ref": "#/$defs/PiiPolicy" }
+        }
+      },
+      "MemoryWritten": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["memory_id", "kind", "source_turn", "confidence", "allowed_scope"],
+        "properties": {
+          "memory_id": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": ["user_preference", "project_fact", "decision", "experience", "inference"]
+          },
+          "content_redacted": { "$ref": "#/$defs/RedactedField" },
+          "source_turn": { "type": "integer", "minimum": 0 },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "allowed_scope": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "valid_until": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "supersedes": { "type": ["string", "null"] },
+          "pii_policy": { "$ref": "#/$defs/PiiPolicy" }
+        }
+      },
+      "ActionCommitted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action_id",
+          "kind",
+          "effect",
+          "reversible",
+          "idempotency_key",
+          "precondition_hash",
+          "postcondition_hash"
+        ],
+        "properties": {
+          "action_id": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "external_send",
+              "file_write",
+              "shell_exec",
+              "git_commit",
+              "git_push",
+              "db_write",
+              "deployment",
+              "purchase",
+              "permission_change",
+              "sub_agent_spawn",
+              "external_api_call"
+            ]
+          },
+          "target_redacted": { "$ref": "#/$defs/RedactedField" },
+          "effect": {
+            "type": "string",
+            "enum": ["read", "write", "send", "purchase", "delete", "execute", "network_egress"]
+          },
+          "reversible": { "type": "boolean" },
+          "idempotency_key": { "type": "string" },
+          "precondition_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "postcondition_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "approval": { "$ref": "#/$defs/Approval" },
+          "harness_confirmation": { "type": "string" }
+        }
+      },
+      "ActionRecovered": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action_id", "recovery_kind", "outcome"],
+        "properties": {
+          "action_id": { "type": "string" },
+          "recovery_kind": {
+            "type": "string",
+            "enum": ["retry", "resume", "rollback", "compensate", "abandon"]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": ["success", "failed", "partial"]
+          },
+          "recovered_effect_summary": { "type": "string" }
+        }
+      },
+      "RunFinished": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "total_usage", "total_cost_usd", "exit_reason"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success", "error", "timeout", "aborted"]
+          },
+          "summary_redacted": { "$ref": "#/$defs/RedactedField" },
+          "total_usage": { "$ref": "#/$defs/Usage" },
+          "total_cost_usd": { "type": "number", "minimum": 0 },
+          "exit_reason": { "type": "string" }
+        }
+      }
+    },
+    "TrajectoryStep": {
+      "type": "object",
+      "description": "Denormalized per-model-call summary; derivable from events.",
+      "additionalProperties": false,
+      "required": ["turn", "request_id", "model", "included_tokens", "excluded_tokens", "cacheable_tokens"],
+      "properties": {
+        "turn": { "type": "integer", "minimum": 0 },
+        "request_id": { "type": "string" },
+        "model": { "type": "string" },
+        "included_tokens": { "type": "integer", "minimum": 0 },
+        "excluded_tokens": { "type": "integer", "minimum": 0 },
+        "cacheable_tokens": { "type": "integer", "minimum": 0 },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "cost_usd": { "type": "number", "minimum": 0 },
+        "finish_reason": { "type": "string" },
+        "tool_call_count": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

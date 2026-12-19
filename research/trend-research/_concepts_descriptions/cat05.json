@@ -1,0 +1,147 @@
+{
+  "category": "05-컨텍스트",
+  "category_title_ko": "컨텍스트",
+  "category_title_en": "Context / Compression",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "05", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 85,
+      "name": "Adaptive context-budget allocator",
+      "one_liner": "LLM 컨텍스트 예산을 자동 배분하는 지능형 관리자",
+      "key_concepts": [
+        {"term": "컨텍스트 윈도우", "ko_explanation": "LLM이 한 번에 읽고 처리할 수 있는 텍스트의 최대 분량. 토큰(token)이라는 작은 조각 단위로 측정한다. 이 한계를 넘으면 앞부분이 잘려나가거나 답변이 거절된다."},
+        {"term": "예산(budget) 배분", "ko_explanation": "컨텍스트 윈도우가 한정돼 있으므로 시스템 메시지·검색 결과·대화 이력·도구 설명 등에 각각 몇 토큰씩 줄지 미리 정해야 한다. 이 자원 분배를 예산 배분이라 부른다."},
+        {"term": "SLA", "ko_explanation": "Service Level Agreement의 약자. 응답 속도나 정확도에 대한 서비스 약속 조건. 컨텍스트가 커지면 속도가 느려지므로 SLA와 예산이 맞물려 결정된다."},
+        {"term": "provenance envelope", "ko_explanation": "결정을 내릴 때 '왜 그렇게 정했는지' 근거를 함께 봉투(envelope)에 넣어 기록하는 장치. 나중에 추적·감사·재현할 수 있게 한다."}
+      ],
+      "how_it_works": "1단계: 들어온 작업의 복잡도(예: 몇 단계의 추론이 필요한지, 얼마나 긴 답을 요구하는지)를 추정한다. 2단계: 사용할 모델의 한계와 SLA를 조회한다. 3단계: 시스템 메시지·검색 결과·대화 이력·도구 설명 등 후보 항목 각각에 줄 토큰을 동적으로 배분한다. 4단계: 배분 결정과 그 이유를 provenance envelope에 적어 기록한다. 5단계: 작업이 진행되는 동안 토큰 사용량을 실시간으로 추적하고, 부족하면 여유 있는 항목에서 잘라와 다시 배분한다. ContextBudget 같은 최신 OSS는 이 배분을 GRPO라는 강화학습 기법으로 학습해 30B 모델이 235B 모델을 능가하는 결과를 보여주었다.",
+      "principle": "핵심 원리는 한정된 자원(컨텍스트 윈도우) 안에서 정보의 가치를 정량화해 가장 중요한 것부터 채우는 우선순위 큐(priority queue) 구조다. LLM은 attention 메커니즘으로 모든 토큰을 한 번에 보지만 실제로는 초반·후반 정보에 더 집중하는 경향이 있어, 어떤 정보를 어디에 배치할지가 정확도와 비용을 동시에 좌우한다. 강화학습(GRPO)과 curriculum learning을 결합하면 단순 규칙보다 훨씬 효율적인 배분 정책을 학습할 수 있다. 50턴 이상 이어지는 장기간 작업에서는 후반부에 컨텍스트가 바닥나서 실패가 나는데, 동적 재할당이 이를 막아준다.",
+      "terminology": [
+        {"term": "토큰(token)", "ko_explanation": "LLM이 텍스트를 처리하는 최소 단위. 영어 단어 하나가 보통 1~2 토큰, 한글 한 글자는 2~3 토큰 정도다."},
+        {"term": "강화학습(RL)", "ko_explanation": "시행착오로 보상을 최대화하는 방향을 학습하는 기법. 컨텍스트 배분에서는 좋은 답을 받으면 보상을 주는 식으로 정책을 학습한다."},
+        {"term": "GRPO", "ko_explanation": "Group Relative Policy Optimization의 약자. 여러 후보 배분안의 결과를 그룹으로 비교해 더 나은 쪽을 강화하는 강화학습 기법."},
+        {"term": "long-horizon agent", "ko_explanation": "수십~수백 턴에 걸쳐 한 가지 업무를 이어가는 에이전트. 컨텍스트 누적과 예산 고갈이 핵심 난제다."},
+        {"term": "curriculum learning", "ko_explanation": "쉬운 작업부터 어려운 작업으로 점진적으로 학습 난이도를 높이는 기법. 컨텍스트 배분 정책 학습에서 활용된다."}
+      ],
+      "tech_keywords": ["context budget", "GRPO", "curriculum learning", "provenance envelope", "long-horizon agent", "dynamic allocation"],
+      "related_projects": "cat06의 Cross-harness memory portability bench와 보완 관계(메모리 이식성을 측정할 때 컨텍스트 예산 결정의 provenance가 필요). cat13의 Cost-accuracy frontier oracle와 직접 연결(예산 배분의 Pareto 곡선을 측정하는 데 동일 envelope 인프라 활용)."
+    },
+    {
+      "rank": 2,
+      "cat": "05", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 82,
+      "name": "Compression-decompression oracle",
+      "one_liner": "프롬프트 압축 시 정확도 손실을 측정하는 감시 장치",
+      "key_concepts": [
+        {"term": "프롬프트 압축", "ko_explanation": "긴 프롬프트를 짧게 줄여서 LLM 입력 토큰 수와 비용을 아끼는 기법. 최대 20배까지 줄였다는 보고도 있다."},
+        {"term": "faithfulness(충실도)", "ko_explanation": "LLM 답변이 원본 맥락이나 사실과 얼마나 일치하는지 나타내는 지표. 1에 가까울수록 충실하다."},
+        {"term": "silent fail", "ko_explanation": "에러 메시지 없이 조용히 결과 품질만 떨어지는 현상. 압축이 너무 세서 답이 거짓이 되어도 시스템은 정상이라고 보고한다."},
+        {"term": "오라클(oracle)", "ko_explanation": "원래 '신탁'이지만 여기서는 '판정자·감시 장치'라는 뜻. 무언가의 결과를 자동으로 측정·판단해 기록하는 도구를 가리킨다."}
+      ],
+      "how_it_works": "1단계: 원본 프롬프트를 LLMLingua 같은 압축기로 줄인다. 2단계: 같은 LLM에 원본 프롬프트와 압축 프롬프트를 각각 넣어 답변을 받는다. 3단계: FActScore 같은 사실성 측정기로 두 답변의 사실 일치도를 비교한다. 4단계: 압축 비율, 비용 절감, 정확도 손실을 함께 envelope에 기록한다. 5단계: 손실이 허용 임계(예: ±2%)를 넘으면 경고를 발생시킨다. LLMLingua는 20배 압축에서 손실을 최소화한다고 알려져 있고, LLMLingua-2는 3~6배 빠른 속도를 제공한다.",
+      "principle": "정보 이론(information theory) 관점에서 프롬프트의 모든 단어가 같은 가치를 갖지는 않다. LLMLingua는 작은 별도 모델로 단어별 정보량을 추정해 가치가 낮은 단어를 제거한다. 원리는 압축 후에도 LLM의 답변이 의미적으로 동등하도록 핵심 의미를 보존하는 데 있다. FActScore는 답변을 'atomic fact(하나의 주장)' 단위로 분해해 원본 사실과 비교하므로, 압축으로 손실된 사실이 무엇인지 정밀하게 짚어낼 수 있다. 사실 자동 측정기의 사람 대비 오류율은 2% 미만으로 실용적이다.",
+      "terminology": [
+        {"term": "LLMLingua", "ko_explanation": "Microsoft가 만든 prompt compression 시리즈. LLMLingua·LongLLMLingua·LLMLingua-2 등이 있고, 긴 문서를 줄이는 데 쓰인다."},
+        {"term": "FActScore", "ko_explanation": "LLM 답변을 atomic fact 단위로 분해해 사실 정확도를 점수화한 EMNLP 2023 연구. EMNLP 2023에서 발표되었다."},
+        {"term": "atomic fact", "ko_explanation": "더 이상 쪼갤 수 없는 하나의 주장 단위. '파리는 프랑스의 수도다' 같은 한 문장이 한 atomic fact가 된다."},
+        {"term": "downstream", "ko_explanation": "다운스트림. 파이프라인에서 더 뒤쪽 단계. 여기서는 압축 이후의 LLM 답변 단계가 downstream에 해당한다."},
+        {"term": "Pareto frontier", "ko_explanation": "어느 한쪽을 개선하면 다른 쪽이 손해되는 트레이드오프 관계에서 최적인 점들을 연결한 곡선. 압축률·비용·정확도의 최적을 보여준다."}
+      ],
+      "tech_keywords": ["LLMLingua", "FActScore", "prompt compression", "faithfulness envelope", "compression oracle", "silent fail detection"],
+      "related_projects": "cat05-3의 Atomic-fact boundary detector와 직접 연결(같은 FActScore atomic fact 분해 인프라 공유). cat13의 Cost-accuracy frontier oracle와 보완(압축 트레이드오프가 비용-정확도 곡선의 한 축을 구성)."
+    },
+    {
+      "rank": 3,
+      "cat": "05", "topic_n": 2, "idea_idx": 4, "tier": "A", "total": 76,
+      "name": "RAG faithfulness cross-harness oracle",
+      "one_liner": "여러 에이전트 프레임워크의 RAG 충실도를 동시 비교",
+      "key_concepts": [
+        {"term": "RAG", "ko_explanation": "Retrieval-Augmented Generation의 약자. LLM이 답할 때 외부 문서나 데이터베이스에서 관련 정보를 검색해 함께 참고하게 하는 기법. 모델이 모르는 최신 정보나 회사 내부 자료를 쓸 수 있게 해준다."},
+        {"term": "에이전트 프레임워크(harness)", "ko_explanation": "LLM을 에이전트로 만들어주는 실행 환경. LangGraph, OpenAI Agents SDK, DSPy 같은 것이 대표적이며 각각 retrieval·도구 호출·메모리 관리 방식이 다르다."},
+        {"term": "cross-harness", "ko_explanation": "여러 프레임워크를 가로질러 비교한다는 뜻. 같은 RAG를 다른 프레임워크에서 돌렸을 때 결과가 어떻게 달라지는지 본다."},
+        {"term": "NLI", "ko_explanation": "Natural Language Inference의 약자. 두 문장 사이의 함의·모순·중립 관계를 판별하는 추론 기법. faithfulness 측정에 핵심이다."}
+      ],
+      "how_it_works": "1단계: 측정 대상 RAG 시스템(문서DB·임베딩 모델·LLM 등)을 정의한다. 2단계: 동일한 쿼리 세트를 LangGraph와 OpenAI Agents SDK에 동시에 넣어 검색·답변을 받는다. 3단계: Ragas·FaithJudge·FaithEval 같은 메트릭으로 각 답변의 faithfulness를 측정한다. 4단계: 동일 입력에 대한 두 프레임워크의 점수 차이, trajectory 차이, hidden failure 비율을 Cohen's κ 같은 일치도 지표로 비교한다. 5단계: 결과를 envelope에 기록해 하네스 간 신뢰도를 정량화한다. 실측에서 Ragas만 통과한 trajectory 중 30~52%가 hidden failure를 가지고 있었다.",
+      "principle": "원리는 측정 기준의 표준화다. 같은 답이라도 평가 도구가 다르면 점수가 들쭉날쭉해진다. FaithJudge는 HHEM-2.1 모델을 LLM-as-a-judge로 써서 claim-by-claim NLI 점수를 매기고, FaithEval은 4.9K 문제로 정답/모순/허구 시나리오를 통제한다. cross-harness 비교의 핵심은 '입력·문서·LLM을 동일하게 고정하고 프레임워크라는 한 변수만 바꿨을 때 결과가 얼마나 일관되는가'를 측정하는 것이다. Cohen's κ가 0.6 이상이면 두 측정자가 꽤 일치한다고 본다. 일치도가 낮으면 harness 자체에 잡음이 있다는 뜻이다.",
+      "terminology": [
+        {"term": "trajectory", "ko_explanation": "에이전트가 한 작업을 수행하는 동안 거친 단계들(검색→도구 호출→응답 등)의 기록. trajectory scorer는 이 경로의 품질을 평가한다."},
+        {"term": "Cohen's κ", "ko_explanation": "두 평가자가 얼마나 일치하는지 0~1 사이로 나타내는 통계 지표. 우연 일치를 보정한다."},
+        {"term": "hidden failure", "ko_explanation": "겉보기 점수는 통과지만 실제로는 답이 틀린 경우. RAGAS만으로는 잡히지 않는 실패가 30~52% 존재했다."},
+        {"term": "claim-by-claim", "ko_explanation": "답변을 주장 단위로 잘라 하나하나 사실성을 따진다는 뜻. 문장 전체 점수보다 정밀하다."},
+        {"term": "LLM-as-a-judge", "ko_explanation": "LLM을 평가자로 활용하는 방식. 사람 평가 대신 LLM에게 점수를 매기게 한다."}
+      ],
+      "tech_keywords": ["RAG faithfulness", "Ragas", "FaithJudge", "cross-harness oracle", "agent reliability", "NLI scoring"],
+      "related_projects": "cat05-2의 Atomic-fact boundary detector와 보완(같은 faithfulness 측정 인프라 공유). cat05-3의 Semantic chunking oracle과 연결(RAG retrieval 단계의 chunker가 faithfulness에 영향을 주므로 함께 측정 필요)."
+    },
+    {
+      "rank": 4,
+      "cat": "05", "topic_n": 2, "idea_idx": 5, "tier": "A", "total": 73,
+      "name": "Atomic-fact boundary detector",
+      "one_liner": "사실 단위 분해 경계를 표준화하는 경계 결정자",
+      "key_concepts": [
+        {"term": "atomic fact", "ko_explanation": "더 이상 쪼갤 수 없는 하나의 사실 주장 단위. 예를 들어 '파리는 프랑스의 수도다'는 한 atomic fact다."},
+        {"term": "분해 boundary", "ko_explanation": "텍스트를 어디까지가 한 사실이고 어디서부터가 다음 사실인지 가르는 경계. 이 경계가 어디냐에 따라 사실 개수와 점수가 달라진다."},
+        {"term": "cross-LLM 일치", "ko_explanation": "여러 LLM(예: GPT, Claude, Gemini)이 같은 답변을 같은 atomic fact 단위로 분해하는 정도. 일치율이 높을수록 평가가 안정적이다."},
+        {"term": "Jaccard 유사도", "ko_explanation": "두 집합이 얼마나 겹치는지 0~1로 나타내는 지표. 1이면 완전 일치, 0이면 완전 다름. entity set이나 fact set 비교에 자주 쓰인다."}
+      ],
+      "how_it_works": "1단계: LLM이 생성한 답변을 받아 문장 단위로 자른다. 2단계: FActScore의 분해 규칙으로 한 문장을 여러 atomic fact로 쪼갠다. 3단계: Google DeepMind의 SAFE 평가기로 같은 답을 다른 방식(검색 기반 자동 검증)으로 다시 분해한다. 4단계: 두 분해 결과를 비교해 boundary가 다른 지점들을 표시한다. 5단계: 여러 LLM(GPT·Claude·Gemini)에 동일 답변의 분해를 시켜 cross-LLM 일치율을 잰다. 6단계: 일치율이 85% 미만이면 boundary 표준이 흔들린 것으로 보고 envelope에 기록한다. FActScore 자동 분해는 사람 주석과 2% 미만으로 일치한다.",
+      "principle": "핵심 원리는 사실성의 단위가 자의적이라는 점이다. 같은 문장을 'A는 B의 수도다'로 볼 수도, 'A는 수도다'와 'A는 B에 속한다'로 쪼갤 수도 있다. 어디까지가 한 사실인지를 명확히 정하지 않으면 같은 답에 대한 점수가 도구에 따라 흔들린다. 정보 이론에서 이야기하는 '최소 정보 단위(minimal information unit)' 개념과 유사하다. SAFE는 LLM을 검색 에이전트로 써 crowdsource 대비 72% 일치하면서 20배 저렴하다는 결과를 보여 자동 분해의 실용성을 입증했다.",
+      "terminology": [
+        {"term": "FActScore", "ko_explanation": "EMNLP 2023에서 발표된 long-form 답변 사실성 측정 도구. 답변을 atomic fact로 분해해 검색으로 검증한다."},
+        {"term": "SAFE", "ko_explanation": "Search-Augmented Factuality Evaluator. Google DeepMind가 만든 LLM 에이전트 기반 사실 검증 도구."},
+        {"term": "HHEM", "ko_explanation": "Hughes Hallucination Evaluation Model. Vectara가 만든 hallucination detection 모델. HHEM-2.1은 최신 버전."},
+        {"term": "biography task", "ko_explanation": "인물의 전기를 쓰게 하는 평가 과제. FActScore 연구에서 자주 쓰이는 표준 벤치마크다."},
+        {"term": "rare entity", "ko_explanation": "드물게 등장하는 인물·장소·사건. LLM이 잘 모르는 대상이라 사실성 점수가 크게 떨어진다."}
+      ],
+      "tech_keywords": ["FActScore", "atomic fact", "boundary detection", "SAFE evaluator", "factuality standard", "cross-LLM consistency"],
+      "related_projects": "cat05-1의 Compression-decompression oracle과 직접 연결(같은 atomic fact 분해 인프라를 공유). cat05-2의 RAG faithfulness oracle과 보완(faithfulness 측정 결과의 안정성을 높여준다)."
+    },
+    {
+      "rank": 5,
+      "cat": "05", "topic_n": 3, "idea_idx": 8, "tier": "A", "total": 73,
+      "name": "Semantic chunking oracle",
+      "one_liner": "문서 분할 전략 자동 비교 측정기",
+      "key_concepts": [
+        {"term": "chunking", "ko_explanation": "긴 문서를 LLM이나 검색기가 다루기 좋도록 작은 조각으로 자르는 작업. RAG의 첫 단계다."},
+        {"term": "fixed-size chunking", "ko_explanation": "일정 길이(예: 512 토큰)로 문서를 똑같이 자르는 가장 단순한 방법. 빠르지만 문장이 중간에 잘릴 수 있다."},
+        {"term": "semantic chunking", "ko_explanation": "임베딩(의미 벡터) 유사도가 바뀌는 지점에서 문서를 자르는 방법. 의미 단위로 끊기지만 비용이 크다."},
+        {"term": "late chunking", "ko_explanation": "문서 전체를 먼저 long-context 임베딩 모델로 한 번 인코딩한 뒤, 그 안에서 chunk별 임베딩을 뽑는 방식. 청크 사이 맥락이 보존된다."},
+        {"term": "Pareto frontier", "ko_explanation": "어느 한쪽을 좋게 하면 다른 쪽이 나빠지는 트레이드오프에서 최적 조합들을 연결한 곡선."}
+      ],
+      "how_it_works": "1단계: 동일 corpus(문서 모음)를 준비한다. 2단계: 동일 retriever(검색 모델), 동일 LLM, 동일 query set(질문 목록)을 고정한다. 3단계: fixed-size chunker, semantic chunker, late chunker 등 비교 대상 chunker로 같은 corpus를 나눈다. 4단계: 각 chunker 결과에 대해 검색 정확도(nDCG@10, RAGAS context precision), latency(지연시간), cost(비용)를 측정한다. 5단계: 3가지 chunker의 결과를 Pareto frontier로 시각화하고 envelope에 기록한다. 6단계: 정확도 차이가 5% 이상인 chunker 쌍을 자동으로 알린다. Late Chunking은 SciFact에서 nDCG@10 66.10%로 Traditional 64.20%를 이겼다.",
+      "principle": "원리는 통제 변수 비교다. 결과를 좌우하는 변인이 여럿일 때 한두 개만 바꿔야 공정한 비교가 된다. retrieval·LLM·query를 동일하게 고정하고 chunker만 바꾸면, '검색이 잘 됐나 안 됐나'의 원인이 어디에 있는지 분리할 수 있다. 정보 이론 관점에서 의미 단위로 자르면 검색 recall이 좋아지지만, 임베딩 계산량이 늘어나 latency와 비용이 증가한다. Pareto frontier는 이 trade-off의 최적선을 보여준다. nDCG@10은 검색 결과 순위 품질을 0~1로 나타내는 표준 지표다.",
+      "terminology": [
+        {"term": "nDCG@10", "ko_explanation": "Normalized Discounted Cumulative Gain at 10. 검색 결과 상위 10개의 순위 품질을 0~1로 나타내는 표준 지표다."},
+        {"term": "RAGAS", "ko_explanation": "RAG 시스템 평가 도구. context precision, faithfulness, answer relevance 등을 측정한다."},
+        {"term": "context precision", "ko_explanation": "검색된 context 중 실제 답에 유용한 비율. RAGAS의 핵심 메트릭 중 하나다."},
+        {"term": "recursive splitter", "ko_explanation": "단일 크기로 자르지 않고 단락→문장→단어처럼 계층적으로 자르는 방식. LangChain에서 자주 쓰인다."},
+        {"term": "mean pooling", "ko_explanation": "여러 토큰의 임베딩을 평균내어 하나의 벡터로 만드는 연산. Late Chunking에서 청크 임베딩 추출에 쓰인다."}
+      ],
+      "tech_keywords": ["semantic chunking", "late chunking", "LangChain SemanticChunker", "RAGAS", "Pareto frontier", "nDCG@10"],
+      "related_projects": "cat05-3의 GraphRAG entity-relation boundary detector와 연결(같은 RAG 검색 인프라 위에서 chunker vs graph decomposition 비교). cat05-2의 RAG faithfulness oracle과 보완(chunker가 faithfulness에 영향을 준다)."
+    },
+    {
+      "rank": 6,
+      "cat": "05", "topic_n": 3, "idea_idx": 9, "tier": "A", "total": 71,
+      "name": "GraphRAG entity-relation boundary detector",
+      "one_liner": "GraphRAG의 엔티티/관계 분해 표준화 도구",
+      "key_concepts": [
+        {"term": "GraphRAG", "ko_explanation": "문서에서 사람·장소·사건 같은 entity(개체)와 그 사이의 relation(관계)을 뽑아 지식 그래프를 만들고, 관련 커뮤니티 단위로 요약해 답하는 RAG 방식. Microsoft가 만들었다."},
+        {"term": "entity(개체)", "ko_explanation": "그래프의 노드(node)가 되는 사람·장소·사건·개념 등 의미 있는 단위."},
+        {"term": "relation(관계)", "ko_explanation": "그래프의 엣지(edge). 두 entity 사이의 관계(예: 'A는 B의 수도')."},
+        {"term": "community detection", "ko_explanation": "그래프 안에서 밀접하게 연결된 entity 묶음(community)을 자동으로 찾는 알고리즘. Leiden이 대표적이다."},
+        {"term": "LazyGraphRAG", "ko_explanation": "Microsoft가 만든 GraphRAG의 경량화 버전. 인덱싱 비용이 전체 GraphRAG의 0.1% 수준이다."}
+      ],
+      "how_it_works": "1단계: 동일 corpus와 동일 LLM을 준비한다. 2단계: 서로 다른 boundary prompt(어디까지를 entity로 볼지, 어떤 관계만 추출할지 지시하는 프롬프트)를 5개 이상 만든다. 3단계: 각 prompt로 GraphRAG를 돌려 entity set과 relation set을 추출한다. 4단계: prompt별로 entity set의 Jaccard 유사도를 계산한다. 5단계: LazyGraphRAG의 relevance test budget을 100, 500, 1500으로 바꾸며 cost-quality 곡선을 측정한다. 6단계: GraphRAG-DRIFT의 dynamic community selection 효과도 함께 기록해 envelope에 남긴다. 일치율이 Jaccard 0.7 미만이면 boundary가 흔들린 것이다. AP News 50 question 평가에서 root-level summary가 naive RAG보다 comprehensiveness 72%, diversity 62% 승률을 보였다.",
+      "principle": "핵심 원리는 LLM의 분해가 prompt에 종속된다는 점이다. 같은 문서를 주더라도 '어떤 entity를 뽑아라, 어떤 관계만 적어라'는 지시가 다르면 결과 그래프가 달라진다. 그래프가 달라지면 같은 query에도 다른 community summary가 나와 답이 달라진다. 이는 평가 결과의 재현성 문제를 일으킨다. LazyGraphRAG는 relevance test budget이라는 단일 파라미터로 비용-품질 곡선을 조절해 cost-quality trade-off를 단순화한다. Jaccard 유사도로 entity set 일치도를 재면, prompt 의존성이 어느 정도인지 정량화할 수 있다.",
+      "terminology": [
+        {"term": "Leiden", "ko_explanation": "그래프에서 community(밀집된 노드 묶음)를 찾는 알고리즘. GraphRAG가 community summary를 만들 때 사용한다."},
+        {"term": "map-reduce summarization", "ko_explanation": "각 community를 요약(map)한 뒤 합치는(reduce) 방식. GraphRAG의 글로벌 답변 생성에 쓰인다."},
+        {"term": "maintenance mode", "ko_explanation": "소프트웨어가 더 이상 새 기능을 추가하지 않고 유지·보수만 하는 단계. GraphRAG는 2026-09 기준 maintenance mode다."},
+        {"term": "Jaccard 유사도", "ko_explanation": "두 집합의 교집합을 합집합으로 나눈 값. entity set 비교에 흔히 쓰인다."},
+        {"term": "relevance test budget", "ko_explanation": "LazyGraphRAG가 도입한 단일 파라미터. 100·500·1500 같은 값으로 비용-품질 trade-off를 조절한다."}
+      ],
+      "tech_keywords": ["GraphRAG", "LazyGraphRAG", "entity boundary", "knowledge graph", "Leiden community", "Jaccard similarity"],
+      "related_projects": "cat05-3의 Semantic chunking oracle과 직접 연결(chunking vs graph decomposition 비교). cat05-2의 RAG faithfulness oracle과 보완(graph 기반 retrieval의 faithfulness 측정)."
+    }
+  ]
+}

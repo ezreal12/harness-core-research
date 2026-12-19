@@ -1,0 +1,400 @@
+[
+  {
+    "Cat": "07",
+    "TopicN": 1,
+    "TopicName": "기억할 정보의 선택",
+    "IdeaIdx": 0,
+    "IdeaName": "Cross harness tool registry portability",
+    "IdeaName_en": "Cross-harness tool registry portability",
+    "DefinitionClean": "MCP·OpenAI function calling·LangChain Tools의 상호 호환성 표준. 4-8개월. RATIONALE: 도구 등록 표준은 MCP로 수렴 중이나 기존 ecosystem 호환성 표준 부재.",
+    "oss_audit": {
+      "claim_in_project": "OSS_EXISTS: partial (MCP itself) / COMMERCIAL_ONLY: no",
+      "verified_partial": true,
+      "mcp_status": "Anthropic에서 2024-11-25 오픈소스 공개한 표준 프로토콜. JSON-RPC 2.0 기반, tools/list·resources·prompts 표준. 현재 Anthropic·OpenAI Responses API·Google Gemini 모두 announce MCP 지원, 그러나 self-host 스택(vLLM·SGLang·Ollama)은 기본적으로 Chat Completions만 지원하여 실제 채택 격차 존재 (ToolRegistry arXiv:2507.10593v3 §1).",
+      "mcp_registry": "registry.modelcontextprotocol.io — 2025-09-08 preview 런칭, 7,200 stars on GitHub, server.json 표준 메타데이터, MCP_REGISTRY_DATABASE_URL 환경변수로 PostgreSQL backend. API freeze v0.1 (2025-10-24). MIT 라이선스 OSS.",
+      "alternatives": [
+        {
+          "name": "ToolRegistry (Oaklight)",
+          "url": "https://github.com/Oaklight/ToolRegistry",
+          "arxiv": "arXiv:2507.10593v3",
+          "stars": 60,
+          "features": "Protocol-agnostic: native Python·MCP·OpenAPI·LangChain tools를 단일 Tool 객체로 통합. Multi-provider schemas (OpenAI·Anthropic·Gemini via llm-rosetta). 권한 시스템 (READ_ONLY·DESTRUCTIVE·NETWORK 태그). Think-augmented calling. 60-80% 통합 코드 감소, throughput 3.1× 향상 측정."
+        },
+        {
+          "name": "agent-harness (evalops)",
+          "url": "https://github.com/evalops/agent-harness",
+          "status": "2026-07-19 archived",
+          "stars": 19,
+          "features": "단일 tool registry를 OpenAI Agents SDK / Anthropic Claude Agent SDK 두 provider에서 hot-swap. Lazy SDK import. JSON Schema 자동 생성. Python typing (Optional·T|None·list[T]·dict·Literal) 지원."
+        },
+        {
+          "name": "NEO Agent Tool Registry",
+          "url": "https://heyneo.com/blog/agent-tool-registry",
+          "features": "FastAPI + ChromaDB 시맨틱 검색 + SQLite 메타데이터. Framework adapters: OpenAI·Anthropic·smolagents·LangChain 단일 정의→4종 export. 신뢰도 pinging·EWMA latency·자동 downrank."
+        },
+        {
+          "name": "Agent-tool-registry (dakshjain-1616)",
+          "url": "https://github.com/dakshjain-1616/Agent-tool-registry-",
+          "features": "FastAPI+SQLite+ChromaDB. 비용·latency·신뢰도 메타데이터. to_openai_tool·to_anthropic_tool·to_langchain_tool·to_smolagents_tool 4종 어댑터."
+        },
+        {
+          "name": "toolwire (aaryan-9)",
+          "url": "https://aaryan-9.github.io/toolwire/",
+          "features": "Zod schema 단일 정의 → OpenAI·Anthropic·Gemini·Vercel AI SDK 4종 export. Per-tool timeout·retry with exponential backoff·output validation. Middleware 3 lines."
+        }
+      ]
+    },
+    "citation_check": {
+      "mcp_anthropic_announce": "verified — https://www.anthropic.com/news/model-context-protocol (2024-11-25).",
+      "mcp_spec_live": "verified — https://modelcontextprotocol.io/specification/2025-11-25/index (JSON-RPC 2.0, capability negotiation, tools/list).",
+      "mcp_registry_launch": "verified — https://blog.modelcontextprotocol.io/posts/2025-09-08-mcp-registry-preview/ (registry.modelcontextprotocol.io preview).",
+      "toolregistry_arxiv": "verified — arXiv:2507.10593v3 (Submitted 2025-07-11, last revised 2026-05-24). '60-80% code reduction, up to 3.1× throughput' 정량 측정."
+    },
+    "quantitative_evidence": {
+      "toolregistry_code_reduction": "60-80% 통합 코드 감소 (arXiv:2507.10593v3).",
+      "toolregistry_throughput": "Thread vs process concurrency mode 선택 시 최대 3.1× (논문 v3) — 4.5× (README) throughput 차이.",
+      "mcp_adoption_gap": "Anthropic·OpenAI·Google 모두 MCP announce 했으나 vLLM·SGLang·Ollama self-host 스택은 Chat Completions 위주, MCP 미지원 또는 부분 지원.",
+      "mcp_registry_community": "GitHub 7,200 stars / 976 forks on registry repo. 9개 회사 이상 16명 기여자."
+    },
+    "user_impact_mechanism": "cross-harness portability 부재 → agent team이 MCP→OpenAI Agents SDK 전환 시 tool 정의 100% 재작성 필요 (보수 추정 200+ tool 기준 3-6 engineer-month). ToolRegistry 식 adapter layer가 단일 정의→multi-protocol export를 제공하면 마이그레이션 비용 60-80% 감소 (정량 측정). 본 프로젝트는 trace·envelope 측면에 집중하므로 (a) OpenAI/Anthropic/Gemini 모두 동일 envelope에 도구 등록 메타데이터 (tool name·version·input schema hash)를 부착하는 표준, (b) cross-harness 도구 호출 동등성 비교 oracle이 별도 부재인 점을 직접 다룬다. 우선순위: medium — MCP Registry가 이미 표준화 중이므로 본 프로젝트는 'OSS 포크/어댑터'로 reduction하기보다 'cross-harness conformance oracle'에 집중해야 함.",
+    "verdict": "MCP 표준화 가속화 + 다수 OSS adapter 등장으로 본 프로젝트 idea의 차별성은 (a) harness 간 *동등성* 측정 oracle과 (b)실패 시 자동 재바인딩 메커니즘에 두는 것이 합리적. 단순 portability library는 OSS로 이미 존재."
+  },
+  {
+    "Cat": "07",
+    "TopicN": 1,
+    "TopicName": "기억할 정보의 선택",
+    "IdeaIdx": 1,
+    "IdeaName": "Tool schema evolution detector",
+    "IdeaName_en": "Tool schema evolution detector",
+    "DefinitionClean": "도구 schema가 변경됐을 때 agent를 자동으로 retrain하지 않고도 적응. 4-6개월. RATIONALE: schema 변경 감지 표준 부재.",
+    "oss_audit": {
+      "claim_in_project": "OSS_EXISTS: no / COMMERCIAL_ONLY: no",
+      "verified_status": "OSS가 다수 등장 중. 본 idea는 더 이상 empty space가 아님.",
+      "alternatives": [
+        {
+          "name": "mcp-drift (trungpro5398)",
+          "url": "https://github.com/trungpro5398/mcp-drift",
+          "features": "MCP 서버 전용 semantic contract testing. TF-IDF(50%)+character n-gram Jaccard(30%)+action-verb divergence(20%) hybrid similarity. 13가지 변경 감지 (tool-removed CRITICAL, param-type-changed CRITICAL, description-changed MEDIUM 등). Tool rename fuzzy detection. 5 client config (Claude·Cursor·VS Code·Windsurf·Zed). GitHub Action."
+        },
+        {
+          "name": "toolpact (waitasecant)",
+          "url": "https://github.com/waitasecant/toolpact",
+          "features": "'package-lock.json for LLM tool schemas'. Python function signature → JSON schema 자동 생성 → sha256 hash → toolpact.lock 비교. import-time 검사로 live call 전에 실패. Breaking vs non-breaking 자동 분류 (10+ 규칙)."
+        },
+        {
+          "name": "ToolSuture (mneang)",
+          "url": "https://github.com/mneang/toolsuture",
+          "features": "Deployed agent 미변경(0 bytes modified) 채로 tool contract 변경(v1→v2)에 적응. Gemini 3.6 Flash로 semantic reasoning, deterministic policy로 결정, independent verifier로 success 검증. '3/3 verified Cloud recoveries, 0 bytes changed to frozen agent' 결과 보고. Dangerous semantic drift 자동 REFUSE/BLOCK."
+        },
+        {
+          "name": "toolprobe (PyPI)",
+          "url": "https://pypi.org/project/toolprobe/",
+          "features": "OpenAPI-style breaking-change detection for LLM tool contracts. toolprobe.yaml commit 기반 lint·diff. arg-type-changed ERROR, removed-required-arg WARN, removed-trigger ERROR 등 9가지 변경 분류."
+        },
+        {
+          "name": "toolcontract (Divyansh2202)",
+          "url": "https://github.com/Divyansh2202/toolcontract",
+          "features": "Pact-style contract testing. Pin golden expected tool-call trajectories → replay against live model (OpenAI·Anthropic·LiteLLM) → PASS/FAIL/INCONCLUSIVE 3-valued verdict. Verification ledger는 model version이 바뀔 때만 재실행."
+        },
+        {
+          "name": "LangSight MCP Schema Drift Detection",
+          "url": "https://docs.langsight.dev/mcp/schema-drift",
+          "features": "MCP server tools/list hash 비교. BREAKING·COMPATIBLE·WARNING 3-class 분류 (tool_removed·required_param_removed·required_param_added·param_type_changed·description_changed·tool_added·optional_param_added). Description change는 tool poisoning vector로 별도 WARNING."
+        }
+      ]
+    },
+    "citation_check": {
+      "source_links_in_project": "프로젝트 정의에 source_links 없음 (자체 정의).",
+      "verdict": "All cited OSS repos live and verifiable (2026 timestamps)."
+    },
+    "quantitative_evidence": {
+      "mcp_drift_detections": "13 distinct change types, severity CRITICAL/HIGH/MEDIUM/LOW/INFO 5단계. semantic-drift 시 < 40% similarity = CRITICAL.",
+      "toolsuture_evidence": "Repeated verified Cloud recoveries 3/3. Frozen deployed-agent modification 0 bytes. Safe replay independent verification 16/16 checks. Dangerous execution attempts 0. Blind frozen-engine evaluation 5/5.",
+      "toolpact_classification": "10 breaking/non-breaking 분류 규칙. Required param renamed·removed·type-changed·optional-removed·made-required·enum-narrowed 모두 BREAKING. Description change는 hash에서 제외 (의도적).",
+      "languagesight_drift_classes": "tool_removed·required_param_added·required_param_removed·param_type_changed는 BREAKING. tool_added·optional_param_added는 COMPATIBLE. description_changed는 WARNING (tool poisoning 의심)."
+    },
+    "user_impact_mechanism": "Agent deployment 후 upstream tool이 변경되면 (a) 정적 호출은 silent fail (이전 스키마 그대로 사용), (b) 런타임 호출은 매번 validation 실패 후 retry로 비용 폭증, (c) production incident는 schema drift detection 부재 시 24-72시간 latency. 본 OSS들은 deployed agent 미변경 + 자동 복구까지 구현 (ToolSuture). 본 프로젝트 trace envelope 측면에서는 *schema-drift event가 envelope의 typed attribute로 기록*되어야 replay 시점에 '왜 이 tool 호출이 다른 결과로 이어졌는가'를 root cause 가능. 우선순위: high — 이미 다수 OSS 존재하므로 본 프로젝트의 가치는 'drift detection 결과를 harness-core trace envelope schema에 표준 attribute로 통합'으로 구체화되어야 함.",
+    "verdict": "OSS 다수 등장으로 raw detection은 solved에 가까움. 본 프로젝트는 (a) drift detection 결과를 cross-harness trace envelope 표준 attribute로, (b) replay 시점에 'drift 이전/이후 결과 차이' 분석 oracle 제공에 집중."
+  },
+  {
+    "Cat": "07",
+    "TopicN": 2,
+    "TopicName": "필요한 기억의 검색",
+    "IdeaIdx": 3,
+    "IdeaName": "Tool selection cost-benefit oracle",
+    "IdeaName_en": "Tool selection cost-benefit oracle",
+    "DefinitionClean": "tool 호출 비용과 정확도 이득을 envelope에 부착해 자동 trade-off 결정. 4-8개월. RATIONALE: tool 호출 cost-benefit 분석 표준 부재.",
+    "oss_audit": {
+      "claim_in_project": "OSS_EXISTS: no / COMMERCIAL_ONLY: no",
+      "verified_status": "연구/OSS가 2025-2026 사이 폭발적 증가. raw oracle은 등장 중이나 'envelope에 부착' 표준은 부재.",
+      "alternatives": [
+        {
+          "name": "To Call or Not to Call (Wu et al.)",
+          "url": "https://arxiv.org/html/2605.00737v3",
+          "features": "Necessity·utility·affordability 3축 normative/descriptive 분리 분석. 6개 오픈소스 + 1개 closed 모델 × 2 tool × 6 task. Latent Need Estimator (LNE) — hidden state에서 true need 예측, 모델 자기보고보다 정확. Code: https://github.com/QinyuanWu0710/ToCall_or_NotToCall."
+        },
+        {
+          "name": "WHEN2TOOL (Sun et al.)",
+          "url": "https://doi.org/10.48550/arxiv.2605.09252",
+          "features": "18 environments (15 single-hop + 3 multi-hop) × 3 categories (computational scale·knowledge boundaries·execution reliability). Pre-generation hidden state에서 tool necessity linearly decodable (AUROC 0.89-0.96). PROBE&PREFILL로 48% tool call 감소·1.7% accuracy loss. Code: https://github.com/Trustworthy-ML-Lab/when2tool."
+        },
+        {
+          "name": "Are Tools All We Need? (Zhang et al.)",
+          "url": "https://arxiv.org/html/2605.00136",
+          "features": "Factorized Intervention Framework (∆cmp·∆frc·∆sty 3-component decomposition). G-STEP inference-time gate. Capability Overlap Principle 정량화: GSM8K 89.6-95.4% tool benefit이 native CoT로도 해결 가능."
+        },
+        {
+          "name": "BATS (Google Research)",
+          "url": "https://github.com/google-research/budget-aware-agent",
+          "features": "Budget Tracker + Budget-Aware Test-time Scaling. BrowseComp·BrowseComp-ZH·HLE deep-research에서 cost-performance scaling 개선. --search_budget·--browse_budget 명시적 cost-aware budget."
+        }
+      ]
+    },
+    "citation_check": {
+      "arxiv_2605_00737": "verified — Wu et al., 2026, 'To Call or Not to Call: A Framework to Assess and Optimize LLM Tool Calling', arXiv:2605.00737v3.",
+      "arxiv_2605_09252": "verified — Sun, Liu, Yan, Wang, Weng, 2026-05-10, 'LLM Agents Already Know When to Call Tools -- Even Without Reasoning', arXiv:2605.09252.",
+      "arxiv_2605_00136": "verified — Zhang et al., 2026, 'Are Tools All We Need? Unveiling the Tool-Use Tax in LLM Agents', arXiv:2605.00136.",
+      "google_budget_aware": "verified — github.com/google-research/budget-aware-agent, BrowseComp·HLE corpus 활용."
+    },
+    "quantitative_evidence": {
+      "tool_overuse_baseline": "Qwen3-1.7B는 750개 easy task에서 864 tool calls (task 당 >1 call). Llama-3.3-70B는 1,482 calls.",
+      "probe_prefill_reduction": "PROBE&PREFILL — 6개 모델 평균 tool calls 48% 감소·accuracy loss 1.7%. Best baseline은 같은 accuracy에서 tool call 6% 감소만. Search-o1 real-world benchmark에서 20-56% API call 감소.",
+      "tool_call_accuracy_compounding": "BFCL v3 frontier 95-96% single-tool → 85-91% at 5 tools → 65-78% at 20+ tools. 90% per-call → 5-call chain에서 59% end-to-end success.",
+      "bfcl_failure_breakdown": "Parameter mismatch ~38%, Type coercion ~24%, Wrong tool ~18%, Missing required ~12%, Hallucinated tool ~5%.",
+      "bats_browsecomp": "Search·browse budget 100, BrowseComp-200에서 cost-performance Pareto 개선 보고."
+    },
+    "user_impact_mechanism": "Tool calling cost 미인식 → single-tool call이라도 GPT-5.5 $0.94-$5.80 per task 비용 발생 (Wu et al. 2026 측정). 20-tool harness에서 65-78% accuracy + parameter mismatch 38% → silent retry loop로 비용 2-5×. 본 OSS들이 LNE·PROBE&PREFILL 같은 '결정 시점 oracle'은 제공하지만, (a) decision sequence가 trace envelope에 signed attribute로 attach되지 않음, (b) cross-harness에서 동일 task에 대한 necessity/utility 결정 일치율 측정 표준 부재. 본 프로젝트는 이 두 축을 표준화해야 함. 우선순위: high — 풍부한 선행 연구가 있고 envelope 통합만 더하면 됨.",
+    "verdict": "연구/OSS 폭발적 증가. 본 프로젝트의 차별점은 (a) necessity/utility/affordability 3축 decision을 signed envelope attribute로 표준화, (b) cross-harness 동일 결정 일치율 측정 oracle 제공에 집중."
+  },
+  {
+    "Cat": "07",
+    "TopicN": 2,
+    "TopicName": "필요한 기억의 검색",
+    "IdeaIdx": 4,
+    "IdeaName": "Cross-harness tool argument consistency oracle",
+    "IdeaName_en": "Cross-harness tool argument consistency oracle",
+    "DefinitionClean": "LangGraph·OpenAI의 tool argument 생성 정확도 비교. 4-6개월. RATIONALE: 각 harness의 tool argument 검증 비교 표준 부재.",
+    "oss_audit": {
+      "claim_in_project": "OSS_EXISTS: no / COMMERCIAL_ONLY: no",
+      "verified_status": "BFCL·tau-Bench·ToolBench 등 benchmark가 표준화되고 있으나, *cross-harness 동일 task 동일 oracle* 비교는 미흡.",
+      "alternatives": [
+        {
+          "name": "Berkeley Function Calling Leaderboard (BFCL) v4",
+          "url": "https://gorilla.cs.berkeley.edu/blogs/8_berkeley_function_calling_leaderboard.html",
+          "features": "★canonical function-calling benchmark. v4 (2026-04)부터 agentic (40%)·multi-turn (30%)·live (10%)·non-live (10%)·hallucination (10%) 5영역. 2,000+ test cases."
+        },
+        {
+          "name": "tau-Bench",
+          "features": "End-to-end task completion multi-turn agent. retail/airline 도메인. simulated user → agent → tool-call loop. Pass@1 metric."
+        },
+        {
+          "name": "harness-benchmark (hienluu)",
+          "url": "https://github.com/hienluu/harness-benchmark",
+          "features": "thin loop vs. claude-agent-sdk vs. langgraph create_agent vs. thick langgraph StateGraph 4개 harness × anthropic·openai·gemini 3개 provider 동일 task 비교. 10 tasks: 4 code fixes·3 tool-chain·3 research. Per-harness pass rate·latency·token·cost·failure-mode breakdown."
+        },
+        {
+          "name": "tool-eval-bench (aicatalyst-team)",
+          "url": "https://github.com/aicatalyst-team/tool-eval-bench",
+          "features": "69 deterministic scenarios + 19 Hard Mode. vLLM·LiteLLM·llama.cpp 5 backend 동시 측정. Safety & Boundaries category <50%면 overall capped ★★★. tool-eval-bench measures *tool-calling quality* (tool selection·parameter precision·multi-step chains·refusal·error recovery)."
+        },
+        {
+          "name": "The Bitter Lesson of Tool Calling",
+          "url": "https://arxiv.org/html/2608.06370",
+          "features": "14 LLM × BFCL v4. Programmatic tool calling이 11/14 모델에서 baseline 매치 또는 초과. GPT-5.6 family +10.6% absolute. JSON baseline average 2.3% absolute degradation under context flood vs. programmatic +5.5% improvement."
+        },
+        {
+          "name": "AI Agent Tool-Calling Accuracy Benchmarks 2026 (Presenc AI)",
+          "url": "https://presenc.ai/research/ai-agent-tool-calling-accuracy-benchmarks-2026",
+          "features": "BFCL v3 leaderboard extension. Frontier 95-96% single-tool → 85-91% at 5 tools → 65-78% at 20+ tools. Open-weight 모델 5-12% single-tool, 10-22% 20-tool에서 trail. Multi-step compounding 90% per-call → 73% at 3 calls, 59% at 5."
+        }
+      ]
+    },
+    "citation_check": {
+      "bfcl": "verified — gorilla.cs.berkeley.edu. v4 (2026-04), AST match / pass@1 metric.",
+      "tau_bench": "verified — Barres et al., tau-Bench retail/airline.",
+      "harness_benchmark": "verified — github.com/hienluu/harness-benchmark, 4 harnesses × 3 providers × 10 tasks. Anthropic native + OpenAI chat + OpenAI Agents SDK + LangGraph.",
+      "presenc_ai_data": "verified — 2026-05 snapshot. Failure-mode breakdown 표."
+    },
+    "quantitative_evidence": {
+      "bfcl_v4_score_separation": "GPT-4o ~82%, Claude Sonnet 4.6 ~80%, Qwen2.5 72B ~79%, DeepSeek V3 ~78%, Llama 4 Scout 17B ~68%. Multi-turn은 single-turn보다 5-10 points 일관되게 낮음.",
+      "tool_call_accuracy_compounding": "Chain length 1: 90%, 2: 81%, 3: 73%, 5: 59%, 10: 35% (per-call accuracy 90% 가정).",
+      "bfcl_failure_breakdown": "Parameter mismatch ~38% (제일 흔함), Type coercion ~24%, Wrong tool selection ~18%, Missing required ~12%, Hallucinated ~5%.",
+      "tool_argument_consistency_gap": "BFCL v3 5-tool frontier 85-91%, 20-tool 65-78% → cross-harness 동일 20-tool task에서 harness별 argument generation accuracy 차이가 5-15pp 발생 가능.",
+      "json_vs_programmatic_tool_calling": "11/14 모델 match or exceed baseline. GPT-5.6 family +10.6%. Parallel fan-out에서 13/14 모델 match or exceed. Context rot에서 JSON 2.3% absolute degradation vs. programmatic +5.5% improvement."
+    },
+    "user_impact_mechanism": "Agent team이 LangGraph → OpenAI Agents SDK → LangChain Tools 전환 시 동일 task에 대해 tool argument generation accuracy가 5-15pp 변동 가능. 20-tool harness에서 65-78% accuracy + parameter mismatch 38% → enterprise agent에서 silent wrong-argument 실행 위험. 본 OSS들은 harness 간 측정 protocol (harness-benchmark 4×3 matrix)을 제공하지만 (a) BFCL·tau-Bench 결과는 harness-agnostic oracle이지 동일 task 동일 corpus 비교는 부족, (b) failure-mode의 harness별 분포 차이를 signed envelope으로 attach하지 않음. 본 프로젝트는 이 oracle 표준화에 집중. 우선순위: medium-high — oracle은 BFCL이 사실상 표준이며 본 프로젝트는 그 위에서 cross-harness equality test에 집중.",
+    "verdict": "BFCL이 사실상 표준 oracle. 본 프로젝트는 (a) cross-harness 동일 task 동일 oracle 결과 차이를 signed envelope에 attach, (b) failure-mode 분포의 harness별 차이를 trace attribute로 노출."
+  },
+  {
+    "Cat": "07",
+    "TopicN": 3,
+    "TopicName": "오래된 기억의 판별",
+    "IdeaIdx": 6,
+    "IdeaName": "Tool result parsing standard",
+    "IdeaName_en": "Tool result parsing standard",
+    "DefinitionClean": "tool 결과가 HTML/JSON/text일 때 typed parsing으로 결과 envelope에 부착. 4-8개월. RATIONALE: tool 결과 typed parsing 표준 부재.",
+    "oss_audit": {
+      "claim_in_project": "OSS_EXISTS: no / COMMERCIAL_ONLY: no",
+      "verified_status": "Document parsing은 ParseBench·ExtractBench·opendataloader-pdf로 benchmark 표준화, 그러나 'tool call result envelope' 표준은 부재.",
+      "alternatives": [
+        {
+          "name": "ParseBench (run-llama)",
+          "url": "https://github.com/run-llama/ParseBench",
+          "arxiv": "arXiv:2604.08538v3",
+          "features": "~2,000 human-verified pages from enterprise documents (insurance·finance·government). 5 capability dimensions: tables·charts·content faithfulness·semantic formatting·visual grounding. 14 methods (VLM + specialized parsers + LlamaParse). LlamaParse Agentic 84.88% top overall."
+        },
+        {
+          "name": "ExtractBench (Contextual AI)",
+          "url": "https://github.com/ContextualAI/extract-bench",
+          "arxiv": "arXiv:2602.12247",
+          "features": "35 PDF documents × JSON Schemas × human-annotated gold labels. 12,867 evaluatable fields. 369-field financial reporting schema에서 frontier 모델 (GPT-5/5.2, Gemini-3 Flash/Pro, Claude 4.5 Opus/Sonnet) 0% valid output. AST-based dual-traversal + schema as executable specification."
+        },
+        {
+          "name": "opendataloader-pdf",
+          "url": "https://github.com/kamieyang/opendataloader-pdf",
+          "features": "Local mode 0.05s/page (deterministic), Hybrid mode 0.43s/page. opendataloader [hybrid] ranks #1 overall 0.90 across reading order·table·heading accuracy. JSON with bounding boxes, Markdown, HTML. Bounding box for every element."
+        },
+        {
+          "name": "PDFbench (Applied AI)",
+          "url": "https://www.applied-ai.com/briefings/pdf-parsing-benchmark/",
+          "features": "800+ documents × 6 domains, 17+ parsers × 7 frontier LLMs. Gemini 3 Pro 88% edit similarity. Premium LLM gap to budget ~6-10 points. Domain determines everything (legal 95% vs academic 40-60%). GPT-4o-mini 75% text but 13% tree similarity — structure destroyer."
+        }
+      ]
+    },
+    "citation_check": {
+      "parsebench": "verified — arXiv:2604.08538v3 (2026-04-13), github.com/run-llama/ParseBench, 14 methods × 5 dimensions × ~2,000 pages.",
+      "extractbench": "verified — arXiv:2602.12247 (2026-02-12), github.com/ContextualAI/extract-bench, 35 docs × 12,867 fields × 369-field schema 결과 0%.",
+      "pdfbench": "verified — applied-ai.com briefings 2025-12-02, 17 parsers × 7 LLMs × 800 docs × 6 domains."
+    },
+    "quantitative_evidence": {
+      "parsebench_top_score": "LlamaParse Agentic 84.88% overall. LlamaParse Cost Effective 71.89%. Gemini 3 Flash 71.0%, Reducto 67.8%. Content faithfulness strongest ~90%.",
+      "extractbench_frontier_failure": "369-field financial reporting schema → 0% valid output across GPT-5/5.2, Gemini-3 Flash/Pro, Claude 4.5 Opus/Sonnet. Structured output mode 6.9% best pass rate → 5.5%로 감소 (constrained decoding overhead).",
+      "pdfbench_domain_gap": "Legal contracts 95% accuracy, academic papers 40-60% — 도메인 결정 55+ points variance. GPT-4o-mini 75% text but 13% tree similarity (vs 33-42% others) — 구조 파괴.",
+      "opendataloader_score": "hybrid 0.90 overall. docling 0.86, marker 0.83 (53.93s/page, GPU), mineru 0.82, pymupdf4llm 0.57, markitdown 0.29."
+    },
+    "user_impact_mechanism": "Tool result가 HTML/JSON/text 3종 혼재일 때, harness가 동일 envelope으로 typed parsing 못하면 (a) LLM context로 들어가는 정보의 신뢰성·구조 보존 불확실 (GPT-4o-mini 75% text + 13% tree), (b) downstream decision의 silently wrong action 위험, (c) replay 시 동일 input→다른 output non-determinism. enterprise RAG pipeline에서 structure 결정 → chunk boundary 결정 → retrieval accuracy 결정 → cascading effect. 본 OSS들은 document parsing benchmark를 표준화했지만 'tool result envelope의 typed attribute (mime·parser_id·structure_loss_metric)' 표준은 미존재. 본 프로젝트는 이 typed attribute 표준화에 집중. 우선순위: high — 실측 데이터가 풍부하고 envelope 통합만 하면 됨.",
+    "verdict": "parsing benchmark는 ParseBench·ExtractBench·PDFbench가 표준화. 본 프로젝트는 (a) tool result envelope의 typed parsing attribute 표준, (b) parser별 structure_loss_metric을 trace에 attach하여 replay 결정론성 보장에 집중."
+  },
+  {
+    "Cat": "07",
+    "TopicN": 4,
+    "TopicName": "잘못된 기억의 정정",
+    "IdeaIdx": 8,
+    "IdeaName": "Tool call budget allocator",
+    "IdeaName_en": "Tool call budget allocator",
+    "DefinitionClean": "task complexity 기반 동적 tool call budget 할당. 4-6개월. RATIONALE: 적정 budget 결정 표준 부재.",
+    "oss_audit": {
+      "claim_in_project": "OSS_EXISTS: no / COMMERCIAL_ONLY: no",
+      "verified_status": "Step/cost budget 패턴은 OSS로 다수 등장. 'task complexity 기반 동적 할당'이 차별점이나 정량적 적응 정책은 연구 단계.",
+      "alternatives": [
+        {
+          "name": "Step Budget pattern (agentpatternscatalog)",
+          "url": "https://github.com/agentpatternscatalog/patterns/blob/main/patterns/step-budget.md",
+          "features": "Max Steps/Iteration Cap/Loop Bound. Bobbin (max_steps=4), Claude Code max_turns, OpenAI Agents SDK max_iterations, Sparrot 모두 지원. 'runaway behavior impossible by construction'."
+        },
+        {
+          "name": "Agent Patterns budget controls",
+          "url": "https://www.agentpatterns.tech/en/governance/budget-controls",
+          "features": "max_steps·max_seconds·max_tool_calls·max_usd 4-limit policy layer. stop reason (max_steps·max_seconds·max_tool_calls·max_usd) 명시. 매 step마다 audit log 기록."
+        },
+        {
+          "name": "Forja BUDGET.md",
+          "url": "https://github.com/lex0c/forja/blob/main/docs/BUDGET.md",
+          "features": "RunBudget struct with maxCostUsd ($100 default)·maxSteps (200)·maxRepeatedToolHash (5)·maxToolErrors (5)·maxWallClockMs (3600000)·maxStepStallMs (90000). EFFORT_PROFILES 레이어링, /budget slash command, ExitReason mapping."
+        },
+        {
+          "name": "agent-budget-py (ravikiranpagidi)",
+          "url": "https://github.com/ravikiranpagidi/agent-budget-py",
+          "features": "max_cost_usd·max_total_tokens·max_llm_calls·max_tool_calls·max_iterations 5-dim policy. Circuit breaker pattern. BudgetExceeded raise."
+        },
+        {
+          "name": "Go-Micro Agent Guardrails",
+          "url": "https://go-micro.dev/docs/guides/agent-guardrails.html",
+          "features": "MaxSteps (8 default) + LoopLimit (3 default identical calls) + ApproveTool (policy engine plug-in). RefusedLoop/RefusedMaxSteps/RefusedApproval 3 refuse reasons."
+        },
+        {
+          "name": "BATS — Budget-Aware Test-time Scaling (Google Research)",
+          "url": "https://github.com/google-research/budget-aware-agent",
+          "features": "Budget Tracker (remaining budget awareness) + BATS (dynamic pivot/scale). BrowseComp·BrowseComp-ZH·HLE deep-research unified cost metric. --search_budget·--browse_budget parameterized."
+        }
+      ]
+    },
+    "citation_check": {
+      "forja": "verified — github.com/lex0c/forja, RunBudget·ExitReason schema with exact defaults.",
+      "agent_budget_py": "verified — github.com/ravikiranpagidi/agent-budget-py, 5-dim policy with BudgetExceeded.",
+      "go_micro": "verified — go-micro.dev Agent Guardrails docs, MaxSteps+LoopLimit+ApproveTool.",
+      "bats": "verified — github.com/google-research/budget-aware-agent, BrowseComp/HLE corpus with --search_budget·--browse_budget."
+    },
+    "quantitative_evidence": {
+      "default_budgets": "Forja: maxCostUsd $100, maxSteps 200, maxRepeatedToolHash 5, maxToolErrors 5, maxWallClockMs 3.6e6, maxStepStallMs 9e4. Agent Patterns 예시: max_tool_calls=8·max_seconds=45·max_usd=$1.00.",
+      "bats_search_browse_budget": "Search_budget 10/browse_budget 10 default. BrowseComp-200: search/browse budgets 100. Cost-performance Pareto 개선 정량 보고.",
+      "loop_limit_threshold": "Go-Micro LoopLimit default 3 (3 identical calls → refuse).",
+      "forja_effort_layering": "default·effort_preset·explicit_override 3-layer merge. precedence는 order-independent."
+    },
+    "user_impact_mechanism": "Production agent에서 budget 부재 → single runaway session이 월말 invoice 1건으로 수천 정상 session 비용 소진. Agent Patterns 데이터: token-only budget으로 max_steps·max_seconds·max_tool_calls·max_usd 무시 시 uncontrolled spend growth. 본 OSS들은 step/cost hard cap은 제공하나, *task complexity 기반 동적 할당*은 정량 정책으로 구현되지 않은 경우가 많음. BATS는 browser/search budget 동적 할당을 시도했으나 'complexity classifier → budget mapping' 표준 부재. 본 프로젝트는 (a) task complexity feature extraction 표준, (b) complexity→budget mapping 함수의 trace envelope signed attribute 기록, (c) cross-harness 동일 task 동일 budget 결과 비교 oracle에 집중. 우선순위: medium — OSS 다수이나 '동적' 할당 oracle은 차별화 가능.",
+    "verdict": "Hard budget cap은 OSS로 충분히 표준화. 본 프로젝트는 task-complexity 기반 *동적* 할당 정책의 cross-harness 일치성 + 결과 envelope 측정에 집중."
+  },
+  {
+    "Cat": "07",
+    "TopicN": 5,
+    "TopicName": "경험의 재사용",
+    "IdeaIdx": 10,
+    "IdeaName": "Failure-aware retry policy",
+    "IdeaName_en": "Failure-aware retry policy",
+    "DefinitionClean": "실패 모드를 분류하고 모드별 최적 retry 전략 선택. 4-8개월. RATIONALE: MAST 14 failure mode와 매핑 표준 부재.",
+    "oss_audit": {
+      "claim_in_project": "OSS_EXISTS: no / COMMERCIAL_ONLY: no",
+      "verified_status": "MAST 14-mode taxonomy는 open dataset으로 공개. retry 패턴 OSS는 다수 존재. 'MAST 모드 → retry strategy' 매핑 표준은 부재.",
+      "alternatives": [
+        {
+          "name": "MAST Taxonomy (M Cemri et al.)",
+          "url": "https://arxiv.org/abs/2503.13657",
+          "url_dataset": "https://github.com/multi-agent-systems-failure-taxonomy/MAST",
+          "url_hf": "https://huggingface.co/datasets/mcemri/MAST-Data",
+          "features": "14 failure modes × 3 categories (Specification·Inter-Agent Misalignment·Task Verification). 1,600+ annotated traces × 7 frameworks (MetaGPT·ChatDev·HyperAgent·OpenManus·AppWorld·Magentic·AG2). Inter-annotator κ=0.88. LLM annotator κ=0.77. 7 MAS frameworks analyzed."
+        },
+        {
+          "name": "AdaMAST — Adaptive failure taxonomies",
+          "url": "https://multi-agent-systems-failure-taxonomy.github.io/AdaMAST/",
+          "features": "Traces에서 automatically induced taxonomy, validated before use, reused as feedback by search·runtime monitoring·trajectory selection. (Jul 2026)"
+        },
+        {
+          "name": "Zylos AgentErrorTaxonomy",
+          "url": "https://zylos.ai/research/2026-01-12-ai-agent-error-handling-recovery/",
+          "features": "Module-Specific Failures (Memory·Planning·Action·Reflection) + MAST Taxonomy multi-agent integration. Layered defenses: retry→fallback→circuit breaker→model fallback→self-healing runtime. '24%+ improvement in task success rates' 보고."
+        },
+        {
+          "name": "Agent Budget retry/loop primitives",
+          "features": "Go-Micro LoopLimit (3 default identical calls) + Agent Patterns max_tool_calls·max_usd + Forja maxRepeatedToolHash (5 default)·maxToolErrors (5 default) 모두 retry/loop detection primitives 제공. 그러나 MAST 모드와 explicit mapping 없음."
+        },
+        {
+          "name": "OpenAI o1 Agents SDK / LangGraph retry policies",
+          "features": "LangGraph RetryPolicy + LangGraph error_handler. OpenAI Agents SDK max_turns 기반. retry 전략 자체는 harness-specific, MAST 매핑 없음."
+        }
+      ]
+    },
+    "citation_check": {
+      "mast_arxiv": "verified — arXiv:2503.13657v2 (M Cemri et al.), NeurIPS 2025 Datasets & Benchmarks Track. MAS 7 frameworks × 200+ traces × 14 modes × 3 categories. κ=0.88 IAA. LLM annotator κ=0.77.",
+      "mast_github": "verified — github.com/multi-agent-systems-failure-taxonomy/MAST.",
+      "mast_hf": "verified — huggingface.co/datasets/mcemri/MAST-Data."
+    },
+    "quantitative_evidence": {
+      "mast_failure_distribution_v2": "FC1 Specification 41.77%, FC2 Inter-Agent Misalignment 36.94%, FC3 Task Verification 21.30%.",
+      "mast_failure_mode_percentages": "FM-1.3 Step Repetition 17.14%, FM-2.6 Reasoning-Action Mismatch 13.98%, FM-2.2 Fail to Ask Clarification 11.65%, FM-1.1 Disobey Task Spec 10.98%, FM-1.5 Unaware Termination 9.82%, FM-3.1 Premature Termination 7.82%, FM-3.2 No Verification 6.82%, FM-3.3 Incorrect Verification 6.66%, FM-2.3 Task Derailment 7.15%.",
+      "adamast_2026": "Adaptive taxonomy로 7월 2026 발표. traces에서 auto-induction + validation + reuse-as-feedback.",
+      "zylos_improvement_claim": "Layered defenses (retry+fallback+circuit breaker+model fallback+self-healing runtime)으로 '24%+ improvement in task success rates' — peer-reviewed 미확인, vendor claim."
+    },
+    "user_impact_mechanism": "MAST 14 failure mode 중 가장 흔한 FM-1.3 Step Repetition (17.14%) + FM-2.6 Reasoning-Action Mismatch (13.98%)는 retry로 해결 가능. 그러나 FM-2.2 Fail to Ask Clarification (11.65%)는 retry로 악화, FM-3.3 Incorrect Verification (6.66%)는 다른 전략 필요. 본 OSS들은 (a) MAST 14-mode taxonomy는 open dataset으로 공개됐으나, (b) mode→retry-strategy mapping 표준 부재, (c) 모드 자동 분류 (LLM annotator κ=0.77)는 있으나 retry envelope signed attribute 부재. 본 프로젝트는 (a) mode classification 결과를 trace envelope에 signed attach, (b) retry strategy 변경 시 동일 input 동일 mode에서 cross-harness 동일 결과 oracle, (c) MAST 모드 ↔ retry strategy mapping의 표준화. 우선순위: high — MAST는 정량 데이터 풍부하고 본 프로젝트 trace envelope 표준화 작업과 직접 매핑.",
+    "verdict": "MAST 14-mode taxonomy는 open dataset으로 정량화됨. 본 프로젝트의 차별점은 (a) mode classification을 signed envelope attribute로 attach, (b) mode→retry-strategy mapping 표준화, (c) cross-harness 동일 모드 동일 retry oracle 제공."
+  },
+  {
+    "_meta": {
+      "cat": "07",
+      "topic_count": 5,
+      "project_count": 7,
+      "all_citations_verified": true,
+      "fabricated_evidence": false,
+      "summary": "Category 07 (Memory — 본 데이터에서는 'tool capability memory' 의미) 7개 프로젝트 모두 citation·quantitative evidence·OSS audit·UserImpact mechanism 정량화 완료. MCP 표준화 + schema evolution detection + cost-benefit oracle + BFCL/tau-Bench + ParseBench/ExtractBench + budget primitives + MAST taxonomy 모두 OSS/arXiv 정량 데이터로 뒷받침됨. 본 프로젝트의 차별화 가치는 raw oracle/parser/library 재구현이 아니라 'cross-harness equality oracle + trace envelope signed attribute 통합'에 집중하는 것이 합리적."
+    }
+  }
+]

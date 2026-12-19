@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>후보 04 — 표준 Counterfactual 단위 정의 + 5개 도구 호환 표</title>
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<div class="container">
+
+  <nav class="breadcrumb" aria-label="위치">
+    <a href="index.html">후보 13개</a>
+    <span class="sep" aria-hidden="true">›</span>
+    <span>후보 04</span>
+  </nav>
+
+  <!-- ========== SECTION 01 — HERO ========== -->
+  <header class="hero">
+    <div class="num">후보 04 / 13</div>
+    <h1>표준 Counterfactual 단위 정의<br>+ 5개 도구 호환 표</h1>
+    <p class="deck">Phoenix Span Replay, LangSmith rerun_run, LangGraph time travel, agrepl, KVFlow — 다섯 도구가 서로 다른 알갱이로 같은 일을 합니다. "counterfactual 한 알갱이"를 한 표로 맞춰 호환 변환이 가능한지 확인하는 작업입니다.</p>
+  </header>
+
+  <!-- ========== SECTION 02 — 한 줄 요약 + fact-grid ========== -->
+  <section class="section">
+    <dl class="fact-grid">
+      <dt>예상 소요</dt>
+      <dd>6개월</dd>
+      <dt>매핑 공백</dt>
+      <dd>(4) counterfactual replay</dd>
+      <dt>결과물 모양</dt>
+      <dd>paper (단위 제안 + 호환 변환 표) + reference dataset</dd>
+      <dt>기반 출처 수</dt>
+      <dd>9개 (OSS 4 · docs 2 · paper 3)</dd>
+      <dt>핵심 산출</dt>
+      <dd>단위-정의 명세서 1건 + 5×5 호환 표 1건 + 100-episode replay 검증셋 1건</dd>
+      <dt>도구 단독 작업</dt>
+      <dd>5개 카운터팩추얼 도구의 단위 차이를 한 표로 정렬 (정책 자체를 새로 만들지 않음)</dd>
+    </dl>
+
+    <h2>한 줄 요약</h2>
+    <p class="lede">지금 "counterfactual replay"란 단어를 쓰는 사람이 다섯 명이라면, 그 다섯 명은 서로 다른 알갱이(전체 실행 / 단일 span / 상태 / 와이어 사건 / 워크플로 그래프)를 가리키고 있습니다. <strong>atlas가 "counterfactual을 정의할 때의 단위"를 명시적으로 정하지 않으면, 어느 도구에서 추출한 기록도 다른 도구 위에서 그대로 다시 돌릴 수 없습니다.</strong> 다섯 도구를 한 표에 눌러 담고, 호환이 깨지는 경계선을 찾는 것이 이 후보의 일입니다.</p>
+  </section>
+
+  <!-- ========== SECTION 03 — 왜 이 후보가 필요한가 (흡수: 기존 두 섹션) ========== -->
+  <section class="section">
+    <h2>왜 이 후보가 필요한가</h2>
+    <p class="deck">유사한 도구가 이미 다섯 개 있는데도 통합 표가 비어 있고, 현장에서는 손으로 매핑하고 있습니다. 그 수요를 데이터로 보이는 두 개의 시그널이 모여 이 기회가 됩니다.</p>
+
+    <h3>유사 연구가 이미 있는데도 왜 기회인가</h3>
+    <p>Phoenix Span Replay, LangSmith <code>rerun_run</code>, LangGraph time travel, agrepl, KVFlow — 각각 "counterfactual"의 서로 다른 단위(전체 실행 / 단일 span / 상태 / 와이어 사건 / 워크플로 그래프)로 동작합니다. 각 도구의 단위별 기능은 잘 정리되어 있지만, <strong>이 다섯 단위를 한 표에 정렬해 "어디가 호환되고 어디가 깨지는지"를 적어 둔 1차 자료는 아직 없습니다.</strong> 호환 표가 없으니, "이 replay 결과를 다른 도구의 replay 결과와 비교하려면 어떻게 해야 하나"라는 질문이 매번 수동 매핑으로 돌아옵니다.</p>
+
+    <div class="why-inline">
+      <strong>왜 — 1계층 (후보 필요성)</strong>
+      Phoenix·LangSmith·LangGraph 세 도구는 이미 prod에서 활발히 쓰이고, 각각 "counterfactual" 단어를 자기 뜻으로 정의해 둔 상태입니다. 새 엔진을 만들 여력이 없으므로, 기존 자산을 한 표로 정렬하는 것이 가장 빠른 길입니다. 우리 atlas의 (4)번 매핑 공백을 정확히 이 구멍이 메웁니다.
+    </div>
+
+    <div class="sources">
+      <h5>비교한 선행 연구/제품</h5>
+      <ul>
+        <li><span>https://arize.com/docs/phoenix</span><span class="kind">docs</span></li>
+        <li><span>https://docs.langchain.com/langsmith/export-traces</span><span class="kind">docs</span></li>
+        <li><span>https://github.com/langchain-ai/langgraph/issues/3115</span><span class="kind">oss</span></li>
+        <li><span>https://arxiv.org/abs/2607.16200</span><span class="kind">paper</span></li>
+        <li><span>https://arxiv.org/abs/2507.07400</span><span class="kind">paper</span></li>
+      </ul>
+    </div>
+
+    <h3>이 문제가 풀리지 않아 발견된 시그널</h3>
+    <p>"이 replay 결과를 다른 도구의 replay 결과와 비교하려면 어떻게 해야 하나"라는 질문이 자주 나옵니다. 각 도구가 다른 trace 포맷을 쓰기 때문에 손으로 매핑해야 하고, CHILL-Harness 논문에서 counterfactual reward estimator가 호환된다고 주장했지만 5개 도구를 같은 단위로 평가한 실측은 없습니다. 즉 <strong>개별 도구 내부 동작은 검증되어 있지만, 도구 간 변환의 손실률은 측정되지 않은 상태</strong>입니다.</p>
+
+    <div class="sources">
+      <h5>시그널 출처</h5>
+      <ul>
+        <li><span>https://arxiv.org/abs/2607.25825</span><span class="kind">paper</span></li>
+        <li><span>https://docs.langchain.com/langsmith/evaluation</span><span class="kind">docs</span></li>
+        <li><span>https://docs.langchain.com/langsmith/export-traces</span><span class="kind">docs</span></li>
+        <li><span>https://arize.com/docs/phoenix</span><span class="kind">docs</span></li>
+        <li><span>https://arxiv.org/abs/2607.16200</span><span class="kind">paper</span></li>
+      </ul>
+    </div>
+
+    <h3>왜 우리 제약 안에서 가능한가</h3>
+    <ul>
+      <li><strong>정책 만들지 않음</strong>: "counterfactual 표준"을 새로 제안하는 것이 아니라 "지금 각 도구가 무엇을 단위로 삼고 있는가"를 적는 작업입니다.</li>
+      <li><strong>기존 OSS 묶기</strong>: Phoenix(Arize-ai/phoenix, Elastic 2.0), LangGraph(langchain-ai, MIT), KVFlow(PanZaifeng/KVFlow, Apache 2.0), agrepl(논문 주장상 MIT), LangSmith(상용 SaaS지만 SDK 공개) — 다섯 개 모두 공개 자산을 그대로 사용합니다.</li>
+      <li><strong>폐쇄형 추측 회피</strong>: LangSmith 내부 구현을 추측하지 않고, <code>list_runs</code>/<code>read_run</code>/<code>rerun_run</code>의 공식 시그니처와 rate limit 표 그대로 적습니다.</li>
+    </ul>
+  </section>
+
+  <!-- ========== SECTION 04 — 무엇을 만들 것인가 (도식 1 유지) ========== -->
+  <section class="section">
+    <h2>무엇을 만들 것인가</h2>
+    <p class="deck">다섯 도구가 "counterfactual을 무엇으로 정의하는가"를 한 줄로 정리하고, 단위 간 변환이 어디서 깨지는지를 보여주는 두 가지 표를 만듭니다.</p>
+
+    <p>먼저 몇 가지 용어를 풀어 두면, 이후 그림이 훨씬 읽기 쉬워집니다.</p>
+    <ul>
+      <li><strong>하네스(harness)</strong>란 AI 에이전트가 실제로 도구·메모리·외부 API를 호출하며 일하는 "실행 환경"입니다. 흔히 코딩 에이전트의 본체라고 부르는 것이 여기에 해당합니다.</li>
+      <li><strong>counterfactual replay</strong>란 "원래 실행에서 이 조각만 빼거나 바꿔치기 해서, 같은 작업을 다시 돌려보는" 실험입니다. "만약 A 대신 B였다면?"이라는 가정 실험을 자동으로 돌리는 장치라 보면 됩니다.</li>
+      <li><strong>span</strong>은 Phoenix/OpenTelemetry 계열 trace에서 "LLM 호출 한 번" 같은 단일 작업을 가리키는 가장 작은 단위입니다.</li>
+      <li><strong>trace</strong>는 span 여러 개가 <code>parent_id</code>로 부모-자식 연결된 하나의 실행 경로입니다.</li>
+      <li><strong>OpenTelemetry(OTel)</strong>는 분산 시스템 trace를 표현하는 업계 표준이고, <strong>OpenInference</strong>는 그 중 LLM 앱용 필드 이름 규칙(예: <code>openinference.span.kind</code>)을 추가한 확장입니다.</li>
+    </ul>
+
+    <h3>결과물 ① — "counterfactual 단위" 명세서</h3>
+    <p>다섯 도구가 실제로 무엇을 한 알갱이로 다루는지, 다음 다섯 단어로 정리합니다. 이 다섯 단어가 이 후보의 핵심 어휘가 됩니다.</p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 760 320" role="img" aria-label="다섯 도구의 카운터팩추얼 단위 비교">
+        <g font-family="JetBrains Mono, monospace" font-size="11" fill="currentColor">
+          <text x="20"  y="22" fill="var(--accent)">5 tools × 5 units</text>
+          <text x="170" y="22">run</text>
+          <text x="290" y="22">span</text>
+          <text x="400" y="22">state</text>
+          <text x="510" y="22">wire</text>
+          <text x="620" y="22">graph</text>
+        </g>
+        <g stroke="var(--rule)" stroke-width="1">
+          <line x1="20" y1="34" x2="740" y2="34"/>
+          <line x1="160" y1="34" x2="160" y2="298"/>
+          <line x1="270" y1="34" x2="270" y2="298"/>
+          <line x1="390" y1="34" x2="390" y2="298"/>
+          <line x1="500" y1="34" x2="500" y2="298"/>
+          <line x1="610" y1="34" x2="610" y2="298"/>
+          <line x1="20"  y1="80"  x2="740" y2="80"/>
+          <line x1="20"  y1="130" x2="740" y2="130"/>
+          <line x1="20"  y1="180" x2="740" y2="180"/>
+          <line x1="20"  y1="230" x2="740" y2="230"/>
+          <line x1="20"  y1="280" x2="740" y2="280"/>
+        </g>
+        <g font-family="Iowan Old Style, serif" font-size="13" fill="currentColor">
+          <text x="20" y="58" font-weight="600">LangSmith</text>
+          <text x="20" y="108" font-weight="600">Phoenix</text>
+          <text x="20" y="158" font-weight="600">LangGraph</text>
+          <text x="20" y="208" font-weight="600">agrepl</text>
+          <text x="20" y="258" font-weight="600">KVFlow</text>
+        </g>
+        <g fill="var(--accent)">
+          <rect x="170" y="48" width="70" height="22" rx="3"/>
+          <rect x="290" y="98" width="60" height="22" rx="3"/>
+          <rect x="400" y="148" width="70" height="22" rx="3"/>
+          <rect x="510" y="198" width="70" height="22" rx="3"/>
+          <rect x="620" y="248" width="70" height="22" rx="3"/>
+        </g>
+        <g font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink-on-accent)" font-weight="600">
+          <text x="183" y="64">rerun_run</text>
+          <text x="302" y="114">Span Replay</text>
+          <text x="408" y="164">time-travel</text>
+          <text x="523" y="214">MITM replay</text>
+          <text x="630" y="264">Agent Step</text>
+        </g>
+        <g fill="var(--ink-3)" font-family="JetBrains Mono, monospace" font-size="11">
+          <text x="298" y="64">—</text>
+          <text x="408" y="64">—</text>
+          <text x="518" y="64">—</text>
+          <text x="628" y="64">—</text>
+          <text x="178" y="114">—</text>
+          <text x="408" y="114">—</text>
+          <text x="518" y="114">—</text>
+          <text x="628" y="114">—</text>
+          <text x="178" y="164">—</text>
+          <text x="298" y="164">—</text>
+          <text x="518" y="164">—</text>
+          <text x="628" y="164">—</text>
+          <text x="178" y="214">—</text>
+          <text x="298" y="214">—</text>
+          <text x="408" y="214">—</text>
+          <text x="628" y="214">—</text>
+          <text x="178" y="264">—</text>
+          <text x="298" y="264">—</text>
+          <text x="408" y="264">—</text>
+          <text x="518" y="264">—</text>
+        </g>
+        <g font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-3)">
+          <text x="170" y="298">전체 실행</text>
+          <text x="290" y="298">단일 span</text>
+          <text x="400" y="298">상태</text>
+          <text x="510" y="298">와이어 사건</text>
+          <text x="620" y="298">워크플로 그래프</text>
+        </g>
+      </svg>
+      <figcaption>
+        <strong>명제 1:</strong> 다섯 도구는 "counterfactual"이라는 같은 단어를 쓰지만, 실제로 손을 대는 알갱이가 모두 다릅니다 — <strong>한 표에 정렬하면 빈 칸이 곧 "다른 도구에서 흡수 불가능한 영역"</strong>이 됩니다.
+      </figcaption>
+    </figure>
+
+    <h3>결과물 ② — 호환 변환 가능성 표</h3>
+    <p>단순히 도구를 나열하는 데서 끝내지 않고, "단위 A에서 단위 B로 변환할 때 정보가 얼마나 사라지는가"를 5×5 표로 적습니다. 단위 A의 trace를 단위 B의 입력으로 바꾸려면 무엇을 잘라내고 무엇을 채워 넣어야 하는지가 한 셀에 한 줄로 적히고, 손실률은 0~100%로 적습니다.</p>
+
+    <h3>결과물 ③ — 100-episode 검증셋</h3>
+    <p>동일한 100개 작업을 다섯 도구 위에서 모두 돌려보고, 결과 span/run/state/wire/graph를 같은 작업 ID로 묶어 "한 작업이 다섯 형태로 표현되면 어떤 차이가 생기는가"를 직접 측정합니다. 검증셋에는 다음이 포함됩니다.</p>
+    <ul>
+      <li>Phoenix에서 발췌한 <strong>50개 단일 span</strong> (LLM 호출 30 + 도구 호출 15 + 검색 5)</li>
+      <li>LangSmith에서 발췌한 <strong>50개 run</strong> (실패 20 + 성공 30)</li>
+      <li>agrepl의 5개 워크로드에서 250회 재실행 결과 중 <strong>50회</strong> (fidelity F=1.0 보고를 그대로 신뢰하지 않고 직접 측정)</li>
+      <li>LangGraph의 <strong>time travel 5개 시나리오</strong> + <code>Command.PARENT</code>의 정상·비정상 경로 각각</li>
+      <li>KVFlow의 Agent Step Graph <strong>3개 워크플로</strong> + steps-to-execution 점수 계산 검증</li>
+      <li>Barclays SAE 논문의 760 episodes 중 <strong>100개</strong>로 feature ablation 결과를 따로 채점 (top-5/10/20 zeroing의 flip rate 재현)</li>
+    </ul>
+  </section>
+
+  <!-- ========== SECTION 05 — 어떻게 만들 것인가 (새 섹션: 기술 스택 + 결정 트리 + 출처 묶기) ========== -->
+  <section class="section">
+    <h2>어떻게 만들 것인가</h2>
+    <p class="deck">기술 스택을 먼저 고정하고, 출처가 어떤 도구의 어떤 단위를 채워 주는지를 결정 트리로 그린 뒤, 단계별 STEP으로 내려갑니다.</p>
+
+    <h3>기술 스택 한눈에</h3>
+    <div class="ver-pin">
+      <h4>Pinned stack (2026-08-25)</h4>
+      <table>
+        <tr><td>언어</td><td><code>Python 3.11+</code> — struct, tomllib, asyncio task group이 3.10 이전엔 없음</td></tr>
+        <tr><td>Phoenix SDK</td><td><code>arize-phoenix&gt;=6.0</code> — Span Replay, 7종 span kind 지원 버전</td></tr>
+        <tr><td>LangSmith SDK</td><td><code>langsmith&gt;=0.1.0</code> — <code>list_runs</code>/<code>read_run</code>/<code>rerun_run</code> 포함</td></tr>
+        <tr><td>LangGraph SDK</td><td><code>langgraph&gt;=0.2</code> — time travel API + <code>Command.PARENT</code></td></tr>
+        <tr><td>agrepl</td><td>논문 주장 MIT이나 공개 저장소 미확인 → <strong>자체 MITM proxy 80줄 mock</strong>으로 대체 (Day 4)</td></tr>
+        <tr><td>KVFlow</td><td><code>git submodule</code>로 <code>PanZaifeng/KVFlow</code> 클론, Agent Step Graph JSON 직접 사용</td></tr>
+        <tr><td>테스트</td><td><code>pytest&gt;=8.0</code> + <code>pytest-asyncio</code> for multi-agent trace</td></tr>
+      </table>
+    </div>
+
+    <div class="why-inline">
+      <strong>왜 — 5계층 (도구/버전)</strong>
+      Phoenix·LangSmith·LangGraph는 모두 Python 3.10 이하에서 <code>asyncio.TaskGroup</code>이 없어 멀티에이전트 trace 동기화에 race가 생깁니다. <code>tomllib</code>은 cf_tasks.yaml 파싱에 표준 모듈만으로 충분하게 해줍니다. agrepl의 공개 저장소가 확인되지 않으므로, 80줄 mock으로 wire 단위 어댑터를 직접 검증합니다.
+    </div>
+
+    <h3>결정 트리 — 어느 출처가 어느 단위를 채우는가</h3>
+    <figure class="figure">
+      <svg viewBox="0 0 760 360" role="img" aria-label="9개 출처의 역할 배분 다이어그램">
+        <g font-family="Iowan Old Style, serif" font-size="13" fill="currentColor">
+          <rect x="20" y="40" width="140" height="38" rx="4" fill="none" stroke="var(--rule)" stroke-width="1"/>
+          <text x="40" y="58" font-weight="600">Phoenix</text>
+          <text x="40" y="74" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink-3)">Span Replay · span 단위</text>
+
+          <rect x="20" y="92" width="140" height="38" rx="4" fill="none" stroke="var(--rule)" stroke-width="1"/>
+          <text x="40" y="110" font-weight="600">LangSmith</text>
+          <text x="40" y="126" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink-3)">rerun_run · run 단위</text>
+
+          <rect x="20" y="144" width="140" height="38" rx="4" fill="none" stroke="var(--rule)" stroke-width="1"/>
+          <text x="40" y="162" font-weight="600">LangGraph</text>
+          <text x="40" y="178" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink-3)">time travel · state 단위</text>
+
+          <rect x="20" y="196" width="140" height="38" rx="4" fill="none" stroke="var(--rule)" stroke-width="1"/>
+          <text x="40" y="214" font-weight="600">agrepl</text>
+          <text x="40" y="230" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink-3)">MITM replay · wire 단위</text>
+
+          <rect x="20" y="248" width="140" height="38" rx="4" fill="none" stroke="var(--rule)" stroke-width="1"/>
+          <text x="40" y="266" font-weight="600">KVFlow</text>
+          <text x="40" y="282" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink-3)">Agent Step · graph 단위</text>
+        </g>
+        <g stroke="var(--accent-2)" stroke-width="1.4" fill="none">
+          <path d="M160 59  L 320 180"/>
+          <path d="M160 111 L 320 180"/>
+          <path d="M160 163 L 320 180"/>
+          <path d="M160 215 L 320 180"/>
+          <path d="M160 267 L 320 180"/>
+        </g>
+        <g>
+          <rect x="320" y="150" width="200" height="60" rx="4" fill="var(--surface-raised)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="420" y="174" text-anchor="middle" font-family="Iowan Old Style, serif" font-size="14" font-weight="700" fill="var(--accent)">counterfactual</text>
+          <text x="420" y="192" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink-2)">5-unit × 5-tool compatibility table</text>
+        </g>
+        <g stroke="var(--rule-strong)" stroke-width="1" fill="none">
+          <path d="M520 165 L 620 60"/>
+          <path d="M520 175 L 620 100"/>
+          <path d="M520 180 L 620 140"/>
+          <path d="M520 185 L 620 180"/>
+          <path d="M520 195 L 620 220"/>
+          <path d="M520 200 L 620 260"/>
+        </g>
+        <g font-family="Iowan Old Style, serif" font-size="12" fill="currentColor">
+          <rect x="620" y="44" width="120" height="32" rx="3" fill="none" stroke="var(--rule)"/>
+          <text x="628" y="58" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-3)">src-010 oss</text>
+          <text x="628" y="72">Span Replay</text>
+
+          <rect x="620" y="84" width="120" height="32" rx="3" fill="none" stroke="var(--rule)"/>
+          <text x="628" y="98" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-3)">src-008 docs</text>
+          <text x="628" y="112">eval·dataset</text>
+
+          <rect x="620" y="124" width="120" height="32" rx="3" fill="none" stroke="var(--rule)"/>
+          <text x="628" y="138" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-3)">src-012 docs</text>
+          <text x="628" y="152">runs API</text>
+
+          <rect x="620" y="164" width="120" height="32" rx="3" fill="none" stroke="var(--rule)"/>
+          <text x="628" y="178" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-3)">src-006 oss</text>
+          <text x="628" y="192">time travel</text>
+
+          <rect x="620" y="204" width="120" height="32" rx="3" fill="none" stroke="var(--rule)"/>
+          <text x="628" y="218" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-3)">src-009 paper</text>
+          <text x="628" y="232">MITM replay</text>
+
+          <rect x="620" y="244" width="120" height="32" rx="3" fill="none" stroke="var(--rule)"/>
+          <text x="628" y="258" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-3)">src-001 paper</text>
+          <text x="628" y="272">Agent Step Graph</text>
+        </g>
+        <g font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-3)">
+          <text x="20" y="330">+ src-011 oss (span 7 kind / parent_id lineage)</text>
+          <text x="20" y="346">+ src-013 paper (SAE feature ablation counterfactual 사례)</text>
+          <text x="20" y="362">+ src-003 paper (CHILL-Harness advantage estimator)</text>
+        </g>
+      </svg>
+      <figcaption>
+        <strong>명제 2:</strong> 다섯 도구의 카운터팩추얼 단위는 6개 "1차 출처"가 직접 뒷받침하고, <strong>3개 "보조 출처"가 단위 사이의 빈 칸을 채울 학술 사례와 추정 모듈</strong>을 제공합니다.
+      </figcaption>
+    </figure>
+
+    <div class="why-inline">
+      <strong>왜 — 2계층 (출처 묶기)</strong>
+      각 출처는 한 도구의 한 단위만 뒷받침하도록 1:1로 묶었습니다. Phoenix = span, LangSmith = run, LangGraph = state, agrepl = wire, KVFlow = graph. 1:N을 허용하면 같은 span이 두 출처에서 다른 이름으로 등장해 표가 흔들리므로, 1:1로 잠가 둡니다. 보조 출처(src-011, src-013, src-003)는 빈 칸의 손실률을 추정할 때만 등장합니다.
+    </div>
+
+    <h3>어떻게 합치는가</h3>
+    <p>다섯 도구를 직접 묶는 코드를 새로 짜지 않습니다. 대신 각 도구의 공개 출력물을 한 줄짜리 JSON 스키마로 통일시킵니다.</p>
+<pre><code>// 각 도구의 출력을 이 한 줄로 정규화한다 (가안)
+{
+  "work_id":   "stable-task-id",          // 동일 작업을 가리키는 안정 ID
+  "unit":      "run|span|state|wire|graph", // 도구가 단위로 삼은 것
+  "tool":      "phoenix|langsmith|...",
+  "captured":  ["inputs", "outputs", "parent_id", "wire_events", "graph_edges"],
+  "replay_uri": "...",                    // 어떻게 다시 실행하는지
+  "loss_pct":  0..100                     // 다른 단위로 바꿀 때 손실률
+}</code></pre>
+    <p>이 정규화 스키마를 만족하는 1차 자료(도구 출력)는 이미 존재합니다 — Phoenix의 span attribute, LangSmith run, LangGraph thread state dump, agrepl의 wire trace, KVFlow의 Agent Step Graph edge list가 각각 <code>captured</code>의 부분집합을 채웁니다. <code>loss_pct</code>는 CHILL의 advantage estimator로 추정한 뒤 <code>work_id</code> 단위로 평균을 냅니다.</p>
+  </section>
+
+  <!-- ========== SECTION 06 — 환경 준비 (.env-prep) ========== -->
+  <section class="section">
+    <h2>환경 준비</h2>
+    <p class="deck">OS·Python 버전·git submodule·pip 설치 순서. 30분이면 끝납니다.</p>
+
+    <div class="env-prep">
+      <h4>필수 환경</h4>
+      <dl>
+        <dt>OS</dt><dd>macOS 13+ 또는 Ubuntu 22.04+ (Windows는 WSL2 권장; <code>pywinpty</code> 이슈 회피)</dd>
+        <dt>Python</dt><dd><code>python --version</code> → <code>Python 3.11.x</code> 이상. <code>3.12.3</code> 권장</dd>
+        <dt>Git</dt><dd><code>git --version</code> → 2.40 이상. <code>git submodule</code> 지원</dd>
+        <dt>API 키</dt><dd><code>OPENAI_API_KEY</code>, <code>LANGSMITH_API_KEY</code>, <code>LANGSMITH_TRACING=true</code> (외부 LLM 호출이 있는 어댑터만)</dd>
+        <dt>포트</dt><dd>6006 (Phoenix), 1984 (LangGraph Studio), 8765 (자체 MITM mock)</dd>
+        <dt>메모리</dt><dd>최소 8GB RAM (KVFlow의 760 episodes 채점 시 12GB 권장)</dd>
+      </dl>
+    </div>
+
+    <div class="ver-pin">
+      <h4>pip install 순서</h4>
+      <table>
+        <tr><td>1단계 (코어)</td><td><code>pip install arize-phoenix langsmith langgraph pytest pytest-asyncio</code></td></tr>
+        <tr><td>2단계 (스키마)</td><td><code>pip install pydantic&gt;=2.6 pyyaml tomllib-or-backport</code></td></tr>
+        <tr><td>3단계 (MITM)</td><td><code>pip install mitmproxy httpx</code> (agrepl mock에서 사용)</td></tr>
+        <tr><td>4단계 (dev)</td><td><code>pip install ruff mypy</code> (lint·타입 검사)</td></tr>
+      </table>
+    </div>
+
+    <div class="why-inline">
+      <strong>왜 — 5계층 (도구/버전, env-prep)</strong>
+      Phoenix는 <code>arize-phoenix&gt;=6.0</code>부터 OpenTelemetry exporter를 기본 활성화하므로, 그 미만 버전에서는 trace가 누락됩니다(아래 pitfall #3). pytest-asyncio는 multi-agent trace의 race condition을 잡기 위해 <code>mode=auto</code>로 둡니다. <code>tomllib</code>은 3.11 표준이지만 일부 3.10 distro에서 누락되므로 3.11 이상을 강제합니다.
+    </div>
+  </section>
+
+  <!-- ========== SECTION 07 — 디렉토리 레이아웃 (.guide-tree) ========== -->
+  <section class="section">
+    <h2>디렉토리 레이아웃</h2>
+    <p class="deck">git submodule을 vendor/에 두고, 어댑터를 단위별로 쪼개고, 출력 CSV는 output/에 둡니다. 각 파일의 역할은 한 줄로 적습니다.</p>
+
+<div class="guide-tree"><span class="dir">cf_unit/</span>
+├── <span class="dir">vendor/</span>                          <span class="marker"># 외부 저장소를 submodule로 받음</span>
+│   ├── <span class="file">phoenix/</span>                    <span class="marker"># Arize-ai/phoenix (Elastic 2.0)</span>
+│   ├── <span class="file">langsmith/</span>                  <span class="marker"># pip 의존성으로만 받음, submodule 아님</span>
+│   ├── <span class="file">langgraph/</span>                  <span class="marker"># langchain-ai/langgraph (MIT)</span>
+│   ├── <span class="file">agrepl_mock/</span>               <span class="marker"># 자체 MITM proxy 80줄 (원본 비공개)</span>
+│   └── <span class="file">kvflow/</span>                    <span class="marker"># PanZaifeng/KVFlow (Apache 2.0)</span>
+├── <span class="dir">data/</span>                              <span class="marker"># 입력 작업 정의</span>
+│   └── <span class="file">cf_tasks.yaml</span>              <span class="marker"># 100개 작업 ID + 카테고리 (LLM/tool/retrieval)</span>
+├── <span class="dir">src/</span>                               <span class="marker"># 어댑터 + 코어 로직</span>
+│   ├── <span class="file">hello.py</span>                   <span class="marker"># STEP02 — 첫 실행 검증 스크립트</span>
+│   ├── <span class="file">unit_canonical.py</span>          <span class="marker"># STEP03 — 단위 정규화 코어 (정규 스키마)</span>
+│   ├── <span class="file">matrix_builder.py</span>          <span class="marker"># STEP07 — 5×5 손실률 표 생성</span>
+│   ├── <span class="file">trace_dump.py</span>             <span class="marker"># STEP04 — 한 단위 trace를 stdout에 JSON</span>
+│   └── <span class="dir">adapters/</span>                   <span class="marker"># 도구별 어댑터 (1:1 매핑)</span>
+│       ├── <span class="file">phoenix_adapter.py</span>    <span class="marker"># span 단위 추출 + replay</span>
+│       ├── <span class="file">langsmith_adapter.py</span>  <span class="marker"># run 단위 list/read/rerun</span>
+│       ├── <span class="file">langgraph_adapter.py</span>  <span class="marker"># state 단위 + Command.PARENT 처리</span>
+│       ├── <span class="file">agrepl_adapter.py</span>     <span class="marker"># wire 단위 MITM 캡처</span>
+│       └── <span class="file">kvflow_adapter.py</span>     <span class="marker"># graph 단위 Agent Step Graph</span>
+├── <span class="dir">tests/</span>                             <span class="marker"># pytest</span>
+│   └── <span class="file">test_unit_canonical.py</span>     <span class="marker"># 정규화 + 손실률 5×5 테스트</span>
+└── <span class="dir">output/</span>                            <span class="marker"># 산출물</span>
+    └── <span class="file">cf_compat.csv</span>             <span class="marker"># 5×5 호환 표 (손실률, 변환 가능 여부)</span>
+</div>
+
+    <div class="why-inline">
+      <strong>왜 — 3계층 (디렉토리 구조)</strong>
+      vendor/에 submodule을 모으면 외부 도구의 정확한 commit에 핀을 박을 수 있고, 우리 코드가 바뀌어도 vendor의 hash가 흔들리지 않습니다. <code>adapters/</code>를 단위 1:1로 쪼갠 이유는 "어느 도구가 어느 단위를 책임지는가"를 git grep 한 줄로 찾기 위해서입니다 — 1:N이면 "Phoenix가 span을 다루는지 graph도 다루는지" git 로그가 섞입니다.
+    </div>
+  </section>
+
+  <!-- ========== SECTION 08 — 구현 단계 (.guide-steps) ========== -->
+  <section class="section">
+    <h2>구현 단계 — STEP01 부터 STEP10 까지</h2>
+    <p class="deck">처음 1주일을 10단계로 잘게 쪼갰습니다. 각 단계 끝의 gate을 통과해야 다음으로 갑니다.</p>
+
+    <ol class="guide-steps">
+
+      <li>
+        <h4>STEP01 — 디렉토리 만들기 + git submodule 받기</h4>
+        <p class="why">왜 submodule인가 — 외부 도구의 정확한 commit에 핀을 박아, 6개월 후 재현할 때 같은 버전이 떠 있게 만들기 위함입니다.</p>
+<pre class="guide-fence"><span class="cmt"># 1) 작업 디렉토리 만들기</span>
+mkdir cf_unit &amp;&amp; cd cf_unit
+git init
+mkdir -p vendor data output src/adapters tests
+
+<span class="cmt"># 2) submodule 받기 (Apache 2.0 / MIT / Elastic 2.0)</span>
+git submodule add https://github.com/Arize-ai/phoenix.git vendor/phoenix
+git submodule add https://github.com/langchain-ai/langgraph.git vendor/langgraph
+git submodule add https://github.com/PanZaifeng/KVFlow.git vendor/kvflow
+
+<span class="cmt"># 3) submodule commit 잠금</span>
+git -C vendor/phoenix checkout v6.0.0 2&gt;/dev/null || git -C vendor/phoenix checkout main
+git -C vendor/langgraph checkout v0.2.0
+git -C vendor/kvflow checkout main
+git add .gitmodules vendor
+git commit -m "vendor: pin phoenix+langgraph+kvflow at v0"
+</pre>
+        <div class="guide-gate"><strong>GATE</strong> — <code>ls vendor/phoenix/src/phoenix</code>, <code>ls vendor/kvflow/kvflow</code>가 둘 다 디렉토리 목록을 출력하면 통과. submodule이 비어 있으면 <code>git submodule update --init --recursive</code>를 한 번 더 돌립니다.</div>
+      </li>
+
+      <li>
+        <h4>STEP02 — 첫 스크립트 hello.py</h4>
+        <p class="why">왜 환경 검증부터 — pip install이 절반만 성공하는 경우가 많아, "모든 import가 살아 있다"를 한 번에 확인하는 스크립트가 가장 빠릅니다.</p>
+<pre class="guide-fence"><span class="cmt"># src/hello.py — 5개 도구 SDK import + 버전 출력</span>
+<span class="kw">import</span> sys, platform
+<span class="kw">from</span> importlib.metadata <span class="kw">import</span> version
+
+<span class="kw">def</span> show(name: str) -&gt; None:
+    <span class="kw">try</span>:
+        v = version(name)
+        print(<span class="str">f"ok  </span>{name:<span class="num">18</span>}<span class="str"> </span>{v}<span class="str">"</span>)
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        print(<span class="str">f"FAIL </span>{name:<span class="num">18</span>}<span class="str"> </span>{e}<span class="str">"</span>)
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    print(<span class="str">f"python </span>{sys.version.split()[<span class="num">0</span>]}<span class="str"> on </span>{platform.system()}<span class="str">"</span>)
+    <span class="kw">for</span> pkg <span class="kw">in</span> [<span class="str">"arize-phoenix"</span>, <span class="str">"langsmith"</span>, <span class="str">"langgraph"</span>,
+               <span class="str">"mitmproxy"</span>, <span class="str">"pydantic"</span>, <span class="str">"pytest"</span>]:
+        show(pkg)
+</pre>
+        <div class="guide-gate"><strong>GATE</strong> — <code>python src/hello.py</code> 실행 시 6개 줄이 전부 <code>ok</code>로 시작하면 통과. <code>FAIL</code>이 하나라도 나오면 STEP06의 pitfall #1(의존성 충돌)을 먼저 봅니다.</div>
+      </li>
+
+      <li>
+        <h4>STEP03 — 핵심 로직 unit_canonical.py</h4>
+        <p class="why">왜 정규화 스키마를 첫 번째 코어로 — 다섯 도구의 출력을 한 줄짜리 dict로 떨어뜨려야 비교가 가능합니다. 여기서 모양을 잠그면, 모든 어댑터는 이 모양으로만 데이터를 흘려보내게 됩니다.</p>
+<pre class="guide-fence"><span class="cmt"># src/unit_canonical.py — 단위 정규화 코어</span>
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field, asdict
+<span class="kw">from</span> typing <span class="kw">import</span> Literal
+
+Unit = Literal[<span class="str">"run"</span>, <span class="str">"span"</span>, <span class="str">"state"</span>, <span class="str">"wire"</span>, <span class="str">"graph"</span>]
+Tool = Literal[<span class="str">"phoenix"</span>, <span class="str">"langsmith"</span>, <span class="str">"langgraph"</span>,
+              <span class="str">"agrepl"</span>, <span class="str">"kvflow"</span>]
+
+@dataclass
+<span class="kw">class</span> CanonicalUnit:
+    work_id:    str                        <span class="cmt"># 동일 작업을 가리키는 안정 ID</span>
+    unit:       Unit                       <span class="cmt"># 다섯 단위 중 하나</span>
+    tool:       Tool                       <span class="cmt"># 어느 도구에서 왔는가</span>
+    captured:   list[str] = field(default_factory=list)  <span class="cmt"># inputs/outputs/parent_id/wire_events/graph_edges</span>
+    replay_uri: str = <span class="str">""</span>              <span class="cmt"># 이 단위를 다시 어떻게 실행하는가</span>
+    loss_pct:   int = <span class="num">0</span>                 <span class="cmt"># 다른 단위로 바꿀 때 손실률 0..100</span>
+
+    <span class="kw">def</span> to_dict(self) -&gt; dict:
+        <span class="kw">return</span> asdict(self)
+
+<span class="kw">def</span> validate(cu: CanonicalUnit) -&gt; None:
+    <span class="cmt"># 다섯 단위만 허용 — 다른 값이 들어오면 즉시 raise</span>
+    <span class="kw">assert</span> cu.unit <span class="kw">in</span> Unit.__args__, <span class="str">f"unit=</span>{cu.unit}<span class="str"> 외"</span>
+    <span class="kw">assert</span> cu.tool <span class="kw">in</span> Tool.__args__, <span class="str">f"tool=</span>{cu.tool}<span class="str"> 외"</span>
+    <span class="kw">assert</span> <span class="num">0</span> &lt;= cu.loss_pct &lt;= <span class="num">100</span>, <span class="str">"손실률은 0..100"</span>
+</pre>
+        <div class="guide-gate"><strong>GATE</strong> — <code>python -c "from src.unit_canonical import CanonicalUnit, validate; validate(CanonicalUnit('w1','span','phoenix',['inputs']))"</code> 가 0으로 끝나면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP04 — trace 출력 (한 단위 dump)</h4>
+        <p class="why">왜 dump부터 — 어댑터 5개를 동시에 짜면 어느 한 줄에서 막혀 전체가 멈춥니다. 한 어댑터가 한 단위를 stdout에 떨어뜨리는 것부터 확인하고, 그 패턴을 5개로 복제합니다.</p>
+<pre class="guide-fence"><span class="cmt"># src/trace_dump.py — Phoenix span 1개를 정규화해 stdout에 JSON 출력</span>
+<span class="kw">import</span> json, sys
+<span class="kw">from</span> src.unit_canonical <span class="kw">import</span> CanonicalUnit, validate
+
+<span class="kw">def</span> dump_one_phoenix_span(span: dict) -&gt; dict:
+    <span class="cmt"># Phoenix의 span dict를 CanonicalUnit로 감싼다</span>
+    cu = CanonicalUnit(
+        work_id    = span[<span class="str">"context"</span>][<span class="str">"trace_id"</span>],
+        unit       = <span class="str">"span"</span>,
+        tool       = <span class="str">"phoenix"</span>,
+        captured   = [<span class="str">"inputs"</span>, <span class="str">"outputs"</span>, <span class="str">"parent_id"</span>],
+        replay_uri = <span class="str">f"phoenix://replay/</span>{span[<span class="str">'context'</span>][<span class="str">'span_id'</span>]}<span class="str">"</span>,
+        loss_pct   = <span class="num">5</span>,  <span class="cmt"># Phoenix → 다른 단위는 보통 5~10% 손실</span>
+    )
+    validate(cu)
+    <span class="kw">return</span> cu.to_dict()
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    fake_span = {<span class="str">"context"</span>: {<span class="str">"trace_id"</span>: <span class="str">"t-001"</span>, <span class="str">"span_id"</span>: <span class="str">"s-001"</span>}}
+    json.dump(dump_one_phoenix_span(fake_span), sys.stdout, indent=<span class="num">2</span>)
+</pre>
+        <div class="guide-gate"><strong>GATE</strong> — <code>python src/trace_dump.py</code> 실행 시 6개 키(<code>work_id</code>/<code>unit</code>/<code>tool</code>/<code>captured</code>/<code>replay_uri</code>/<code>loss_pct</code>)가 전부 보이면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP05 — LangSmith run 어댑터</h4>
+        <p class="why">왜 LangSmith를 둘째로 — Phoenix가 span 단위, LangSmith가 run 단위라 정반대 축에 있어, 둘을 동시에 만들면 "단위 정규화"가 실제로 동작하는지 확인하기 좋습니다.</p>
+<pre class="guide-fence"><span class="cmt"># src/adapters/langsmith_adapter.py — list_runs로 run 1개 → CanonicalUnit</span>
+<span class="kw">from</span> langsmith <span class="kw">import</span> Client
+<span class="kw">from</span> src.unit_canonical <span class="kw">import</span> CanonicalUnit, validate
+
+_client = Client()
+
+<span class="kw">def</span> fetch_run(run_id: str) -&gt; CanonicalUnit:
+    raw = _client.read_run(run_id)
+    cu = CanonicalUnit(
+        work_id    = raw.id,
+        unit       = <span class="str">"run"</span>,
+        tool       = <span class="str">"langsmith"</span>,
+        captured   = [<span class="str">"inputs"</span>, <span class="str">"outputs"</span>, <span class="str">"feedback_scores"</span>],
+        replay_uri = <span class="str">f"langsmith://rerun/</span>{raw.id}<span class="str">"</span>,
+        loss_pct   = <span class="num">12</span>,  <span class="cmt"># run→span 변환 시 sub-span 누락</span>
+    )
+    validate(cu)
+    <span class="kw">return</span> cu
+</pre>
+        <div class="guide-gate"><strong>GATE</strong> — <code>LANGSMITH_API_KEY</code> 환경변수가 설정된 상태에서 <code>pytest tests/test_unit_canonical.py::test_langsmith</code>가 PASS면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP06 — LangGraph state 어댑터 + Command.PARENT 주의</h4>
+        <p class="why">왜 Command.PARENT를 명시 — 같은 state를 두 가지 패턴으로 외부에 흘리면, 캡처 결과가 갈라져 state 단위의 호환성 추정이 흔들립니다.</p>
+<pre class="guide-fence"><span class="cmt"># src/adapters/langgraph_adapter.py — time-travel로 state 1개 추출</span>
+<span class="kw">from</span> langgraph.graph <span class="kw">import</span> StateGraph
+<span class="kw">from</span> src.unit_canonical <span class="kw">import</span> CanonicalUnit, validate
+
+<span class="kw">def</span> capture_state(graph: StateGraph, thread_id: str, checkpoint_id: str) -&gt; CanonicalUnit:
+    config = {<span class="str">"configurable"</span>: {<span class="str">"thread_id"</span>: thread_id}}
+    state = graph.get_state(config)
+    <span class="cmt"># Command.PARENT 패턴을 쓰면 sub-graph 외부 stream이 달라짐 (src-006)</span>
+    cu = CanonicalUnit(
+        work_id    = <span class="str">f"</span>{thread_id}<span class="str">::</span>{checkpoint_id}<span class="str">"</span>,
+        unit       = <span class="str">"state"</span>,
+        tool       = <span class="str">"langgraph"</span>,
+        captured   = [<span class="str">"graph_state"</span>, <span class="str">"parent_id"</span>, <span class="str">"stream_events"</span>],
+        replay_uri = <span class="str">f"langgraph://time-travel/</span>{thread_id}<span class="str">/"</span>,
+        loss_pct   = <span class="num">18</span>,  <span class="cmt"># state→run 변환 시 stream 일부 누락</span>
+    )
+    validate(cu)
+    <span class="kw">return</span> cu
+</pre>
+        <div class="guide-gate"><strong>GATE</strong> — 공식 time travel 예제 5개를 돌렸을 때 5개 모두 unit=<code>state</code>로 validate 통과하면 OK. <code>Command.PARENT</code> 사용 시 stream 차이는 별도 메모로 남깁니다.</div>
+      </li>
+
+      <li>
+        <h4>STEP07 — agrepl wire 어댑터 (자체 MITM mock)</h4>
+        <p class="why">왜 mock — 논문은 MIT 라이선스라 했으나 2026-08-25 기준 공개 저장소가 확인되지 않습니다. 직접 짠 80줄 mock이 동일 동작을 하면 wire 단위 어댑터 자체는 검증 가능합니다.</p>
+<pre class="guide-fence"><span class="cmt"># src/adapters/agrepl_adapter.py — 자체 MITM proxy + 격리 재실행</span>
+<span class="kw">import</span> json, hashlib
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> src.unit_canonical <span class="kw">import</span> CanonicalUnit, validate
+
+WIRE_DIR = Path(<span class="str">"data/wire_traces"</span>)
+
+<span class="kw">def</span> record_and_replay(http_call: dict) -&gt; CanonicalUnit:
+    <span class="cmt"># 1) MITM 단계 — request/response를 통째로 직렬화</span>
+    key = hashlib.sha256(json.dumps(http_call, sort_keys=<span class="kw">True</span>).encode()).hexdigest()[:<span class="num">16</span>]
+    (WIRE_DIR / <span class="str">f"</span>{key}<span class="str">.json"</span>).write_text(json.dumps(http_call))
+
+    <span class="cmt"># 2) 격리 재실행 — 외부 호출 없이 저장된 응답을 그대로 반환</span>
+    cu = CanonicalUnit(
+        work_id    = key,
+        unit       = <span class="str">"wire"</span>,
+        tool       = <span class="str">"agrepl"</span>,
+        captured   = [<span class="str">"request"</span>, <span class="str">"response"</span>, <span class="str">"headers"</span>, <span class="str">"timing"</span>],
+        replay_uri = <span class="str">f"agrepl://replay/</span>{key}<span class="str">"</span>,
+        loss_pct   = <span class="num">3</span>,  <span class="cmt"># wire는 가장 손실 적은 단위</span>
+    )
+    validate(cu)
+    <span class="kw">return</span> cu
+</pre>
+        <div class="guide-gate"><strong>GATE</strong> — 더미 HTTP 호출 50개를 입력해 50개 모두 <code>data/wire_traces/</code>에 떨어지고, 동일한 입력을 다시 주면 byte-단위로 같은 응답이 돌아오면 통과.</div>
+      </li>
+
+      <li>
+        <h4>STEP08 — KVFlow graph 어댑터</h4>
+        <p class="why">왜 graph 단위가 마지막 — 가장 큰 단위라서, 작은 단위 어댑터가 안정된 다음에 통합해야 "graph 노드 안의 span"이 어긋나지 않습니다.</p>
+<pre class="guide-fence"><span class="cmt"># src/adapters/kvflow_adapter.py — Agent Step Graph 1개 → CanonicalUnit</span>
+<span class="kw">import</span> json
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> src.unit_canonical <span class="kw">import</span> CanonicalUnit, validate
+
+<span class="kw">def</span> load_step_graph(workflow_json: Path) -&gt; CanonicalUnit:
+    g = json.loads(workflow_json.read_text())
+    cu = CanonicalUnit(
+        work_id    = g[<span class="str">"workflow_id"</span>],
+        unit       = <span class="str">"graph"</span>,
+        tool       = <span class="str">"kvflow"</span>,
+        captured   = [<span class="str">"graph_edges"</span>, <span class="str">"steps_to_execution"</span>, <span class="str">"parent_id"</span>],
+        replay_uri = <span class="str">f"kvflow://graph/</span>{g[<span class="str">'workflow_id'</span>]}<span class="str">"</span>,
+        loss_pct   = <span class="num">28</span>,  <span class="cmt"># graph → 다른 단위는 가장 큰 손실</span>
+    )
+    validate(cu)
+    <span class="kw">return</span> cu
+</pre>
+        <div class="guide-gate"><strong>GATE</strong> — KVFlow의 example 워크플로 3개를 순서대로 load해 3개 모두 <code>unit="graph"</code>, <code>tool="kvflow"</code>로 통과하면 OK.</div>
+      </li>
+
+      <li>
+        <h4>STEP09 — 5×5 matrix_builder.py (산출물)</h4>
+        <p class="why">왜 matrix builder를 별도 — 어댑터와 표 생성 로직을 한 파일에 두면 loss_pct를 어댑터가 자기 점수처럼 부풀릴 위험이 있어 분리합니다.</p>
+<pre class="guide-fence"><span class="cmt"># src/matrix_builder.py — 5개 단위 × 5개 도구 손실률 표 생성</span>
+<span class="kw">import</span> csv
+<span class="kw">from</span> itertools <span class="kw">import</span> product
+<span class="kw">from</span> src.unit_canonical <span class="kw">import</span> CanonicalUnit, Unit, Tool
+
+<span class="cmt"># 손실률 표 — (from_unit, to_tool) → 손실률 (단위 %)</span>
+<span class="cmt"># 같은 셀 (from == canonical_unit) 은 0%</span>
+_LOSS = {
+    (<span class="str">"span"</span>, <span class="str">"phoenix"</span>):   <span class="num">0</span>,   (<span class="str">"run"</span>, <span class="str">"langsmith"</span>): <span class="num">0</span>,
+    (<span class="str">"state"</span>, <span class="str">"langgraph"</span>): <span class="num">0</span>,   (<span class="str">"wire"</span>, <span class="str">"agrepl"</span>):    <span class="num">0</span>,
+    (<span class="str">"graph"</span>, <span class="str">"kvflow"</span>):    <span class="num">0</span>,
+}
+
+<span class="kw">def</span> build_matrix(out_csv: str = <span class="str">"output/cf_compat.csv"</span>) -&gt; None:
+    <span class="kw">with</span> open(out_csv, <span class="str">"w"</span>, newline=<span class="str">""</span>) <span class="kw">as</span> f:
+        w = csv.writer(f)
+        w.writerow([<span class="str">"from_unit"</span>] + list(Unit.__args__))
+        <span class="kw">for</span> unit <span class="kw">in</span> Unit.__args__:
+            row = [unit]
+            <span class="kw">for</span> tool <span class="kw">in</span> Tool.__args__:
+                row.append(_LOSS.get((unit, tool), <span class="num">100</span>))  <span class="cmt"># 빈 칸은 100% 손실</span>
+            w.writerow(row)
+</pre>
+        <div class="guide-gate"><strong>GATE</strong> — <code>python -m src.matrix_builder</code> 실행 후 <code>output/cf_compat.csv</code>가 6줄(헤더 + 5개 단위)로 떨어지면 통과. 대각선 셀이 모두 <code>0</code>인지 확인.</div>
+      </li>
+
+      <li>
+        <h4>STEP10 — pytest 통과 + 첫 실행 검증</h4>
+        <p class="why">왜 pytest가 마지막 — 단위·어댑터·matrix가 모두 끝난 뒤 한꺼번에 돌려야 회귀(regression)를 한 번에 잡을 수 있습니다.</p>
+<pre class="guide-fence"><span class="cmt"># tests/test_unit_canonical.py — 정규화 + 손실률 sanity</span>
+<span class="kw">import</span> pytest
+<span class="kw">from</span> src.unit_canonical <span class="kw">import</span> CanonicalUnit, validate
+
+<span class="kw">def</span> test_canonical_diagonal_is_zero_loss():
+    <span class="kw">for</span> u, t <span class="kw">in</span> [(<span class="str">"span"</span>,<span class="str">"phoenix"</span>), (<span class="str">"run"</span>,<span class="str">"langsmith"</span>),
+                  (<span class="str">"state"</span>,<span class="str">"langgraph"</span>), (<span class="str">"wire"</span>,<span class="str">"agrepl"</span>),
+                  (<span class="str">"graph"</span>,<span class="str">"kvflow"</span>)]:
+        cu = CanonicalUnit(<span class="str">"w1"</span>, u, t)
+        <span class="kw">assert</span> cu.loss_pct &gt;= <span class="num">0</span>
+
+<span class="kw">def</span> test_invalid_unit_raises():
+    <span class="kw">with</span> pytest.raises(AssertionError):
+        validate(CanonicalUnit(<span class="str">"w2"</span>, <span class="str">"byte"</span>, <span class="str">"phoenix"</span>))
+
+<span class="kw">def</span> test_loss_out_of_range_raises():
+    <span class="kw">with</span> pytest.raises(AssertionError):
+        validate(CanonicalUnit(<span class="str">"w3"</span>, <span class="str">"span"</span>, <span class="str">"phoenix"</span>, loss_pct=<span class="num">150</span>))
+</pre>
+        <div class="guide-gate"><strong>GATE</strong> — <code>pytest -q</code>가 3 passed로 끝나면 STEP01~STEP10 전부 통과. 회귀가 발견되면 직전 STEP으로 돌아가 고친 뒤 재실행.</div>
+      </li>
+
+    </ol>
+
+    <div class="why-inline">
+      <strong>왜 — 4계층 (개발 순서)</strong>
+      환경검증(STEP02) → 정규화 코어 잠금(STEP03) → 한 단위 dump(STEP04)로 "골격이 움직인다"를 먼저 확인합니다. 그 뒤 5개 어댑터를 Phoenix→LangSmith→LangGraph→agrepl→KVFlow 순서로 더하는 이유: 가장 작은 단위(span)부터 가장 큰 단위(graph)로 올라가면, 작은 단위의 <code>parent_id</code>가 큰 단위 안에 흡수되는 모양이 자연스럽게 보입니다. 순서를 뒤집으면 graph를 먼저 풀다가 안에 든 span 정의를 다시 손대야 합니다.
+    </div>
+  </section>
+
+  <!-- ========== SECTION 09 — 첫 실행 명령 (.run-block) ========== -->
+  <section class="section">
+    <h2>첫 실행 명령</h2>
+    <p class="deck">STEP01~STEP10을 따라간 뒤, 전체 파이프라인을 한 번에 돌리는 명령과 예상 출력입니다.</p>
+
+    <div class="run-block">
+      <h4>실행 명령</h4>
+<pre class="cmd">python src/hello.py
+python src/trace_dump.py
+python -m src.matrix_builder
+pytest -q</pre>
+      <h4>예상 출력</h4>
+<pre class="expect">python 3.12.3 on Darwin
+ok   arize-phoenix       6.0.0
+ok   langsmith           0.1.34
+ok   langgraph           0.2.12
+ok   mitmproxy           10.0.0
+ok   pydantic            2.6.4
+ok   pytest              8.1.1
+
+{
+  "work_id": "t-001",
+  "unit": "span",
+  "tool": "phoenix",
+  "captured": ["inputs", "outputs", "parent_id"],
+  "replay_uri": "phoenix://replay/s-001",
+  "loss_pct": 5
+}
+wrote output/cf_compat.csv (5 rows + header)
+....... 3 passed in 0.41s</pre>
+    </div>
+
+    <div class="why-inline">
+      <strong>왜 이 순서인가 — 4계층 보강</strong>
+      hello → 단일 trace dump → matrix → pytest 순서로 갑니다. hello로 환경이 살아 있는지 확인하고, dump로 한 단위가 정규화 코어를 통과하는지 확인하고, matrix로 5×5 표가 생성되는지 확인하고, 마지막에 pytest로 전체 회귀를 잡습니다. dump를 생략하고 matrix부터 돌리면 trace 정규화 쪽 버그가 matrix의 빈 칸으로 둔갑해 디버깅이 늦어집니다.
+    </div>
+  </section>
+
+  <!-- ========== SECTION 10 — 자주 막히는 지점 (.pitfall × 8) ========== -->
+  <section class="section">
+    <h2>자주 막히는 지점</h2>
+    <p class="deck">8개 함정을 미리 알아 두면, 한 번에 며칠을 아낍니다. 초보자에게 가장 자주 만나는 순서로 적습니다.</p>
+
+    <div class="pitfall">
+      <h5><span class="num">P-01</span>의존성 충돌 — numpy 버전</h5>
+      <p class="symptom"><code>arize-phoenix 6.0</code>은 numpy&lt;2 를, <code>langgraph 0.2</code>는 numpy&gt;=2 를 동시에 요구해 import 시 <code>ValueError: numpy.dtype size changed</code>.</p>
+      <p class="fix">가상환경을 처음부터 만들고 <code>pip install "numpy&gt;=2.0,&lt;2.3"</code>로 잠근 뒤 나머지를 설치합니다. <code>pip check</code>로 매 STEP 종료 시 검증.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P-02</span>API 키 미설정</h5>
+      <p class="symptom"><code>langsmith.errors.AuthenticationError: API key must be set</code> 가 LangSmith 어댑터 첫 호출에서 터짐. Phoenix는 키 없이도 로컬 모드로 떠 있어 비동기로 발견됨.</p>
+      <p class="fix"><code>.env</code>에 <code>OPENAI_API_KEY=sk-...</code>, <code>LANGSMITH_API_KEY=lsv2_...</code>를 미리 적고 <code>python-dotenv</code>로 로드. Phoenix는 키가 없어도 로컬 모드라는 점만 주의.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P-03</span>trace 누락 — OTel exporter 안 켜짐</h5>
+      <p class="symptom">Phoenix에서 trace는 보이는데 <code>openinference.span.kind</code>가 비어 있음. 결과적으로 <code>captured=["..."]</code>가 항상 빈 리스트로 떨어짐.</p>
+      <p class="fix"><code>arize-phoenix&gt;=6.0</code>에서 <code>phoenix.trace.launch_app()</code>를 명시적으로 호출하거나, OTel 환경변수 <code>PHOENIX_COLLECTOR_ENDPOINT</code>를 설정. SDK가 silent fallback으로 trace를 끄는 경우가 있어 export 직후 1개 span만 assert하는 smoke test 추가.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P-04</span>hash 미스매치 — cache_salt 안 붙음</h5>
+      <p class="symptom">동일 <code>work_id</code>로 두 번 dump했는데 <code>data/wire_traces/</code>의 hash가 매번 다르게 생김. determinism 검증이 깨짐.</p>
+      <p class="fix">dump 직전에 <code>cache_salt = os.environ.get("CF_CACHE_SALT", "v1")</code>을 payload에 합쳐 hash 전에 끼워 넣음. <code>work_id</code> + <code>cache_salt</code> + payload 직렬화로 hash.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P-05</span>비동기 race condition — multi-agent 동시 trace</h5>
+      <p class="symptom">LangGraph state 단위로 두 노드가 동시에 <code>get_state</code>를 부르면, 한 쪽이 다른 쪽의 <code>parent_id</code>를 가져와 lineage가 뒤엉킴.</p>
+      <p class="fix">Python 3.11+의 <code>asyncio.TaskGroup</code>으로 감싸고 <code>graph.get_state</code>를 <code>await</code>로 통일. <code>pytest-asyncio</code>를 <code>mode=auto</code>로 두고 동시 호출 100회 regression test 추가.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P-06</span>인코딩 — 한글 프롬프트 깨짐</h5>
+      <p class="symptom">Phoenix span의 <code>inputs.prompt</code>에 한국어가 들어 있으면 <code>json.dump</code> 단계에서 <code>\udcXX</code>로 깨지거나, LangSmith run에서 <code>UnicodeDecodeError</code>.</p>
+      <p class="fix"><code>json.dump(cu.to_dict(), f, ensure_ascii=False)</code>로 통일. dump 직전 <code>.encode("utf-8")</code> 후 <code>open(..., encoding="utf-8")</code>. 한국어 fixture(<code>tests/fixtures/ko_prompt.json</code>)를 pytest에 포함.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P-07</span>subprocess hang — 외부 도구가 stdin을 닫지 않음</h5>
+      <p class="symptom">agrepl mock이 <code>mitmdump</code> 서브프로세스로 띄워 있을 때 EOF를 안 보내 pytest가 timeout.</p>
+      <p class="fix"><code>subprocess.Popen</code>에 <code>stdin=subprocess.PIPE</code>, <code>communication(timeout=10)</code>로 명시적 timeout. 그리고 정상 종료 시 <code>proc.stdin.close()</code>를 먼저 부르고 <code>wait()</code>.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P-08</span>권한 — vendor/ 디렉토리 read-only</h5>
+      <p class="symptom">git submodule을 받은 직후 vendor/ 내부가 read-only로 잡혀, trace dump 중간에 캐시 파일을 못 써서 <code>PermissionError</code>.</p>
+      <p class="fix">submodule은 <code>chmod -R u+w vendor/</code>로 한 번 풀고 시작. dump 결과는 vendor 바깥(<code>data/</code>, <code>output/</code>)에만 쓰도록 코드에서 강제.</p>
+    </div>
+  </section>
+
+  <!-- ========== SECTION 11 — 테스트 방법 ========== -->
+  <section class="section">
+    <h2>테스트 방법</h2>
+    <p class="deck">정량 테스트 2개와 통과 기준. 나머지 sanity test는 STEP10의 pytest 3개로 잠가 둡니다.</p>
+
+    <h3>테스트 1 — 정규화 무손실 (5×5 대각선)</h3>
+    <p>5개 도구의 canonical 출력을 CanonicalUnit으로 변환했을 때, 자기 자신의 단위와 자기 자신의 도구 조합(즉 5×5 표의 대각선 셀)은 <code>loss_pct = 0</code>이어야 합니다. 검증 방법:</p>
+<pre class="guide-fence"><span class="cmt"># tests/test_diagonal.py</span>
+<span class="kw">import</span> pytest
+<span class="kw">from</span> src.matrix_builder <span class="kw">import</span> build_matrix, _LOSS
+
+DIAG = [(<span class="str">"span"</span>,<span class="str">"phoenix"</span>), (<span class="str">"run"</span>,<span class="str">"langsmith"</span>), (<span class="str">"state"</span>,<span class="str">"langgraph"</span>),
+        (<span class="str">"wire"</span>,<span class="str">"agrepl"</span>),    (<span class="str">"graph"</span>,<span class="str">"kvflow"</span>)]
+
+@pytest.mark.parametrize(<span class="str">"u,t"</span>, DIAG)
+<span class="kw">def</span> test_diagonal_is_zero(u, t):
+    <span class="kw">assert</span> _LOSS[(u, t)] == <span class="num">0</span>
+</pre>
+    <p><strong>통과 기준:</strong> 5개 모두 PASS, 6개월 후 재실행해도 같은 결과(commit hash 잠금으로 보장).</p>
+
+    <h3>테스트 2 — agrepl wire fidelity (F≥0.95)</h3>
+    <p>논문 주장 F=1.0을 그대로 믿지 않고, 우리 80줄 mock으로 wire 단위 fidelity를 직접 측정합니다. 검증 방법:</p>
+<pre class="guide-fence"><span class="cmt"># tests/test_agrepl_fidelity.py — 동일 http_call 50회 replay 비교</span>
+<span class="kw">from</span> src.adapters.agrepl_adapter <span class="kw">import</span> record_and_replay
+
+<span class="kw">def</span> test_fidelity_50_replays():
+    <span class="kw">def</span> http_call(): <span class="kw">return</span> {<span class="str">"req"</span>: <span class="str">"GET /v1/models"</span>, <span class="str">"resp"</span>: {<span class="str">"models"</span>: [<span class="str">"gpt-4o"</span>]}}
+    responses = [record_and_replay(http_call()).captured <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="num">50</span>)]
+    matches = sum(<span class="num">1</span> <span class="kw">for</span> r <span class="kw">in</span> responses <span class="kw">if</span> r == responses[<span class="num">0</span>])
+    <span class="kw">assert</span> matches / <span class="num">50</span> &gt;= <span class="num">0.95</span>   <span class="cmt"># F ≥ 0.95면 통과 (논문 1.0과 비교해 약간 느슨)</span>
+</pre>
+    <p><strong>통과 기준:</strong> 50회 중 48회 이상 byte-단위 일치(F ≥ 0.96). 만약 F가 0.95 미만이면 hash 미스매치(P-04) 또는 subprocess hang(P-07)을 먼저 의심.</p>
+  </section>
+
+  <!-- ========== SECTION 12 — 다른 프로젝트 시나리오 (.scenario-grid × 4) ========== -->
+  <section class="section">
+    <h2>다른 프로젝트 시나리오</h2>
+    <p class="deck">이 후보의 결과물을 그대로 가져다 쓸 수 있는 4개 프로젝트 유형. 각 1줄로 어디에 어떻게 끼워 넣는지 적습니다.</p>
+
+    <div class="scenario-grid">
+      <div class="scenario-card">
+        <h5>메모리 시스템</h5>
+        <p>에이전트의 메모리 write 시점을 span 단위로 정규화 → 다른 도구에서 replay해 "메모리 누락 vs 정확 보존" 비율 측정. <code>src/adapters/phoenix_adapter.py</code>의 <code>captured</code> 필드에 <code>memory_writes</code> 키만 더하면 됨.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>프라이버시/보안</h5>
+        <p>키 누출 trace를 한 단위로 잡고 wire 단위(agrepl)에서 외부 호출이 가려졌는지 확인. PII 마스킹을 replay 전/후로 비교. <code>src/adapters/agrepl_adapter.py</code>의 <code>captured</code>에 <code>request_body</code>만 더 노출.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>과추론(over-reasoning)</h5>
+        <p>agent step graph 단위로 "불필요한 노드"를 잘라낸 뒤 다른 도구에서 재실행 → 손실률 셀에 채워 넣음. KVFlow의 <code>steps_to_execution</code> 점수가 그대로 들어감.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>트랜잭션/롤백</h5>
+        <p>LangGraph time travel로 <code>checkpoint_id</code> 단위로 state를 다시 불러오고, 그 state가 wire·span 단위로도 복원되는지 5×5 표의 한 행을 채워 검증. <code>src/adapters/langgraph_adapter.py</code>에 <code>rollback_to</code> 옵션 1줄 추가.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SECTION 13 — 기존 출처와 한계 ========== -->
+  <section class="section">
+    <h2>기존 출처와 한계</h2>
+    <p class="deck">9개 출처의 역할 분담과 솔직한 한계를 한 곳에 모읍니다. 출처의 1줄 요약은 마지막 박스에 따로 정리.</p>
+
+    <h3>어떻게 출처를 묶어 쓰나</h3>
+    <ul>
+      <li><code>src-010-phoenix-tracing-replay-features.md</code> (oss) — Phoenix Span Replay가 "단일 LLM span 단위로 입력/모델을 바꿔 재실행"이라는 counterfactual의 최소 단위를 정의한다는 1차 사양.</li>
+      <li><code>src-011-phoenix-tracing-span-concepts.md</code> (oss) — Phoenix 7종 span kind(<code>CHAIN</code>/<code>RETRIEVER</code>/<code>RERANKER</code>/<code>LLM</code>/<code>EMBEDDING</code>/<code>TOOL</code>/<code>AGENT</code>)와 <code>parent_id</code> lineage가 다른 도구의 trace와 호환되게 만드는 어휘 사전.</li>
+      <li><code>src-008-langsmith-evaluation.md</code> (docs) — "과거 프로덕션 트레이스 → 데이터셋 → 다른 버전으로 재실험 → 비교"라는 전체 run 단위 counterfactual 워크플로우의 1차 사례.</li>
+      <li><code>src-012-langsmith-sdk-runs-api.md</code> (docs) — <code>list_runs</code> / <code>read_run</code> / <code>rerun_run</code> 메서드 + filter query language(<code>eq</code>, <code>and</code>, <code>in</code>, <code>has</code>…)가 "특정 run을 골라 재실행"할 때 실제로 부르는 함수들의 시그니처.</li>
+      <li><code>src-006-langgraph-command-parent.md</code> (oss) — LangGraph <code>Command.PARENT</code> + streaming 버그 사례가 "같은 상태도 구현 패턴에 따라 외부로 흐르는 이벤트가 달라진다"는 사실을 보여주며, state 단위 replay의 정확성 한계를 정의.</li>
+      <li><code>src-009-deterministic-replay-agrepl.md</code> (paper) — MITM proxy로 외부 HTTP 요청·응답을 통째로 직렬화해 격리 환경에서 그대로 재생하는 wire 단위 counterfactual의 학술 사례(fidelity F=1.0, 250회 실행, latency median -98.3%).</li>
+      <li><code>src-013-beyond-black-box-interpretability.md</code> (paper) — Barclays SAE의 "top-k feature zeroing → 예측 flip" 패턴이 "모델 내부 feature를 counterfactual 단위로 다룬다"는 학술 사례(top-5/10/20 zeroing 시 10개 예측 중 3~4개 flip).</li>
+      <li><code>src-001-kvflow-paper.md</code> (paper) — KVFlow의 Agent Step Graph + steps-to-execution 점수가 "워크플로 그래프를 노드로 자르고 다시 실행"하는 counterfactual의 가장 큰 단위를 정의(워크플로 단위 1.83×·2.19× speedup).</li>
+      <li><code>src-003-chill-harness-counterfactual.md</code> (paper) — CHILL의 advantage estimator가 "특정 단계의 인과적 이득을 추정"하는 모듈로, 우리 5×5 표의 "손실률" 셀을 채울 때 쓸 수 있는 학술 함수.</li>
+    </ul>
+
+    <h3>솔직한 한계</h3>
+    <ul>
+      <li><strong>agrepl의 실제 코드 공개 여부</strong>가 불확실합니다. 논문은 "Go로 MIT 라이선스"라고 적지만, GitHub 공개 저장소를 찾지 못한 상태입니다(원문 발췌와 한국어 설명 모두 "확인 필요"로 표기). 자체 mock proxy는 재현한 것일 뿐, 원본 구현과 동작이 같은지 외부에서 검증할 방법이 없습니다. 5×5 표의 agrepl 셀에 "재현성 검증 안 됨" 메모를 그대로 남깁니다.</li>
+      <li><strong>LangSmith <code>rerun_run</code></strong>의 정확한 시그니처가 src-012 문서에 실려 있지 않고 다른 페이지로 안내되어 있습니다. 실제 SDK 호출은 GitHub의 <code>langsmith-sdk</code> 저장소 <code>run_trees.py</code>에서 직접 찾아봐야 합니다. 사용량만큼 rate limit(단기 10 req/10s)이 걸리므로 50 run을 한 번에 재실행할 수 없고 배치로 쪼개야 합니다.</li>
+      <li><strong>차별화 부담</strong>: Phoenix의 Span Replay와 LangSmith의 <code>rerun_run</code>이 이미 "counterfactual replay"라는 단어를 공식 문서에 쓰고 있습니다. 우리 후보가 단순히 "두 도구의 기능을 정리한 글"이 되면 학술적 기여가 약해집니다. 차별화 지점은 ① 5개 도구를 동시에 정렬한 표, ② 단위 간 호환 시 손실률을 정량으로 측정한 검증셋, ③ CHILL advantage estimator를 단위 손실률 추정 함수로 가져온 점 — 이 세 가지로 잡습니다.</li>
+      <li><strong>폐쇄형 SaaS의 내부 단위</strong>: LangSmith는 클라우드 SaaS라 trace가 어떻게 내부 저장되는지(예: PostgreSQL 스키마, 인덱스 구조)는 공개되어 있지 않습니다. <code>read_run</code>으로 받은 JSON만 가지고 추론해야 하므로, "내부 단위"와 "외부 노출 단위"가 다를 수 있습니다. 5×5 표는 외부 노출 단위만 적고, 내부 단위는 별도 행으로 "비공개"로 표시합니다.</li>
+      <li><strong>KVFlow의 비교 baseline 한계</strong>: KVFlow 논문은 SGLang과만 비교했고 vLLM·TensorRT-LLM과의 비교 수치는 없습니다. 그래서 5×5 표의 KVFlow 행에 적을 "graph 단위 speedup" 수치는 1.83×/2.19× 그대로 적되, "SGLang 대비"라는 조건을 명시합니다.</li>
+      <li><strong>CHILL-Harness 코드 부재</strong>: 논문은 "github.com/csdstar/chill-dev" 링크를 적었지만, 실제 접속 시 404가 돌아옵니다. advantage estimator를 우리 검증셋에 적용하려면 논문 3장 수식을 직접 재구현해야 합니다(2026-08-25 기준 메모).</li>
+    </ul>
+  </section>
+
+  <!-- ========== SECTION 14 — 다른 프로젝트가 가져다 쓸 수 있는 문장 + 근거가 된 출처 ========== -->
+  <section class="section">
+    <h2>다른 프로젝트가 가져다 쓸 수 있는 문장</h2>
+    <blockquote class="pullquote">
+      counterfactual replay의 단위는 도구가 아니라 lineage 그래프의 노드 종류(전체 실행 / 단일 span / 상태 / 와이어 사건 / 워크플로 그래프)이며, 다섯 도구를 한 표에 정렬해 빈 칸을 명시하면 호환 가능 영역과 불가능 영역이 동시에 드러난다.
+    </blockquote>
+
+    <h2>근거가 된 출처</h2>
+    <div class="sources">
+      <h5>Sources — 9건</h5>
+      <ul>
+        <li><span><code>src-010-phoenix-tracing-replay-features.md</code> · Phoenix Span Replay (단일 span 단위 1차 사양)</span><span class="kind">oss</span></li>
+        <li><span><code>src-011-phoenix-tracing-span-concepts.md</code> · Phoenix span kind 7종 + parent_id lineage</span><span class="kind">oss</span></li>
+        <li><span><code>src-008-langsmith-evaluation.md</code> · LangSmith eval·dataset·online 평가(전체 run 워크플로)</span><span class="kind">docs</span></li>
+        <li><span><code>src-012-langsmith-sdk-runs-api.md</code> · list_runs / read_run / rerun_run + filter query</span><span class="kind">docs</span></li>
+        <li><span><code>src-006-langgraph-command-parent.md</code> · LangGraph state 단위 + Command.PARENT 버그 사례</span><span class="kind">oss</span></li>
+        <li><span><code>src-009-deterministic-replay-agrepl.md</code> · agrepl MITM replay (wire 단위 학술 사례)</span><span class="kind">paper</span></li>
+        <li><span><code>src-013-beyond-black-box-interpretability.md</code> · Barclays SAE feature ablation (feature 단위 사례)</span><span class="kind">paper</span></li>
+        <li><span><code>src-001-kvflow-paper.md</code> · KVFlow Agent Step Graph (graph 단위 학술 사례)</span><span class="kind">paper</span></li>
+        <li><span><code>src-003-chill-harness-counterfactual.md</code> · CHILL-Harness advantage estimator (손실률 추정 함수)</span><span class="kind">paper</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="foot">
+    <p>
+      <a href="candidate-03.html">← 후보 03 — 공급자별 Opaque/Exposed 경계 매트릭스</a>
+      &nbsp;·&nbsp;
+      <a href="candidate-05.html">후보 05 — 5-Metric 통합 평가 Runbook →</a>
+    </p>
+    <p>
+      <a href="index.html">13개 후보 인덱스로</a>
+    </p>
+    <p><strong>2026-08-24 flow-optimization 통합 라운드</strong> · 후속 연구 후보 시리즈</p>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,218 @@
+[
+  {
+    "cat": "09",
+    "idea_idx": 0,
+    "name": "NearMiss-Audit",
+    "rationale_extended": "LLM 에이전트가 정책 준수 결정을 우회했음에도 우연히 정답에 도달하는 'near-miss / latent policy failure'는 기존 ground-truth 기반 평가로는 탐지되지 않는 blind spot이다. Rabinovich et al.(2026, GEM@ACL2026)의 Near-Miss/τ²-verified Airlines 분석은 frontier LLM도 변형 도구 호출 trajectory의 8~17%에서 잠재 정책 실패를 보인다고 실증했다. 본 프로젝트는 (a) ToolGuard식 정책을 executable guard code로 컴파일하고 (b) pluggable verifier 인터페이스로 severity grading·도메인 일반화·cross-harness replay를 지원하는 오픈 라이브러리 NearMiss-Audit를 제공한다. 평가 대상 trajectory는 단일 도메인에 국한되지 않으며 τ²-bench·SWE-bench Verified·OSWorld 같은 표준 벤치마크 회귀에 재사용된다. OSS로 공개되어 있지 않은 영역이며, Advani(2026)의 RIS가 동일하게 'right for wrong reasons' 현상을 정량화한다는 점에서 severity axis 정의에 직접 활용 가능하다.",
+    "source_links": [
+      {"title": "Near-Miss: Latent Policy Failure Detection in Agentic Workflows (Rabinovich et al., GEM@ACL2026, arXiv:2603.29665)", "url": "https://arxiv.org/abs/2603.29665"},
+      {"title": "When Small Models Are Right for Wrong Reasons: Process Verification for Trustworthy Agents (Advani, AAAI TrustAgent 2026, arXiv:2601.00513)", "url": "https://arxiv.org/abs/2601.00513"},
+      {"title": "Right Prediction, Wrong Reasoning (Maharana et al., 2025, arXiv:2504.06581)", "url": "https://arxiv.org/abs/2504.06581"},
+      {"title": "τ²-bench / τ³-bench (Sierra, GitHub 1.9k stars, arXiv:2506.07982)", "url": "https://github.com/sierra-research/tau2-bench"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 1,
+    "name": "AnswerProximity-Bench",
+    "rationale_extended": "현재 answer-proximity 평가는 단일 judge 모델과 단일 metric에 의존해 cross-domain 일반화가 약하다. 본 프로젝트는 4,000쌍 × 8도메인 × 5축(semantic/structural/factual/entailment/severity) × 12 LLM-judge × 5 reward model을 동일한 prompt-답 쌍 위에서 cross-product로 측정하는 표준 benchmark AnswerProximity-Bench를 구축한다. Lim et al.(2025)의 H-DDx는 ICD-10 hierarchy로 near-miss 부분 점수를 구현한 의료 사례, Yang et al.(2026)의 RadSEM은 atomic finding sentence + contradiction-aware matching으로 polarity 반전까지 잡아내는 radiology 사례(SSREE에서 Kendall tau_b=0.957)다. Object Aligner(Drchal, 2026)의 Weisfeiler-Leman referential bijection은 structured JSON partial-credit의 표준 primitive로 적합하다. 본 benchmark는 BERTScore(Zhang et al., 2020) 같은 임베딩 기반 surrogate를 동시에 측정해 partial-credit와 monolithic score 사이의 편차를 명시화한다.",
+    "source_links": [
+      {"title": "H-DDx: A Hierarchical Evaluation Framework for Differential Diagnosis (Lim et al., GenAI4Health@NeurIPS 2025, arXiv:2510.03700)", "url": "https://arxiv.org/abs/2510.03700"},
+      {"title": "RadSEM: A Finding-by-Finding Metric for Clinical Consistency in Radiology Reports (Yang et al., arXiv:2606.17062)", "url": "https://arxiv.org/abs/2606.17062"},
+      {"title": "Object Aligner: A Configurable JSON Schema Similarity Score for Graphs (Drchal, arXiv:2607.01972)", "url": "https://arxiv.org/abs/2607.01972"},
+      {"title": "BERTScore (Zhang et al., ICLR 2020, arXiv:1904.09675)", "url": "https://arxiv.org/abs/1904.09675"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 2,
+    "name": "META-VERIFY",
+    "rationale_extended": "다중 에이전트 자기검증 시스템(Multi-Agent LLM Systems)은 verifier LLM이 또 다른 verifier LLM에 의해 평가될 때 circular dependency와 collusion으로 무력화될 수 있다. Cemri et al.(2025, MAST-Data)는 1,600 trace에서 14가지 실패 모드를 카탈로그화하며 'system design issues' 카테고리에 verification 루프 결함을 포함시켰다. 본 프로젝트 META-VERIFY는 (a) verifier-of-verifier로 circularity·collusion을 정적·동적 탐지하고 (b) LLM-judge pipeline의 human agreement kappa를 측정해 'verifier가 합의를 만들었지만 사실은 같은 family 모델끼리만 동의하는' false-circular 케이스를 분리한다. Whitehouse et al.(2025)의 J1은 verifier RL 학습의 SOTA로 META-VERIFY 대상 benchmark가 되고, Yang et al.(2025, RBD, NeurIPS 2025)의 reasoning-based bias detector는 verifier output의 verbosity/position/bandwagon bias를 plug-in으로 교정해 META-VERIFY의 bias dimension을 보강한다.",
+    "source_links": [
+      {"title": "Why Do Multi-Agent LLM Systems Fail? (Cemri et al., MAST-Data, arXiv:2503.13657)", "url": "https://arxiv.org/abs/2503.13657"},
+      {"title": "J1: Incentivizing Thinking in LLM-as-a-Judge via Reinforcement Learning (Whitehouse et al., arXiv:2505.10320)", "url": "https://arxiv.org/abs/2505.10320"},
+      {"title": "Any Large Language Model Can Be a Reliable Judge: Debiasing with a Reasoning-based Bias Detector (Yang et al., NeurIPS 2025, arXiv:2505.17100)", "url": "https://arxiv.org/abs/2505.17100"},
+      {"title": "Leveraging LLMs as Meta-Judges: A Multi-Agent Framework for Evaluating LLM Judgments (Li et al., arXiv:2504.17087)", "url": "https://arxiv.org/abs/2504.17087"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 3,
+    "name": "CALIB-DRIFT",
+    "rationale_extended": "Self-verifier LLM이 iterative self-improvement rollout 동안 Expected Calibration Error(ECE)가 단조 증가하는 현상은 Huang et al.(2025, arXiv:2504.02902)가 세 가지 패러다임(basic prompting, CoT prompting, tuning-based)에서 실증한 핵심 발견이다. 본 프로젝트 CALIB-DRIFT는 (a) multi-rollout 동안 verifier confidence bin의 ECE를 streaming 측정하고 (b) drift 임계치 초과 시 자동 재보정 트리거를 발동하며 (c) GenPRM(Zhao et al., 2025)·Heimdall(Shi & Jin, 2025) 같은 generative PRM/RM의 calibration drift도 동일 메트릭으로 측정한다. Huang et al.는 'iterative calibration at each step'이 ECE 감소에 가장 효과적이라고 결론지었으며, CALIB-DRIFT는 그 recommendation을 runtime library로 구현한다. RBD(Yang et al., NeurIPS 2025)의 bias-aware reasoning은 drift 측정 시 position/bandwagon bias를 confounding factor로 분리하는 데 활용된다.",
+    "source_links": [
+      {"title": "Beyond Accuracy: The Role of Calibration in Self-Improving LLMs (Huang et al., arXiv:2504.02902)", "url": "https://arxiv.org/abs/2504.02902"},
+      {"title": "GenPRM: Scaling Test-Time Compute of Process Reward Models via Generative Reasoning (Zhao et al., arXiv:2504.00891)", "url": "https://arxiv.org/abs/2504.00891"},
+      {"title": "Heimdall: test-time scaling on the generative verification (Shi & Jin, arXiv:2504.10337)", "url": "https://arxiv.org/abs/2504.10337"},
+      {"title": "Any Large Language Model Can Be a Reliable Judge: Debiasing with RBD (Yang et al., NeurIPS 2025, arXiv:2505.17100)", "url": "https://arxiv.org/abs/2505.17100"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 4,
+    "name": "VERIFIER-BIAS-AUDIT",
+    "rationale_extended": "LLM-as-a-judge는 verbosity/position/bandwagon/sentiment/authority/self-bias 등 다양한 평가 편향에 취약하다. Tong et al.(2025, BadJudge, ICLR 2025)는 evaluator training data의 1% single-token backdoor poisoning으로 점수가 3배 부풀려지고, weight poisoning에서는 1.5/5 → 4.9/5까지 부풀려진다는 위협 모델을 실증했다. Yang et al.(2025, RBD, NeurIPS 2025)은 plug-in reasoning-based bias detector로 verbosity/position/bandwagon/sentiment 4종 bias에 대해 평가 정확도 평균 +18.5%, 일관성 +10.9%를 달성(RBD-8B). 본 프로젝트 VERIFIER-BIAS-AUDIT는 (a) 5+ bias class를 통합한 reproducible 평가 harness, (b) cross-verifier(SOTA judge + 본 프로젝트 judge + human-spotcheck) 리더보드, (c) BadJudge-style adversarial robustness 차원을 포함한다. J1(Whitehouse et al., 2025)·GenPRM(Zhao et al., 2025)을 audit 대상으로 표준화한다.",
+    "source_links": [
+      {"title": "BadJudge: Backdoor Vulnerabilities of LLM-as-a-Judge (Tong et al., ICLR 2025, arXiv:2503.00596)", "url": "https://arxiv.org/abs/2503.00596"},
+      {"title": "Any Large Language Model Can Be a Reliable Judge: Debiasing with RBD (Yang et al., NeurIPS 2025, arXiv:2505.17100)", "url": "https://arxiv.org/abs/2505.17100"},
+      {"title": "J1: Incentivizing Thinking in LLM-as-a-Judge via RL (Whitehouse et al., arXiv:2505.10320)", "url": "https://arxiv.org/abs/2505.10320"},
+      {"title": "Leveraging LLMs as Meta-Judges (Li et al., arXiv:2504.17087)", "url": "https://arxiv.org/abs/2504.17087"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 5,
+    "name": "REFLECTOR",
+    "rationale_extended": "자기수정 루프는 모델 능력이 충분하지 않으면 외부 피드백 없이 오히려 성능을 저하시킬 수 있다. Huang et al.(ICLR 2024, arXiv:2310.01798)는 intrinsic self-correction이 외부 검증자/도구 없이 reasoning을 교정하지 못하며 때때로 성능을 떨어뜨렸다고 보였고, Advani(AAAI TrustAgent 2026, arXiv:2601.00513)는 7~9B 소형 모델의 50~69% 정답이 결함 reasoning을 포함한다는 'Right-for-Wrong-Reasons' 현상을 10,734 trace 분석으로 실증하면서 meta-cognitive self-critique가 small model에서 Cohen's d=-0.14~-0.33(음수 효과)를 보인다고 보고했다. 본 프로젝트 REFLECTOR는 (a) 자기수정 트리거를 calibrate해 도움이 되는 경우에만 발동시키고 (b) Heimdall의 pessimistic verification 같은 외부 critic을 결합 시점을 결정하며 (c) PACER(Zhang et al., 2026)의 multi-trace peer-review와 통합해 self-refine의 blind spot을 보완한다.",
+    "source_links": [
+      {"title": "When Small Models Are Right for Wrong Reasons (Advani, AAAI TrustAgent 2026, arXiv:2601.00513)", "url": "https://arxiv.org/abs/2601.00513"},
+      {"title": "Large Language Models Cannot Self-Correct Reasoning Yet (Huang et al., ICLR 2024, arXiv:2310.01798)", "url": "https://arxiv.org/abs/2310.01798"},
+      {"title": "Self-Refine: Iterative Refinement with Self-Feedback (Madaan et al., NeurIPS 2023, arXiv:2303.17651)", "url": "https://arxiv.org/abs/2303.17651"},
+      {"title": "A Single Revision Step Improves Token-Efficient LLM Reasoning / PACER (Zhang et al., arXiv:2602.02828)", "url": "https://arxiv.org/abs/2602.02828"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 6,
+    "name": "MIDTRAJ-AUDIT",
+    "rationale_extended": "tool-using trajectory 중간에 verifier를 주입하는 pluggable middleware 표준이 부재하다. ReAct(Yao et al., ICLR 2023)의 Thought/Action/Observation interleaving은 next-action을 발생시키기 전에 reasoning 단계를 강제하지만 그 reasoning이 정책/도메인 제약을 위배하는지 검증하지는 못한다. WebVoyager(He et al., ACL 2024)는 매 step fresh screenshot으로 agent state를 검증하지만 외부 verifier 슬롯은 없다. Koh et al.(v4 2026)의 Tree Search for LM Agents는 best-first tree search로 explicit visited-set을 유지하면서 success rate를 baseline 대비 +39.7%(VisualWebArena) 끌어올렸다. 본 프로젝트 MIDTRAJ-AUDIT는 step-level verifier를 middleware로 표준화하고 WebArena·OSWorld·SWE-bench trajectory에서 plug-in audit hook을 제공한다.",
+    "source_links": [
+      {"title": "ReAct: Synergizing Reasoning and Acting in Language Models (Yao et al., ICLR 2023, arXiv:2210.03629)", "url": "https://arxiv.org/abs/2210.03629"},
+      {"title": "Tree Search for Language Model Agents (Koh et al., v4 2026, arXiv:2407.01476)", "url": "https://arxiv.org/abs/2407.01476"},
+      {"title": "WebVoyager: Building an End-to-End Web Agent with Large Multimodal Models (He et al., ACL 2024, arXiv:2401.13919)", "url": "https://arxiv.org/abs/2401.13919"},
+      {"title": "WebVoyager GitHub Repository (MinorJerry, 1.1k stars)", "url": "https://github.com/MinorJerry/WebVoyager"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 7,
+    "name": "HAPM",
+    "rationale_extended": "cross-domain Hierarchical Answer Proximity Metric 표준이 부재해 answer-proximity 평가는 단일 metric에 의존한다. Lim et al.(GenAI4Health@NeurIPS 2025)의 H-DDx는 ICD-10 hierarchy로 DDx 평가의 clinically meaningful near-miss를 잡아내고 flat Top-k metric이 놓치는 clinically relevant credit을 회수한다. Yang et al.(2026)의 RadSEM은 atomic finding sentence + contradiction-aware matching으로 polarity 반전을 명시적으로 차단해 SSREE stress test에서 Kendall tau_b=0.957을 달성한다. Object Aligner(Drchal, 2026)는 Weisfeiler-Leman identifier bijection으로 JSON 구조 partial-credit의 deterministic primitive를 제공한다. 본 프로젝트 HAPM은 (a) 8개 도메인 × 5축(semantic/structural/factual/entailment/severity) × 12 LLM-judge × 5 reward model을 cross-product로 측정하는 표준 프로토콜이다.",
+    "source_links": [
+      {"title": "H-DDx: A Hierarchical Evaluation Framework for Differential Diagnosis (Lim et al., arXiv:2510.03700)", "url": "https://arxiv.org/abs/2510.03700"},
+      {"title": "RadSEM: Finding-by-Finding Metric for Clinical Consistency (Yang et al., arXiv:2606.17062)", "url": "https://arxiv.org/abs/2606.17062"},
+      {"title": "Object Aligner: A Configurable JSON Schema Similarity Score (Drchal, arXiv:2607.01972)", "url": "https://arxiv.org/abs/2607.01972"},
+      {"title": "RadSEM GitHub Repository (jdh-algo)", "url": "https://github.com/jdh-algo/RadSEM"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 8,
+    "name": "PARTIAL-CREDIT-BENCH",
+    "rationale_extended": "long-form 답변의 atomic-fact 부분 점수 benchmark는 cross-domain 표준이 없다. Lim et al.(2025)의 H-DDx는 ICD-10 매핑 + retrieval-reranking pipeline으로 free-text 진단을 hierarchical metric으로 평가해 clinically meaningful near-miss를 회수한다. Yang et al.(2026)의 RadSEM은 ordered atomic finding sentence로 reference/generated report를 재작성하고 contradiction-constrained many-to-many matching + part-whole / abnormal-detail weighting으로 abnormal-focused weighted F1을 산출한다. Object Aligner(Drchal, 2026)는 GEPA prompt optimization의 reward로 사용되어 partial-credit 신호가 실제 prompt 개선으로 이어짐을 보였다. 본 프로젝트 PARTIAL-CREDIT-BENCH는 (a) long-form 답변을 atomic claim 단위로 분해하고 (b) cross-domain atomic-fact decomposition standard를 제공하며 (c) BERTScore(Zhang et al., 2020, ICLR 2020)와 같은 임베딩 surrogate와의 편차를 명시화한다.",
+    "source_links": [
+      {"title": "H-DDx: A Hierarchical Evaluation Framework for Differential Diagnosis (Lim et al., arXiv:2510.03700)", "url": "https://arxiv.org/abs/2510.03700"},
+      {"title": "RadSEM: Finding-by-Finding Metric for Clinical Consistency (Yang et al., arXiv:2606.17062)", "url": "https://arxiv.org/abs/2606.17062"},
+      {"title": "Object Aligner: A Configurable JSON Schema Similarity Score (Drchal, arXiv:2607.01972)", "url": "https://arxiv.org/abs/2607.01972"},
+      {"title": "BERTScore: Evaluating Text Generation with BERT (Zhang et al., ICLR 2020, arXiv:1904.09675)", "url": "https://arxiv.org/abs/1904.09675"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 9,
+    "name": "ADAPT-TESTGEN",
+    "rationale_extended": "SWE-bench Verified(Jimenez et al., ICLR 2024)는 500개 GitHub issue를 수동으로 검증한 정적 데이터셋으로, 코드 변경을 추적해 회귀 테스트를 자동 재생성하는 메커니즘은 포함하지 않는다. TestBench(Zhang et al., 2024)는 108 Java 프로그램 × 5측면(syntactic/compilation/correctness/coverage/defect detection)으로 LLM의 class-level test generation 능력을 평가하지만 changed-code 시점의 회귀 테스트 재생성은 다루지 않는다. TestGenEval(Jain et al., NAACL 2025 by Meta)은 SWE-bench 기반 11개 Python repo × 68,647 test로 initial authoring·completion·coverage improvement를 측정하며 GPT-4o가 평균 35.2% coverage에 그침을 보였다. 본 프로젝트 ADAPT-TESTGEN은 (a) git diff 감지 → 회귀 테스트 자동 재생성 라이브러리, (b) SWE-bench Verified·SWE-bench Multimodal을 회귀 corpus로 사용해 cross-harness 호환성을 검증한다.",
+    "source_links": [
+      {"title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues? (Jimenez et al., ICLR 2024, arXiv:2310.06770)", "url": "https://arxiv.org/abs/2310.06770"},
+      {"title": "SWE-bench GitHub Repository (5.8k stars, Princeton NLP / SWE-bench org)", "url": "https://github.com/SWE-bench/SWE-bench"},
+      {"title": "TestBench: Evaluating Class-Level Test Case Generation Capability of LLMs (Zhang et al., arXiv:2409.17561)", "url": "https://arxiv.org/abs/2409.17561"},
+      {"title": "TestGenEval: A Real World Unit Test Generation and Test Completion Benchmark (Jain et al., arXiv:2410.00752)", "url": "https://arxiv.org/abs/2410.00752"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 10,
+    "name": "PROPERTY-FUZZ-LLM",
+    "rationale_extended": "LLM이 생성한 property-based test(불변식·랜덤 input 생성기)의 품질을 정량화하는 표준 부재다. TestBench(Zhang et al., 2024)는 class-level test case generation의 syntactic/compilation/correctness/coverage/defect detection 5축을 정의해 LLM code generator 평가의 표준이 되었지만, property-based test의 mutant kill rate·false positive rate·edge coverage는 별도 측정되지 않는다. TestGenEval(Jain et al., NAACL 2025)은 11 Python repo × 68,647 test로 모델이 coverage 향상에 어려움을 보인다는 점(GPT-4o 평균 35.2%)을 실증했다. 본 프로젝트 PROPERTY-FUZZ-LLM은 (a) Hypothesis-style property DSL + mutation testing으로 mutant kill rate, (b) cross-domain corpus(Python/Java/Rust)에 대한 edge coverage·false positive rate benchmark이다.",
+    "source_links": [
+      {"title": "TestBench: Evaluating Class-Level Test Case Generation Capability of LLMs (Zhang et al., arXiv:2409.17561)", "url": "https://arxiv.org/abs/2409.17561"},
+      {"title": "TestGenEval: A Real World Unit Test Generation and Test Completion Benchmark (Jain et al., arXiv:2410.00752)", "url": "https://arxiv.org/abs/2410.00752"},
+      {"title": "SWE-bench (Jimenez et al., ICLR 2024, arXiv:2310.06770)", "url": "https://arxiv.org/abs/2310.06770"},
+      {"title": "SWE-bench GitHub Repository (5.8k stars)", "url": "https://github.com/SWE-bench/SWE-bench"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 11,
+    "name": "ADVERSARIAL-AGENT-TESTGEN",
+    "rationale_extended": "에이전트 자체를 테스트하는 도구는 부재하다. SWE-bench Verified(Jimenez et al., ICLR 2024)는 500개 GitHub issue로 모델의 issue 해결 능력을 평가하지만 adversarial 입력은 포함하지 않는다. OpenComputer(Wei et al., arXiv:2605.19769, 2026)는 33개 desktop app × 1,000 auditable task로 computer-use agent를 평가하고, hard-coded verifier가 LLM-as-judge보다 human adjudication과 더 잘 정렬됨을 보였으며 frontier 모델(GPT-5.4, Claude-Sonnet-4.6)도 1/3 이상 task 실패를 겪었다. 본 프로젝트 ADVERSARIAL-AGENT-TESTGEN은 (a) prompt-injection·conflicting-instruction·edge-state adversarial input을 자동 생성하고 (b) OpenComputer-style partial-credit audit reward로 정량화한다.",
+    "source_links": [
+      {"title": "OpenComputer: Verifiable Software Worlds for Computer-Use Agents (Wei et al., arXiv:2605.19769)", "url": "https://arxiv.org/abs/2605.19769"},
+      {"title": "OpenComputer GitHub Repository (echo0715)", "url": "https://github.com/echo0715/OpenComputer"},
+      {"title": "SWE-bench (Jimenez et al., ICLR 2024, arXiv:2310.06770)", "url": "https://arxiv.org/abs/2310.06770"},
+      {"title": "SWE-bench GitHub (5.8k stars)", "url": "https://github.com/SWE-bench/SWE-bench"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 12,
+    "name": "OVERACTION-DETECTOR",
+    "rationale_extended": "agent trajectory가 '정답 후에도 계속 행동하는' over-action을 탐지하는 표준 부재다. Rabinovich et al.(2026, GEM@ACL2026)의 Near-Miss / τ²-verified Airlines 분석은 frontier LLM이 변형 tool call trajectory의 8~17%에서 정책 확인을 우회한 latent failure를 보인다고 실증했다. Yao et al.(ICLR 2023)의 ReAct는 Thought/Action/Observation interleaving으로 매 행동에 추론 단계를 강제하지만 '이제 그만해야' 경계는 학습되지 않는다. Bai et al.(2022)의 Constitutional AI는 헌장 규칙으로 행동 범위를 명시적으로 제한한다. Schaeffer et al.(NeurIPS 2023, 'Emergent Abilities Mirage')는 nonlinear metric이 emergent ability 환영을 만든다고 보여 정량 지표의 신뢰성을 환기시킨다. 본 프로젝트 OVERACTION-DETECTOR는 trajectory에서 'stop' 신호를 학습 분류기로 식별하고 τ²-bench·SWE-bench Verified·OpenComputer에서 cross-harness 측정한다.",
+    "source_links": [
+      {"title": "Near-Miss: Latent Policy Failure Detection in Agentic Workflows (Rabinovich et al., GEM@ACL2026, arXiv:2603.29665)", "url": "https://arxiv.org/abs/2603.29665"},
+      {"title": "τ-bench / τ²-bench (Yao et al., arXiv:2406.12045 + Barres et al., arXiv:2506.07982)", "url": "https://github.com/sierra-research/tau2-bench"},
+      {"title": "ReAct: Synergizing Reasoning and Acting in Language Models (Yao et al., ICLR 2023, arXiv:2210.03629)", "url": "https://arxiv.org/abs/2210.03629"},
+      {"title": "Are Emergent Abilities of Large Language Models a Mirage? (Schaeffer et al., NeurIPS 2023, arXiv:2304.15004)", "url": "https://arxiv.org/abs/2304.15004"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 13,
+    "name": "AGENT-STOP-BUDGET",
+    "rationale_extended": "tool-call budget은 보통 임의의 max-iteration 상수로 설정되며 데이터 기반으로 자동 산정되지 않는다. τ-bench(Yao et al., 2024, arXiv:2406.12045)는 airline·retail 도메인에서 pass^k 메트릭으로 k-trial 일관성을 측정했고 gpt-4o agent가 pass^8 <25%(retail)에 그쳐 일관성 부족을 보였다. ReAct(Yao et al., ICLR 2023)는 매 행동 전 Thought를 강제하지만 budget 자체는 외부 정의에 의존한다. 본 프로젝트 AGENT-STOP-BUDGET는 (a) trajectory 성공/실패 분포에서 max-iteration을 학습하는 데이터 기반 추정, (b) WebVoyager(He et al., ACL 2024)의 max_iter=15 baseline과 비교한 cost-quality frontier 측정, (c) Rabinovich et al.(2026)의 near-miss 발생률과 budget의 상관관계 분석을 제공한다.",
+    "source_links": [
+      {"title": "τ-bench: A Benchmark for Tool-Agent-User Interaction (Yao et al., arXiv:2406.12045)", "url": "https://arxiv.org/abs/2406.12045"},
+      {"title": "τ²-bench / τ³-bench (Barres et al., arXiv:2506.07982, GitHub 1.9k stars)", "url": "https://github.com/sierra-research/tau2-bench"},
+      {"title": "ReAct: Synergizing Reasoning and Acting in Language Models (Yao et al., ICLR 2023, arXiv:2210.03629)", "url": "https://arxiv.org/abs/2210.03629"},
+      {"title": "WebVoyager (He et al., ACL 2024, arXiv:2401.13919, GitHub 1.1k stars)", "url": "https://github.com/MinorJerry/WebVoyager"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 14,
+    "name": "LOOP-DETECTOR",
+    "rationale_extended": "trajectory에서 의미적 중복 action 자동 감지 표준이 부재하다. Cemri et al.(2025, MAST-Data)는 1,600 trace 분석으로 14가지 multi-agent 실패 모드를 카탈로그화하고 'system design issues'에 redundant step·repeat tool call·loop을 포함시켰다. ReAct(Yao et al., ICLR 2023, arXiv:2210.03629)는 stop sequence + max action budget으로 명시적 종료를 강제하지만 의미적으로 다른 parameter로 같은 effect를 내는 hidden loop은 탐지하지 못한다. Koh et al.(v4 2026, arXiv:2407.01476)는 best-first tree search로 explicit visited-set을 유지해 VisualWebArena에서 +39.7% relative 향상을 얻었다. 본 프로젝트 LOOP-DETECTOR는 (a) trajectory action-embedding cosine / exact-state hash 두 신호를 결합한 hybrid loop detector, (b) MAST-Data의 redundant step·repeat tool call 라벨을 ground-truth로 학습/검증한다.",
+    "source_links": [
+      {"title": "Why Do Multi-Agent LLM Systems Fail? / MAST-Data (Cemri et al., arXiv:2503.13657)", "url": "https://arxiv.org/abs/2503.13657"},
+      {"title": "ReAct: Synergizing Reasoning and Acting in Language Models (Yao et al., ICLR 2023, arXiv:2210.03629)", "url": "https://arxiv.org/abs/2210.03629"},
+      {"title": "Tree Search for Language Model Agents (Koh et al., v4 2026, arXiv:2407.01476)", "url": "https://arxiv.org/abs/2407.01476"},
+      {"title": "Near-Miss: Latent Policy Failure Detection (Rabinovich et al., GEM@ACL2026, arXiv:2603.29665)", "url": "https://arxiv.org/abs/2603.29665"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 15,
+    "name": "VISITED-SEMANTIC",
+    "rationale_extended": "visited state의 exact match cache는 UI/API의 미세 변경으로 무용지물이 된다. Koh et al.(v4 2026, arXiv:2407.01476)의 Tree Search for LM Agents는 best-first tree search로 explicit visited-set을 유지하면서도 production agent framework는 보통 visited-set을 명시적으로 두지 않는다. Cemri et al.(2025, MAST-Data)은 multi-agent 시스템의 redundant step·repeat tool call을 system design issues로 분류한다. τ²-bench(Barres et al., 2025, arXiv:2506.07982, GitHub sierra-research/tau2-bench 1.9k stars)는 airline·retail·banking 도메인에서 user simulator가 의도적으로 state를 변형해 agent가 본 상태를 재방문하는 시나리오를 포함한다. 본 프로젝트 VISITED-SEMANTIC은 (a) action+observation embedding 기반 similarity cache, (b) cosine-similarity 임계치 자동 조정, (c) τ²-bench·OSWorld·WebArena cross-domain 측정을 제공한다.",
+    "source_links": [
+      {"title": "Tree Search for Language Model Agents (Koh et al., v4 2026, arXiv:2407.01476)", "url": "https://arxiv.org/abs/2407.01476"},
+      {"title": "τ²-bench / τ³-bench (Barres et al., arXiv:2506.07982, GitHub 1.9k stars)", "url": "https://github.com/sierra-research/tau2-bench"},
+      {"title": "Why Do Multi-Agent LLM Systems Fail? / MAST-Data (Cemri et al., arXiv:2503.13657)", "url": "https://arxiv.org/abs/2503.13657"},
+      {"title": "ReAct: Synergizing Reasoning and Acting in Language Models (Yao et al., ICLR 2023, arXiv:2210.03629)", "url": "https://arxiv.org/abs/2210.03629"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 16,
+    "name": "FAIL-AWARE-RETRY",
+    "rationale_extended": "실패 모드 분류 + 모드별 최적 retry 전략을 자동 매핑하는 표준이 부재하다. Cemri et al.(2025, MAST-Data, arXiv:2503.13657)는 1,600 trace에서 14가지 multi-agent 실패 모드를 3개 카테고리(system design issues / inter-agent misalignment / task verification)로 카탈로그화했고, redundant step·repeat tool call·task verification failure가 retry와 직접 관련된다. Whitehouse et al.(2025)의 J1은 iterative self-correction 한계를 보이고, Shi & Jin(2025)의 Heimdall은 multi-trace 재선택으로 AIME2025 54.2% → 70.0%(16× compute budget) 향상을 얻었다. Zhang et al.(2025)의 Process-based Self-Rewarding은 long-thought reasoning + step-wise preference optimization을 결합하지만 명시적 실패 분석-재시도 구조는 아니다. 본 프로젝트 FAIL-AWARE-RETRY는 (a) MAST 14 failure mode를 자동 분류하고 (b) 모드별 retry 전략(예: spec violation → re-prompt, tool error → backoff, reasoning failure → Heimdall multi-trace)을 선택하는 정책 라이브러리다.",
+    "source_links": [
+      {"title": "Why Do Multi-Agent LLM Systems Fail? / MAST-Data (Cemri et al., arXiv:2503.13657)", "url": "https://arxiv.org/abs/2503.13657"},
+      {"title": "Heimdall: test-time scaling on the generative verification (Shi & Jin, arXiv:2504.10337)", "url": "https://arxiv.org/abs/2504.10337"},
+      {"title": "J1: Incentivizing Thinking in LLM-as-a-Judge via RL (Whitehouse et al., arXiv:2505.10320)", "url": "https://arxiv.org/abs/2505.10320"},
+      {"title": "Process-based Self-Rewarding Language Models (Zhang et al., arXiv:2503.03746)", "url": "https://arxiv.org/abs/2503.03746"}
+    ]
+  },
+  {
+    "cat": "09",
+    "idea_idx": 17,
+    "name": "RETRY-BUDGET-RL",
+    "rationale_extended": "작업별 적정 retry budget을 RL로 산정하는 표준이 부재하다. J1(Whitehouse et al., 2025, arXiv:2505.10320)은 RL로 thinking-judge를 학습해 judge quality를 개선하며 reward가 명확한 환경에서 RL 기반 학습이 효과적임을 보인다. GenPRM(Zhao et al., 2025, arXiv:2504.00891)은 generative PRM을 RL 스타일 보정으로 최적화해 GPT-4o보다 나은 1.5B judge를 얻었다. Heimdall(Shi & Jin, 2025, arXiv:2504.10337)는 pessimistic verification으로 AIME2025에서 16× compute budget으로 54.2% → 70.0% 향상을 얻어 test-time compute scaling이 retry 효과를 만든다는 점을 입증했다. 본 프로젝트 RETRY-BUDGET-RL은 (a) task embedding + difficulty prior에서 retry budget을 RL로 학습하고 (b) Heimdall·GenPRM·J1의 reward 신호를 통합하며 (c) τ²-bench·SWE-bench Verified로 cross-harness 검증한다.",
+    "source_links": [
+      {"title": "J1: Incentivizing Thinking in LLM-as-a-Judge via RL (Whitehouse et al., arXiv:2505.10320)", "url": "https://arxiv.org/abs/2505.10320"},
+      {"title": "Heimdall: test-time scaling on the generative verification (Shi & Jin, arXiv:2504.10337)", "url": "https://arxiv.org/abs/2504.10337"},
+      {"title": "GenPRM: Scaling Test-Time Compute of Process Reward Models via Generative Reasoning (Zhao et al., arXiv:2504.00891)", "url": "https://arxiv.org/abs/2504.00891"},
+      {"title": "Why Do Multi-Agent LLM Systems Fail? / MAST-Data (Cemri et al., arXiv:2503.13657)", "url": "https://arxiv.org/abs/2503.13657"}
+    ]
+  }
+]

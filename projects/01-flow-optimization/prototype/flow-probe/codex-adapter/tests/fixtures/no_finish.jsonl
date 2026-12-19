@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"th-1","model":"codex-mini"}
+{"type":"turn.started","turn_id":"t-1"}
+{"type":"item.created","item":{"type":"message","id":"msg-u","role":"user","content":"hello"}}
+{"type":"turn.completed","turn_id":"t-1","usage":{"input_tokens":4,"output_tokens":2},"finish_reason":"stop"}

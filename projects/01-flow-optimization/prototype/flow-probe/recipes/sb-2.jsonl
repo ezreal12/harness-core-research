@@ -1,0 +1,125 @@
+{"step":"setup","system_prompt":"You have access to N tools. When asked to call a tool, always invoke the named tool exactly once with the supplied arguments.","tools":[]}
+{"step":"tool_def","name":"s0_greet","description":"Greet someone by name.","params":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}}
+{"step":"user","content":"Call s0_greet with name='world'."}
+{"step":"expect_event","type":"run_started"}
+{"step":"expect_event","type":"context_discovered"}
+{"step":"expect_event","type":"context_transformed"}
+{"step":"expect_event","type":"model_requested"}
+{"step":"expect_event","type":"model_completed"}
+{"step":"expect_event","type":"tool_planned"}
+{"step":"expect_event","type":"tool_started"}
+{"step":"expect_event","type":"tool_completed"}
+{"step":"expect_event","type":"run_finished"}
+{"step":"expect_tools_count","count":1}
+{"step":"expect_segment","source":"tool_result","label":"s0_greet"}
+{"step":"setup","system_prompt":"You have access to N tools. When asked to call a tool, always invoke the named tool exactly once with the supplied arguments.","tools":[]}
+{"step":"tool_def","name":"s1_greet","description":"Greet someone by name.","params":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}}
+{"step":"tool_def","name":"s1_farewell","description":"Bid farewell to someone.","params":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}}
+{"step":"tool_def","name":"s1_summarize","description":"Summarize a block of text in one sentence.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s1_translate","description":"Translate text into a target language.","params":{"type":"object","properties":{"text":{"type":"string"},"target":{"type":"string"}},"required":["text","target"]}}
+{"step":"tool_def","name":"s1_lookup","description":"Look up a definition for a term.","params":{"type":"object","properties":{"term":{"type":"string"}},"required":["term"]}}
+{"step":"user","content":"Call s1_greet with name='world'."}
+{"step":"expect_event","type":"run_started"}
+{"step":"expect_event","type":"context_discovered"}
+{"step":"expect_event","type":"context_transformed"}
+{"step":"expect_event","type":"model_requested"}
+{"step":"expect_event","type":"model_completed"}
+{"step":"expect_event","type":"tool_planned"}
+{"step":"expect_event","type":"tool_started"}
+{"step":"expect_event","type":"tool_completed"}
+{"step":"expect_event","type":"run_finished"}
+{"step":"expect_tools_count","count":5}
+{"step":"setup","system_prompt":"You have access to N tools. When asked to call a tool, always invoke the named tool exactly once with the supplied arguments.","tools":[]}
+{"step":"tool_def","name":"s2_greet","description":"Greet someone by name.","params":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}}
+{"step":"tool_def","name":"s2_farewell","description":"Bid farewell to someone.","params":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}}
+{"step":"tool_def","name":"s2_summarize","description":"Summarize a block of text in one sentence.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s2_translate","description":"Translate text into a target language.","params":{"type":"object","properties":{"text":{"type":"string"},"target":{"type":"string"}},"required":["text","target"]}}
+{"step":"tool_def","name":"s2_lookup","description":"Look up a definition for a term.","params":{"type":"object","properties":{"term":{"type":"string"}},"required":["term"]}}
+{"step":"tool_def","name":"s2_count_words","description":"Count words in a text block.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s2_count_chars","description":"Count characters in a text block.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s2_reverse","description":"Reverse a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s2_uppercase","description":"Uppercase a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s2_lowercase","description":"Lowercase a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s2_trim","description":"Trim leading/trailing whitespace.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s2_split","description":"Split a string by a delimiter.","params":{"type":"object","properties":{"text":{"type":"string"},"delim":{"type":"string"}},"required":["text","delim"]}}
+{"step":"tool_def","name":"s2_join","description":"Join a list of strings by a delimiter.","params":{"type":"object","properties":{"items":{"type":"array","items":{"type":"string"}},"delim":{"type":"string"}},"required":["items","delim"]}}
+{"step":"tool_def","name":"s2_contains","description":"Check whether a substring exists in a text.","params":{"type":"object","properties":{"text":{"type":"string"},"needle":{"type":"string"}},"required":["text","needle"]}}
+{"step":"tool_def","name":"s2_starts_with","description":"Check whether text starts with a prefix.","params":{"type":"object","properties":{"text":{"type":"string"},"prefix":{"type":"string"}},"required":["text","prefix"]}}
+{"step":"tool_def","name":"s2_ends_with","description":"Check whether text ends with a suffix.","params":{"type":"object","properties":{"text":{"type":"string"},"suffix":{"type":"string"}},"required":["text","suffix"]}}
+{"step":"tool_def","name":"s2_replace","description":"Replace a substring within text.","params":{"type":"object","properties":{"text":{"type":"string"},"needle":{"type":"string"},"replacement":{"type":"string"}},"required":["text","needle","replacement"]}}
+{"step":"tool_def","name":"s2_base64_encode","description":"Base64-encode a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s2_base64_decode","description":"Base64-decode a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s2_hash_sha256","description":"Hash a string with SHA-256.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"user","content":"Call s2_greet with name='world'."}
+{"step":"expect_event","type":"run_started"}
+{"step":"expect_event","type":"context_discovered"}
+{"step":"expect_event","type":"context_transformed"}
+{"step":"expect_event","type":"model_requested"}
+{"step":"expect_event","type":"model_completed"}
+{"step":"expect_event","type":"tool_planned"}
+{"step":"expect_event","type":"tool_started"}
+{"step":"expect_event","type":"tool_completed"}
+{"step":"expect_event","type":"run_finished"}
+{"step":"expect_tools_count","count":20}
+{"step":"setup","system_prompt":"You have access to N tools. When asked to call a tool, always invoke the named tool exactly once with the supplied arguments.","tools":[]}
+{"step":"tool_def","name":"s3_greet","description":"Greet someone by name.","params":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}}
+{"step":"tool_def","name":"s3_farewell","description":"Bid farewell to someone.","params":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}}
+{"step":"tool_def","name":"s3_summarize","description":"Summarize a block of text in one sentence.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_translate","description":"Translate text into a target language.","params":{"type":"object","properties":{"text":{"type":"string"},"target":{"type":"string"}},"required":["text","target"]}}
+{"step":"tool_def","name":"s3_lookup","description":"Look up a definition for a term.","params":{"type":"object","properties":{"term":{"type":"string"}},"required":["term"]}}
+{"step":"tool_def","name":"s3_count_words","description":"Count words in a text block.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_count_chars","description":"Count characters in a text block.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_reverse","description":"Reverse a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_uppercase","description":"Uppercase a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_lowercase","description":"Lowercase a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_trim","description":"Trim leading/trailing whitespace.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_split","description":"Split a string by a delimiter.","params":{"type":"object","properties":{"text":{"type":"string"},"delim":{"type":"string"}},"required":["text","delim"]}}
+{"step":"tool_def","name":"s3_join","description":"Join a list of strings by a delimiter.","params":{"type":"object","properties":{"items":{"type":"array","items":{"type":"string"}},"delim":{"type":"string"}},"required":["items","delim"]}}
+{"step":"tool_def","name":"s3_contains","description":"Check whether a substring exists in a text.","params":{"type":"object","properties":{"text":{"type":"string"},"needle":{"type":"string"}},"required":["text","needle"]}}
+{"step":"tool_def","name":"s3_starts_with","description":"Check whether text starts with a prefix.","params":{"type":"object","properties":{"text":{"type":"string"},"prefix":{"type":"string"}},"required":["text","prefix"]}}
+{"step":"tool_def","name":"s3_ends_with","description":"Check whether text ends with a suffix.","params":{"type":"object","properties":{"text":{"type":"string"},"suffix":{"type":"string"}},"required":["text","suffix"]}}
+{"step":"tool_def","name":"s3_replace","description":"Replace a substring within text.","params":{"type":"object","properties":{"text":{"type":"string"},"needle":{"type":"string"},"replacement":{"type":"string"}},"required":["text","needle","replacement"]}}
+{"step":"tool_def","name":"s3_base64_encode","description":"Base64-encode a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_base64_decode","description":"Base64-decode a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_hash_sha256","description":"Hash a string with SHA-256.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_json_parse","description":"Parse a JSON string into a value.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_json_stringify","description":"Stringify a JSON value.","params":{"type":"object","properties":{"value":{}},"required":["value"]}}
+{"step":"tool_def","name":"s3_uuid","description":"Generate a UUIDv4 string.","params":{"type":"object","properties":{}}}
+{"step":"tool_def","name":"s3_now","description":"Return current UTC timestamp.","params":{"type":"object","properties":{}}}
+{"step":"tool_def","name":"s3_diff","description":"Compute diff between two strings.","params":{"type":"object","properties":{"a":{"type":"string"},"b":{"type":"string"}},"required":["a","b"]}}
+{"step":"tool_def","name":"s3_merge","description":"Deep-merge two JSON values.","params":{"type":"object","properties":{"a":{},"b":{}},"required":["a","b"]}}
+{"step":"tool_def","name":"s3_pick","description":"Pick keys from a JSON value.","params":{"type":"object","properties":{"value":{},"keys":{"type":"array","items":{"type":"string"}}},"required":["value","keys"]}}
+{"step":"tool_def","name":"s3_omit","description":"Omit keys from a JSON value.","params":{"type":"object","properties":{"value":{},"keys":{"type":"array","items":{"type":"string"}}},"required":["value","keys"]}}
+{"step":"tool_def","name":"s3_format","description":"Format a string with named placeholders.","params":{"type":"object","properties":{"template":{"type":"string"},"values":{"type":"object","additionalProperties":{"type":"string"}}},"required":["template","values"]}}
+{"step":"tool_def","name":"s3_parse_query","description":"Parse a URL query string into an object.","params":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}}
+{"step":"tool_def","name":"s3_stringify_query","description":"Stringify an object into a URL query string.","params":{"type":"object","properties":{"value":{"type":"object","additionalProperties":{}}},"required":["value"]}}
+{"step":"tool_def","name":"s3_slugify","description":"Slugify a string for URLs.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_truncate","description":"Truncate text to N characters.","params":{"type":"object","properties":{"text":{"type":"string"},"max":{"type":"integer","minimum":0}},"required":["text","max"]}}
+{"step":"tool_def","name":"s3_wrap","description":"Wrap text to N columns.","params":{"type":"object","properties":{"text":{"type":"string"},"cols":{"type":"integer","minimum":1}},"required":["text","cols"]}}
+{"step":"tool_def","name":"s3_indent","description":"Indent each line of text.","params":{"type":"object","properties":{"text":{"type":"string"},"prefix":{"type":"string"}},"required":["text","prefix"]}}
+{"step":"tool_def","name":"s3_dedent","description":"Strip common leading whitespace.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_titlecase","description":"Title-case a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_snakecase","description":"Snake-case a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_kebabcase","description":"Kebab-case a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_camelcase","description":"CamelCase a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_constantcase","description":"CONSTANT_CASE a string.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_is_palindrome","description":"Check whether text is a palindrome.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_levenshtein","description":"Compute Levenshtein distance between two strings.","params":{"type":"object","properties":{"a":{"type":"string"},"b":{"type":"string"}},"required":["a","b"]}}
+{"step":"tool_def","name":"s3_entropy","description":"Compute Shannon entropy of text.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_regex_test","description":"Test a regex against a string.","params":{"type":"object","properties":{"pattern":{"type":"string"},"text":{"type":"string"}},"required":["pattern","text"]}}
+{"step":"tool_def","name":"s3_regex_match","description":"Capture groups of a regex match.","params":{"type":"object","properties":{"pattern":{"type":"string"},"text":{"type":"string"}},"required":["pattern","text"]}}
+{"step":"tool_def","name":"s3_regex_replace","description":"Regex-based replacement.","params":{"type":"object","properties":{"pattern":{"type":"string"},"text":{"type":"string"},"replacement":{"type":"string"}},"required":["pattern","text","replacement"]}}
+{"step":"tool_def","name":"s3_csv_parse","description":"Parse CSV text into rows.","params":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}
+{"step":"tool_def","name":"s3_csv_stringify","description":"Stringify rows into CSV.","params":{"type":"object","properties":{"rows":{"type":"array","items":{"type":"array","items":{"type":"string"}}}},"required":["rows"]}}
+{"step":"tool_def","name":"s3_escape_regex","description":"Escape regex special characters in a pattern.","params":{"type":"object","properties":{"pattern":{"type":"string"}},"required":["pattern"]}}
+{"step":"user","content":"Call s3_greet with name='world'."}
+{"step":"expect_event","type":"run_started"}
+{"step":"expect_event","type":"context_discovered"}
+{"step":"expect_event","type":"context_transformed"}
+{"step":"expect_event","type":"model_requested"}
+{"step":"expect_event","type":"model_completed"}
+{"step":"expect_event","type":"tool_planned"}
+{"step":"expect_event","type":"tool_started"}
+{"step":"expect_event","type":"tool_completed"}
+{"step":"expect_event","type":"run_finished"}
+{"step":"expect_tools_count","count":50}

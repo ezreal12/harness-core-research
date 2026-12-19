@@ -1,0 +1,65 @@
+{
+  "category": "13",
+  "category_title_ko": "자원",
+  "category_title_en": "Resource / Cost-latency Optimization",
+  "project_count": 5,
+  "category_archetype": "Token spend, wall-clock latency, cache reuse, and model-tier selection ship as framework-coupled policies with no portable decision schema. Cat13's archetype is a cross-harness decision-envelope + Pareto-oracle layer that makes every allocation, escalation, cache hit, and batching decision replayable and comparable across LangGraph, OpenAI Agents SDK, AutoGen, and bespoke harnesses.",
+  "common_patterns": [
+    "decision provenance envelope: every allocation / cascade / cache decision signed so cost dashboards and postmortems reconstruct what the harness did",
+    "two-sided Pareto oracles: cost-vs-accuracy, latency-vs-makespan, hit-rate-vs-correctness, budget-vs-coverage",
+    "OSS handles only one cache layer: client semantic (GPTCache), managed HTTP (LangCache), inference-engine KV (vLLM APC) — stackable, no cross-layer coherence",
+    "framework-coupled adapters: tbcontracts LangGraph, llm-token-gating StateGraph, Concursus AgentCore, Tochal in-process — none emit a portable schema",
+    "ad-hoc cascades with no shared schema: FrugalGPT, ADAPTIVECOMP, AgentTTS, Learning When to Plan, RouteLLM publish Pareto fronts but no comparable decision log",
+    "quantified waste motivating the envelope: 27x retry amplification, 4x fan-out oversubscription, 100% GPTCache negative-hit rate, 55-75% p95 gap in non-compiled MAS"
+  ],
+  "shared_interface_proposal": {
+    "interface_name": "ResourceBudgetLedger",
+    "purpose": "Typed decision envelope plus cross-harness oracle surface recording every token / latency / cache / compute decision, the cost-quality estimate that drove it, and the model and harness that executed it — so cost attribution, replay, regression detection, and Pareto comparison happen without re-deriving decisions. Complements cat01 IntentTelemetry on the resource side.",
+    "inputs": [
+      "task_decomposition: DAG / graph of subtasks",
+      "complexity_estimate: per-node score",
+      "model_set + budget_envelope: provider tiers with rates; token / cost / wallclock / compute cap",
+      "cache_state + trajectory + policy_config: semantic + KV layers, actual cost/accuracy, thresholds"
+    ],
+    "outputs": [
+      "allocation_vector + cascade_decision + cache_decision + scheduling_plan: per-node allocation, per-prompt model + hit/miss, DAG scheduling",
+      "pareto_point: (cost, accuracy, p95_latency, cache_hit_rate, compute_used)",
+      "reallocation_log + confidence_gate_event + oversubscription_alert: priority realloc, early-stop, fan-out overspend",
+      "cross_harness_curve: per-harness Pareto on identical inputs"
+    ],
+    "events": [
+      "budget-provisioned", "allocation-decided", "reallocation-triggered", "atomic-reservation-acquired", "oversubscription-detected", "dag-pass-applied", "node-merged", "speculative-prestarted", "cache-hit", "negative-hit-detected", "cache-invalidated", "cascade-routed", "cascade-escalated", "compute-allocated", "compute-saturated", "confidence-gate-fired", "pareto-point-emitted", "overspend-detected", "replay-reconstructed"
+    ],
+    "example_skills": [
+      "skill/cost-accuracy-oracle", "skill/latency-aware-dag-compiler", "skill/semantic-cache-coherence-meter", "skill/dynamic-compute-allocator", "skill/adaptive-token-budget-allocator", "skill/negative-hit-detector", "skill/cross-harness-pareto-runner"
+    ]
+  },
+  "skill_potential_count": 5,
+  "harness_potential_count": 0,
+  "standard_potential_count": 1,
+  "projects": [
+    {"rank": 1, "cat": "13", "topic_n": 4, "idea_idx": 6, "tier": "A", "total": 73, "name": "Cost-accuracy frontier oracle cross-harness", "artifact_type": "standard", "skill_portability": 4, "hub_integration_effort": 4, "depends_on": ["13-3-4", "13-1-0"], "enables": ["13-2-2", "13-5-8", "cat16-Pareto-frontier-oracle", "cat14-cost-postmortem"], "manifest_template": "{name, version, inputs: [prompt_stream, model_set, harness_set], outputs: [pareto_curve_per_harness, decision_envelope, tolerance_band_table], harness_set: ['langgraph', 'openai_agents_sdk', 'autogen'], metrics: [cost, accuracy, p95_latency, cache_hit_rate]}", "one_line_summary": "Runs identical prompts and identical model sets through multiple harnesses, emits per-harness Pareto fronts and a signed decision envelope so vendor cost claims become measured numbers."},
+    {"rank": 2, "cat": "13", "topic_n": 2, "idea_idx": 2, "tier": "A", "total": 70, "name": "Latency-aware execution DAG compiler", "artifact_type": "skill", "skill_portability": 4, "hub_integration_effort": 4, "depends_on": ["13-1-0"], "enables": ["13-5-8", "cat07-execution-graph-analyzer"], "manifest_template": "{name, version, inputs: [dag, latency_estimates], outputs: [scheduling_plan, decision_envelope], passes: ['parallelism_extraction', 'multi_part_merge', 'speculative_prestart', 'critical_path_rebalance'], provenance: 'signed_envelope'}", "one_line_summary": "Compiles agent DAGs through latency-aware passes (parallelism, multi-call merging, speculative pre-start, critical-path rebalancing) and signs each pass decision for replay."},
+    {"rank": 3, "cat": "13", "topic_n": 5, "idea_idx": 8, "tier": "B", "total": 64, "name": "Dynamic compute allocator", "artifact_type": "skill", "skill_portability": 4, "hub_integration_effort": 4, "depends_on": ["13-1-0"], "enables": ["13-2-2"], "manifest_template": "{name, version, inputs: [complexity_estimates, budget], outputs: [allocation_vector, decision_envelope], solver: 'lagrangian_duality|adaptive_comp|agent_tts', confidence_gate: required, otel_spans: ['tca.allocate', 'tca.saturate', 'tca.gate_fire']}", "one_line_summary": "Allocates per-subtask test-time compute from a complexity-driven Lagrangian oracle and emits signed OTel spans with confidence-gated early stop and Goldilocks-frequency tuning."},
+    {"rank": 4, "cat": "13", "topic_n": 3, "idea_idx": 4, "tier": "B", "total": 64, "name": "Semantic cache coherence oracle", "artifact_type": "skill", "skill_portability": 4, "hub_integration_effort": 3, "depends_on": [], "enables": ["13-4-6", "cat09-near-miss-audit"], "manifest_template": "{name, version, inputs: [prompt_stream, cache_adapters], outputs: [hit_rate_per_layer, negative_hit_rate, staleness_report, coherence_matrix], adapters: ['gptcache', 'redis_langcache', 'vllm_apc'], verifier: required, staleness_invalidator: required}", "one_line_summary": "Runs identical prompt streams through GPTCache, Redis LangCache, and vLLM APC; flags negative hits, post-swap staleness, and cross-layer coherence gaps so fast-but-wrong cache answers are caught."},
+    {"rank": 5, "cat": "13", "topic_n": 1, "idea_idx": 0, "tier": "B", "total": 58, "name": "Adaptive token budget allocator", "artifact_type": "skill", "skill_portability": 4, "hub_integration_effort": 4, "depends_on": [], "enables": ["13-5-8", "13-2-2", "cat14-cost-postmortem"], "manifest_template": "{name, version, inputs: [agent_graph, total_token_budget], outputs: [allocation_vector, reallocation_log, overspend_alerts, decision_envelope], reallocator: 'priority_weighted|confidence_gated', min_reserve: required, atomic_reservation: required, otel_spans: ['tbc.reallocate', 'tbc.record_usage', 'tbc.gate_block']}", "one_line_summary": "Priority-weighted token reallocator with atomic fan-out reservation, confidence-gated spend block, and signed decision envelopes so multi-agent budget overruns are provable rather than silent."}
+  ],
+  "inter_project_dependencies": [
+    {"from": "13-1-0", "to": "13-5-8", "why": "token budget allocation vector is the input the compute allocator refines into per-subtask compute budgets"},
+    {"from": "13-1-0", "to": "13-2-2", "why": "DAG compiler needs per-node token budgets to decide merging and speculative pre-start"},
+    {"from": "13-3-4", "to": "13-4-6", "why": "cache coherence oracle's negative-hit and staleness findings must be reported at every Pareto operating point the cost-accuracy oracle emits"},
+    {"from": "13-5-8", "to": "13-2-2", "why": "compute allocator's allocation drives DAG compiler's critical-path rebalancing and batching"},
+    {"from": "13-4-6", "to": "13-2-2", "why": "cost-accuracy oracle's per-harness Pareto quantifies the latency benefit the DAG compiler claims, on identical model sets"},
+    {"from": "13-1-0", "to": "13-4-6", "why": "token budget allocator must report per-call actual tokens so the cost-accuracy oracle can compute the cost axis of the Pareto curve"}
+  ],
+  "cross_category_links": [
+    {"from": "13-4-6", "to": "cat16-Pareto-frontier-oracle", "why": "shares Pareto-front measurement methodology with cat16's general frontier oracle"},
+    {"from": "13-4-6", "to": "cat14-postmortem", "why": "cost-accuracy decision envelopes feed postmortem's per-trajectory cost attribution without re-derivation"},
+    {"from": "13-2-2", "to": "cat07-task-provenance", "why": "DAG compiler's signed scheduling decisions extend task-provenance with execution-order provenance"},
+    {"from": "13-3-4", "to": "cat09-NearMiss-Audit", "why": "semantic cache negative-hit detection is a near-miss category and feeds the same audit pipeline"},
+    {"from": "13-1-0", "to": "cat12-trace-envelope", "why": "token-budget decision envelopes share OTel span schema with cat12's convergence-marker trace envelope for cross-harness portability"},
+    {"from": "13-5-8", "to": "cat05-context-budget", "why": "compute allocator and cat05's context-budget allocator both consume the same complexity estimate and should share the estimator"},
+    {"from": "13-4-6", "to": "cat02-out-of-band-approval", "why": "when tolerance-band economics fail, the cascade should escalate to out-of-band approval rather than silently picking frontier"},
+    {"from": "13-3-4", "to": "cat09-staleness-audit", "why": "cache invalidation after model swap is a staleness audit event and should be tagged identically"}
+  ]
+}

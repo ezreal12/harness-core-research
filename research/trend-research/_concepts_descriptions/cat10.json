@@ -1,0 +1,140 @@
+{
+  "category": "10-오류",
+  "category_title_ko": "오류",
+  "category_title_en": "Error / Failure Recovery",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "10", "topic_n": 2, "idea_idx": 2, "tier": "A", "total": 76,
+      "name": "Failure-cause-aware retry policy",
+      "one_liner": "실패 원인별로 재시도 전략을 자동으로 골라주는 정책",
+      "key_concepts": [
+        {"term": "failure cause", "ko_explanation": "실패 원인. 네트워크 오류, 모델 환각, 같은 답 반복, 도구 인증 만료 등 왜 실패했는지를 가리키는 분류다. '모든 실패를 하나로 묶지 않는다'는 뜻."},
+        {"term": "retry policy", "ko_explanation": "재시도 정책. 실패 후 다시 시도할지, 어떻게(대기 시간, 횟수, 어떤 프롬프트 변경) 시도할지 정한 규칙 모음이다."},
+        {"term": "harness", "ko_explanation": "에이전트 하네스. LLM 모델을 둘러싸고 도구·메모리·실행 흐름을 관리해 주는 프레임워크. LangGraph, OpenAI Agents SDK 같은 것들이다."}
+      ],
+      "how_it_works": "1단계: 에이전트가 작업을 수행하다 실패하면 그 실패를 어떤 원인 모드(예: 같은 답 반복, 검증 누락, 잘못된 가정)로 분류한다. 2단계: 분류된 원인에 따라 미리 정해진 회복 경로를 고른다. 예를 들어 '같은 답 반복'이면 일시정지 후 프롬프트를 다시 쓰고, '환각 검증 실패'면 다른 모델로 검증기를 추가한다. 3단계: 정해진 횟수만큼 재시도하며 매번 결과가 달라지는지 본다. 4단계: 재시도가 소용없다고 판단되면 DLQ(재시도 포기 보관함)로 보내거나 사람에게 넘긴다. 5단계: 어떤 원인에 어떤 전략이 효과적이었는지 기록해 다음번 같은 원인에 더 좋은 전략을 고른다.",
+      "principle": "핵심 원리는 '실패의 모양마다 처방이 달라야 한다'이다. 오늘 많은 하네스는 예외 타입만 보고 일률적으로 3회 재시도하기 때문에, 같은 답을 반복하는 실패를 재시도해 토큰을 낭비하거나 결제를 다시 실행하는 사고가 생긴다. MAST 분류 체계처럼 14가지 실패 원인을 표준으로 정의해 두면, 원인별 대기 시간 곡선, 프롬프트 템플릿, 종료 기준을 룰 테이블로 표준화할 수 있다. 이렇게 하면 한 운영자가 정의한 정책이 다른 하네스에서도 같은 이름으로 재사용된다.",
+      "terminology": [
+        {"term": "MAST", "ko_explanation": "Multi-Agent System Taxonomy. UC Berkeley가 정리한 LLM 멀티 에이전트 시스템의 14가지 표준 실패 분류 체계. 어떤 종류의 실패인지를 이름 붙이는 표준이다."},
+        {"term": "inverse scaling failure", "ko_explanation": "추론이 길어질수록 오히려 성능이 떨어지는 현상. 생각할 시간을 많이 줄수록 모델이 엉뚱한 결론으로 가는 5가지 패턴이 연구로 보고되어 있다."},
+        {"term": "backoff curve", "ko_explanation": "재시도 대기 시간 곡선. 첫 재시도는 0.5초, 두 번째는 1초, 세 번째는 2초처럼 실패 횟수에 따라 기다리는 시간을 늘리는 방식이다."},
+        {"term": "DLQ", "ko_explanation": "Dead-Letter Queue. 재시도를 모두 소진하고 더는 자동 복구가 불가능한 실패를 따로 모아 두는 보관함. 우체국에서 3회 배달 시도 후 반송 우편물을 따로 두는 것과 같다."},
+        {"term": "circuit breaker", "ko_explanation": "서킷 브레이커. 연속 실패가 임계치를 넘으면 일정 시간 동안 호출 자체를 차단해 시스템 전체가 무너지지 않게 보호하는 패턴이다."}
+      ],
+      "tech_keywords": ["MAST 14 failure modes", "inverse scaling failure modes", "LangGraph RetryPolicy", "backoff curve", "DLQ routing"],
+      "related_projects": "cat14의 Retry/backtrack topology 자동 탐색과 함께 쓰면 어떤 흐름에서 재시도가 효과적인지 실험으로 비교할 수 있다. cat11의 Action-Commitment Idempotency Layer는 같은 결제가 두 번 실행되는 사고를 막아 이 정책이 결제 흐름에서도 안전하게 동작하도록 보완한다."
+    },
+    {
+      "rank": 2,
+      "cat": "10", "topic_n": 5, "idea_idx": 6, "tier": "A", "total": 76,
+      "name": "Effect verification oracle cross-harness",
+      "one_liner": "여러 하네스의 외부 효과를 같은 기준으로 비교하는 검증기",
+      "key_concepts": [
+        {"term": "external effect", "ko_explanation": "외부 효과. 에이전트가 Stripe로 결제를 처리하거나 SendGrid로 이메일을 보내는 것처럼, 모델 밖의 실제 세계를 바꾼 결과다."},
+        {"term": "oracle", "ko_explanation": "객관적 참/거짓 판정기. '이 에이전트가 정말 그 외부 효과를 일으켰는가?'를 외부 관찰자 시점에서 확인하는 자동 검사 도구다."},
+        {"term": "harness", "ko_explanation": "에이전트 하네스. LLM을 둘러싼 실행 프레임워크. LangGraph, OpenHands, OpenAI Agents SDK처럼 서로 다른 제품군이 있다."}
+      ],
+      "how_it_works": "1단계: 동일한 시나리오(예: 환불 처리 + 확인 이메일 발송)와 도구 명세를 정의한다. 2단계: 같은 시나리오를 LangGraph, OpenHands, OpenAI Agents SDK 각각에 시킨다. 3단계: 각 하네스의 sandbox 안에서 외부 효과의 결과를 캡처한다. Stripe charge id, SendGrid message id처럼 '실제로 일어난 일'을 모은다. 4단계: 세계 상태의 변화량(world-state delta)을 비교해 세 하네스가 같은 외부 효과를 만들었는지 본다. 5단계: '이메일을 보냈다고 보고했다'와 '실제 보냈다'의 차이 같은 거짓 보고도 별도로 표시한다. 6단계: 결과를 보고서로 정리해 하네스 간 검증 품질 차이를 수치로 보여준다.",
+      "principle": "핵심 원리는 '성공이라고 보고한 것이 실제로 성공인지 따로 검증해야 한다'이다. 같은 작업에 대해 세 하네스가 모두 100% 정답을 맞혔다는 벤치마크 결과가 있어도, 외부 효과의 의미가 같은지, 검증을 실제로 했는지는 다른 문제다. 결제·의료처럼 규제가 있는 영역에서는 '보냈다고 주장'과 '보냈다'의 차이가 사고로 직결된다. 시나리오와 외부 효과 포맷을 표준화해 두면, 하네스를 마이그레이션할 때 검증 품질이 떨어졌는지 측정할 수 있고, 업그레이드 전 go/no-go 판단도 가능해진다.",
+      "terminology": [
+        {"term": "world-state delta", "ko_explanation": "세계 상태 변화량. 작업을 수행하기 전과 후의 외부 세계 차이. Stripe에 새로 생긴 결제 건, SendGrid에 발송된 이메일 같은 것이 그 예시다."},
+        {"term": "sandbox", "ko_explanation": "샌드박스. 에이전트가 외부 세계와 상호작용할 때 격리된 시험 환경. 실제 결제 대신 모의 결제로 검증할 수 있게 해 준다."},
+        {"term": "guardrail", "ko_explanation": "가드레일. 에이전트의 입력·출력·도구 호출에 대한 자동 안전 점검 규칙. 보안 위반 시 자동으로 멈추게 한다."},
+        {"term": "checkpointer", "ko_explanation": "체크포인터. LangGraph가 실행 중간 상태를 저장해 두는 기능. 실패 시 여기서부터 다시 시작할 수 있다."},
+        {"term": "blind test", "ko_explanation": "블라인드 평가. 어느 하네스가 만든 결과인지 모르게 동일한 작업의 품질을 비교하는 심사 방식이다."}
+      ],
+      "tech_keywords": ["world-state delta", "OpenHands SecurityRisk", "LangGraph checkpointer", "OpenAI Agents guardrails", "sandbox adapter"],
+      "related_projects": "cat12의 cross-harness adapter와 결합하면 세 하네스에 같은 시나리오를 자동으로 던지고 결과를 모을 수 있다. cat14의 Audit trail for irreversible actions에서 만든 서명된 기록이 이 oracle의 외부 효과 캡처를 변조 불가능하게 만든다."
+    },
+    {
+      "rank": 3,
+      "cat": "10", "topic_n": 4, "idea_idx": 5, "tier": "A", "total": 76,
+      "name": "Audit trail for irreversible actions",
+      "one_liner": "되돌릴 수 없는 작업을 변조 불가능한 서명 기록으로 남기는 통합 감사 로그",
+      "key_concepts": [
+        {"term": "irreversible action", "ko_explanation": "되돌릴 수 없는 작업. 결제, 이메일 발송, 파일 삭제처럼 한 번 실행하면 취소가 어렵거나 비용이 큰 작업을 말한다."},
+        {"term": "audit trail", "ko_explanation": "감사 추적. 누가, 언제, 무엇을 했는지 시간 순서로 남긴 기록. 사고 발생 시 원인을 추적하고 규제를 준수하는 근거가 된다."},
+        {"term": "hash chain", "ko_explanation": "해시 체인. 각 기록에 직전 기록의 해시(고유 지문)를 포함시키는 방식. 한 기록을 조작하면 이후 모든 기록이 깨져 변조가 즉시 드러난다."}
+      ],
+      "how_it_works": "1단계: 에이전트가 되돌릴 수 없는 작업을 하려 하면 정책상 위험 등급을 먼저 판단한다. 2단계: 실행 전에 그 결정을 JSON 형식의 record로 작성한다. 기록에는 시각, 에이전트 ID, 작업 종류, 결과, 직전 해시, 서명이 들어간다. 3단계: SHA-256 해시 체인 방식으로 새 기록의 해시가 직전 기록을 포함하게 만든다. 4단계: Ed25519 전자서명으로 기록을 봉인해 누구도 변조할 수 없게 한다. 5단계: Merkle 트리에 모아 두면 특정 기록이 실제로 로그에 있었는지 빠르게 증명할 수 있다. 6단계: Rekor 같은 외부 투명 로그에 주기적으로 앵커(공증)를 남겨 외부에서도 위변조를 검증할 수 있게 한다.",
+      "principle": "핵심 원리는 '한 번 실행된 돈과 데이터의 흐름은 영구 증거를 남겨야 한다'이다. EU AI Act는 2026년 8월 2일부터 고위험 AI 시스템에 대해 기록 보관 의무를 강제하며 위반 시 최대 3,500만 EUR 또는 연매출 7%의 벌금을 부과한다. SHA-256 해시 체인 + Ed25519 서명 + Merkle 증명 + 외부 투명 로그 앵커를 결합하면, 한 운영자가 세 하네스를 함께 써도 감사 로그가 한 가지 형식으로 통일된다. 변조 부재를 수학적으로 입증할 수 있고, 규제 기관에 그대로 제출 가능하다.",
+      "terminology": [
+        {"term": "Ed25519", "ko_explanation": "에드25519. 빠르고 안전한 현대 전자서명 알고리즘. 공개키 32바이트, 서명 64바이트로 변조 감지와 작성자 인증을 동시에 한다."},
+        {"term": "SHA-256", "ko_explanation": "SHA-256. 임의 길이 입력을 256비트 고정 길이 지문으로 만드는 해시 함수. 같은 입력은 같은 지문, 한 글자만 달라져도 완전히 다른 지문이 나온다."},
+        {"term": "Merkle inclusion proof", "ko_explanation": "머클 포함 증명. Merkle 트리에서 특정 기록이 실제로 로그에 포함되어 있다는 것을 O(log n) 시간에 검증하는 방법이다."},
+        {"term": "Rekor transparency log", "ko_explanation": "Rekor 투명 로그. Sigstore 프로젝트의 공개 변조 감지 로그. 누구나 기록을 제출하고 검증할 수 있어 외부 공증 역할을 한다."},
+        {"term": "EU AI Act", "ko_explanation": "EU AI Act. 유럽연합의 AI 규제법. 2026년 8월 2일 발효, 고위험 시스템에 대해 자동 기록 생성과 보존을 의무화한다."},
+        {"term": "SOC 2", "ko_explanation": "서비스 조직 보안 감사 기준. 고객 데이터를 다루는 회사가 안전성·가용성·기밀성을 어떻게 보장하는지를 감사하는 표준이다."}
+      ],
+      "tech_keywords": ["hash chain", "Ed25519 signing", "Merkle inclusion proof", "RFC 8785 JCS", "Rekor transparency log", "EU AI Act compliance"],
+      "related_projects": "cat11의 Action-Commitment Idempotency Layer와 결합하면 같은 작업이 두 번 실행되는 것을 막고, 여기서 만든 서명된 기록이 두 번 모두 기록되어 자동 탐지된다. cat14의 Effect verification oracle가 외부 효과를 검증할 때 이 audit trail을 신뢰 원천으로 사용할 수 있다."
+    },
+    {
+      "rank": 4,
+      "cat": "10", "topic_n": 6, "idea_idx": 7, "tier": "A", "total": 76,
+      "name": "Cross-harness effect replay bench",
+      "one_liner": "여러 하네스에서 외부 효과를 재실행해 비교하는 벤치마크",
+      "key_concepts": [
+        {"term": "replay", "ko_explanation": "재실행. 과거의 작업을 같은 조건으로 다시 돌려보는 것. 디버깅, 회귀 테스트, 규제 대응(거래일 배치 재처리)에 필수다."},
+        {"term": "checkpoint", "ko_explanation": "체크포인트. 실행 중간 상태를 저장한 지점. 여기서부터 다시 시작할 수 있어 재실행의 기준점이 된다."},
+        {"term": "durability", "ko_explanation": "내구성. 시스템이 중간에 멈춰도 어디까지 저장되어 복구 가능한지를 나타내는 등급. 동기/비동기/종료 시 등 모드가 있다."}
+      ],
+      "how_it_works": "1단계: 표준 시나리오를 정한다. 예: '주문 #1234 환불 + 확인 이메일 발송'. 2단계: 각 하네스에 맞는 replay 어댑터를 만든다. LangGraph의 time-travel, OpenAI Sessions, OpenHands의 Conversation persistence, Temporal의 workflow replay를 각각 연결한다. 3단계: 외부 효과 캡처 장치를 sandbox에 박아 Stripe charge id, SendGrid message id 같은 실제 결과를 모은다. 4단계: 각 하네스에서 같은 시나리오를 처음 실행한 뒤, 같은 시나리오를 replay로 다시 돌린다. 5단계: 원본 실행과 replay 실행의 외부 효과 차이가 같은지 비교한다. 6단계: 하네스 업그레이드 전후(예: LangGraph 1.2.9 → 1.2.11)에 이 벤치를 돌려 회귀가 생겼는지 보고한다.",
+      "principle": "핵심 원리는 '재실행이 같다는 것은 검증 가능한 약속이어야 한다'이다. 하네스마다 replay의 의미가 다르다. LangGraph는 체크포인트 이후 노드 전체를 다시 실행하므로 LLM의 비결정성 때문에 결과가 달라질 수 있고, OpenAI Sessions는 대화 기록만 저장해 중간 실행은 복구 안 되며, OpenHands는 전체 이벤트 로그와 sandbox 상태를 같이 저장하고, Temporal은 결정을 결정적으로 재생한다. 같은 시나리오를 네 하네스에 동일하게 던져 외부 효과의 일치 여부를 측정하면, 하네스 업그레이드가 안전한지, 마이그레이션이 가능한지, 규제 워크플로우(예: 거래일 배치 재처리)에서 회귀가 없는지를 미리 알 수 있다.",
+      "terminology": [
+        {"term": "time-travel", "ko_explanation": "타임 트래블. LangGraph에서 과거 체크포인트로 돌아가 실행을 다시 시작하는 기능. 다른 분기를 시도해 볼 때 쓴다."},
+        {"term": "session persistence", "ko_explanation": "세션 영속화. OpenAI Agents SDK가 대화 기록을 SQLite/SQL/Redis 등에 저장해 다음 실행에서 이어 쓸 수 있게 하는 기능이다."},
+        {"term": "Conversation persistence", "ko_explanation": "OpenHands의 대화 영속화. 이벤트 로그와 sandbox 상태를 디스크에 저장해 실행을 재현 가능하게 한다."},
+        {"term": "workflow replay", "ko_explanation": "Temporal의 워크플로 재실행. 결정 코드를 결정적으로 재생하고 Activity 결과만 재사용해 외부 효과가 같도록 보장한다."},
+        {"term": "reconcile", "ko_explanation": "대조. 장부·기록·외부 시스템의 값이 서로 일치하는지 맞춰 보는 작업. 규제 환경에서 거래일 배치 끝에 필수다."}
+      ],
+      "tech_keywords": ["LangGraph time-travel", "OpenAI Agents Sessions", "OpenHands Conversation persistence", "Temporal workflow replay", "durability modes"],
+      "related_projects": "cat12의 cross-harness adapter가 공통 입력 변환을 담당하고, cat14의 Audit trail for irreversible actions가 replay 결과의 외부 효과를 변조 불가능한 기록으로 남긴다. 세 개가 합쳐져 하네스 마이그레이션 안전성 검증을 완성한다."
+    },
+    {
+      "rank": 5,
+      "cat": "10", "topic_n": 1, "idea_idx": 0, "tier": "A", "total": 70,
+      "name": "Failure Mode Severity Quantifier",
+      "one_liner": "실패 모드에 0~1 심각도 점수를 매기는 정량 채점기",
+      "key_concepts": [
+        {"term": "failure mode", "ko_explanation": "실패 모드. 어떤 방식으로 실패했는지를 분류한 유형. MAST는 이걸 14가지로 표준화했다(예: 같은 답 반복, 검증 누락)."},
+        {"term": "severity score", "ko_explanation": "심각도 점수. 같은 실패 모드라도 얼마나 큰 영향이 있는지 0과 1 사이 숫자로 표현한 값이다."},
+        {"term": "calibration", "ko_explanation": "보정. 채점기가 매긴 점수가 실제 비즈니스 영향과 일치하도록 기준을 맞추는 작업이다."}
+      ],
+      "how_it_works": "1단계: 에이전트의 실행 trace(작업 기록)를 수집한다. 2단계: 각 trace에서 어떤 MAST 실패 모드가 발생했는지 분류한다(예: FM-2.6 reasoning-action mismatch, FM-3.1 premature termination). 3단계: 실패가 일어난 위치가 결제 흐름인지, 인사말 생성인지 같은 비즈니스 맥락 정보를 결합한다. 4단계: 비즈니스 영향(환불 요청, 부수 효과 실행, 규제 신고 가능성)을 기준으로 0~1 사이 severity 점수를 매긴다. 5단계: 점수가 임계치를 넘으면 자동으로 사람에게 에스컬레이션(상급 보고)한다. 6단계: 점수와 실제 결과의 차이를 누적해 보정 모델을 계속 업데이트한다.",
+      "principle": "핵심 원리는 '같은 진단명이라도 맥락에 따라 응급도가 다르다'이다. 병원이 '감기'와 '심근경색'을 같은 '질병'으로 묶지 않고 별도 등급을 매기듯이, 에이전트도 같은 실패 모드라도 결제 흐름에서 일어나면 위중하고 인사말 생성에서 일어나면 가볍다. MAST 분류 체계는 어떤 모드인지만 알려줄 뿐 심각도를 주지 않는다. 여기에 비즈니스 영향 보정 모듈을 붙여 0~1 숫자 점수를 추가하면, 운영자는 '어떤 실패를 먼저 고칠지' 우선순위를 정할 수 있고, 임계치 기반 자동 에스컬레이션 정책도 만들 수 있다.",
+      "terminology": [
+        {"term": "MAST FM", "ko_explanation": "MAST Failure Mode. UC Berkeley의 14가지 표준 실패 분류. FM-1.1(작업 요구사항 무시)부터 FM-3.3(잘못된 검증)까지 코드로 이름 붙여져 있다."},
+        {"term": "trace", "ko_explanation": "트레이스. 에이전트의 작업 기록. 어떤 입력을 받고, 어떤 도구를 호출했고, 어떤 결과를 받았는지를 시간 순서로 남긴 데이터다."},
+        {"term": "LLM-as-judge", "ko_explanation": "LLM 판정자. 다른 LLM의 출력 품질이나 실패 여부를 평가하도록 학습된 모델. 사람 대신 자동 채점 역할을 한다."},
+        {"term": "escalation", "ko_explanation": "에스컬레이션. 자동 시스템이 해결할 수 없는 문제를 사람에게 넘기는 일. 등급이 높을수록 더 빨리 넘긴다."},
+        {"term": "kappa", "ko_explanation": "카파. 두 평가자가 얼마나 일치하는지를 0~1 사이로 나타내는 통계 지수. 1에 가까울수록 완전 일치, 0은 우연 일치 수준이다."}
+      ],
+      "tech_keywords": ["MAST 14 failure modes", "inverse scaling 5 modes", "severity score 0..1", "LLM-as-judge", "business outcome calibration"],
+      "related_projects": "cat14의 Failure-cause-aware retry policy가 이 심각도 점수를 입력으로 받아 자동으로 재시도·DLQ·에스컬레이션 중 어떤 결정을 내릴지 고른다. cat11의 Effect verification oracle과 결합하면 외부 효과 검증 실패에 더 높은 가중치를 줄 수 있다."
+    },
+    {
+      "rank": 6,
+      "cat": "10", "topic_n": 3, "idea_idx": 4, "tier": "A", "total": 70,
+      "name": "Dead-letter queue with retry envelope",
+      "one_liner": "재시도 불가 실패와 그 결정 이유를 함께 보관하는 대기열",
+      "key_concepts": [
+        {"term": "DLQ", "ko_explanation": "Dead-Letter Queue. 재시도를 모두 소진해 자동 복구가 불가능한 실패를 따로 모아 두는 보관 대기열. 우체국에서 3회 배달 시도 후 반송 우편물을 따로 두는 것과 같다."},
+        {"term": "retry envelope", "ko_explanation": "재시도 봉투. DLQ에 보관할 때 함께 실어 보내는 기록 꾸러미. 누가, 언제, 어떤 입력으로, 몇 번 시도했는지, 왜 멈췄는지가 들어 있다."},
+        {"term": "MTTR", "ko_explanation": "Mean Time To Repair. 평균 복구 시간. 장애 발생부터 정상 복구까지 걸리는 평균 시간이다."}
+      ],
+      "how_it_works": "1단계: 에이전트가 작업을 시도하다 실패하면 재시도 정책에 따라 정해진 횟수만큼 다시 시도한다. 2단계: 재시도가 모두 소진되면 그 이벤트를 DLQ로 보낸다. 3단계: 보낼 때 envelope(기록 봉투)에 다음 정보를 채운다. 시각, 원래 입력의 해시, 오류 분류, 시도 횟수, 마지막 상태의 해시, retry/dlq/에스컬레이션 중 어떤 결정을 내렸는지, 왜 그 결정인지. 4단계: DLQ backend(PostgreSQL, S3, Kafka, SQLite 등)에 envelope를 영구 저장한다. 5단계: 운영자가 장애를 조사할 때 envelope 한 줄 조회로 '왜 이 호출이 두 번 재시도 후 DLQ로 갔는가'를 즉시 알 수 있다. 6단계: 같은 envelope 형식으로 replay 도구가 원래 시나리오를 재현해 회귀 테스트에 활용한다.",
+      "principle": "핵심 원리는 '결정과 이유를 함께 남겨야 나중에 같은 사고를 막을 수 있다'이다. 오늘 LangChain이나 Temporal 같은 도구는 몇 번 시도했는지만 기록하지, 왜 멈췄는지까지는 남기지 않는다. 그래서 MAS 장애 디버깅 시 운영자는 로그 여러 개를 긁어 손으로 결정 과정을 재구성해야 한다. envelope-stamped DLQ가 있으면 1쿼리로 결정 이유를 재현할 수 있고 MTTR이 한 자리수로 줄어든다. 표준 envelope 스키마를 정의해 두면 매 팀이 같은 DeadLetterQueue 클래스를 같은 6개 필드로 재구현하는 중복도 사라진다.",
+      "terminology": [
+        {"term": "envelope schema", "ko_explanation": "봉투 스키마. DLQ에 저장할 기록의 표준 필드 정의. 시각·입력 해시·오류 종류·시도 횟수·결정·결정 이유처럼 항상 같은 항목으로 구성한다."},
+        {"term": "PostgreSQL/S3/Kafka/SQLite", "ko_explanation": "DLQ를 저장할 수 있는 네 가지 저장소. 관계형 DB, 객체 저장소, 메시지 큐, 임베디드 DB다. 각각 트레이드오프가 있어 용도에 따라 고른다."},
+        {"term": "SRE", "ko_explanation": "Site Reliability Engineer. 사이트 신뢰성 엔지니어. 시스템 장애를 빠르게 진단·복구하는 역할의 운영 전문가다."},
+        {"term": "durable record", "ko_explanation": "영구 기록. 시스템이 멈춰도 사라지지 않는 저장 방식. DLQ의 envelope가 이 형태로 보관되면 사고 조사와 규제 대응에 그대로 쓸 수 있다."},
+        {"term": "ModelRetryMiddleware", "ko_explanation": "LangChain v1의 모델 재시도 미들웨어. 모델 호출 실패 시 재시도 횟수와 백오프를 관리하지만 결정 사유는 남기지 않는다."}
+      ],
+      "tech_keywords": ["DLQ pattern", "retry decision envelope", "PostgreSQL/S3/Kafka/SQLite", "LangChain ModelRetryMiddleware", "LangGraph NodeError", "MTTR reduction"],
+      "related_projects": "cat14의 Failure-cause-aware retry policy가 어떤 실패를 DLQ로 보낼지 결정을 내리고, 이 프로젝트가 그 결정과 이유를 영구 기록한다. cat11의 Audit trail for irreversible actions과 결합하면 DLQ 기록까지 해시 체인에 묶어 변조 부재를 입증할 수 있다."
+    }
+  ]
+}

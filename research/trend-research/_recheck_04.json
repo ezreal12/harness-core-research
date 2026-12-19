@@ -1,0 +1,98 @@
+[
+  {
+    "cat": "04",
+    "idea_idx": 0,
+    "name": "Error-Depth-Aware Adaptive Decomposition (EDAD)",
+    "rationale_extended": "Yin Li 결과는 모델 강도별 자기교정 실패 패턴이 다르지만 분해 깊이 × 모델 강도 적응 가이드라인은 부재하다. SC-MAS(Zhao et al. 2026)가 제시한 edge-level heterogeneous collaboration은 분해 깊이 결정에 대한 정량적 evidence를 제공하고, Adaptive Orchestration(Sampath & Baskaran 2026)의 DMoE는 sub-agent hire/fire를 통해 모델 강도 적응의 한 축을 이미 실증했다. 본 연구는 위 두 결과를 통합해 작업 복잡도·모델 강도·분해 깊이 3축 결정 provenance를 signed envelope에 부착하고, Pi/Hermes 양쪽 harness에서 동일 입력에 대한 동일 분해 결정이 재현되는지를 cross-harness replay corpus로 검증한다.",
+    "source_links": [
+      "https://arxiv.org/abs/2601.09434",
+      "https://arxiv.org/abs/2601.09742",
+      "https://github.com/langchain-ai/langgraph",
+      "https://github.com/microsoft/autogen"
+    ]
+  },
+  {
+    "cat": "04",
+    "idea_idx": 1,
+    "name": "Pre-Collapse Decomposition Diagnostics",
+    "rationale_extended": "intention entropy·effective dimensionality·recoverability 메트릭을 분해 사전 진단에 적용해 collapse 가능/필요 경계를 조기에 식별하는 표준이 필요하다. TopoDIM(Sun et al. ACL Findings 2026)의 46.41% 토큰 절감 결과와 OneFlow(Xu et al. 2026)의 single-agent collapse 가능성은 분해 직전 사전 진단이 결정적임을 보여준다. SC-MAS의 heterogeneous collaboration은 분해 depth가 cross-edge에서 어떻게 비용을 분배하는지를 정량화해 intention-level 메트릭 표준화의 토대를 제공한다. 본 연구는 분해 사전 진단 결과를 signed envelope에 라벨링해 cross-harness 동일 collapse 결정을 보장한다.",
+    "source_links": [
+      "https://arxiv.org/abs/2601.10120",
+      "https://arxiv.org/abs/2601.12307",
+      "https://arxiv.org/abs/2601.09434",
+      "https://github.com/langchain-ai/langgraph"
+    ]
+  },
+  {
+    "cat": "04",
+    "idea_idx": 2,
+    "name": "Critical-Path-Aware Execution DAG Emitter",
+    "rationale_extended": "작업 분해 트리를 입력받아 critical-path-aware DAG로 컴파일하고 latency·cost·dependency를 signed envelope으로 trace 첨부하는 결정론적 컴파일러가 부재하다. LAMaS는 학습 기반이지만 harness-agnostic하고 결정론적으로 동작하는 컴파일러 형태가 아니며, Adaptive Orchestration의 DMoE는 sub-agent hire/fire 결정의 provenance 보존이 약하다. OneFlow는 homogeneous workflow를 single-agent로 collapse할 수 있음을 보여 heterogeneous DAG의 효율 경계를 정의한다. 본 연구는 학습 없이 critical path를 식별하는 결정론적 컴파일러를 구현해 Pi/Hermes 양쪽 harness에서 latency 감소를 재현 검증한다.",
+    "source_links": [
+      "https://arxiv.org/abs/2601.12307",
+      "https://arxiv.org/abs/2601.09742",
+      "https://github.com/microsoft/autogen",
+      "https://github.com/langchain-ai/langgraph"
+    ]
+  },
+  {
+    "cat": "04",
+    "idea_idx": 3,
+    "name": "Sequential Cost-Belief Update Protocol",
+    "rationale_extended": "MCP-호환 likelihood elicit → robust aggregate → expected-cost action 표준 프로토콜 사양이 부재하여 여러 harness가 동일 비용 belief 분포로 행동 결정하지 못한다. SC-MAS(Zhao et al. 2026)가 비용 모델링을 edge-level에서 다뤘지만 harness-agnostic 표준 사양은 제시하지 않았고, Agent Contracts(Ye & Tan 2026)는 resource-bounded framework로 90% token reduction을 보였지만 belief update 채널은 명시하지 않았다. MCP가 도구 호출 인터페이스는 통일했지만 비용 belief 업데이트 채널은 부재하다. 본 연구는 likelihood → robust aggregate → expected-cost action의 3단계 프로토콜 사양을 정의해 cross-harness 동일 비용 결정을 보장한다.",
+    "source_links": [
+      "https://modelcontextprotocol.io",
+      "https://arxiv.org/abs/2601.09434",
+      "https://arxiv.org/abs/2601.08815",
+      "https://github.com/microsoft/autogen"
+    ]
+  },
+  {
+    "cat": "04",
+    "idea_idx": 4,
+    "name": "Representation-Aware Intervention Channel",
+    "rationale_extended": "Manoranjan & Gaikwad(FAccT 2026)는 role-based persona가 payoff를 override해 균형 선택을 90%포인트까지 변동시킨다는 것을 4개 모델·53개 시나리오에서 실증했다. 이 결과는 persona 할당이 거버넌스 결정임을 보여주지만 표준 채널 부재로 harness 간 일관된 개입이 불가능하다. Caiata et al.(2026)의 procedural fairness 연구는 voice/representation 측정의 수학적 토대를 제공하며, Adaptive Orchestration DMoE의 hire/fire 결정이 representational 채널의 운영 위치를 제시한다. 본 연구는 informational vs structural 개입 분류와 persona·payoff·clarify 3-축 라벨을 signed envelope에 보존해 Pi/Hermes 양쪽에서 persona 변경 시 균형 선택 변동을 재현 측정한다.",
+    "source_links": [
+      "https://arxiv.org/abs/2601.10102",
+      "https://arxiv.org/abs/2601.10600",
+      "https://arxiv.org/abs/2601.09742",
+      "https://github.com/microsoft/autogen"
+    ]
+  },
+  {
+    "cat": "04",
+    "idea_idx": 5,
+    "name": "Probabilistic-Bound Ensemble Judge",
+    "rationale_extended": "judge 합의와 probabilistic bound 계산을 harness-agnostic 프로토콜로 만들고 사용자·타 시스템 개입 채널의 신뢰 가드로 통합하는 표준이 부재하다. Han et al.(2026)이 conformity dynamics에서 wrong-but-sure cascade 위험을 정량화해 judge 합의의 신뢰 경계를 제시했고, Zaichyk(2026)의 Semantic Fusion은 bisimulation theorem으로 local rule 검증이 global 안전 보장과 동치임을 증명했다. 그러나 두 결과를 judge ensemble 합리화 계층으로 통합하는 시도는 2026 OSS에 부재하다. 본 연구는 judge 합의 + bound 계산을 harness-agnostic 프로토콜로 표준화하고 확률적 bound 출력으로 사용자 개입의 신뢰 가드를 구현한다.",
+    "source_links": [
+      "https://arxiv.org/abs/2601.05606",
+      "https://arxiv.org/abs/2601.12580",
+      "https://github.com/microsoft/autogen",
+      "https://github.com/langchain-ai/langgraph"
+    ]
+  },
+  {
+    "cat": "04",
+    "idea_idx": 6,
+    "name": "Judge-Consistency-Aware Candidate Reuse",
+    "rationale_extended": "Liang et al.(2026)이 JCR(Judge Consistency Rate) 메트릭으로 단순 KV cache reuse가 judge 결정 일관성을 떨어뜨리고 cross-candidate attention이 보존되어야 함을 입증했다. 그러나 harness-agnostic cache 정책이 미정의되어 각 harness가 자체적으로 judge 정확성 손실을 감수하고 있다. OneFlow(Xu et al. 2026)의 KV cache 재사용 효율성 발견과 judge 정확성 보존은 긴장 관계에 있어 양자trade-off의 envelope 표준이 필요하다. 본 연구는 후보 압축 단계와 judge 단계를 분리하고 judge 입력에 dense prefill을 강제하는 프로토콜로 JCR 메트릭을 trace envelope에 첨부한다.",
+    "source_links": [
+      "https://arxiv.org/abs/2601.08343",
+      "https://arxiv.org/abs/2601.12307",
+      "https://github.com/microsoft/autogen",
+      "https://github.com/langchain-ai/langgraph"
+    ]
+  },
+  {
+    "cat": "04",
+    "idea_idx": 7,
+    "name": "Adaptive Single-vs-Multi Selector",
+    "rationale_extended": "Adaptive Orchestration DMoE(Sampath & Baskaran 2026)는 sub-agent hire/fire로 multi-agent를 주장하고, OneFlow(Xu et al. 2026)는 homogeneous workflow를 single-agent로 collapse할 수 있음을 보였다. 그러나 두 접근은 각각 multi·single 한쪽을 사전 가정하며, 작업별 비용·latency·cross-candidate judge 필요성·KV cache 재사용 가능성에 따라 단일·다중을 자동 선택하는 메타 정책이 부재하다. SC-MAS(Zhao et al. 2026)의 edge-level heterogeneous collaboration 결과는 hybrid 선택의 효율 frontier를 정의해 본 메타 정책의 결정 경계를 제공한다. 본 연구는 작업별 자동 선택 메타 정책을 정의해 Pi/Hermes 양쪽에서 동일 단일·다중 선택 결정을 검증한다.",
+    "source_links": [
+      "https://arxiv.org/abs/2601.09742",
+      "https://arxiv.org/abs/2601.12307",
+      "https://arxiv.org/abs/2601.09434",
+      "https://github.com/microsoft/autogen"
+    ]
+  }
+]

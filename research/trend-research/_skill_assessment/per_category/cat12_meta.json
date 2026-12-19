@@ -1,0 +1,175 @@
+{
+  "category": "12",
+  "category_title_ko": "멀티에이전트",
+  "category_title_en": "Multi-agent / Coordination",
+  "project_count": 7,
+  "category_archetype": "멀티에이전트의 모든 거버넌스 결정(역할/엣지/추론/토폴로지/검증/담합)을 typed trace envelope으로 봉인해 cross-harness 결정론적 재생이 가능한 감사 산출물로 변환하는 메타-관측 계층.",
+  "common_patterns": [
+    "signed trace envelope 패턴: 7개 중 5개가 '서명 봉투 + 외부 감사자 replay' 수렴",
+    "typed attribute exposure: role/reasoning/topology/collapse/anti-collusion 모두 typed enum 노출 필요",
+    "ablation-as-verification: persona/reasoning/topology ablation으로 정당성 입증",
+    "harness-agnostic replay endpoint: 모든 프로젝트가 Pi/Hermes에서 동일 재현 요구",
+    "evidence-backed quantitative claims: 90pp, +3.35%/-15.38%, 46.41%, 48.5%, 250-agent SF 모두 인용 가능 수치",
+    "OSS partial-coverage gap: OpenHuman/Omnigent/APEX/CrewAI/LangGraph/MetaGPT가 substrate만 제공, 측정/서명/typed attribute 비어 있음",
+    "governance lever conversion: '숨은 거버넌스 레버'를 '감사 가능 artifact'로 변환하는 동일 방향"
+  ],
+  "shared_interface_proposal": {
+    "interface_name": "CoordinationEnvelope",
+    "purpose": "멀티에이전트의 거버넌스 결정(역할/엣지/추론/토폴로지/검증/담합)을 typed envelope에 봉인하고, role/topology/reasoning 채널 ablation/replay로 Pi/Hermes 양쪽에서 동일 결론 재현을 검증하는 공통 계측 인터페이스.",
+    "inputs": [
+      "agent_graph: 노드/엣지/역할/페르소나/추론 모드 속성",
+      "task_input: 멀티에이전트 작업 입력 (원문 + 의도 조각)",
+      "topology_spec: 통신 토폴로지 (static|topo_dim|pressure_field) + 파라미터",
+      "collaboration_policy: 엣지 collaboration_mode (none|delegate|debate|review|vote|summary)",
+      "reasoning_policy: 에이전트별 reasoning_mode (off|brief|deep) + ablation 옵션",
+      "anti_collusion_config: 5개 메커니즘 + identity_fluidity_score 임계치",
+      "local_rule_set: SF bisimulation용 로컬 검증 규칙 + 안전/라이브니스",
+      "verifier_pubkey: RFC8785+Ed25519 공개키"
+    ],
+    "outputs": [
+      "role_envelope: (persona_id, prompt_hash, rationale, parent_span_id) 봉투+서명",
+      "edge_envelope: per-edge (collaboration_mode, cost, accuracy, latency)",
+      "reasoning_envelope: per-agent (reasoning_mode, accuracy_contribution, token_cost)",
+      "topology_artifact: (topology_hash, agent_assignment, edge_weight, source) signed",
+      "collapse_decision: (collapse_candidate, predicted_tokens, predicted_accuracy, boundary_flag)",
+      "sf_verification: (local_pass, global_proof_ref, bisimulation_trace_id) signed",
+      "collusion_signal: (anti_collusion_attribute, identity_fluidity_score, flag)",
+      "ablation_report: 채널별 delta(원본 vs ablation) + 통계 유의성"
+    ],
+    "events": [
+      "role-assigned", "role-signed", "role-ablated", "edge-mode-swept",
+      "reasoning-mode-set", "reasoning-ablated",
+      "topology-generated", "topology-signed", "topology-replayed",
+      "collapse-evaluated", "collapse-rejected-heterogeneous",
+      "local-verified", "global-bisimulation-proved",
+      "collusion-detected", "identity-fluidity-flagged",
+      "coordination-replay-requested", "coordination-replay-completed"
+    ],
+    "example_skills": [
+      "skill/role-provenance-envelope",
+      "skill/edge-collaboration-sweeper",
+      "skill/reasoning-mode-ablator",
+      "skill/topology-artifact-emitter",
+      "skill/oneflow-collapse-tester",
+      "skill/sf-bisimulation-verifier",
+      "skill/anti-collusion-monitor"
+    ]
+  },
+  "skill_potential_count": 5,
+  "harness_potential_count": 1,
+  "standard_potential_count": 1,
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "12", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 88,
+      "name": "role assignment의 provenance 추적과 replay 가능성",
+      "artifact_type": "skill",
+      "skill_portability": 5,
+      "hub_integration_effort": 4,
+      "depends_on": [],
+      "enables": ["12-1-1", "12-2-3", "12-2-4", "cat02-hire-fire-provenance", "cat13-signed-envelope"],
+      "manifest_template": "{fields: [persona_id, prompt_hash, rationale, parent_span_id], signing: Ed25519+RFC8785, ablation_endpoint: required}",
+      "one_line_summary": "role assignment에 signed envelope + role 채널 ablation 엔드포인트로 persona bias(최대 90pp)를 감사 가능 artifact로 변환하는 skill."
+    },
+    {
+      "rank": 2,
+      "cat": "12", "topic_n": 4, "idea_idx": 8, "tier": "S", "total": 86,
+      "name": "Semantic Fusion bisimulation 기반 local verification schema",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 5,
+      "depends_on": ["12-1-0"],
+      "enables": ["cat13-signed-envelope", "cat09-decentralized-audit", "cat14-cross-harness-bisim"],
+      "manifest_template": "{bisimulation_engine: Zaichyk-2026, property_set: [safety, liveness, temporal], regulatory_map: [EU-AI-Act, SOC2, ISO-42001]}",
+      "one_line_summary": "sub-agent 로컬 검증을 signed envelope에 누적하고 bisimulation으로 전역 safety/liveness를 보장하는 verifier skill."
+    },
+    {
+      "rank": 3,
+      "cat": "12", "topic_n": 3, "idea_idx": 6, "tier": "S", "total": 85,
+      "name": "TopoDIM/pressure-field 토폴로지의 replay 안정성",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 4,
+      "depends_on": [],
+      "enables": ["12-5-10", "cat05-token-reduction", "cat14-topology-replay"],
+      "manifest_template": "{sources: {static, topo_dim, pressure_field}, signing: required, metrics: {token_reduction: 46.41%, solve_rate: 48.5%}, cross_harness_replay: topology_hash equality}",
+      "one_line_summary": "TopoDIM/pressure-field 토폴로지를 signed span으로 봉인해 동일 통신 구조를 Pi/Hermes에서 결정론 재생하는 replay skill."
+    },
+    {
+      "rank": 4,
+      "cat": "12", "topic_n": 2, "idea_idx": 4, "tier": "A", "total": 77,
+      "name": "OneFlow (single-agent로 collapsed multi-agent)의 결정론성 측정",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 4,
+      "depends_on": [],
+      "enables": ["cat05-cost-optimization", "cat14-collapse-portability"],
+      "manifest_template": "{check: {all_same_llm, info_contribution_per_agent}, kv_cache_constraint: must_be_shareable, benchmarks: 7, expected_savings: 5x_to_1.5-2x}",
+      "one_line_summary": "동종 멀티에이전트를 자동 점검해 단일 에이전트 + KV cache collapse 가능성을 판정하는 collapse tester skill."
+    },
+    {
+      "rank": 5,
+      "cat": "12", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 77,
+      "name": "edge-level heterogeneous collaboration의 비용-품질 frontier 측정",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 4,
+      "depends_on": ["12-1-0"],
+      "enables": ["cat05-pareto-frontier", "cat14-edge-replay"],
+      "manifest_template": "{modes: [none, delegate, debate, review, vote, summary], sweep: all_edges, expected: +3.35% acc @ -15.38% cost, cross_harness: required}",
+      "one_line_summary": "에이전트 쌍마다 collaboration_mode를 sweep해 Pareto-optimal 조합을 자동 선정하는 frontier sweeper skill."
+    },
+    {
+      "rank": 6,
+      "cat": "12", "topic_n": 5, "idea_idx": 10, "tier": "B", "total": 68,
+      "name": "anti-collusion 측정 가능한 attribute + identity fluidity 탐지",
+      "artifact_type": "skill",
+      "skill_portability": 3,
+      "hub_integration_effort": 4,
+      "depends_on": ["12-1-0"],
+      "enables": ["cat09-collusion-detection", "cat15-marketplace-governance"],
+      "manifest_template": "{taxonomy: [sanctions, leniency, monitoring, market_design, governance], identity_fluidity_score: fork_modify_preservation, detection_backend: IRIS-style, cross_harness: required}",
+      "one_line_summary": "Idowu 5-mechanism taxonomy + identity_fluidity_score로 협력 vs 담합을 실시간 플래그하는 마켓 거버넌스 skill."
+    },
+    {
+      "rank": 7,
+      "cat": "12", "topic_n": 2, "idea_idx": 3, "tier": "B", "total": 58,
+      "name": "orchestrator capacity vs sub-agent capacity의 분리 측정",
+      "artifact_type": "standard",
+      "skill_portability": 3,
+      "hub_integration_effort": 3,
+      "depends_on": [],
+      "enables": ["cat05-reasoning-roi", "cat14-reasoning-portability"],
+      "manifest_template": "{modes: [off, brief, deep], ablation: required, finding: orchestrator_reasoning >> sub_agent_reasoning, cross_task: [code, web, data, multimodal]}",
+      "one_line_summary": "orchestrator vs sub-agent reasoning을 typed enum으로 분리 측정해 음수 ROI 구간 추론을 자동 off하는 cross-task 표준."
+    }
+  ],
+  "inter_project_dependencies": [
+    {"from": "12-1-0", "to": "12-1-1", "why": "role provenance가 edge sweep 시 결합 식별 가능"},
+    {"from": "12-1-0", "to": "12-2-3", "why": "role provenance가 reasoning ablation baseline"},
+    {"from": "12-1-0", "to": "12-2-4", "why": "persona_id가 collapse homogeneity check 입력"},
+    {"from": "12-1-0", "to": "12-5-10", "why": "role-decision provenance가 fluidity_score baseline"},
+    {"from": "12-1-1", "to": "12-5-10", "why": "비정상 협업 패턴을 collusion detector 입력으로"},
+    {"from": "12-3-6", "to": "12-2-3", "why": "topology_artifact가 reasoning baseline 비용 산출"},
+    {"from": "12-3-6", "to": "12-2-4", "why": "topology가 homogeneous-collapse 가능 여부 전제"},
+    {"from": "12-4-8", "to": "12-1-0", "why": "SF 로컬 검증이 role envelope에 누적"},
+    {"from": "12-4-8", "to": "12-5-10", "why": "SF 글로벌 안전 증명이 anti-collusion ground-truth"}
+  ],
+  "cross_category_links": [
+    {"from": "12-1-0", "to": "cat02-hire-fire-provenance", "why": "role provenance가 hire/fire provenance와 동일 스키마"},
+    {"from": "12-1-0", "to": "cat13-signed-envelope", "why": "persona_id+Ed25519이 signed envelope 표준 통합"},
+    {"from": "12-4-8", "to": "cat13-signed-envelope", "why": "SF local verification을 같은 signed span 규격"},
+    {"from": "12-4-8", "to": "cat09-decentralized-audit", "why": "bisimulation이 EU AI Act audit 정형 증거"},
+    {"from": "12-4-8", "to": "cat14-cross-harness-bisim", "why": "bisimulation이 Pi/Hermes 동일 작동해야 harness-agnostic"},
+    {"from": "12-3-6", "to": "cat05-token-reduction", "why": "TopoDIM 46% 절감이 frontier 새 점"},
+    {"from": "12-3-6", "to": "cat14-topology-replay", "why": "topology_hash equality로 Pi/Hermes 결정론 검증"},
+    {"from": "12-2-4", "to": "cat05-cost-optimization", "why": "5x→1.5-2x token reduction이 비용 최적화 핵심"},
+    {"from": "12-2-4", "to": "cat14-collapse-portability", "why": "collapse 결정이 Pi/Hermes 동일 판정되어야 신뢰성 확보"},
+    {"from": "12-1-1", "to": "cat05-pareto-frontier", "why": "edge mode sweep이 Pareto frontier 표준"},
+    {"from": "12-1-1", "to": "cat14-edge-replay", "why": "edge sweep이 Pi/Hermes 양쪽 재현되어야 신뢰 frontier"},
+    {"from": "12-5-10", "to": "cat09-collusion-detection", "why": "anti-collusion이 security/governance 모니터 통합"},
+    {"from": "12-5-10", "to": "cat15-marketplace-governance", "why": "identity_fluidity_score가 마켓 거버넌스 통제 수단"},
+    {"from": "12-2-3", "to": "cat05-reasoning-roi", "why": "reasoning_mode ablation이 음수 ROI 자동 off"},
+    {"from": "12-2-3", "to": "cat14-reasoning-portability", "why": "reasoning_mode 스위치 Pi/Hermes 동일 비용 곡선"}
+  ]
+}

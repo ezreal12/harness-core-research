@@ -1,0 +1,347 @@
+{
+  "cat": "01",
+  "librarian_id": "cat01-2026-09-03",
+  "projects": [
+    {
+      "idea_idx": 0,
+      "idea_name": "의도-행동 provenance 봉투 — \"intent-to-action provenance envelope\"",
+      "evidence": {
+        "primary_citations": [
+          {"id": "2608.13921", "title": "TANGLE (When Personal Memory Has No Single Answer: Evaluating LLM Agents under Irreducible Conflict)", "venue": "arXiv 2026-08-14", "verified": true, "note": "541 instances, 3 conflict types (CPC/BOC/SCC); ablation shows pipeline memory loses conflict-bearing relations"},
+          {"id": "2308.08155", "title": "AutoGen", "venue": "arXiv 2023-08-16 (v2 2023-10-03)", "verified": true, "note": "Reference for harness-level message/state graph, NOT intent-unit provenance"},
+          {"id": "2608.21126", "title": "TraceGrant", "venue": "arXiv 2026-08-21", "verified": true, "note": "Contract-governed task-effect lifecycle, traces user intent -> runtime evidence -> tool execution"},
+          {"id": "2024.acl-long.61", "title": "IN3 / Mistral-Interact (Qian et al.)", "venue": "ACL 2024", "verified": true, "note": "Intention-in-Interaction benchmark; Mistral-Interact validates vagueness at input"}
+        ],
+        "oss_audit": {
+          "search_terms_used": ["intent+unit+provenance+envelope+LLM+agent", "intent+to+action+provenance+envelope", "LangGraph+AutoGen+intent+provenance+envelope"],
+          "repos_found": [
+            {"repo": "idknerdyshit/llm-provenance", "url": "https://github.com/idknerdyshit/llm-provenance", "scope": "RFC 8785 canonicalization + SHA-256 commitments + intent_request/intent_response envelopes — close to our idea but Rust crate; RFC-8785 provider-neutral", "evidence": "verified via webfetch"},
+            {"repo": "om13rajpal/pedigree", "url": "https://github.com/om13rajpal/pedigree", "scope": "in-toto/DSSE attestation for AI-written code with prompt hash, Skill hashes, AGENTS.md hash — adjacent but not per-intent-unit across sub-agents", "evidence": "verified via webfetch"},
+            {"repo": "ByteYellow/AgentProvenance", "url": "https://github.com/ByteYellow/AgentProvenance", "scope": "three-axis (model intent / app context / runtime telemetry) evidence graph with IntentContract declared-vs-actual diff — most aligned", "evidence": "verified via webfetch"},
+            {"repo": "dgenio/intentflow", "url": "https://github.com/dgenio/intentflow", "scope": "auditable agent plans compiling goal+evidence+action policy+verification into hash-chained signed witness envelope", "evidence": "verified via webfetch"},
+            {"repo": "quoxai/aee", "url": "https://github.com/quoxai/aee", "scope": "14-field Agent Envelope Exchange with corr/reply_to/intent fields for inter-agent causality", "evidence": "verified via webfetch"},
+            {"repo": "intentdb", "url": "https://pypi.org/project/intentdb/", "scope": "local-first causal memory linking file edits to nearest user prompt (intent) — local-history focused, not cross-sub-agent", "evidence": "verified via webfetch"},
+            {"repo": "mnemoir-provenance", "url": "https://pypi.org/project/mnemoir-provenance/", "scope": "source-grounded memory with citations + versioned lifecycle + Hermes adapter", "evidence": "verified via webfetch"},
+            {"repo": "provena", "url": "https://pypi.org/project/provena/", "scope": "SHA-256 hash-chained audit trail with HMAC signing; SHA-256/Merkle-style provenance validation; 3-line Python integration", "evidence": "verified via webfetch"},
+            {"repo": "agent-memory-ledger", "url": "https://pypi.org/project/agent-memory-ledger/", "scope": "append-only tamper-evident ledger for LLM agent memory with bitemporal queries + stale_reads()", "evidence": "verified via webfetch"}
+          ],
+          "oss_exists_verified": true,
+          "commercial_exists": false,
+          "caveat": "Existing OSS covers *parts* of the gap (cryptographic provenance, declared-vs-actual, inter-agent envelopes, memory ledgers), but NONE provides the combination of (a) per-intent-unit labeling, (b) preservation verification across summary/memory/sub-agent/tool round-trips, (c) cross-harness (Pi/Hermes) benchmark of preservation rate. The 'no OSS' claim in source project holds at the *envelope schema + cross-harness benchmark* level but not at the *individual primitive* level."
+        },
+        "user_impact_metrics": [
+          {"metric": "TraceGrant attack-success rate", "value": "0%", "baseline": "77.32%/83.00% attack rates on AgentDojo (949 cases) / Agent Security Bench (400 cases)", "source": "arXiv:2608.21126, fixed-benchmark settings, utility retained under attack"},
+          {"metric": "TANGLE pipeline conflict-preservation", "value": "low (extraction fails to preserve conflict-bearing relations)", "baseline": "curated-memory track", "source": "arXiv:2608.13921, end-to-end pipeline track"},
+          {"metric": "Provena tamper-evident chain overhead", "value": "<1 ms per op", "baseline": "0", "source": "Provena PyPI page"}
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 5,
+          "first_of_kind": false,
+          "note": "Closest concurrent work: AgentProvenance (declared-vs-actual IntentContract), intentflow (auditable plans + hash-chained witness), Pedigree (DSSE/in-toto AI authorship). None combines per-intent-unit granularity with cross-harness preservation benchmark."
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["LangGraph", "AutoGen (per citation)"],
+          "reference_implementation_url": "https://github.com/dgenio/intentflow (closest reference)"
+        }
+      },
+      "rationale_v2": "The 'no OSS' claim is partially false: 5+ 2026-era OSS projects (AgentProvenance, intentflow, llm-provenance, Pedigree, AEE, intentdb, mnemoir-provenance, provena) implement *adjacent* provenance primitives. The genuine gap is the per-intent-unit schema + cross-harness preservation benchmark. TraceGrant (Aug 2026) shows 0% attack success on AgentDojo's 949 cases, demonstrating the value of intent-level contracts; TANGLE shows pipeline-track extraction loses conflict-bearing relations — exactly the loss the envelope verifier would catch. Recommendation: scope down to envelope schema + Pi/Hermes preservation benchmark as a complement, not a replacement, for existing provenance OSS.",
+      "rationale_v2_score": {"RV": 4, "UI": 4, "F": 4, "E": 3},
+      "rationale_v2_text": "RV=4: Real problem (TraceGrant 77-83% attack rates, TANGLE pipeline losses) but OSS ecosystem partially addresses it. UI=4: Any agent user benefits — Pi/Hermes deployments are exposed to silent provenance loss. F=4: Feasible — schema + verifier is bounded scope; AgentProvenance/intentflow are starting points. E=3: Existing primitives reduce marginal novelty — must defend the *cross-harness preservation benchmark* as the unique contribution."
+    },
+    {
+      "idea_idx": 1,
+      "idea_name": "장기 세션 의도 드리프트 계측기 — \"intent drift meter\"",
+      "evidence": {
+        "primary_citations": [
+          {"id": "2509.26490", "title": "VitaBench", "venue": "arXiv 2025-09-30 (v2 2025-10-17)", "verified": true, "note": "100 cross-scenario tasks; best models achieve only 30% cross-scenario success; <50% on others; 66 tools, multi-turn"},
+          {"id": "2503.14499", "title": "METR Time Horizons (Kwa et al.)", "venue": "arXiv 2025-03-18, NeurIPS 2025 (v4 2026-07-10)", "verified": true, "note": "Frontier AI time horizon ~50 min (Claude 3.7 Sonnet); doubling every ~7 months since 2019"},
+          {"id": "2024.emnlp-main.210", "title": "URS Multi-Intent Benchmark (Wang et al.)", "venue": "EMNLP 2024", "verified": true, "note": "1846 real-world use cases from 712 participants in 23 countries; 6 intent types; GPT-4-as-Judge Pearson=0.95/0.94 with humans"},
+          {"id": "2608.13921", "title": "TANGLE (When Personal Memory Has No Single Answer: Evaluating LLM Agents under Irreducible Conflict)", "venue": "arXiv 2026-08-14", "verified": true, "note": "Measures confidence calibration, clarification seeking — adjacent to drift"}
+        ],
+        "oss_audit": {
+          "search_terms_used": ["intent+drift+LLM+agent", "intent+drift+measurement+library+multi-turn"],
+          "repos_found": [
+            {"repo": "shauryagangrade/intent-drift-skill", "url": "https://github.com/shauryagangrade/intent-drift", "scope": "Python library comparing original goal vs current plan/execution, 9 evidence providers (goal, constraints, scope, architecture, execution, file graph, dependencies, requirement coverage, problematic findings); weighted scoring; explainable alignment reports", "evidence": "verified via webfetch — UPDATED 2 hours ago"},
+            {"repo": "yingchen-coding/agentic-misuse-benchmark", "url": "https://github.com/yingchen-coding/agentic-misuse-benchmark", "scope": "trajectory-level benchmark with intent_tracker detector; +12-20% lift over per-turn classification", "evidence": "verified via webfetch"},
+            {"repo": "Benjamindaoson/trajectory-level-alignment", "url": "https://github.com/Benjamindaoson/trajectory-level-alignment", "scope": "verifiable alignment framework for intent drift in long-horizon multi-agent", "evidence": "verified via webfetch (5 results on search)"},
+            {"repo": "KamiliaNHayati/vigil", "url": "https://github.com/KamiliaNHayati/vigil", "scope": "AI agent security firewall with 16-rule deterministic engine + LLM intent-drift detection", "evidence": "verified via webfetch"},
+            {"repo": "Jairogelpi/northstar", "url": "https://github.com/Jairogelpi/northstar", "scope": "executable intent contracts — 0.0% silent drift rate, 0% hard-constraint violations on internal corpus; 91.7% -> 20.8% hard-constraint violation rate with runtime", "evidence": "verified via webfetch"},
+            {"repo": "FDHTJ/DriftHunter", "url": "https://github.com/FDHTJ/DriftHunter", "scope": "academic repo for 'Detecting Intent Drift in Continuous Conversation via Temporal Transition Accumulation' — different (dialogue classification), not multi-turn agent task drift", "evidence": "verified via webfetch"}
+          ],
+          "oss_exists_verified": true,
+          "commercial_exists": false,
+          "caveat": "The 'no OSS' claim is FALSE. At least 5 OSS repos explicitly implement intent-drift detection/metering. shauryagangrade/intent-drift (updated 2 hours ago) and Jairogelpi/northstar are direct competitors. The original VitaBench-rationale claims VitaBench only reports final success; while true for VitaBench itself, the *idea space* (per-turn divergence metric) is now occupied. Novelty must shift to: (a) cross-harness re-grounding policy comparison, (b) re-grounding trigger threshold sweep, or (c) integration with VitaBench-style sliding window evaluator."
+        },
+        "user_impact_metrics": [
+          {"metric": "Northstar silent drift rate", "value": "0.0%", "baseline": "91.7% silent drift without runtime", "source": "Northstar README, internal IntentDriftBench 24 paired trajectories"},
+          {"metric": "Northstar hard-constraint violation rate", "value": "20.8%", "baseline": "91.7% without runtime", "source": "Northstar README"},
+          {"metric": "Agentic-misuse-benchmark trajectory lift", "value": "+12-20%", "baseline": "per-turn classification baseline", "source": "yingchen-coding/agentic-misuse-benchmark README"},
+          {"metric": "METR time-horizon doubling rate", "value": "~7 months", "baseline": "since 2019", "source": "arXiv:2503.14499"},
+          {"metric": "VitaBench best-model success", "value": "30% (cross-scenario), <50% (single)", "baseline": "human >72%", "source": "arXiv:2509.26490"}
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 3,
+          "first_of_kind": false,
+          "note": "OSS exists. TANGLE (2608.13921) measures drift-related axes (confidence calibration, clarification seeking) but does not provide *turn-by-turn divergence time series*. Northstar provides executable contracts. The genuine novelty slot is: (a) re-grounding trigger policy *comparison* (A/B test which threshold prompts re-clarification best), or (b) integration with VitaBench's sliding-window rubric evaluator."
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["any tool-calling harness (Inspect AI compatible)"],
+          "reference_implementation_url": "https://github.com/shauryagangrade/intent-drift"
+        }
+      },
+      "rationale_v2": "The 'no OSS' claim is FALSE. 5+ OSS repos (shauryagangrade/intent-drift, northstar, agentic-misuse-benchmark, trajectory-level-alignment, vigil) implement intent-drift detection. Northstar reports 91.7%→20.8% hard-constraint violation reduction with their runtime on a 24-trajectory authored corpus. VitaBench's 30% cross-scenario success and METR's 7-month time-horizon doubling confirm the need. Recommendation: RESCOPE — drop the 'no OSS' premise, position as (1) re-grounding trigger *policy* comparison (best threshold vs. never-ask vs. always-ask), and (2) VitaBench integration for per-turn divergence labeling.",
+      "rationale_v2_score": {"RV": 4, "UI": 4, "F": 3, "E": 2},
+      "rationale_v2_text": "RV=4: Real problem — VitaBench 30% success, METR doubling trend, Northstar 91.7%→20.8% effect. UI=4: Every long-session agent user benefits from drift detection. F=3: OSS exists, so this becomes an integration/policy-comparison problem rather than greenfield. E=2: Original novelty argument is largely invalidated by OSS activity — must pivot to policy comparison or VitaBench integration to retain differentiation."
+    },
+    {
+      "idea_idx": 5,
+      "idea_name": "삼치 불확실성 기반 실행 게이트 — \"indeterminacy gate\"",
+      "evidence": {
+        "primary_citations": [
+          {"id": "2607.26220", "title": "Ibrahim — Model-Driven Requirements Configuration with Three-Valued Uncertainty Scoring", "venue": "arXiv 2026-07-28", "verified": true, "note": "94.6% (35/37) elimination of structural inconsistencies; 0.39% unresolved errors; 24.7% of decisions are indeterminate (discretionary but valid)"},
+          {"id": "2608.21126", "title": "TraceGrant", "venue": "arXiv 2026-08-21", "verified": true, "note": "Contract-governed security framework with task-effect boundary, evidence-authority binding, verified-task-completion"},
+          {"id": "2606.25867", "title": "LENS — Sivakumar et al. (AIRE 2026)", "venue": "arXiv 2026-06-24, AIRE 2026", "verified": true, "note": "F1=84.4% for explicit requirements; 75% of latent requirements perceived as useful"},
+          {"id": "2505.17632", "title": "ReqBrain — Habib et al.", "venue": "arXiv 2025-05-23", "verified": true, "note": "Zephyr-7b-beta achieves F1=89.30% (BERT score), FRUGAL=91.20 for ISO 29148-compliant requirements"}
+        ],
+        "oss_audit": {
+          "search_terms_used": ["indeterminacy+three-valued+LLM+requirements", "uncertainty+gate+policy+execution+LLM"],
+          "repos_found": [],
+          "oss_exists_verified": false,
+          "commercial_exists": false,
+          "caveat": "GitHub search for '\"indeterminacy\" \"three-valued\" LLM requirements' returned 0 results. The original claim holds for the specific niche (T/I/F uncertainty score as execution-gate input). However, TraceGrant (2608.21126) provides a contract-governed authority gate *adjacent* to this idea but uses different input signals (authority establishment vs. T/I/F classification)."
+        },
+        "user_impact_metrics": [
+          {"metric": "Ibrahim structural-inconsistency elimination", "value": "94.6% (35/37 cases)", "baseline": "raw LLM-generated requirements", "source": "arXiv:2607.26220"},
+          {"metric": "Ibrahim indeterminate decision share", "value": "24.7%", "baseline": "all decisions", "source": "arXiv:2607.26220"},
+          {"metric": "TraceGrant attack-success rate", "value": "0%", "baseline": "77.32%/83.00% AgentDojo/ASB attack rates", "source": "arXiv:2608.21126"},
+          {"metric": "ReqBrain F1 (BERT score)", "value": "89.30%", "baseline": "raw 7B LLM", "source": "arXiv:2505.17632"}
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 2,
+          "first_of_kind": false,
+          "note": "Ibrahim (Jul 2026) is the immediate precedent providing T/I/F scoring; TraceGrant (Aug 2026) provides the gate mechanism but does not consume T/I/F scores. The novelty gap is precisely: connect T/I/F output to an execution-permission decision. That's small but well-defined."
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["any harness with policy hook (LangGraph, AutoGen)"],
+          "reference_implementation_url": "https://arxiv.org/abs/2607.26220 (Ibrahim)"
+        }
+      },
+      "rationale_v2": "The 'no OSS' claim HOLDS at the niche level (T/I/F → execution gate). Ibrahim (Jul 2026) measures 24.7% of decisions as indeterminate but does not wire that score to execution permission; TraceGrant (Aug 2026) provides the gate but does not consume T/I/F inputs. The 94.6% structural-inconsistency elimination and 0% attack-success rate from these two adjacent works establish strong baselines. Recommendation: KEEP but explicitly position as a *connector* — policy hook + Ibrahim-style T/I/F classifier + threshold-sweep experiments.",
+      "rationale_v2_score": {"RV": 4, "UI": 4, "F": 4, "E": 4},
+      "rationale_v2_text": "RV=4: Real — 24.7% of LLM-generated requirements decisions are discretionary; without a gate, both real and discretionary are acted on identically. UI=4: Any agent with write/purchase/send/delete actions benefits. F=4: Bounded scope — policy hook + 1 classifier + threshold sweep. E=4: First-of-kind at the *connector* niche (no concurrent work wires T/I/F to execution permission)."
+    },
+    {
+      "idea_idx": 6,
+      "idea_name": "사양 커버리지 대 안전 커버리지 격차계 — \"spec-vs-safety coverage gap meter\"",
+      "evidence": {
+        "primary_citations": [
+          {"id": "2606.00167", "title": "SDD Benchmark — Security (Grynets et al.)", "venue": "arXiv 2026-05-29", "verified": true, "note": "Modal failures decreased from 50 (baseline) -> 42 (ASVS) -> 36 (Multilayer Security Model) on 221-test black-box API suite"},
+          {"id": "2505.17632", "title": "ReqBrain — Habib et al.", "venue": "arXiv 2025-05-23", "verified": true, "note": "ISO 29148-compliant; F1=89.30%; functional requirements focused"},
+          {"id": "2608.21126", "title": "TraceGrant", "venue": "arXiv 2026-08-21", "verified": true, "note": "Contract-governed security for task-effect lifecycle; stage ablations show contract quality matters"}
+        ],
+        "oss_audit": {
+          "search_terms_used": ["spec+vs+safety+coverage+gap+benchmark", "functional+non-functional+coverage+gap+LLM"],
+          "repos_found": [
+            {"repo": "github/spec-kit", "url": "https://github.com/github/spec-kit", "scope": "1.0.0; 133.2k stars; SDD toolkit with /speckit.constitution, /speckit.specify, /speckit.plan, /speckit.tasks, /speckit.implement, /speckit.analyze, /speckit.checklist — functional-spec oriented", "evidence": "verified via webfetch"},
+            {"repo": "quoxai/aee", "url": "https://github.com/quoxai/aee", "scope": "14-field inter-agent envelope with constraints field", "evidence": "verified via webfetch"}
+          ],
+          "oss_exists_verified": false,
+          "commercial_exists": false,
+          "caveat": "GitHub search returned 0 repos for the exact term. Spec Kit (133k stars) is functional-spec oriented and does NOT track dual-coverage gap as a metric. The claim holds at the *dual-coverage meter* niche but Spec Kit's /speckit.analyze provides partial cross-artifact consistency that is adjacent."
+        },
+        "user_impact_metrics": [
+          {"metric": "SDD-Benchmark modal-failure reduction (ASVS condition)", "value": "42", "baseline": "50 (baseline)", "source": "arXiv:2606.00167, hidden 221-test oracle"},
+          {"metric": "SDD-Benchmark modal-failure reduction (Multilayer Security Model)", "value": "36", "baseline": "50 (baseline)", "source": "arXiv:2606.00167"},
+          {"metric": "Strongest improvements observed", "value": "business logic + admin safety", "baseline": "application-specific categories", "source": "arXiv:2606.00167"},
+          {"metric": "Spec Kit", "value": "133.2k stars, v1.0.0", "baseline": "0", "source": "github/spec-kit README"}
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 2,
+          "first_of_kind": true,
+          "note": "No concurrent work pairs functional-coverage metric with non-functional-coverage metric as a *paired time series*. SDD-Benchmark shows 50->36 modal failures under enriched security conditioning but does not track per-refinement-step gap evolution."
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["Spec Kit (functional side)"],
+          "reference_implementation_url": "https://github.com/github/spec-kit"
+        }
+      },
+      "rationale_v2": "The 'no OSS' claim HOLDS — Spec Kit (133k stars) is functional-spec only and no OSS pairs functional/non-functional coverage as a time-series meter. SDD-Benchmark shows 50->36 modal failures when non-functional conditioning is added, demonstrating the *need* for a dual-coverage gap metric. The 28% reduction (50→36) is the strongest evidence that closing the gap matters. Recommendation: KEEP — directly addresses a question no benchmark answers ('does more refinement make us safer?').",
+      "rationale_v2_score": {"RV": 4, "UI": 3, "F": 4, "E": 4},
+      "rationale_v2_text": "RV=4: Real — SDD-Benchmark proves gap exists and matters (50->36 modal failures). UI=3: Benefits spec-driven development teams primarily, not every agent user. F=4: Bounded — instrument Spec Kit / any spec-driven harness with paired coverage counters. E=4: First-of-kind — no concurrent work answers 'does refinement narrow the gap?'"
+    },
+    {
+      "idea_idx": 10,
+      "idea_name": "Cross-Task Metacognitive State Vector (MSV) 벤치마크",
+      "evidence": {
+        "primary_citations": [
+          {"id": "2608.15400", "title": "Courchaine et al. — Metacognition Framework (WWW 2026 Companion)", "venue": "arXiv 2026-08-15, WWW Companion '26 pp.152-155, DOI 10.1145/3774905.3793124", "verified": true, "note": "First implementation; 5 MSV dimensions (Emotional Response, Correctness Evaluation, Experiential Match, Conflicting Information, Problem Importance); System 1/2 routing by query complexity; ensemble with Domain Expert/Critic/Evaluator/Synthesizer/Generalist roles; PoC only"},
+          {"id": "2608.27167", "title": "Aggarwal — Calibrated Enough to Know, Not Calibrated to Act", "venue": "arXiv 2026-08-27", "verified": true, "note": "12 frontier models; commitment rises 6.5%->54.0% with evidence escalation; fabricated panel still lifts 24.5%->36.8% (statistically indistinguishable from genuine 37.6%); act/don't-act gate is the failure locus; SFT on 540 cases drives commitment to 0.0% on original cases"},
+          {"id": "2602.03429", "title": "DiscoverLLM (ICML 2026)", "venue": "arXiv 2026-02-03 (v2 2026-05-13)", "verified": true, "note": "+10% task performance; -40% conversation length; user study 75 participants"},
+          {"id": "2606.03135", "title": "Deng et al. — Uncertainty-Aware Clarification with Information Gain (ICML 2026)", "venue": "arXiv 2026-06-02, ICML 2026", "verified": true, "note": "Information Gain Reward; +3.7% success rate over no-clarification baseline with only +0.3 interaction steps; τ-Bench"}
+        ],
+        "oss_audit": {
+          "search_terms_used": ["metacognitive+state+vector+cross-task+benchmark", "MSV+benchmark+LLM+ensemble"],
+          "repos_found": [],
+          "oss_exists_verified": false,
+          "commercial_exists": false,
+          "caveat": "GitHub search returned 0 repos. Courchaine et al. WWW 2026 demo points to https URL in paper (demo and code link, but the PoC is single-system). The claim of 'no cross-task MSV benchmark' holds at the *evaluation benchmark* level — not at the *framework* level (PoC exists as a paper demo)."
+        },
+        "user_impact_metrics": [
+          {"metric": "Aggarwal commitment lift on bare vs panel", "value": "6.5% -> 54.0%", "baseline": "12 frontier models", "source": "arXiv:2608.27167"},
+          {"metric": "Aggarwal fabricated-panel commitment", "value": "24.5% -> 36.8%", "baseline": "37.6% on genuine panel (statistically indistinguishable)", "source": "arXiv:2608.27167"},
+          {"metric": "Aggarwal SFT commitment after training", "value": "0.0%", "baseline": "original cases", "source": "arXiv:2608.27167"},
+          {"metric": "Deng et al. success-rate improvement", "value": "+3.7%", "baseline": "no-clarification baseline", "source": "arXiv:2606.03135"},
+          {"metric": "DiscoverLLM task-performance gain", "value": ">+10%", "baseline": "baselines", "source": "arXiv:2602.03429"},
+          {"metric": "DiscoverLLM conversation-length reduction", "value": "-40%", "baseline": "baseline", "source": "arXiv:2602.03429"}
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 2,
+          "first_of_kind": false,
+          "note": "Courchaine PoC (single-system) and Aggarwal (act/don't-act gate failure locus) are direct precedents. The cross-task *benchmark* — measuring MSV generalization across code/web/data-analysis/multimodal — is genuinely absent."
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["LangGraph", "AutoGen"],
+          "reference_implementation_url": "https://arxiv.org/abs/2608.15400 (Courchaine PoC)"
+        }
+      },
+      "rationale_v2": "The 'no cross-task MSV benchmark' claim HOLDS — Courchaine WWW 2026 PoC is single-system only, and Aggarwal (Aug 2026) shows the act/don't-act gate is the locus of failure across 12 frontier models (commitment 6.5%->54.0% on bare vs panel). The PoC has 5 dimensions (Emotional Response, Correctness Evaluation, Experiential Match, Conflicting Information, Problem Importance) and System 1/2 routing. Recommendation: KEEP — measuring whether MSV is domain-general (cross-task portability) is a real gap, and PoC is just published.",
+      "rationale_v2_score": {"RV": 4, "UI": 3, "F": 3, "E": 4},
+      "rationale_v2_text": "RV=4: Real — Aggarwal proves metacognitive gates fail at the act/don't-act boundary. UI=3: Benefits metacognition researchers and ensemble agent developers primarily. F=3: Requires building 4 task families + MSV adapter per family; medium effort. E=4: First-of-kind cross-task MSV benchmark."
+    },
+    {
+      "idea_idx": 11,
+      "idea_name": "Discover vs Ask 사용자 경험 비대칭성 분리 평가",
+      "evidence": {
+        "primary_citations": [
+          {"id": "2602.03429", "title": "DiscoverLLM (ICML 2026)", "venue": "arXiv 2026-02-03 (v2 2026-05-13)", "verified": true, "note": "User simulator models cognitive state via hierarchy of intents progressively concretizing; >+10% task performance; -40% conversation length; 75-participant user study; creative writing, technical writing, SVG drawing"},
+          {"id": "2606.13220", "title": "Marozzo & Liò — LLM-as-an-Investigator (sycophancy)", "venue": "arXiv 2026-06-11", "verified": true, "note": "user-driven sycophancy: LLM reinforces user hypothesis instead of testing alternatives; 3-agent evaluation pipeline (Extractor / Ground-Truth Evaluator / tested assistant); evidence-first protocol reduces user-induced bias"},
+          {"id": "2502.13069", "title": "Ambig-SWE (ICLR 2026)", "venue": "arXiv 2025-02-18 (v3 2026-02-21)", "verified": true, "note": "up to 74% improvement over non-interactive settings on underspecified SWE-Bench Verified"},
+          {"id": "2606.19559", "title": "Matsnev — Uncertainty Decomposition for Clarification Seeking", "venue": "arXiv 2026-06-17", "verified": true, "note": "+73% clarification F1 on ALFWorld-Clarification vs ReAct+UE; +36% vs UAM; WebShop-Clarification +ALFWorld-Clarification benchmarks with 50% underspecified tasks; 5 LLM backbones"}
+        ],
+        "oss_audit": {
+          "search_terms_used": ["DiscoverLLM+user+intent+formation+sycophancy", "Discover+Ask+user+behavior+change+agent"],
+          "repos_found": [],
+          "oss_exists_verified": false,
+          "commercial_exists": false,
+          "caveat": "GitHub search returned 0 repos. The 'no side-by-side behavior-change metric' claim HOLDS — DiscoverLLM measures task performance/conversation length, not *user behavior change* as the dependent variable. Marozzo & Liò measures diagnostic accuracy, not user behavior."
+        },
+        "user_impact_metrics": [
+          {"metric": "DiscoverLLM task performance gain", "value": ">+10%", "baseline": "baselines", "source": "arXiv:2602.03429"},
+          {"metric": "DiscoverLLM conversation-length reduction", "value": "-40%", "baseline": "baseline", "source": "arXiv:2602.03429"},
+          {"metric": "Ambig-SWE non-interactive uplift", "value": "up to +74%", "baseline": "non-interactive settings", "source": "arXiv:2502.13069"},
+          {"metric": "Matsnev clarification F1 improvement (ALFWorld-Clarification)", "value": "+73%", "baseline": "ReAct+UE", "source": "arXiv:2606.19559"},
+          {"metric": "Matsnev clarification F1 improvement (vs UAM)", "value": "+36%", "baseline": "UAM", "source": "arXiv:2606.19559"},
+          {"metric": "Matsnev cross-backbone consistency", "value": "5/5 WebShop, 4/5 ALFWorld", "baseline": "5 LLM backbones (GPT-5.1, DeepSeek-v3.2-exp, GLM-4.7, Qwen3.5-35B, GPT-OSS-120B)", "source": "arXiv:2606.19559"}
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 3,
+          "first_of_kind": false,
+          "note": "Three 2026 papers (DiscoverLLM, Marozzo & Liò, Matsnev) all measure related phenomena but none uses *user behavior change* as the dependent variable separating Discover (helping user form intent) from Ask (asking user for intent)."
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["any tool-calling harness"],
+          "reference_implementation_url": "https://arxiv.org/abs/2602.03429 (DiscoverLLM)"
+        }
+      },
+      "rationale_v2": "The 'no side-by-side behavior-change metric' claim HOLDS — DiscoverLLM measures task perf and conversation length, Marozzo & Liò measures diagnostic accuracy, Matsnev measures clarification F1. None uses *user behavior change* (e.g., user stops refining, user finalizes earlier, user expresses satisfaction) as the dependent variable separating Discover from Ask. Strong baselines exist: DiscoverLLM +10%/-40%, Marozzo's 3-agent pipeline, Matsnev's 5-backbone consistency. Recommendation: KEEP — the metric is genuinely missing and the dependent variable is novel.",
+      "rationale_v2_score": {"RV": 4, "UI": 3, "F": 3, "E": 4},
+      "rationale_v2_text": "RV=4: Real — sycophancy vs Discover dichotomy needs separate measurement. UI=3: Mainly benefits agent product teams deciding clarification policy. F=3: Requires user simulator (DiscoverLLM provides one) + behavior-change metric. E=4: First-of-kind — none of the 3 concurrent papers measures user behavior change as the discriminator."
+    },
+    {
+      "idea_idx": 15,
+      "idea_name": "Open-Ended Completion Grading — 인간 검증 의존 탈피",
+      "evidence": {
+        "primary_citations": [
+          {"id": "2404.07972", "title": "OSWorld", "venue": "arXiv 2024-04-11 (v2 2024-05-30)", "verified": true, "note": "369 tasks; humans >72.36%, best model 12.24% (initial) — deterministic oracle assumed"},
+          {"id": "2412.14161", "title": "TheAgentCompany", "venue": "arXiv 2024-12-18 (v3 2025-09-10)", "verified": true, "note": "best competitive agent completes 30% autonomously; deterministic oracle + simulator assumed"},
+          {"id": "2410.07095", "title": "MLE-bench", "venue": "arXiv 2024-10-09 (v6 2025-02-26)", "verified": true, "note": "75 Kaggle competitions; o1-preview + AIDE 16.9% Kaggle bronze; deterministic leaderboard"},
+          {"id": "metr-2025-08-12", "title": "METR — Algorithmic vs. Holistic Evaluation", "venue": "metr.org 2025-08-13", "verified": true, "note": "Claude 3.7 Sonnet 38% algorithmic pass rate but 0% mergeable-as-is on manual review; avg 42 min to fix to mergeable state (26 min when algorithmic-pass); tasks avg 1.3 human hours"}
+        ],
+        "oss_audit": {
+          "search_terms_used": ["open-ended+completion+holistic+scoring+LLM+agent", "rubric+metric+LLM+design+research+task"],
+          "repos_found": [
+            {"repo": "UKGovernmentBEIS/inspect_ai", "url": "https://github.com/UKGovernmentBEIS/inspect_ai", "scope": "2.7k stars; eval framework with model-graded scoring, but does not provide holistic scoring metric for open-ended tasks", "evidence": "verified via webfetch"},
+            {"repo": "METR/hawk", "url": "https://github.com/METR/hawk", "scope": "54 stars; run Inspect AI evals at scale on AWS; includes Inspect Scout scans for reward hacking / safety-relevant behavior over transcripts", "evidence": "verified via webfetch"}
+          ],
+          "oss_exists_verified": false,
+          "commercial_exists": false,
+          "caveat": "GitHub search returned 0 repos for 'open-ended completion holistic scoring'. METR's internal holistic scoring is not open-sourced. Inspect AI provides model-graded scoring primitives but no open-ended-specific holistic completion metric. The claim HOLDS but Inspect AI is the integration target."
+        },
+        "user_impact_metrics": [
+          {"metric": "METR mergeable-as-is rate", "value": "0%", "baseline": "38% algorithmic pass rate on Claude 3.7 Sonnet (n=15 manually reviewed)", "source": "metr.org 2025-08-12"},
+          {"metric": "METR avg fix time", "value": "42 min overall, 26 min when algorithmic-pass", "baseline": "1.3 hr human avg task time", "source": "metr.org 2025-08-12"},
+          {"metric": "METR Pass^4 collapse under PAE-style gating", "value": "substantial (GPTY-5 across policy+execution+intent)", "baseline": "raw pass rate", "source": "arXiv:2603.03116 (related work: PAE on tau-bench)"},
+          {"metric": "OSWorld success rate (best model)", "value": "12.24%", "baseline": "human 72.36%", "source": "arXiv:2404.07972"},
+          {"metric": "TheAgentCompany best agent", "value": "30%", "baseline": "0", "source": "arXiv:2412.14161"},
+          {"metric": "MLE-bench o1-preview+AIDE", "value": "16.9% Kaggle bronze", "baseline": "human distribution", "source": "arXiv:2410.07095"}
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 2,
+          "first_of_kind": false,
+          "note": "PAE (Cao et al. 2603.03116) shows Pass^4 collapses substantially under multi-dimensional gating; Trace Integrity (Dutta & Moharir 2608.26036) shows CAIT Rate of 55-59% on BIRD Mini-Dev. Both 2026 papers argue that *single-score benchmarks overestimate capability*. The genuine gap is an open-ended-specific metric (design, strategy, research) where METR's holistic scoring is internal-only."
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["Inspect AI (scorer integration)"],
+          "reference_implementation_url": "https://inspect.aisi.org.uk/ (Inspect AI)"
+        }
+      },
+      "rationale_v2": "The 'no open-ended metric' claim HOLDS — METR's holistic scoring is internal-only, and Inspect AI provides model-graded scoring but not open-ended task scoring. The METR 38% algorithmic pass → 0% mergeable-as-is gap is the strongest motivation. PAE (Mar 2026) shows 27-78% of tau-bench 'successes' are corrupt, and Trace Integrity (Aug 2026) shows CAIT Rate of 45-59% on BIRD. Recommendation: KEEP — directly addresses the 'algorithmic scoring overestimates capability' finding that has become central in 2026 eval discourse.",
+      "rationale_v2_score": {"RV": 5, "UI": 4, "F": 4, "E": 3},
+      "rationale_v2_text": "RV=5: Very real — METR 38%→0% gap, PAE 27-78% corrupt successes, Trace Integrity 45-59% CAIT. UI=4: Any team measuring agent quality on non-testable tasks benefits. F=4: Inspect AI is the integration target; rubric definition is the main effort. E=3: Adjacent concurrent work (PAE, Trace Integrity) reduces novelty — must differentiate for *open-ended* specifically."
+    },
+    {
+      "idea_idx": 16,
+      "idea_name": "Corrupt-Success 정량 분류기 + Inspect AI Scorer 통합",
+      "evidence": {
+        "primary_citations": [
+          {"id": "2603.03116", "title": "PAE — Cao et al.", "venue": "arXiv 2026-03-03", "verified": true, "note": "27-78% of tau-bench reported successes are corrupt; 4-axis (Utility, Efficiency, Interaction Quality, Procedural Integrity); multi-dimensional gating; per-model signatures (Kimi-K2-Thinking 78% policy violations; Mistral-Large-3 dominated by faithfulness failures)"},
+          {"id": "2608.26036", "title": "Trace Integrity — Dutta & Moharir", "venue": "arXiv 2026-08-26", "verified": true, "note": "CAIT Rate 55%, 59.1%, 45.8% on BIRD Mini-Dev for Direct SQL / Operation Summary+SQL / Contract-First SQL; Trace Integrity Pass Rate 39%, 43%, 40% vs answer accuracy 20%, 22%, 24%"},
+          {"id": "2608.21126", "title": "TraceGrant", "venue": "arXiv 2026-08-21", "verified": true, "note": "Contract-First SQL evidence: stage ablations show contract quality matters"}
+        ],
+        "oss_audit": {
+          "search_terms_used": ["corrupt+success+inspect+ai+scorer", "PAE+procedure+aware+classifier+LLM"],
+          "repos_found": [],
+          "oss_exists_verified": false,
+          "commercial_exists": false,
+          "caveat": "GitHub search returned 0 repos. PAE (arXiv:2603.03116, Mar 2026) is a *conceptual framework*, not a released classifier; Trace Integrity (Aug 2026) is also a vision paper, not an implementation. The claim HOLDS at the *quantitative classifier + Inspect AI scorer integration* niche."
+        },
+        "user_impact_metrics": [
+          {"metric": "PAE corrupt-success rate on tau-bench", "value": "27-78%", "baseline": "benchmark-reported success rate", "source": "arXiv:2603.03116"},
+          {"metric": "PAE Pass^4 collapse under gating", "value": "substantial (model rankings change)", "baseline": "ungated pass rate", "source": "arXiv:2603.03116"},
+          {"metric": "PAE Kimi-K2-Thinking violation concentration", "value": "78% policy violations", "baseline": "all corrupt-success cases for that model", "source": "arXiv:2603.03116"},
+          {"metric": "Trace Integrity CAIT Rate (Direct SQL)", "value": "55%", "baseline": "answer-accuracy-only evaluation", "source": "arXiv:2608.26036, BIRD Mini-Dev"},
+          {"metric": "Trace Integrity CAIT Rate (Operation Summary + SQL)", "value": "59.1%", "baseline": "same", "source": "arXiv:2608.26036"},
+          {"metric": "Trace Integrity Trace Integrity Pass Rate", "value": "39-43%", "baseline": "answer accuracy 20-24%", "source": "arXiv:2608.26036"}
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 2,
+          "first_of_kind": false,
+          "note": "PAE (Mar 2026) and Trace Integrity (Aug 2026) are direct precedents providing framework + CAIT metric. The gap is the *quantitative classifier* + Inspect AI scorer integration — implementation, not concept."
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["Inspect AI (2.7k stars, MIT)"],
+          "reference_implementation_url": "https://github.com/UKGovernmentBEIS/inspect_ai"
+        }
+      },
+      "rationale_v2": "The 'no quantitative classifier + scorer integration' claim HOLDS — PAE (Mar 2026) and Trace Integrity (Aug 2026) are both framework/vision papers without released classifiers. The 27-78% corrupt-success rate (PAE) and 45-59% CAIT Rate (Trace Integrity) establish massive existing incentive. Recommendation: KEEP — the implementation niche is small but well-defined and tightly coupled with this project's trace integrity/provenance dimensions. Inspect AI (2.7k stars) is the integration target.",
+      "rationale_v2_score": {"RV": 5, "UI": 4, "F": 5, "E": 3},
+      "rationale_v2_text": "RV=5: Very real — 27-78% corrupt successes (PAE), 45-59% CAIT Rate (Trace Integrity). UI=4: Any agent evaluation team benefits. F=5: Bounded — 4-axis classifier + Inspect AI scorer wrapper. E=3: Two concurrent vision/framework papers reduce novelty; the *classifier* is the differentiator."
+    }
+  ]
+}

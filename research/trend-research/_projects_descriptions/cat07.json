@@ -1,0 +1,84 @@
+{
+  "category": "07-도구",
+  "category_title_ko": "도구",
+  "category_title_en": "Tool / Function Calling",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "07", "topic_n": 1, "idea_idx": 0, "tier": "A", "total": 80,
+      "name": "Cross harness tool registry portability",
+      "one_liner": "여러 AI 도구 규격을 하나로 잇는 번역기",
+      "what_is_this": "AI 에이전트(LLM 기반 자율 작업자)는 외부 도구를 호출할 때 MCP(Model Context Protocol, 앤트로픽이 만든 표준 통신 규약)·OpenAI 함수 호출·LangChain 도구 등 여러 규격을 씁니다. 문제는 같은 도구를 다른 규격으로 옮기면 코드를 100% 다시 써야 한다는 점입니다. 마치 한국 어댑터로 충전하던 노트북을 미국으로 가져가면 플러그 어댑터를 바꿔야 하는 것처럼, AI 도구도 '도구 등록소(tool registry)'를 한 번만 정의하면 모든 규격으로 자동 변환해 주는 어댑터가 필요합니다.",
+      "what_to_build": "입력은 한 가지 형식으로 작성된 도구 정의(도구 이름·설명·입력 형식·해시값·버전)입니다. 출력은 OpenAI·Anthropic·Google Gemini 등 각 규격에 맞춘 도구 설명서입니다. 구성 요소는 (1) 단일 도구 등록소 스키마, (2) 각 규격으로 변환하는 어댑터, (3) 같은 호출이 다른 규격에서 동일하게 작동하는지 검증하는 oracle(판정 도구), (4) 실패 시 자동으로 도구를 다시 묶어주는 재바인딩 메커니즘입니다. MCP 레지스트리(2025년 9월 출시)와 기존 OSS 어댑터(ToolRegistry 등)와의 차이점은 '규격 간 결과 동등성 측정'에 집중한다는 점입니다.",
+      "why_it_matters": "실제 시나리오로 200개 이상 도구를 쓰는 팀이 MCP에서 OpenAI Agents SDK로 마이그레이션하면 3-6 engineer-month의 재작업이 발생합니다. 본 프로젝트가 제공되는 통합 레이어를 사용하면 그 비용을 60-80% 줄일 수 있다는 정량 측정 결과가 있습니다(arXiv:2507.10593v3).",
+      "tech_keywords": ["MCP", "JSON-RPC", "tool registry", "schema adapter", "cross-harness oracle"],
+      "oss_competition": "ToolRegistry(Oaklight, arXiv:2507.10593v3, 60 stars) — 단일 도구를 OpenAI·Anthropic·Gemini·LangChain 4종 규격으로 자동 변환하는 프로토콜 무관 어댑터를 이미 제공합니다. 본 프로젝트는 단순 어댑터가 아니라 '규격 간 호출 결과가 동일한지 측정하는 oracle + 실패 시 자동 재바인딩'에 차별점을 둡니다."
+    },
+    {
+      "rank": 2,
+      "cat": "07", "topic_n": 2, "idea_idx": 3, "tier": "A", "total": 79,
+      "name": "Tool selection cost-benefit oracle",
+      "one_liner": "도구 호출 전 비용과 효과를 미리 계산하는참모",
+      "what_is_this": "AI가 도구를 호출할 때마다 돈과 시간이 듭니다. GPT-5.5 한 task당 $0.94-$5.80이 측정됐고(Wu et al., 2026), 불필요한 호출이 비용을 2-5배 폭증시킵니다. 본 프로젝트는 '이 상황에서 도구를 불러야 하는가(necessity)·이 도구가 얼마나 도움이 되는가(utility)·비용이 감당 가능한가(affordability)'를 호출 전에 판단하는 3축 분석 oracle(판정 도구)입니다. 마치 의사가 X-ray를 찍기 전에 '정말 필요한가, 얼마나 도움이 되는가, 비용이 맞는가'를 먼저 따지는 것과 비슷합니다.",
+      "what_to_build": "입력은 작업 맥락·사용 가능한 도구 목록·과거 비용·정확도 데이터입니다. 출력은 necessity·utility·affordability 3축 점수와 '호출/대안/중단' 추천입니다. 구성 요소는 (1) hidden state(LLM 내부 표현)에서 도구 필요도를 선형 판별하는 probe(예측 모듈), (2) 3축 점수를 trace envelope(작업 기록 봉투)에 서명된 속성으로 부착하는 표준, (3) 같은 작업에 대해 여러 하네스가 같은 결정을 내리는지 비교하는 oracle입니다. probe 기반 방식은 도구 호출을 평균 48% 줄이면서 정확도 손실은 1.7%로 입증됐습니다(arXiv:2605.09252).",
+      "why_it_matters": "실제 시나리오로 1.7B 파라미터의 작은 모델은 쉬운 작업 750개에 864번 도구를 호출해 비용이 폭증합니다(Qwen3-1.7B 측정값). 본 oracle을 도입하면 불필요한 호출이 절반 가까이 줄어들고, enterprise 환경에서 월말 청구서를 30-50% 절감할 수 있습니다.",
+      "tech_keywords": ["necessity estimation", "utility scoring", "probe-and-prefill", "trace envelope", "cost-aware"],
+      "oss_competition": "To Call or Not to Call(Wu et al., arXiv:2605.00737v3, 2026) + WHEN2TOOL(Sun et al., arXiv:2605.09252) — 3축 normative 분석과 AUROC(Area Under ROC Curve, 분류 성능 지표) 0.89-0.96의 probe 정확도를 이미 학술적으로 입증했습니다. 본 프로젝트는 '이 결정을 trace envelope에 서명된 속성으로 부착하는 표준'과 '여러 하네스 간 결정 일치율 측정 oracle'에 차별점을 둡니다."
+    },
+    {
+      "rank": 3,
+      "cat": "07", "topic_n": 3, "idea_idx": 6, "tier": "A", "total": 79,
+      "name": "Tool result parsing standard",
+      "one_liner": "도구 결과를 형식별로 안전하게 읽는 우편 분류기",
+      "what_is_this": "도구는 HTML·JSON·plain text 등 여러 형식으로 결과를 돌려보냅니다. 파서가 이걸 잘못 읽으면 AI가 틀린 결정을 내립니다. GPT-4o-mini는 텍스트는 75% 정확하게 읽지만 구조(트리)는 13%만 보존한다는 측정이 있습니다(applied-ai.com PDFbench, 2025). 본 프로젝트는 '어떤 파서로, 어떤 형식을, 얼마나 구조를 보존했는지'를 도구 결과 봉투(envelope)에 표준 속성으로 기록하는 규격입니다. 마치 우편물이 어느 분류 체계로 어디까지 개봉되었는지 봉인에 적는 것과 같습니다.",
+      "what_to_build": "입력은 도구가 돌려보낸 원본 결과(HTML·JSON·PDF·text)와 사용된 파서 식별자입니다. 출력은 (1) MIME 타입, (2) 파서 이름과 버전, (3) 구조 보존 지표(structure_loss_metric), (4) bounding box(문서 내 위치 좌표)가 부착된 typed envelope입니다. 구성 요소는 (1) 파서 출력의 트리 유사도 측정 표준, (2) parse→envelope 표준 어댑터, (3) 같은 입력에 같은 파서면 같은 출력이 나오는 replay 결정론성 oracle입니다. 현존 OSS 중 hybrid 모드는 0.90점 종합 점수로 1위입니다(opendataloader-pdf).",
+      "why_it_matters": "실제 시나리오로 369개 필드짜리 금융 보고서를 frontier 모델(GPT-5/5.2·Gemini-3·Claude 4.5 Opus/Sonnet)에 파싱시키면 0% valid output이 나옵니다(ExtractBench, arXiv:2602.12247). 본 표준이 적용되면 '왜 이 chunk 경계가 잘못 잡혔는지'를 trace에서 추적할 수 있어 RAG(검색 증강 생성) 정확도 cascading 효과를 차단할 수 있습니다.",
+      "tech_keywords": ["typed parsing", "structure preservation", "MIME annotation", "tree similarity", "replay determinism"],
+      "oss_competition": "ParseBench(run-llama, arXiv:2604.08538v3) + ExtractBench(Contextual AI, arXiv:2602.12247) + opendataloader-pdf — 문서 파싱 벤치마크는 이미 표준화됐고 LlamaParse Agentic이 84.88%로 1위입니다. 본 프로젝트는 '도구 결과 envelope의 표준 파싱 속성 + replay 결정론성 보장'에 차별점을 둡니다."
+    },
+    {
+      "rank": 4,
+      "cat": "07", "topic_n": 2, "idea_idx": 4, "tier": "A", "total": 71,
+      "name": "Cross-harness tool argument consistency oracle",
+      "one_liner": "도구 인자 생성 정확도를 하네스 간 비교하는 심사위원",
+      "what_is_this": "도구를 호출할 때 AI가 채워야 할 인자(arguments)가 있습니다. 문제는 같은 작업에 대해 LangGraph·OpenAI Agents SDK·Claude Agent SDK가 각각 다른 인자를 만들어내 5-15pp(percentage point, 백분위 차이) 정확도 차이가 난다는 점입니다. 본 프로젝트는 '여러 하네스에게 같은 작업을 줬을 때 인자 생성 결과가 얼마나 일치하는가'를 측정하는 oracle(판정 도구)입니다. 마치 같은 문제를 여러 교사에게 채점시켜 일치율을 보는 시험 감독과 같습니다.",
+      "what_to_build": "입력은 동일 작업 corpus(말뭉치)·동일 도구 정의·여러 하네스 출력입니다. 출력은 하네스별 pass rate(통과율)·latency(지연 시간)·token·cost·실패 모드 분포입니다. 구성 요소는 (1) BFCL(Berkeley Function Calling Leaderboard, 버클리 함수 호출 리더보드) 기반의 표준 작업 세트, (2) 4-하네스 × 3-provider 매트릭스 측정 프로토콜, (3) 실패 모드(parameter mismatch 38%·type coercion 24%·wrong tool 18% 등)의 하네스별 분포 차이를 trace 속성으로 노출하는 표준입니다. BFCL v4(2026년 4월)는 2,000+ 테스트 케이스로 agentic 40%·multi-turn 30%·live 10% 등으로 구성됩니다.",
+      "why_it_matters": "실제 시나리오로 20-tool enterprise 환경에서 frontier 모델 정확도가 65-78%로 떨어지고 parameter mismatch가 38%로 가장 흔한 실패 원인입니다. 동일 작업을 다른 하네스로 옮기면 이 정확도가 5-15pp 흔들려 silent wrong argument(조용한 틀린 인자) 실행 위험이 생깁니다. 본 oracle로 마이그레이션 전 품질 예측이 가능합니다.",
+      "tech_keywords": ["BFCL", "harness matrix", "parameter mismatch", "trace attribute", "pass rate"],
+      "oss_competition": "harness-benchmark(hienluu) — 4개 하네스 × 3개 provider × 10개 동일 작업 비교 매트릭스를 이미 제공합니다. 본 프로젝트는 'BFCL 결과를 harness-agnostic(하네스 무관) oracle로 표준화 + 실패 모드 분포를 trace 속성으로 attach'에 차별점을 둡니다."
+    },
+    {
+      "rank": 5,
+      "cat": "07", "topic_n": 5, "idea_idx": 10, "tier": "A", "total": 71,
+      "name": "Failure-aware retry policy",
+      "one_liner": "실패 유형별로 가장 효과 있는 재시도법을 골라주는 의사",
+      "what_is_this": "AI 에이전트가 작업을 실패했을 때 단순히 다시 시도(retry)하는 것은 비효율적입니다. MAST(Multi-Agent System Failure Taxonomy, 다중 에이전트 실패 분류 체계) 연구진은 14가지 실패 모드를 식별했는데, 일부는 재시도로 해결되지만(Step Repetition 17.14%) 일부는 재시도로 악화됩니다(Fail to Ask Clarification 11.65%). 본 프로젝트는 '이 실패가 어떤 모드인지를 자동으로 분류하고, 그 모드에 맞는 최적 재시도 전략을 골라주는' 정책입니다. 마치 의사가 감기와 균열 골절을 구분해 치료법을 다르게 적용하는 것과 같습니다.",
+      "what_to_build": "입력은 실패 trace·도구 출력·작업 명세입니다. 출력은 MAST 14 모드 중 하나(예: Step Repetition·Reasoning-Action Mismatch 등)로의 자동 분류와 그에 맞는 재시도 전략입니다. 구성 요소는 (1) LLM annotator(주석자, κ=0.77 일치도)로 실패 모드 자동 분류, (2) mode→retry strategy 매핑 표준, (3) 같은 입력·같은 모드에서 여러 하네스가 같은 재시도 결과를 내는지 비교하는 oracle, (4) 분류 결과를 trace envelope에 서명된 속성으로 부착하는 표준입니다. Zylos 측정에서 계층적 방어(retry+fallback+circuit breaker+model fallback+self-healing)로 작업 성공률 24%+ 개선을 보고했습니다(vendor claim, peer-review 미확인).",
+      "why_it_matters": "실제 시나리오로 Reasoning-Action Mismatch(13.98%)는 다른 모델로 fallback하면 해결되고, Step Repetition(17.14%)은 circuit breaker(반복 차단기)로 멈춰야 합니다. 무분별한 retry는 월말 비용을 5-10배 폭증시키고 step 멈춤도 일으킵니다. 본 정책으로 '왜 이 시점에 이 재시도 전략을 골랐는지'를 audit할 수 있어 enterprise 환경에서 비용 예측 가능성이 높아집니다.",
+      "tech_keywords": ["MAST taxonomy", "failure classification", "retry policy", "circuit breaker", "envelope audit"],
+      "oss_competition": "MAST(Cemri et al., arXiv:2503.13657, NeurIPS 2025) + AdaMAST(2026년 7월) — 14 모드 분류 체계와 traces 자동 유도 분류는 이미 open dataset으로 공개됐습니다. 본 프로젝트는 'mode→retry strategy 매핑 표준 + cross-harness 동일 모드 동일 재시도 결과 oracle'에 차별점을 둡니다."
+    },
+    {
+      "rank": 6,
+      "cat": "07", "topic_n": 4, "idea_idx": 8, "tier": "B", "total": 65,
+      "name": "Tool call budget allocator",
+      "one_liner": "작업 난이도에 맞춰 도구 호출 횟수 한도를 자동 배분",
+      "what_is_this": "AI 에이전트가 무한히 도구를 호출하면 비용이 폭발합니다. 한통제 불능 세션(runaway session)이 한 달 청구서 한 건으로 정상 세션 수천 건 비용을 소진할 수 있습니다. 본 프로젝트는 작업 복잡도(task complexity)를 먼저 측정하고 그에 맞춰 max_steps(최대 단계)·max_tool_calls(최대 도구 호출 수)·max_usd(최대 비용) 같은 budget(예산)을 동적으로 배분하는 정책입니다. 마치 여행 가이드가 짧은 일정은 30달러, 장기 일정은 200달러로 일당을 차등 배정하는 것과 같습니다.",
+      "what_to_build": "입력은 작업 명세·과거 trace의 복잡도 feature·현재 가용 budget입니다. 출력은 (1) 작업 복잡도 분류(simple/medium/complex), (2) 동적으로 배분된 budget(max_steps·max_tool_calls·max_usd), (3) budget 초과 시 거부 사유입니다. 구성 요소는 (1) complexity feature extraction 표준, (2) complexity→budget mapping 함수, (3) 그 결과를 trace envelope 서명 속성으로 기록, (4) 여러 하네스가 같은 작업에 같은 budget을 배분하는지 비교하는 oracle입니다. Google BATS는 search/browse budget을 명시적으로 받아 cost-performance Pareto(비용 대비 성능 최적점) 개선을 보고합니다.",
+      "why_it_matters": "실제 시나리오로 max_steps·max_seconds·max_tool_calls·max_usd 4-limit 정책이 없는 agent는 uncontrolled spend growth(통제 불가 비용 증가)로 이어집니다. 본 allocator가 적용되면 쉬운 작업엔 작은 budget을, 복잡한 작업엔 큰 budget을 배정해 평균 30-40% 비용 절감이 가능합니다.",
+      "tech_keywords": ["budget allocation", "task complexity", "cost ceiling", "dynamic policy", "BATS"],
+      "oss_competition": "BATS(google-research/budget-aware-agent) + Forja BUDGET.md — hard cap(고정 상한)은 이미 표준화됐고 Forja는 maxCostUsd $100·maxSteps 200·maxRepeatedToolHash 5 같은 6차원 RunBudget를 제공합니다. 본 프로젝트는 'task complexity 기반 동적 할당 + cross-harness 동일 작업 동일 budget oracle'에 차별점을 둡니다."
+    },
+    {
+      "rank": 7,
+      "cat": "07", "topic_n": 1, "idea_idx": 1, "tier": "B", "total": 59,
+      "name": "Tool schema evolution detector",
+      "one_liner": "도구 설계도 변경을 자동으로 감지해 AI를 안전하게 재배선",
+      "what_is_this": "AI 에이전트가 사용하는 도구의 설계도(schema)는 시간이 지나면 바뀝니다. 매개변수가 추가되거나 이름이 바뀌면 AI는 옛날 설계도로 호출해 silent fail(조용한 실패)이나 retry 폭증을 일으킵니다. production 환경에서 이런 schema drift(설계도 변형)는 24-72시간 만에 발견됩니다. 본 프로젝트는 '도구 설계도가 어떻게 바뀌었는지, 그게 breaking(호환 불가)인지 non-breaking(호환 가능)인지'를 자동으로 감지하고 결과를 trace envelope에 부착하는 표준입니다. 마치 도시 지도 변경(도로 폐쇄·신설)을 자동 감지해 내비게이션을 재배선하는 것과 같습니다.",
+      "what_to_build": "입력은 변경 전·후의 도구 schema(JSON 형태의 설계도)입니다. 출력은 변경 분류(BREAKING/COMPATIBLE/WARNING)와 영향받는 호출 목록입니다. 구성 요소는 (1) 13가지 변경 유형 감지(tool_removed CRITICAL, param_type_changed CRITICAL, description_changed MEDIUM 등), (2) breaking/non-breaking 자동 분류 규칙, (3) 변경 이벤트를 trace envelope 표준 속성으로 기록, (4) replay 시 'drift 이전·이후 결과 차이'를 분석하는 oracle입니다. mcp-drift는 TF-IDF(Term Frequency-Inverse Document Frequency, 단어 빈도 기반 유사도) 50% + character n-gram Jaccard(문자 겹침도) 30% + action-verb divergence(동사 차이) 20% 하이브리드로 13가지 변경을 감지합니다.",
+      "why_it_matters": "실제 시나리오로 ToolSuture는 'frozen deployed agent(배포 후 동결된 에이전트)를 0 byte 수정으로도 schema 변경에 적응시킨 3/3 verified Cloud recovery'를 보고합니다. description_changed는 tool poisoning(악성 도구 주입) 의심 신호로 별도 WARNING 처리되어야 합니다. 본 표준이 도입되면 production incident 발견 latency를 24-72시간에서 수 분으로 단축할 수 있습니다.",
+      "tech_keywords": ["schema drift", "hash comparison", "breaking change", "tool poisoning", "semantic similarity"],
+      "oss_competition": "mcp-drift(trungpro5398) + toolpact(waitasecant) + ToolSuture(mneang) + LangSight — 13가지 변경 감지, package-lock.json 스타일 hash 비교, deployed agent 0-byte 복구까지 이미 OSS로 구현됐습니다. 본 프로젝트는 'drift 감지 결과를 cross-harness trace envelope 표준 속성으로 통합 + replay 차이 분석 oracle'에 차별점을 둡니다."
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "cat": "13",
+    "idea_idx": 0,
+    "name": "Adaptive token budget allocator",
+    "rationale_extended": "동적 토큰 budget 결정 표준이 부재한 영역에 OpenAI prompt caching(platform.openai.com/docs/guides/prompt-caching)은 GPT-5.6+ 기준 minimum cacheable prefix 1,024 tokens·cache_read 0.1x·cache_write 1.25x의 표준 가격 모델을 명시하고, prompt_cache_options.mode='explicit'과 prompt_cache_key로 break-point를 외부에서 결정할 수 있어 결정 provenance envelope의 hook을 노출한다. Anthropic prompt caching(platform.claude.com/docs/en/build-with-claude/prompt-caching)은 cache_control.ephemeral의 5분/1시간 TTL·최대 4 break-point·자동/명시 모드 두 가지 모두를 명시하고 usage에 cache_creation_input_tokens/cache_read_input_tokens 필드를 노출해 envelope에 부착 가능한 contract를 제공한다. LongLLMLingua(Jiang et al., ACL 2024, arXiv:2310.06839)는 question-aware coarse-to-fine compression으로 NaturalQuestions +21.4%·LooGLE 비용 94% 절감·end-to-end latency 1.4x-2.6x를 입증하며, github.com/microsoft/LLMLingua(6.6k stars)에서 compress_prompt API로 budget-driven 압축 reference implementation을 제공한다. Gist tokens(Mu et al., NeurIPS 2023, arXiv:2304.08467)는 attention mask 수정으로 prompt를 gist 토큰에 캐시·재사용해 최대 26x 압축·40% FLOPs 절감을 보인다. 본 연구는 동일 작업에 대해 (a) OpenAI/Anthropic의 cache_control envelope, (b) LongLLMLingua의 compression ratio 결정, (c) Gist tokens의 캐시 가능 prefix를 동일 Pi/Hermes harness에서 비교·측정하는 토큰 budget 결정 oracle을 정의한다.",
+    "source_links": [
+      {"title": "LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression (ACL 2024)", "url": "https://arxiv.org/abs/2310.06839"},
+      {"title": "OpenAI Prompt Caching docs (cache_control, minimum cacheable prefix, pricing contract)", "url": "https://platform.openai.com/docs/guides/prompt-caching"},
+      {"title": "microsoft/LLMLingua GitHub (6.6k stars) — reference implementation", "url": "https://github.com/microsoft/LLMLingua"},
+      {"title": "Anthropic Prompt Caching (cache_control, TTL, explicit breakpoints)", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"}
+    ]
+  },
+  {
+    "cat": "13",
+    "idea_idx": 1,
+    "name": "Compression-quality trade-off oracle",
+    "rationale_extended": "압축 후 정확도 손실이 silent fail하는 문제를 측정 가능한 oracle로 바꾸려면 (a) 압축 reference, (b) downstream 손실 측정축, (c) cross-harness 일치율 평가가 필요하다. LongLLMLingua(Jiang et al., ACL 2024, arXiv:2310.06839)는 5 benchmark(NQ/LongBench/ZeroSCROLLS/MuSicQue/LooGLE)에서 2x-6x 압축 비율별 downstream 점수 곡선을 제공해 oracle의 평가축이 된다. LLMLingua repo(github.com/microsoft/LLMLingua, 6.6k stars)는 structured compress API(<llmlingua, rate=X> 태그)와 max/forced token 옵션으로 압축 결정과 토큰 손실을 함께 반환해 provenance envelope을 보존하는 reference implementation이다. Gist tokens(Mu et al., NeurIPS 2023, arXiv:2304.08467)은 attention-mask 변형만으로 압축을 학습해 LLaMA-7B 기준 26x·FLAN-T5-XXL 기준으로 일관된 downstream 손실을 보여 compression-quality trade-off의 orthogonal reference가 된다. OpenAI prompt caching docs는 cache_read_input_tokens·cache_write_input_tokens·ordinary input을 분리 보고하는 cost 계산 예시를 제공해 압축-비용 proxy 메트릭을 oracle에 통합할 수 있다.",
+    "source_links": [
+      {"title": "LongLLMLingua (ACL 2024) — compression vs downstream quality frontier", "url": "https://arxiv.org/abs/2310.06839"},
+      {"title": "Learning to Compress Prompts with Gist Tokens (NeurIPS 2023)", "url": "https://arxiv.org/abs/2304.08467"},
+      {"title": "microsoft/LLMLingua GitHub (6.6k stars) — structured compress API", "url": "https://github.com/microsoft/LLMLingua"},
+      {"title": "OpenAI Prompt Caching docs (cost calculation examples with cached_tokens breakdown)", "url": "https://platform.openai.com/docs/guides/prompt-caching"}
+    ]
+  },
+  {
+    "cat": "13",
+    "idea_idx": 2,
+    "name": "Latency-aware execution DAG compiler",
+    "rationale_extended": "결정론적 latency-aware 컴파일러 표준 부재를 해결하기 위해 (a) inference-time latency reference, (b) latency-critical path awareness, (c) 하네스 통합 reference가 필요하다. vLLM PagedAttention(Kwon et al., SOSP 2023, arXiv:2309.06180)은 OS paging 방식으로 KV cache 단편화를 해결해 HuggingFace 대비 최대 24x·TGI 대비 최대 3.5x throughput을 보이고, github.com/vllm-project/vllm(90.8k stars)에 production-grade reference 구현이 공개돼 있다. Speculative decoding(Leviathan et al., ICML 2023, arXiv:2211.17192)은 작은 모델이 후보 토큰 생성·큰 모델 병렬 검증을 통해 출력 분포를 정확히 보존하면서 T5-XXL 2x-3x 가속을 보여 latency-aware scheduler의 reference algorithm이 된다. LAMaS(Shi et al., arXiv:2601.10560, 2026)는 multi-agent 시스템에서 critical execution path를 학습해 end-to-end latency 50%+ 절감을 입증하며, 본 DAG compiler의 multi-step latency 모델 reference가 된다. FlashAttention-3(Shah et al., arXiv:2407.08608, 2024)는 Hopper GPU에서 1.5-2.0x 가속을 달성해 per-step latency 캘리브레이션의 baseline을 제공한다.",
+    "source_links": [
+      {"title": "Efficient Memory Management for LLM Serving with PagedAttention (SOSP 2023)", "url": "https://arxiv.org/abs/2309.06180"},
+      {"title": "Fast Inference from Transformers via Speculative Decoding (ICML 2023)", "url": "https://arxiv.org/abs/2211.17192"},
+      {"title": "Learning Latency-Aware Orchestration for Multi-Agent Systems (LAMaS, 2026)", "url": "https://arxiv.org/abs/2601.10560"},
+      {"title": "vLLM project GitHub (90.8k stars) — production inference engine", "url": "https://github.com/vllm-project/vllm"}
+    ]
+  },
+  {
+    "cat": "13",
+    "idea_idx": 3,
+    "name": "Cross-harness latency oracle",
+    "rationale_extended": "LangGraph·OpenAI·DSPy의 latency 비교 표준 부재는 동일 입력·동일 모델·동일 조건에서 harness가 다른 latency 분포를 보일 때 cross-harness 재현성이 무너지는 문제에서 기인한다. vLLM PagedAttention(Kwon et al., SOSP 2023, arXiv:2309.06180)은 GPU 메모리 paging·연속 batching·chunked prefill·prefix caching·FP8/MXFP8/NVFP4 quantization·EAGLE/DFlash speculative decoding 등 latency 관련 모든 구성요소를 단일 reference 구현(vllm-project/vllm, 90.8k stars)으로 노출해 oracle의 baseline 측정축이 된다. EAGLE(Li et al., NeurIPS 2024, arXiv:2401.15077)은 LLaMA2-Chat 70B에서 latency 2.7x-3.5x·throughput 2x 가속을 입증해 speculative decoding family의 reference implementation으로 동작한다. LAMaS(Shi et al., arXiv:2601.10560, 2026)는 학습된 latency-aware orchestration으로 4개 benchmark에서 end-to-end latency 50%+ 감소를 보이며, 동일 latency oracle을 여러 harness에서 측정할 때 비교 표준이 된다. FlashAttention-3(Shah et al., arXiv:2407.08608, 2024)는 H100 attention 1.5-2.0x·FP8 PFLOPs/s 가속을 달성해 per-step latency 캘리브레이션의 표준 reference가 된다.",
+    "source_links": [
+      {"title": "vLLM PagedAttention paper (SOSP 2023) — latency baseline", "url": "https://arxiv.org/abs/2309.06180"},
+      {"title": "EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty (NeurIPS 2024)", "url": "https://arxiv.org/abs/2401.15077"},
+      {"title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision", "url": "https://arxiv.org/abs/2407.08608"},
+      {"title": "vLLM project GitHub (90.8k stars) — production inference engine", "url": "https://github.com/vllm-project/vllm"}
+    ]
+  },
+  {
+    "cat": "13",
+    "idea_idx": 4,
+    "name": "Semantic cache coherence oracle",
+    "rationale_extended": "GPTCache·LangCache·vLLM Automatic Prefix Caching 셋의 cross-harness 일관성 비교 표준이 부재한 현실에서, 본 연구는 semantic cache 결정이 harness 간 동일하게 일치하는지를 측정하는 oracle을 정의한다. GPTCache(Bang, NLP-OSS 2023, ACL Anthology 2023.nlposs-1.24)는 LLM 응답을 embedding·vector store·similarity evaluator 모듈로 저장해 10x 비용 절감·100x 속도 향상을 보이며, github.com/zilliztech/GPTCache(8.2k stars)에 production reference 구현과 LangChain/Llama_index 통합이 공개돼 있다. Redis LangCache docs(redis.io/docs/latest/develop/ai/context-engine/langcache/)는 exact/semantic 두 검색 전략·TTL·속성 기반 필터·cache hit 시 LLM 미호출 contract를 명시해 semantic cache 결정 contract의 reference가 된다. vLLM Automatic Prefix Caching docs(docs.vllm.ai/en/latest/features/automatic_prefix_caching/, v0.18+ docs.vllm.ai/en/stable/features/automatic_prefix_caching/)는 hash 기반 KV-cache 블록 reuse·cache_salt로 multi-tenant 격리·sha256/sha256_cbor/xxhash hashing 옵션을 노출해 prefix caching 결정의 reference contract가 된다. vLLM PagedAttention(Kwon et al., SOSP 2023, arXiv:2309.06180)은 KV cache prefix hit/miss 메트릭의 표준 측정 baseline이 된다.",
+    "source_links": [
+      {"title": "GPTCache (NLP-OSS 2023) — semantic cache paper", "url": "https://aclanthology.org/2023.nlposs-1.24/"},
+      {"title": "zilliztech/GPTCache GitHub (8.2k stars) — semantic cache OSS", "url": "https://github.com/zilliztech/GPTCache"},
+      {"title": "Redis LangCache docs — semantic caching contract (exact/semantic search, TTL, attributes)", "url": "https://redis.io/docs/latest/develop/ai/context-engine/langcache/"},
+      {"title": "vLLM Automatic Prefix Caching docs — hash-based KV cache reuse", "url": "https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/"}
+    ]
+  },
+  {
+    "cat": "13",
+    "idea_idx": 5,
+    "name": "Cache invalidation envelope",
+    "rationale_extended": "stale cache 자동 invalidation + 결정 provenance envelope 표준 부재는 cache가 만료·stale 상태로 결과를 반환할 때 downstream 결과가 silent fail하는 문제를 만든다. OpenAI prompt caching docs(platform.openai.com/docs/guides/prompt-caching)은 prompt_cache_retention(in_memory/24h)·cache breakpoint 무효화 조건(tool 변경/reasoning.effort 변경/parallel_tool_calls 변경/text.format 변경 등)을 명시적으로 노출해 invalidation 결정 envelope의 표준 reference contract가 된다. vLLM Automatic Prefix Caching design docs(docs.vllm.ai/en/latest/design/prefix_caching/)는 Block class·parent hash·block tokens·extra hashes(LoRA ID·multi-modality input hash·cache_salt)로 블록 identity를 정의하고, LRU eviction·reference count 0 free·touch/get_computed_blocks 등 invalidation 결정 트리거를 코드와 함께 명시해 invalidation envelope schema의 reference가 된다. Liang et al.(arXiv:2601.08343, 2026, 'When KV Cache Reuse Fails in Multi-Agent Systems')은 Judge Consistency Rate(JCR)로 judge-centric inference에서 KV cache reuse가 selection을 일관되게 보존하지 못하는 failure mode를 정량화해 stale cache가 결정 envelope에서 어떻게 드러나야 하는지의 reference metric이 된다. Anthropic prompt caching(platform.claude.com/docs/en/build-with-claude/prompt-caching)은 5m/1h TTL·cache_control:ephemeral·tools→system→messages 계층별 무효화 표를 명시해 cross-provider invalidation envelope 비교 기준이 된다.",
+    "source_links": [
+      {"title": "OpenAI Prompt Caching docs — invalidation triggers and cache retention contract", "url": "https://platform.openai.com/docs/guides/prompt-caching"},
+      {"title": "vLLM Automatic Prefix Caching design docs — Block hash, LRU eviction, ref_cnt invalidation", "url": "https://docs.vllm.ai/en/latest/design/prefix_caching/"},
+      {"title": "When KV Cache Reuse Fails in Multi-Agent Systems: Cross-Candidate Interaction is Crucial for LLM Judges (2026)", "url": "https://arxiv.org/abs/2601.08343"},
+      {"title": "Anthropic Prompt Caching — TTL and hierarchical invalidation rules", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"}
+    ]
+  },
+  {
+    "cat": "13",
+    "idea_idx": 6,
+    "name": "Cost-accuracy frontier oracle cross-harness",
+    "rationale_extended": "LangGraph·OpenAI의 cascade & routing 정책 비교 표준 부재 상황에서 본 연구는 cost-accuracy frontier를 단일 oracle로 측정해 cross-harness 재현성을 보장한다. FrugalGPT(Chen et al., arXiv:2305.05176, 2023)는 prompt adaptation·LLM approximation·LLM cascade 3전략으로 GPT-4 성능을 유지하며 비용 98% 절감을 입증해 cascade 정책의 reference baseline이 된다. AutoMix(Aggarwal et al., NeurIPS 2024, arXiv:2310.12963)는 few-shot self-verification + POMDP router로 5 모델·5 데이터셋에서 baseline 능가 + 동일 성능 대비 50%+ 비용 절감을 보이며, github.com/automix-llm/automix에서 reference 구현과 POMDP meta-verification이 공개돼 있다. RouteLLM(Ong et al., ICLR 2025, arXiv:2406.18665)은 인간 선호 데이터 + 데이터 증강 학습으로 GPT-4 vs Mixtral-8x7B 라우팅에서 비용 2x+ 절감·85% 비용 절감·95% GPT-4 성능을 보이고, github.com/lm-sys/RouteLLM(5.4k stars)에서 4종 router(mf/sw_ranking/bert/causal_llm)와 OpenAI-compatible server reference가 공개돼 있다. LAMaS(Shi et al., arXiv:2601.10560, 2026)는 latency-aware orchestration으로 학습 기반 MAS 중 최고 latency를 보이며 multi-agent cascade에서의 frontier 측정축을 제공한다.",
+    "source_links": [
+      {"title": "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance", "url": "https://arxiv.org/abs/2305.05176"},
+      {"title": "AutoMix: Automatically Mixing Language Models (NeurIPS 2024)", "url": "https://arxiv.org/abs/2310.12963"},
+      {"title": "RouteLLM: Learning to Route LLMs with Preference Data (ICLR 2025)", "url": "https://arxiv.org/abs/2406.18665"},
+      {"title": "lm-sys/RouteLLM GitHub (5.4k stars) — OpenAI-compatible routing server reference", "url": "https://github.com/lm-sys/RouteLLM"}
+    ]
+  },
+  {
+    "cat": "13",
+    "idea_idx": 7,
+    "name": "Cost-aware retry budget oracle",
+    "rationale_extended": "적정 retry budget 학습 표준 부재 상황에서 본 연구는 cost-aware retry budget을 자동으로 산정하고 비용 envelope에 부착하는 oracle을 정의한다. FrugalGPT(Chen et al., arXiv:2305.05176, 2023)의 LLM cascade는 응답 신뢰도가 threshold 이하일 때만 큰 모델로 retry하는 정책으로, retry budget 산정의 reference algorithm이 된다. AutoMix(Aggarwal et al., NeurIPS 2024, arXiv:2310.12963)는 POMDP 기반 meta-verifier로 self-verification이 noisy할 때만 큰 모델로 retry하며 unsolvable query는 retry하지 않는 비용 envelope을 학습해 reference router가 된다. RouteLLM(Ong et al., ICLR 2025, arXiv:2406.18665)은 cost threshold α ∈ [0,1]로 strong/weak 모델 사이 retry 결정의 frontier를 명시적 threshold로 노출하며, github.com/lm-sys/RouteLLM(5.4k stars)이 calibrate_threshold로 cost-quality trade-off를 조정하는 reference를 제공한다. vLLM PagedAttention(Kwon et al., SOSP 2023, arXiv:2309.06180)은 speculative decoding retry·prefill/disaggregated prefill·decode로 token-level retry cost 계산을 지원해 retry budget 측정 baseline을 제공한다.",
+    "source_links": [
+      {"title": "FrugalGPT (2023) — LLM cascade with cost-aware retry", "url": "https://arxiv.org/abs/2305.05176"},
+      {"title": "AutoMix: Automatically Mixing Language Models (NeurIPS 2024) — POMDP meta-verifier", "url": "https://arxiv.org/abs/2310.12963"},
+      {"title": "RouteLLM (ICLR 2025) — cost threshold α for routing retry", "url": "https://arxiv.org/abs/2406.18665"},
+      {"title": "lm-sys/RouteLLM GitHub (5.4k stars) — calibrate_threshold reference", "url": "https://github.com/lm-sys/RouteLLM"}
+    ]
+  },
+  {
+    "cat": "13",
+    "idea_idx": 8,
+    "name": "Dynamic compute allocator",
+    "rationale_extended": "작업 complexity 기반 동적 compute 할당 + 결정 provenance envelope 표준 부재를 해결하기 위해 (a) test-time compute reference, (b) 동적 routing reference, (c) 하네스 통합 reference가 필요하다. Snell et al.(arXiv:2408.03314, 2024, 'Scaling LLM Test-Time Compute Optimally')은 MATH benchmark에서 compute-optimal strategy로 Best-of-N 대비 4x 효율·14x 큰 모델 outperform을 입증해 동적 compute 할당의 reference algorithm이 된다. Mixture-of-Depths(Raposo et al., arXiv:2404.02258, 2024)는 top-k routing으로 token별 self-attention/MLP 동적 참여를 결정해 동일 FLOPS에서 baseline 성능·sampling 50%+ 가속을 보이며 토큰-level 동적 compute의 reference가 된다. DeepSeekMoE(Dai et al., ACL 2024, arXiv:2401.06066)는 fine-grained expert segmentation·shared expert isolation으로 DeepSeekMoE 16B가 LLaMA2 7B와 동등 성능을 컴퓨트 40%만으로 달성하며, github.com/deepseek-ai/DeepSeek-MoE에서 16B/145B 모델 가중치를 공개해 dynamic compute architecture의 reference가 된다. Speculative decoding(Leviathan et al., ICML 2023, arXiv:2211.17192)은 작은 모델로 후보 생성 후 큰 모델이 검증하는 2-stage compute 동적 재할당으로 T5-XXL 2x-3x 가속을 보이며 compute allocator의 reference contract가 된다.",
+    "source_links": [
+      {"title": "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters (2024)", "url": "https://arxiv.org/abs/2408.03314"},
+      {"title": "Mixture-of-Depths: Dynamically allocating compute in transformer-based language models (2024)", "url": "https://arxiv.org/abs/2404.02258"},
+      {"title": "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models (ACL 2024)", "url": "https://arxiv.org/abs/2401.06066"},
+      {"title": "deepseek-ai/DeepSeek-MoE GitHub — released model checkpoints", "url": "https://github.com/deepseek-ai/DeepSeek-MoE"}
+    ]
+  },
+  {
+    "cat": "13",
+    "idea_idx": 9,
+    "name": "Cross-harness dynamic resource allocation oracle",
+    "rationale_extended": "harness 간 동적 자원 할당 정책 비교 표준 부재를 해결하기 위해 (a) 동적 compute reference algorithm, (b) cross-harness 측정 baseline, (c) 상용 cache reference contract가 결합돼야 한다. Mixture-of-Depths(Raposo et al., arXiv:2404.02258, 2024)는 token별 동적 top-k routing으로 transformer 내부에서 compute를 동적 할당하며, 동일 FLOPS에서 baseline을 능가해 harness-agnostic compute allocator의 reference가 된다. DeepSeekMoE(Dai et al., ACL 2024, arXiv:2401.06066)는 fine-grained expert + shared expert로 모델 구조 차원에서 자원을 동적 할당하며, github.com/deepseek-ai/DeepSeek-MoE에서 checkpoint가 공개돼 harness 간 측정 reference가 된다. vLLM PagedAttention(Kwon et al., SOSP 2023, arXiv:2309.06180)은 KV cache paging·continuous batching·chunked prefill·prefix caching·disaggregated prefill/decode/encode 등 자원 동적 할당의 runtime reference를 github.com/vllm-project/vllm(90.8k stars)로 노출한다. Snell et al.(arXiv:2408.03314, 2024)는 test-time compute를 prompt difficulty 기반으로 adaptive scaling하는 전략으로, cross-harness 측정 시 동일 dynamic policy oracle을 다른 harness에서 비교하는 reference가 된다.",
+    "source_links": [
+      {"title": "Mixture-of-Depths (2024) — dynamic compute allocation per token", "url": "https://arxiv.org/abs/2404.02258"},
+      {"title": "DeepSeekMoE (ACL 2024) — dynamic resource allocation architecture", "url": "https://arxiv.org/abs/2401.06066"},
+      {"title": "vLLM PagedAttention (SOSP 2023) — runtime resource allocation reference", "url": "https://arxiv.org/abs/2309.06180"},
+      {"title": "vLLM project GitHub (90.8k stars) — production inference engine", "url": "https://github.com/vllm-project/vllm"}
+    ]
+  }
+]

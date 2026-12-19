@@ -1,0 +1,116 @@
+{
+  "category": "04",
+  "category_title_ko": "행동",
+  "category_title_en": "Action / Execution",
+  "project_count": 4,
+  "category_archetype": "Action/Execution governance layer: deterministic signed envelopes around decomposition depth, DAG topology, intervention channels, and judge consistency so Pi/Hermes replay identical trajectories.",
+  "common_patterns": [
+    "signed-envelope as load-bearing artifact: every idea attaches (signature, axes, primitives, cost/latency) for cross-harness replay",
+    "deterministic-compiler vs learned-orchestrator: LAMaS/AdaptOrch cut latency but lack harness-agnostic determinism; cat04 prefers compiler/protocol form",
+    "policy-boundary separation: candidate_gen|judge, persona|execution, informational|structural boundaries with distinct permission/audit rules",
+    "three-axis joint scoring: (complexity x strength x depth), (informational x structural) x (persona|payoff|clarify), (latency x cost x dependency) non-reducible",
+    "Bayesian / JCR / ECS calibration envelopes exposed in trace for user-audit confidence intervals",
+    "high-stakes vs routine branch: high-stakes (purchase/delete/send/execute) forces ensemble judge + approval matrix; routine path maximizes prefix-cache efficiency"
+  ],
+  "shared_interface_proposal": {
+    "interface_name": "ActionGovernance",
+    "purpose": "Binds decomposition depth, DAG topology, intervention classification, and judge consistency into signed envelopes that replay identically across harnesses.",
+    "inputs": ["task_decomposition_tree + per-node (latency_hint, cost_hint, dependency_id)", "model_strength_tier (weak|mid|strong|frontier)", "intention_metrics: Vera Hint, deff, Recov + probe AUROC", "intervention_event: (persona|payoff|clarify|tool_policy) + informational|structural label", "candidate_pool + judge input", "policy_config: ensemble_N, ensemble_K, JCR_threshold, approve_matrix, fan_out_max"],
+    "outputs": ["depth_decision + rationale", "compiled_dag (critical-path-aware) + per-node meta", "intervention_envelope (informational|structural) x (persona|payoff|clarify|tool_policy)", "jcr_score + ensemble hallucination_selection_prob bound", "cost_latency_envelope (wall-clock CI + cost)", "belief_state (Bayesian posterior)", "ecs_score (CMAG-style)"],
+    "events": ["decomposition-decided", "intention-metric-evaluated", "dag-compiled", "critical-path-identified", "intervention-labeled", "approval-required", "approval-resolved", "candidate-generated", "candidate-reused", "judge-dense-prefill-forced", "jcr-computed", "ensemble-judge-aggregated", "hallucination-bound-issued", "decision-finalized", "trace-envelope-signed", "trace-envelope-replayed"],
+    "example_skills": ["skill/error-depth-router", "skill/critical-path-dag-emitter", "skill/representation-aware-intervention", "skill/judge-consistency-enforcer", "skill/ensemble-judge-protocol", "skill/belief-state-aggregator"]
+  },
+  "skill_potential_count": 2,
+  "harness_potential_count": 1,
+  "standard_potential_count": 1,
+  "protocol_potential_count": 1,
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "04", "topic_n": 3, "idea_idx": 4, "tier": "B", "total": 66,
+      "name": "Representation-Aware Intervention Channel",
+      "artifact_type": "hybrid",
+      "skill_portability": 3,
+      "hub_integration_effort": 4,
+      "depends_on": ["cat02-persona-payoff-channel", "cat02-hire-fire-trace-provenance"],
+      "enables": ["cat09-NearMiss-Audit", "cat15-authority-gate", "cat02-out-of-band-approval"],
+      "manifest_template": "{name, schema:'InterventionEnvelope v1', axes:[info|struct]x[persona|payoff|clarify|tool], trust_domains:{persona:lo, execution:hi}, bridge:'PES contract', approval:'cordum_safety_kernel_subset', replay:'pi_hermes_diff'}",
+      "one_line_summary": "Labels interventions on (informational|structural) x (persona|payoff|clarify) axes and splits trust domains via Safety Kernel + PES pattern so Pi/Hermes replay identical intervention sequences."
+    },
+    {
+      "rank": 2,
+      "cat": "04", "topic_n": 1, "idea_idx": 0, "tier": "B", "total": 66,
+      "name": "Error-Depth-Aware Adaptive Decomposition (EDAD)",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 4,
+      "depends_on": ["cat02-cross-harness-atomic-node-schema", "cat02-probability-isolation"],
+      "enables": ["cat07-task-provenance", "cat09-NearMiss-Audit", "cat15-self-correction-budget"],
+      "manifest_template": "{name, inputs:[task, strength_tier, intention_metrics:{Hint,deff,Recov}, probe_auroc], outputs:[depth_decision, rationale, risk_band], router:'mistral_dH_neg|llama_dH_pos|strong_reduce', replay:'pi_hermes_depth_diff'}",
+      "one_line_summary": "Joins Vera Intention Collapse 3-metric + model strength + task complexity to auto-decide decomposition depth and attach to trace envelope."
+    },
+    {
+      "rank": 3,
+      "cat": "04", "topic_n": 2, "idea_idx": 2, "tier": "B", "total": 66,
+      "name": "Critical-Path-Aware Execution DAG Emitter",
+      "artifact_type": "hybrid",
+      "skill_portability": 3,
+      "hub_integration_effort": 5,
+      "depends_on": ["cat02-cross-harness-atomic-node-schema", "cat02-contract-preservation-harness"],
+      "enables": ["cat07-task-provenance", "cat15-resource-budget", "cat14-postmortem"],
+      "manifest_template": "{name, inputs:[task_tree, capability_profiles], outputs:[compiled_dag, critical_path, cost_latency_envelope], compiler:'deterministic', steps:[approval,condition,fan_out,parallel,transform,subworkflow], belief:'amin_bayesian', router_budget_ms:7.2, replay:'pi_hermes_dag_byte_eq'}",
+      "one_line_summary": "Compiles task trees into critical-path-aware DAGs deterministically so Pi/Hermes replay byte-equal graphs with latency/cost envelopes signed."
+    },
+    {
+      "rank": 4,
+      "cat": "04", "topic_n": 4, "idea_idx": 6, "tier": "B", "total": 57,
+      "name": "Judge-Consistency-Aware Candidate Reuse",
+      "artifact_type": "protocol",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "depends_on": ["cat02-cross-candidate-judge-cache-policy", "cat02-contract-preservation-harness"],
+      "enables": ["cat09-NearMiss-Audit", "cat15-grader-bias-monitor", "cat15-hallucination-budget"],
+      "manifest_template": "{name, schema:'JudgeCandidateBoundary v1', boundary:'candidate_gen|judge', candidate:{cache:aggressive_prefix, primitives:vllm}, judge:{prefill:dense_required, cross_attention:preserved, mask_blocking:forbidden}, metrics:[jcr, hallucination_prob_bound, care_agg], high_stakes:{ensemble_N:required, K:required}, replay:'pi_hermes_jcr_diff'}",
+      "one_line_summary": "Separates candidate generation from judge inference: cache-aggressive prefill reuse in candidate phase, dense prefill in judge phase; exposes JCR + hallucination bound + CARE aggregation."
+    }
+  ],
+  "inter_project_dependencies": [
+    {"from": "04-3-4", "to": "04-2-2", "why": "EDAD depth decision feeds DAG emitter node count/parallelism so critical-path stays consistent"},
+    {"from": "04-2-2", "to": "04-4-6", "why": "DAG emitter fan-out nodes become judge-phase dense-prefill candidates; boundary policy shared"},
+    {"from": "04-2-2", "to": "04-3-4", "why": "DAG emitter Smirnova routing signal feeds EDAD model-strength branch"},
+    {"from": "04-1-0", "to": "04-4-6", "why": "persona/payoff interventions change judge input context so Intervention Channel label is pre-requisite for dense-prefill decision"},
+    {"from": "04-4-6", "to": "04-2-2", "why": "JCR per-node triggers DAG emitter critical-path recompute"}
+  ],
+  "cross_category_links": [
+    {"from": "04-1-0", "to": "cat02-persona-payoff-channel", "why": "shares persona/payoff input interface for InterventionEnvelope label consistency"},
+    {"from": "04-1-0", "to": "cat15-authority-gate", "why": "structural interventions trigger authority gate + out-of-band approval"},
+    {"from": "04-1-0", "to": "cat09-NearMiss-Audit", "why": "informational equilibrium-shift auto-matches NearMiss logs"},
+    {"from": "04-2-2", "to": "cat02-cross-harness-atomic-node-schema", "why": "DAG node def shared with cat02 atomic node schema"},
+    {"from": "04-2-2", "to": "cat02-contract-preservation-harness", "why": "per-node resource contracts delegated to cat02 contract verifier"},
+    {"from": "04-3-4", "to": "cat02-probability-isolation", "why": "decomposition-boundary determinism shared with cat02 probability isolation"},
+    {"from": "04-3-4", "to": "cat15-self-correction-budget", "why": "Accuracy-Correction Paradox result auto-coupled to depth budget"},
+    {"from": "04-4-6", "to": "cat02-cross-candidate-judge-cache-policy", "why": "judge phase separation shared with cross-candidate attention preservation"},
+    {"from": "04-4-6", "to": "cat15-grader-bias-monitor", "why": "CARE aggregation feeds grader bias monitor"},
+    {"from": "04-4-6", "to": "cat15-hallucination-budget", "why": "hallucination selection prob bound exposed as hallucination budget"}
+  ],
+  "category_synthesis": {
+    "load_bearing_artifacts": [
+      "signed envelope (all 4): serializes latency/cost/JCR/ECS so cross-harness replay reproduces identical envelope sequence",
+      "policy-boundary separation: candidate_gen|judge, persona|execution, informational|structural — defining differential vs adjacent cat ideas",
+      "deterministic compiler primitive: vs LAMaS/AdaptOrch learned form, deterministic compiler/protocol is prerequisite for cross-harness portability"
+    ],
+    "open_evidence_gaps": [
+      "Yin Li arXiv:2601.00828 Accuracy-Correction Paradox is core EDAD evidence but missing from source_links",
+      "Liang et al. arXiv:2601.08343 (ACL 2026) JCR is direct 04-4-6 motivator but missing from source_links — citation required",
+      "AdaptOrch arXiv:2602.16873 covers near-identical problem space as 04-2-2 but missing from source_links",
+      "Cordum (BUSL-1.1) is closest OSS substrate for all structural/compile/gov ideas; license posture constrains cross-harness portability decision"
+    ],
+    "skill_extraction_candidates": [
+      "skill/error-depth-router (EDAD)",
+      "skill/critical-path-dag-emitter (DAG Emitter)",
+      "skill/representation-aware-intervention (Intervention Channel)",
+      "skill/judge-consistency-enforcer (Judge-Consistency)",
+      "skill/ensemble-judge-protocol (Rautenberg-Schippkus bound)"
+    ]
+  }
+}

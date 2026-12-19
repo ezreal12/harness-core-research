@@ -1,0 +1,107 @@
+{
+  "category": "13-자원",
+  "category_title_ko": "자원",
+  "category_title_en": "Resource / Cost-latency Optimization",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "13",
+      "topic_n": 4,
+      "idea_idx": 6,
+      "tier": "A",
+      "total": 73,
+      "name": "Cost-accuracy frontier oracle cross-harness",
+      "one_liner": "여러 하네스의 비용-정확도 비교",
+      "what_is_this": "에이전트 하네스는 쉬운 질문엔 가벼운 모델, 어려운 질문엔 무거운 모델을 보내는 라우팅·캐스케이드 정책을 씁니다. LangGraph·OpenAI Agents SDK 같은 하네스마다 정책이 달라 같은 워크로드에서 어느 쪽이 더 나은지 기준이 없습니다. 이 프로젝트는 동일 입력과 모델 묶음을 여러 하네스에 돌려 비교하는 표준 측정 도구(오라클)를 만듭니다.",
+      "what_to_build": "입력은 동일 프롬프트 스트림, 모델 묶음, 비용·품질 측정 규칙입니다. 출력은 하네스별 비용-정확도 곡선과 결정의 서명된 로그입니다. 구성 요소는 (1) 워크로드 어댑터, (2) 비용-품질 측정 모듈, (3) 결정 provenance envelope, (4) 결과 대시보드입니다.",
+      "why_it_matters": "FrugalGPT는 GPT-4 품질을 유지하며 비용을 98% 줄였다고 보고했지만 우리 하네스의 기본 정책보다 나은지 비교가 안 됩니다. 이 오라클이 있으면 마케팅 주장을 실측값으로 교체할 수 있습니다.",
+      "tech_keywords": [
+        "cascade routing",
+        "Pareto frontier",
+        "FrugalGPT",
+        "decision provenance envelope"
+      ],
+      "oss_competition": "FrugalGPT와 RouteLLM이 알고리즘은 공개했지만 둘 다 특정 하네스에 묶여 있고 동일 워크로드로 여러 하네스를 비교하는 표준 오라클은 2026년 9월 기준 존재하지 않음."
+    },
+    {
+      "rank": 2,
+      "cat": "13",
+      "topic_n": 2,
+      "idea_idx": 2,
+      "tier": "A",
+      "total": 70,
+      "name": "Latency-aware execution DAG compiler",
+      "one_liner": "작업 그래프를 지연 고려해 병렬 컴파일",
+      "what_is_this": "에이전트가 검색→요약→답변을 순서대로 실행하면 느리지만 독립 작업은 동시에 돌리면 훨씬 빠릅니다. DAG 컴파일러는 작업 그래프에서 병렬화 기회를 자동 탐지해 실행 순서를 다시 짜는 도구입니다. '지연 시간 인지(latency-aware)'란 critical path를 우선 단축하는 전략입니다.",
+      "what_to_build": "입력은 DAG 형태의 작업 그래프입니다. 출력은 노드 단위 병렬화, 다중 호출 묶음, 추측 분기 사전 시작 등 패스를 거친 실행 계획과 서명된 결정 envelope입니다. 구성 요소는 (1) 입력 어댑터, (2) 패스 기반 최적화 엔진, (3) critical path 분석기, (4) 서명된 envelope입니다.",
+      "why_it_matters": "LAMaS는 종단 지연을 55~75% 줄였다고 보고했고 OpenDAG-Agent는 단순 API 순차 호출 대비 22% 빠르고 44% 저렴한 배치를 보여줬습니다. 현업 에이전트엔 이런 컴파일 단계가 없어 같은 모델을 쓰는데도 불필요하게 오래 걸립니다.",
+      "tech_keywords": [
+        "DAG scheduling",
+        "critical path analysis",
+        "speculative execution",
+        "decision provenance envelope"
+      ],
+      "oss_competition": "OpenDAG-Agent와 Tochal이 비슷한 DAG 스케줄링을 하지만 둘 다 특정 런타임에 묶여 있고 하네스 무관(harness-agnostic) signed 결정 envelope는 2026년 9월 기준 존재하지 않음."
+    },
+    {
+      "rank": 3,
+      "cat": "13",
+      "topic_n": 5,
+      "idea_idx": 8,
+      "tier": "B",
+      "total": 64,
+      "name": "Dynamic compute allocator",
+      "one_liner": "질문 난이도별 추론 연산량 동적 배분",
+      "what_is_this": "모든 질문에 같은 연산량을 쓰면 쉬운 건 낭비, 어려운 건 부족입니다. 동적 compute 할당이란 질문별 난이도를 추정해 쉬운 건 가볍게, 어려운 건 무겁게 처리하는 기법입니다. 비유하자면 계산기 문제는 1초, 박사 논리학 문제는 10분 들여다보는 시험 감독관과 같습니다.",
+      "what_to_build": "입력은 작업 복잡도 추정치와 총 예산입니다. 출력은 하위 작업별 compute 배분과 근거를 적은 서명된 결정 envelope입니다. 구성 요소는 (1) 복잡도 추정 모듈, (2) Lagrangian duality 기반 솔버, (3) 신뢰도 게이팅(답이 충분하면 지출 중단), (4) OpenTelemetry span 출력입니다.",
+      "why_it_matters": "ADAPTIVECOMP는 균일한 고연산 baseline 대비 8개 벤치마크에서 47.3% 비용 절감을 입증했습니다. 다단계 에이전트에선 '골디락스 효과'(중간 빈도가 최적인 현상)가 있어 매 턴 계획을 세우는 ReAct도 아예 안 세우는 것도 둘 다 낭비입니다.",
+      "tech_keywords": [
+        "test-time compute scaling",
+        "Lagrangian optimization",
+        "Goldilocks effect",
+        "confidence gating"
+      ],
+      "oss_competition": "ADAPTIVECOMP와 AgentTTS(NeurIPS 2025)가 알고리즘을 제안했지만 어느 쪽도 harness-agnostic 서명된 envelope은 함께 제공하지 않음. 가장 가까운 운영 라이브러리 tbcontracts(PyPI v0.3.0)도 LangGraph 어댑터에 묶여 있어 2026년 9월 기준 표준 envelope 부재."
+    },
+    {
+      "rank": 4,
+      "cat": "13",
+      "topic_n": 3,
+      "idea_idx": 4,
+      "tier": "B",
+      "total": 64,
+      "name": "Semantic cache coherence oracle",
+      "one_liner": "여러 캐시 시스템의 적중 일관성 측정",
+      "what_is_this": "LLM 캐시는 세 층위에 있습니다. GPTCache는 의미 캐시, Redis LangCache는 클라우드 관리 서비스, vLLM APC(Automatic Prefix Caching)는 GPU 안의 prefix key-value 캐시를 재사용합니다. GenCache(NeurIPS 2025) 연구가 밝혀낸 위험은 GPTCache가 구조적으로 비슷한 프롬프트에 100% 적중을 기록하지만 그 적중이 전부 부정확한 답이라는 점입니다.",
+      "what_to_build": "입력은 동일 프롬프트 스트림과 캐시 시스템 설정입니다. 출력은 시스템 간 적중률 차이, 잘못된 적중(negative hit) 비율, 모델 교체 시 무효화 동작을 비교한 보고서입니다. 구성 요소는 (1) GPTCache·LangCache·vLLM APC 어댑터, (2) 프롬프트 변형 생성기, (3) 정답 검증기, (4) staleness 탐지 모듈입니다.",
+      "why_it_matters": "현업에서는 '캐시를 켰더니 비용이 줄었다'까지만 알고 그 답이 진짜 맞는지 검증하지 않습니다. GenCache는 옳은 적중을 측정할 때만 보이는 +20% 적중률, -34% 종단 지연을 보여줬습니다. 모델이 무중단 업데이트될 때 구 캐시가 남아 잘못된 답을 줄 수 있는데 현 시스템엔 무효화 표준이 없습니다.",
+      "tech_keywords": [
+        "semantic caching",
+        "prefix KV cache",
+        "GenCache",
+        "cache invalidation"
+      ],
+      "oss_competition": "GPTCache와 vLLM APC는 각각 잘 작동하지만 두 layer의 적중 일관성을 측정하는 표준 오라클은 2026년 9월 기준 존재하지 않음."
+    },
+    {
+      "rank": 5,
+      "cat": "13",
+      "topic_n": 1,
+      "idea_idx": 0,
+      "tier": "B",
+      "total": 58,
+      "name": "Adaptive token budget allocator",
+      "one_liner": "작업 복잡도별 다중 에이전트 토큰 재분배",
+      "what_is_this": "여러 에이전트가 협업할 때 한 에이전트가 토큰을 다 쓰면 다른 에이전트가 굶게 됩니다. 토큰 예산 할당기란 검색 에이전트(priority 1)보다 연구 에이전트(priority 3)에 더 많은 토큰을 주고, 남은 토큰은 우선순위가 낮은 에이전트에서 끌어오는 시스템입니다. 결정 provenance envelope란 '왜 예산을 옮겼는지'를 변조 불가능한 봉투에 기록해 비용 청구·감사가 신뢰할 수 있게 하는 장부입니다.",
+      "what_to_build": "입력은 다중 에이전트 작업 그래프와 총 토큰 예산입니다. 출력은 노드별 토큰 배분, 우선순위 기반 재할당 로그, 신뢰도 기반 중단 이벤트입니다. 구성 요소는 (1) 우선순위 가중 재분배기, (2) OpenTelemetry span 출력, (3) 사전 토큰 추정(tiktoken, anthropic.tokenizer) 통합, (4) 서명된 결정 envelope입니다.",
+      "why_it_matters": "현재 OSS 라이브러리(llm-token-gating, tbcontracts)는 그래프별·에이전트별 강제는 가능하지만 서명된 envelope이 없어 '왜 예산이 초과됐는가'를 사후에 증명할 수 없고 LangGraph 등 특정 프레임워크에 종속되어 있습니다. Runcycles 분석에 따르면 단순 잔액 체크는 4-way 분기 작업에서 실제 예산의 4배까지 초과 지출을 허용한다고 합니다.",
+      "tech_keywords": [
+        "token budget contract",
+        "priority reallocation",
+        "confidence-gated spending",
+        "OpenTelemetry span"
+      ],
+      "oss_competition": "tbcontracts(PyPI v0.3.0)와 llm-token-gating(GitHub)이 가장 가까운 구현이지만 둘 다 특정 프레임워크에 묶여 있고 cross-harness 표준 결정 envelope은 2026년 9월 기준 존재하지 않음."
+    }
+  ]
+}

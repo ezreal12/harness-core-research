@@ -1,0 +1,140 @@
+{
+  "category": "08",
+  "category_title": "Environment / Cross-environment Adaptation",
+  "category_note": "All 7 projects share a common spine of environment-fingerprinting and envelope-attached provenance. Detectors (08-01-1) feed oracles (08-01-0, 08-02-2, 08-04-5, 08-06-7), which in turn emit provenance envelopes (08-03-4, 08-05-6). Inter-project dependency graph is acyclic and depth-2.",
+  "projects": [
+    {
+      "id": "08-01-0",
+      "rank": 1,
+      "name": "Cross-environment awareness oracle",
+      "tier": "A",
+      "total": 79,
+      "artifact_type": "standard",
+      "skill_portability": 3,
+      "hub_integration_effort": 4,
+      "depends_on": [],
+      "enables": ["07-03-0", "15-04-0"],
+      "manifest_template": "awareness_oracle.env={webarena,osworld,swebench,androidworld}; metrics=[awareness_score,discoverability_budget]; envelope={env_fingerprint,awareness_score,discoverability_budget};",
+      "rationale": "Standard artifact because it defines a cross-benchmark comparison metric, not a runnable module. The four target environments (WebArena HTML, OSWorld screenshot+pyautogui, SWE-bench code repo, AndroidWorld a11y tree) have heterogeneous observation and action spaces, so an abstract awareness layer is required. Portability 3: protocol is environment-agnostic but each env needs a domain-specific observation adapter. Hub integration effort 4 because the hub must inject probe tasks into all four harnesses and normalize the discoverability budget into a 0-1 score.",
+      "key_risks": [
+        "Abstraction level decision between a11y tree, screenshot, HTML, and DOM diff is non-trivial",
+        "Adding awareness oracle on top of existing functional-correctness oracles increases harness burden",
+        "Only AndroidWorld supports dynamic parameterization, so freshness simulation is limited to one of four envs"
+      ]
+    },
+    {
+      "id": "08-01-1",
+      "rank": 2,
+      "name": "Environment freshness detector",
+      "tier": "A",
+      "total": 79,
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 2,
+      "depends_on": ["07-03-0"],
+      "enables": ["08-02-2", "15-04-0"],
+      "manifest_template": "freshness_detector.fingerprints=[ui_hash,tool_schema_hash,lib_version,env_vars]; threshold_policy={critical_low,info_high}; flag=environment_changed;",
+      "rationale": "Skill artifact: a drop-in detector module producing 4-axis fingerprints (UI, tool schema, library version, env vars) plus a threshold-policy evaluator. Portability 4 because the 4-axis fingerprint design is harness-agnostic and only the UI hash extractor is env-specific. Hub integration effort 2: a small adapter to plug into existing trace pipelines; comparable in scope to dirkknibbe/uipe or bighippoman/agentlens.",
+      "key_risks": [
+        "Threshold for stale is task-dependent; UI micro-change is benign but payment-flow change is critical",
+        "DOM diff alone is insufficient: must combine tool JSON-schema hash, library version, env vars into unified fingerprint",
+        "Existing tools (agentlens, dom-agent) cover only web/DOM; OSWorld screenshot and AndroidWorld a11y tree require new extractors"
+      ]
+    },
+    {
+      "id": "08-04-5",
+      "rank": 3,
+      "name": "Cross-environment reconfiguration oracle",
+      "tier": "A",
+      "total": 79,
+      "artifact_type": "standard",
+      "skill_portability": 3,
+      "hub_integration_effort": 4,
+      "depends_on": ["08-01-1"],
+      "enables": ["07-03-0", "11-03-1"],
+      "manifest_template": "reconfiguration_oracle.env_pair={src,dst}; metrics=[env_delta_hash,reconfig_latency,post_reconfig_sr,token_cost]; envelope={delta_hash,reconfig_cost_4d};",
+      "rationale": "Standard artifact defining a 4-axis cross-env metric (env delta hash, reconfiguration latency, post-reconfig SR, token cost). Portability 3: the 4-axis semantics are portable but equivalent-action mapping across observation spaces remains an open research question. Hub integration effort 4 because the hub must maintain paired env deployments (e.g. WebArena+OSWorld) and inject synchronized perturbations, plus define equivalent-action ontology.",
+      "key_risks": [
+        "Observation/action spaces differ fundamentally (a11y tree vs screenshot+pyautogui), so equivalent-action mapping is ambiguous",
+        "Even intra-env reconfiguration is weak (OSWorld multi-app 6.57% vs single-app 12.24%), so cross-env comparison baseline is low",
+        "Whether AndroidWorld parameterized variations count as environment change needs explicit definition"
+      ]
+    },
+    {
+      "id": "08-03-4",
+      "rank": 4,
+      "name": "Plan reconfiguration provenance",
+      "tier": "A",
+      "total": 79,
+      "artifact_type": "protocol",
+      "skill_portability": 5,
+      "hub_integration_effort": 3,
+      "depends_on": ["01-04-0"],
+      "enables": ["10-05-2"],
+      "manifest_template": "provenance_envelope.reconfiguration_event={old_step_id,new_step_id,trigger_fingerprint,invalidated_assumption_ids[]}; sign=ed25519; relations=[support,depend_on,contradict,invalidate,trigger,update];",
+      "rationale": "Protocol artifact: signed envelope schema based on W3C PROV-DM (2013, stable 10+ years) extended with 5 LLM-specific relations from arXiv:2606.04990 (Support, Depend-on, Contradict, Invalidate, Trigger, Update). Portability 5: PROV-DM base is universal and the extension set is small enough to map onto any trace store. Hub integration effort 3: requires envelope emission points in the planner plus signing infra, but the schema itself is just JSON.",
+      "key_risks": [
+        "PROV-DM relation set cannot directly express every LLM decision (reasoning step, memory read, tool call) — extension coverage gap",
+        "Trace-completeness tension: preserving full provenance blows up context size; compressing it kills auditability",
+        "Harness-specific envelope formats (LangGraph state, OpenAI Agents SDK thread) are barriers to cross-harness standardization"
+      ]
+    },
+    {
+      "id": "08-02-2",
+      "rank": 5,
+      "name": "Environment freshness oracle",
+      "tier": "A",
+      "total": 79,
+      "artifact_type": "hybrid",
+      "skill_portability": 4,
+      "hub_integration_effort": 3,
+      "depends_on": ["08-01-1"],
+      "enables": ["10-04-1", "15-04-0"],
+      "manifest_template": "freshness_oracle={detector:fingerprints=[ui,tool,lib,env],trigger:threshold_policy={critical_low,info_high},envelope:signed_replan_event}; pause_on={delta>threshold AND criticality>=N};",
+      "rationale": "Hybrid artifact combining detector skill + trigger policy + signed envelope into a closed-loop standard. Portability 4 because the closed loop is portable but the policy component needs per-task criticality classifier. Hub integration effort 3: needs Stop hook integration (LangGraph interrupt, Claude Code Stop hook equivalent) plus a per-task criticality classifier. WebArena UA-hint experiment (+33pp SR on unachievable tasks) provides strong empirical backing for the trigger design.",
+      "key_risks": [
+        "Trigger threshold setting is task-criticality dependent; information-lookup tasks should ignore staleness, payment/email tasks should pause immediately",
+        "False positives cause excessive replanning, token cost inflation, and user fatigue",
+        "Harness-agnostic trigger standard may conflict with Claude Code permission model or LangGraph interrupt semantics"
+      ]
+    },
+    {
+      "id": "08-06-7",
+      "rank": 6,
+      "name": "Cross-environment adaptation oracle",
+      "tier": "A",
+      "total": 77,
+      "artifact_type": "standard",
+      "skill_portability": 3,
+      "hub_integration_effort": 4,
+      "depends_on": ["10-04-1", "08-01-6"],
+      "enables": ["11-03-1"],
+      "manifest_template": "adaptation_oracle.matrix={row=MAST_mode_id[1..14],col=env_fingerprint}; cells={adaptation_latency,retry_outcome_sr}; judge=o1_llm_as_judge; kappa=0.77;",
+      "rationale": "Standard artifact: 2D failure-mode x environment matrix metric using MAST 14-mode taxonomy (Cemri et al. 2025, NeurIPS D&B Track, Cohen kappa 0.88 inter-rater, 0.77 LLM-judge). Portability 3: MAST was designed for multi-agent systems and FM-2.x is inter-agent specific, so 1:1 mapping to single-agent env adaptation is imperfect. Hub integration effort 4: needs LLM-as-judge pipeline (o1 model) plus env fingerprint input, plus manual mapping table for MAST modes that are MAS-specific.",
+      "key_risks": [
+        "MAST FM-2.x is multi-agent specific; mapping to single-agent env adaptation requires reinterpretation",
+        "o1 LLM-judge dependency means closed-model changes invalidate the kappa calibration",
+        "Retry policy mapping is meaningless without environment change fingerprint — tight coupling with 08-01-6 envelope"
+      ]
+    },
+    {
+      "id": "08-05-6",
+      "rank": 7,
+      "name": "External change adaptation envelope",
+      "tier": "A",
+      "total": 77,
+      "artifact_type": "protocol",
+      "skill_portability": 5,
+      "hub_integration_effort": 2,
+      "depends_on": ["01-04-0", "02-02-1"],
+      "enables": ["02-02-1"],
+      "manifest_template": "otel_genai_external_change_event={fingerprint_before,fingerprint_after,delta_components[],adaptation_action,latency_ms}; states={fresh,stale,attention,unknown}; axes=[cli,build,git,tool_version]; sign=required;",
+      "rationale": "Protocol artifact: OTel gen_ai.* namespace extension with a 5-field external_change_event attribute plus a 12-variant state machine (3 axes x 4 states) inspired by supernova-labs/merovingian freshness design. Portability 5: OTel gen_ai.* is already adopted by Microsoft Foundry, Arize Phoenix, Langfuse, OpenLLMetry — the extension slots in cleanly. Hub integration effort 2: drop-in attribute on existing OTel pipeline, plus envelope signing at the exporter.",
+      "key_risks": [
+        "OTel gen_ai.* covers tool call input/output but not pre/post-call external observation — semantic conventions extension proposal required",
+        "Envelope signature overhead differs sharply between edge devices and cloud (battery vs throughput)",
+        "Tool-call count optimization (Cat 02/03) consumes envelope cost metrics, so semantic compatibility is mandatory"
+      ]
+    }
+  ]
+}

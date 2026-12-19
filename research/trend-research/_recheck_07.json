@@ -1,0 +1,146 @@
+[
+  {
+    "cat": "07",
+    "idea_idx": 0,
+    "name": "Cross harness tool registry portability",
+    "rationale_extended": "MCP가 도구 등록 표준으로 수렴하면서 OpenAI function calling·LangChain Tools 간 상호 운용성 문제가 부각된다. 본 연구는 세 표준을 bridging하는 schema normalization layer를 정의하고 동일 도구 명세를 MCP·OpenAI JSON schema·LangChain @tool decorator 형태로 직렬화했을 때 의미 동치성을 측정한다. 특히 tool search·namespace 같은 후속 기능이 호환성을 깨뜨리는지 식별하는 게 핵심이다.",
+    "source_links": [
+      {"title": "Anthropic / OpenAI / MCP community. 2024-2026. Model Context Protocol specification", "url": "https://modelcontextprotocol.io/introduction"},
+      {"title": "OpenAI. 2024-2026. Function calling guide", "url": "https://platform.openai.com/docs/guides/function-calling"},
+      {"title": "LangChain. 2025. Tools concept (create_agent harness)", "url": "https://docs.langchain.com/oss/python/langchain/agents"},
+      {"title": "Patil et al. 2023. Gorilla: Large Language Model Connected with Massive APIs (arXiv:2305.15334)", "url": "https://arxiv.org/abs/2305.15334"}
+    ]
+  },
+  {
+    "cat": "07",
+    "idea_idx": 1,
+    "name": "Tool schema evolution detector",
+    "rationale_extended": "도구 schema가 변경(필드 추가/제거, 타입 변경, deprecation)될 때 agent가 retrain 없이 적응하도록 표준 신호를 정의한다. OTel GenAI semantic conventions의 attribute versioning과 OpenAI strict mode의 schema version 메타데이터를 결합해 호환성 깨짐 여부를 자동 감지하는 reference detector를 제안한다. harness-agnostic signal로 cross-harness schema drift를 측정할 수 있다.",
+    "source_links": [
+      {"title": "OpenTelemetry community. 2025-2026. GenAI semantic conventions repository", "url": "https://github.com/open-telemetry/semantic-conventions-genai"},
+      {"title": "OpenAI. 2024-2026. Function calling strict mode and JSON schema versioning", "url": "https://platform.openai.com/docs/guides/function-calling"},
+      {"title": "Patil et al. 2023. Gorilla: API versioning via document retriever (arXiv:2305.15334)", "url": "https://arxiv.org/abs/2305.15334"},
+      {"title": "Anthropic / OpenAI / MCP community. 2024-2026. Model Context Protocol specification", "url": "https://modelcontextprotocol.io/introduction"}
+    ]
+  },
+  {
+    "cat": "07",
+    "idea_idx": 2,
+    "name": "Schema-typed tool selection verification oracle",
+    "rationale_extended": "HyperAgent의 Tool-Schema Hypergraph가 schema-level 의존성을 명시적으로 모델링해 AppWorld에서 redundant API call을 줄였다. 본 연구는 이 schema graph를 Pi·Hermes harness에 이식해 동일 입력 → 동일 tool 선택 결정의 cross-harness 일치율을 측정하는 oracle을 정의한다. MAST taxonomy의 14 failure mode와 매핑해 schema-typed selection이 어떤 failure를 줄이는지 정량화한다.",
+    "source_links": [
+      {"title": "Authors. 2026. HyperAgent: Planning and Acting over Tool-Schema Hypergraphs for Tool-Use LLM Agents (arXiv:2608.02650)", "url": "https://arxiv.org/abs/2608.02650"},
+      {"title": "Cemri et al. 2025. Why Do Multi-Agent LLM Systems Fail? MAST taxonomy (arXiv:2503.13657)", "url": "https://arxiv.org/abs/2503.13657"},
+      {"title": "OpenAI. 2024-2026. Function calling strict mode (schema-typed tool enforcement)", "url": "https://platform.openai.com/docs/guides/function-calling"},
+      {"title": "LangChain. 2025. LangGraph Functional API (typed task and entrypoint)", "url": "https://docs.langchain.com/oss/python/langgraph/functional-api"}
+    ]
+  },
+  {
+    "cat": "07",
+    "idea_idx": 3,
+    "name": "Tool selection cost-benefit oracle",
+    "rationale_extended": "도구 호출의 토큰 비용과 정확도 이득을 OTel GenAI span envelope에 부착해 자동 trade-off 결정을 내리는 oracle을 정의한다. OpenAI tool search(deferred loading)와 ToolLLM의 ToolEval metric(pass rate / win rate)에서 출발해, HyperAgent의 deficit-oriented expansion을 비용 oracle의 결정 절차로 채택한다. cross-harness 동일 cost-benefit 점수 비교 가능.",
+    "source_links": [
+      {"title": "Qin et al. 2023. ToolLLM / ToolBench + ToolEval (arXiv:2307.16789)", "url": "https://arxiv.org/abs/2307.16789"},
+      {"title": "Authors. 2026. HyperAgent: Tool-Schema Hypergraph (arXiv:2608.02650)", "url": "https://arxiv.org/abs/2608.02650"},
+      {"title": "OpenAI. 2025-2026. Tool search and deferred function loading", "url": "https://platform.openai.com/docs/guides/function-calling"},
+      {"title": "OpenTelemetry community. 2025-2026. GenAI semantic conventions (tool span attributes)", "url": "https://github.com/open-telemetry/semantic-conventions-genai"}
+    ]
+  },
+  {
+    "cat": "07",
+    "idea_idx": 4,
+    "name": "Cross-harness tool argument consistency oracle",
+    "rationale_extended": "LangGraph·OpenAI Agents SDK·LangChain create_agent의 tool argument 생성 정확도와 schema 적합성을 동일 fixture set으로 비교하는 oracle이다. OpenAI strict mode와 Gorilla의 input argument correction 결과를 baseline으로 삼고, MAST taxonomy의 FM-2.6 (mismatches between reasoning and action)와 매핑해 harness별 일치율 차이를 정량화한다.",
+    "source_links": [
+      {"title": "Patil et al. 2023. Gorilla: argument accuracy benchmark (arXiv:2305.15334)", "url": "https://arxiv.org/abs/2305.15334"},
+      {"title": "OpenAI. 2024-2026. Strict mode and structured outputs for tool arguments", "url": "https://platform.openai.com/docs/guides/function-calling"},
+      {"title": "LangChain. 2025. create_agent harness with typed tool decorators", "url": "https://docs.langchain.com/oss/python/langchain/agents"},
+      {"title": "Cemri et al. 2025. MAST taxonomy (arXiv:2503.13657)", "url": "https://arxiv.org/abs/2503.13657"}
+    ]
+  },
+  {
+    "cat": "07",
+    "idea_idx": 5,
+    "name": "Tool argument provenance envelope",
+    "rationale_extended": "tool argument 결정의 provenance(어떤 schema hint, 이전 tool output, instruction에서 비롯되었는지)를 envelope에 부착해 cross-harness 결정성을 보장한다. OTel GenAI semantic conventions의 tool call attribute와 OpenAI strict mode의 JSON schema·LangChain tool decorator 메타데이터를 통합해 replay 가능한 provenance 스키마를 정의한다. SWE-bench trace와의 정렬성 검증 가능.",
+    "source_links": [
+      {"title": "OpenTelemetry community. 2025-2026. GenAI semantic conventions (tool call attribute spec)", "url": "https://github.com/open-telemetry/semantic-conventions-genai"},
+      {"title": "OpenAI. 2024-2026. Function calling flow and call_id provenance", "url": "https://platform.openai.com/docs/guides/function-calling"},
+      {"title": "LangChain. 2025. LangGraph Functional API (task result checkpointing)", "url": "https://docs.langchain.com/oss/python/langgraph/functional-api"},
+      {"title": "Jimenez et al. 2023. SWE-bench (arXiv:2310.06770)", "url": "https://arxiv.org/abs/2310.06770"}
+    ]
+  },
+  {
+    "cat": "07",
+    "idea_idx": 6,
+    "name": "Tool result parsing standard",
+    "rationale_extended": "tool 결과가 HTML·JSON·plain text·binary로 반환될 때 typed envelope으로 표준화하는 reference library이다. MCP의 content type 정의, OpenAI의 function_call_output 형식, LangChain의 ToolMessage content_blocks를 공통 superset schema로 mapping하고, downstream harness가 동일 envelope에서 결과 의미를 해석할 수 있도록 한다. 특히 HTML scraping이나 mixed media 결과를 typed message로 정규화한다.",
+    "source_links": [
+      {"title": "Anthropic / OpenAI / MCP community. 2024-2026. Model Context Protocol (tool result content types)", "url": "https://modelcontextprotocol.io/introduction"},
+      {"title": "OpenAI. 2024-2026. function_call_output formatting (JSON, images, files)", "url": "https://platform.openai.com/docs/guides/function-calling"},
+      {"title": "LangChain. 2025. create_agent and content_blocks message format", "url": "https://docs.langchain.com/oss/python/langchain/agents"},
+      {"title": "OpenTelemetry community. 2025-2026. GenAI semantic conventions (tool result span events)", "url": "https://github.com/open-telemetry/semantic-conventions-genai"}
+    ]
+  },
+  {
+    "cat": "07",
+    "idea_idx": 7,
+    "name": "Result interpretation hallucination detector",
+    "rationale_extended": "tool 결과를 LLM이 해석할 때 발생하는 환각을 자동 탐지하는 detector이다. Gorilla의 hallucination mitigation 평가 결과와 MAST taxonomy의 FM-1.5 (failing to recognize task completion) / FM-3.3 (incorrect verification)을 결합해, GPT4Tools의 시각 도구 환각 분석 기법을 일반 도구 결과 해석 단계로 확장한다. OTel GenAI span에 faithfulness score를 부착해 cross-harness 측정이 가능해진다.",
+    "source_links": [
+      {"title": "Patil et al. 2023. Gorilla: API hallucination benchmark (arXiv:2305.15334)", "url": "https://arxiv.org/abs/2305.15334"},
+      {"title": "Yang et al. 2023. GPT4Tools: tool use hallucination evaluation (arXiv:2305.18752)", "url": "https://arxiv.org/abs/2305.18752"},
+      {"title": "Cemri et al. 2025. MAST taxonomy (verification failure modes FM-3.x) (arXiv:2503.13657)", "url": "https://arxiv.org/abs/2503.13657"},
+      {"title": "OpenTelemetry community. 2025-2026. GenAI semantic conventions (faithfulness scoring hooks)", "url": "https://github.com/open-telemetry/semantic-conventions-genai"}
+    ]
+  },
+  {
+    "cat": "07",
+    "idea_idx": 8,
+    "name": "Tool call budget allocator",
+    "rationale_extended": "task complexity에 따라 tool 호출 횟수·token·latency 예산을 동적으로 할당하는 allocator이다. ToolLLM/ToolEval의 pass rate 기준 budget 결과와 OpenAI tool search의 deferred loading 메커니즘, HyperAgent의 deficit-oriented expansion 결정성을 결합해, MAST FM-1.3 (step repetitions) 발생 시 자동 budget reallocation 정책을 정의한다. OTel GenAI span당 budget attribute 표준화.",
+    "source_links": [
+      {"title": "Qin et al. 2023. ToolLLM / ToolBench + ToolEval budget metrics (arXiv:2307.16789)", "url": "https://arxiv.org/abs/2307.16789"},
+      {"title": "OpenAI. 2025-2026. Tool search and budget-aware deferred function loading", "url": "https://platform.openai.com/docs/guides/function-calling"},
+      {"title": "Authors. 2026. HyperAgent (arXiv:2608.02650)", "url": "https://arxiv.org/abs/2608.02650"},
+      {"title": "Cemri et al. 2025. MAST taxonomy (step repetition FM-1.3) (arXiv:2503.13657)", "url": "https://arxiv.org/abs/2503.13657"}
+    ]
+  },
+  {
+    "cat": "07",
+    "idea_idx": 9,
+    "name": "Tool call optimization envelope",
+    "rationale_extended": "tool 호출 횟수·token 비용·latency·재시도 횟수를 단일 envelope attribute로 묶어 cross-harness 비교 가능하게 만든다. OTel GenAI semantic conventions의 span attribute set을 baseline으로 삼고 HyperAgent의 redundant API call 측정, ToolEval의 pass rate를 envelope에 통합한다. SWE-bench trace와 정렬해 동일 task의 harness별 최적성 차이를 정량 비교.",
+    "source_links": [
+      {"title": "OpenTelemetry community. 2025-2026. GenAI semantic conventions (tool call span attributes)", "url": "https://github.com/open-telemetry/semantic-conventions-genai"},
+      {"title": "Authors. 2026. HyperAgent (arXiv:2608.02650)", "url": "https://arxiv.org/abs/2608.02650"},
+      {"title": "Qin et al. 2023. ToolLLM / ToolBench + ToolEval (arXiv:2307.16789)", "url": "https://arxiv.org/abs/2307.16789"},
+      {"title": "Jimenez et al. 2023. SWE-bench (arXiv:2310.06770)", "url": "https://arxiv.org/abs/2310.06770"}
+    ]
+  },
+  {
+    "cat": "07",
+    "idea_idx": 10,
+    "name": "Failure-aware retry policy",
+    "rationale_extended": "실패 모드를 분류하고 모드별 최적 retry 전략을 자동 선택하는 정책이다. MAST taxonomy 14 failure mode를 분류 체계로 채택하고, Stripe idempotency·LangGraph Functional API의 idempotency 가이드라인을 retry safety 패턴으로 통합한다. 특히 transient error vs spec violation vs schema mismatch를 구분해 retry vs replan 결정을 내리는 reference policy를 정의한다.",
+    "source_links": [
+      {"title": "Cemri et al. 2025. Why Do Multi-Agent LLM Systems Fail? MAST taxonomy (arXiv:2503.13657)", "url": "https://arxiv.org/abs/2503.13657"},
+      {"title": "LangChain. 2025. LangGraph Functional API idempotency section", "url": "https://docs.langchain.com/oss/python/langgraph/functional-api"},
+      {"title": "Stripe. 2024-2026. Idempotent requests (retry-safe API design)", "url": "https://stripe.com/docs/api/idempotent_requests"},
+      {"title": "Yang et al. 2023. GPT4Tools: self-instruction retry behavior (arXiv:2305.18752)", "url": "https://arxiv.org/abs/2305.18752"}
+    ]
+  },
+  {
+    "cat": "07",
+    "idea_idx": 11,
+    "name": "Retry provenance envelope",
+    "rationale_extended": "retry chain과 그 결정 근거를 명시적으로 추적해 regulatory/audit 환경에서 provenance를 보장하는 envelope이다. OTel GenAI semantic conventions의 span event chain을 baseline으로, LangGraph의 checkpoint 기반 task replay 메타데이터·Stripe idempotency 키 보존 정책을 통합해 cross-harness 동일 retry provenance 생성 reference 구현을 만든다. MAST FM-1.3 (step repetitions)·FM-3.1 (premature termination) 사후 분석에 활용.",
+    "source_links": [
+      {"title": "OpenTelemetry community. 2025-2026. GenAI semantic conventions (retry / span events)", "url": "https://github.com/open-telemetry/semantic-conventions-genai"},
+      {"title": "LangChain. 2025. LangGraph Functional API (task checkpoint and replay)", "url": "https://docs.langchain.com/oss/python/langgraph/functional-api"},
+      {"title": "Stripe. 2024-2026. Idempotency key as retry provenance anchor", "url": "https://stripe.com/docs/api/idempotent_requests"},
+      {"title": "Cemri et al. 2025. MAST taxonomy (failure categorization for audit) (arXiv:2503.13657)", "url": "https://arxiv.org/abs/2503.13657"}
+    ]
+  }
+]

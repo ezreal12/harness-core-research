@@ -1,0 +1,629 @@
+[
+  {
+    "Cat": "13",
+    "TopicN": 1,
+    "TopicName": "토큰 사용 최적화",
+    "IdeaIdx": 0,
+    "IdeaName": "Adaptive token budget allocator",
+    "Definition": "작업 복잡도 기반 동적 토큰 예산 할당 + 결정 provenance envelope 보존. 4-6개월. RATIONALE: 동적 토큰 budget 결정 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+    "OSS_Audit": {
+      "Verdict": "PARTIAL — single-graph token budgeting exists, but cross-agent dynamic reallocation + decision provenance envelope is absent",
+      "Findings": [
+        {
+          "name": "AdnanSattar/llm-token-gating",
+          "url": "https://github.com/AdnanSattar/llm-token-gating",
+          "kind": "FastAPI service wrapping LangGraph StateGraph",
+          "evidence": "Token budget is first-class state; pre-flight checks on every node; dynamic retriever top_k = max(1, available_for_context // TOKENS_PER_CHUNK); quality threshold + loop limit gates early exit; full per-node token usage returned in response. Single-graph, no multi-agent reallocation, no signed decision provenance.",
+          "status": "active"
+        },
+        {
+          "name": "emadhammami/langgraph-budget-aware-code-agent",
+          "url": "https://github.com/emadhammami/langgraph-budget-aware-code-agent",
+          "kind": "LangGraph Planner–Executor–Critic prototype with budget guardrails",
+          "evidence": "Append-only telemetry per node (budget_used_ratio, total_tokens); guardrail_router terminates on max_loops OR max_tokens_budget breach between every edge; SandboxExecutor caps runtime and stdout/stderr at 32 KiB. Hard-coded budget per run, no dynamic per-task allocation, no envelope.",
+          "status": "alpha research prototype, MIT"
+        },
+        {
+          "name": "token-budget-contracts (tbcontracts) v0.3.0",
+          "url": "https://pypi.org/project/token-budget-contracts/",
+          "kind": "PyPI library, framework-agnostic with LangGraph/CrewAI adapters",
+          "evidence": "Priority-weighted Reallocator moves spare tokens from lower-priority/idle agents to starved agents above a protected min_reserve; confidence-gated spending blocks further calls once an agent reports confidence ≥ threshold; emits OpenTelemetry spans (tbc.reallocate, tbc.record_usage, tbc.confidence_gate_block). This is the closest existing cross-agent dynamic allocator.",
+          "status": "v0.3.0 published"
+        },
+        {
+          "name": "Runcycles.io LangGraph durable-execution budget reference",
+          "url": "https://runcycles.io/blog/langgraph-budget-control-durable-execution-retries-fan-out",
+          "kind": "Vendor reference design (not a separate OSS library)",
+          "evidence": "Documents reserve-commit lifecycle for LangGraph: run-level provision, node-level atomic reservation, idempotent settlement on retry, fan-out branch reservations; quantifies 3-level nested retry cost at 27× and 4-way fan-out at 4× oversubscription if not atomic. Implementation lives in the vendor's ledger product, not a standalone OSS harness.",
+          "status": "vendor blog"
+        },
+        {
+          "name": "The Neural Base — LangGraph advanced cost-control course material",
+          "url": "https://theneuralbase.com/langgraph/learn/advanced/cost-control-token-budgets-per-graph-run/",
+          "kind": "Tutorial / pattern reference",
+          "evidence": "Documents a StateGraph dataclass with tokens_used and token_budget fields; llm_call_with_budget raises TokenBudgetExceeded before the API call when estimate would overflow; OpenAI prompt_tokens+completion_tokens and Anthropic message.usage.input_tokens must be normalized per-provider. Token estimate = len(text)/4 is unreliable; use tiktoken/anthropic.tokenizer.",
+          "status": "tutorial"
+        }
+      ],
+      "Gap": "All surveyed OSS solutions handle per-graph or per-agent budget enforcement, but none ship a (1) signed decision provenance envelope attached to budget decisions, (2) cross-harness standard for the budget decision schema, or (3) task-complexity-driven dynamic allocation independent of hardcoded thresholds."
+    },
+    "Citation_Check": {
+      "notes": "The Idea record carries no SOURCE_LINKS in its DefinitionClean, so the following references were independently retrieved and verified for the OSS audit and rationale.",
+      "verified": [
+        {
+          "ref": "LangGraph StateGraph and per-node token accounting",
+          "url": "https://langchain-ai.github.io/langgraph/",
+          "status": "verified via PyPI package and tutorial reference"
+        },
+        {
+          "ref": "OpenTelemetry GenAI semantic conventions for governance spans",
+          "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+          "status": "verified standard"
+        }
+      ]
+    },
+    "Quantitative_Evidence": [
+      {
+        "metric": "Token estimate accuracy caveat",
+        "value": "len(text)/4 heuristic is described as 'dangerously inaccurate for code, JSON, and non-English text' (theneuralbase.com). Recommendation is to use tiktoken for OpenAI and anthropic.tokenizer for Claude.",
+        "source": "https://theneuralbase.com/langgraph/learn/advanced/cost-control-token-budgets-per-graph-run/"
+      },
+      {
+        "metric": "Multi-level retry cost amplification",
+        "value": "3 retries per node × 3 retries per graph × 3 SDK retries = up to 27 executions of a single node (vendor cost model: $0.45/node × 27 = $12.15/step).",
+        "source": "https://runcycles.io/blog/langgraph-budget-control-durable-execution-retries-fan-out"
+      },
+      {
+        "metric": "Fan-out budget oversubscription",
+        "value": "Four branches sharing a $40 budget each see '$40 remaining' because a simple balance check is not atomic — total spend can reach $160.",
+        "source": "https://runcycles.io/blog/langgraph-budget-control-durable-execution-retries-fan-out"
+      },
+      {
+        "metric": "llm-token-gating default budget",
+        "value": "DEFAULT_TOKEN_BUDGET=10000, DEFAULT_MAX_STEPS=5; example run consumed total_tokens=2800 across planner(450)+retriever(800)+generator(1200)+critic(350); status=COMPLETED in 1 step.",
+        "source": "https://github.com/AdnanSattar/llm-token-gating"
+      },
+      {
+        "metric": "tbcontracts priority semantics",
+        "value": "Higher priority number = more important; researcher(priority=3,max=4000) can pull from critic(priority=1,max=2000) but never 'uphill' from a higher-priority to a lower-priority agent; min_reserve enforced on every donor.",
+        "source": "https://pypi.org/project/token-budget-contracts/"
+      }
+    ],
+    "UserImpact": {
+      "mechanism": "A signed dynamic token-budget allocator lets every per-task or per-agent spend decision be replayed, audited, and re-grounded against the originating complexity estimate. For end users this means: (1) no silent budget overruns during multi-turn agent sessions, (2) graceful degradation when a critical sub-task requires more tokens than originally allocated (e.g., retrieval that unexpectedly finds 10× the evidence), and (3) an auditable receipt that downstream cost controllers (billing, FinOps, customer-facing dashboards) can rely on without re-deriving the decision.",
+      "downstreamEffects": [
+        "Reduces 'surprise cost' incidents in production agents that today drive either hard per-agent caps (which starve important tasks) or no cap (which explode cost).",
+        "Pairs with OTel trace envelopes already in Cat 12's idea 7 (Convergence-marker trace envelope) so budget decisions share a typed attribute schema across harnesses.",
+        "Confidence-gated block (already present in tbcontracts) gives a working precedent for 'stop spending once answer is good enough'."
+      ],
+      "limitations": [
+        "Existing OSS libraries are framework-coupled (LangGraph adapters in tbcontracts, llm-token-gating). A harness-agnostic decision envelope is still missing.",
+        "Token estimation accuracy is a fundamental upper bound; the allocator cannot enforce budgets tighter than its estimator can predict."
+      ]
+    }
+  },
+  {
+    "Cat": "13",
+    "TopicN": 2,
+    "TopicName": "응답 지연 최소화",
+    "IdeaIdx": 2,
+    "IdeaName": "Latency-aware execution DAG compiler",
+    "Definition": "작업 분해 트리를 latency-aware DAG로 컴파일 + 결정 provenance envelope. 4-8개월. RATIONALE: 결정론적 latency-aware 컴파일러 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+    "OSS_Audit": {
+      "Verdict": "PARTIAL — multiple latency-aware multi-agent orchestration systems exist (LAMaS, OpenDAG-Agent, Tochal/agent-compiler, Concursus, FlowCompile) but none of them ship a harness-agnostic signed decision provenance envelope; all are coupled to a specific executor (vLLM, OpenAI, AgentCore) or runtime",
+      "Findings": [
+        {
+          "name": "LAMaS — Learning Latency-Aware Orchestration for Multi-Agent Systems",
+          "url": "https://arxiv.org/abs/2601.10560",
+          "kind": "arXiv paper + GitHub",
+          "evidence": "Constrained optimization with critical-path-aware credit assignment at training time; lightweight learned controller eliminates redundant future agent interactions at inference time. Reduces end-to-end latency by 55.6–75.6% vs MaAS/GDesigner/AgentDropout across GSM8K, HumanEval, MATH, MMLU-Pro; transfers to other MAS with 27–39% latency reduction.",
+          "status": "published 2026-07; code at https://github.com/xishi404/LAMaS"
+        },
+        {
+          "name": "OpenDAG-Agent",
+          "url": "https://github.com/ANRGUSC/opendag-agent",
+          "kind": "OSS research toolkit (heterogeneous DAG scheduler for LLM agents)",
+          "evidence": "Uses SAGA classical DAG schedulers (HEFT, CPoP, MinMin) plus a cost-aware λ-sweep; placement-aware HEFT takes 79 s and $10.29 vs naive hosted-API execution at 102 s and $18.53; cheap local-first reaches $0.02 at 178 s; stochastic SHEFT improves p95 makespan by up to 3.2% over MeanHEFT at zero extra cost. P1 simulation campaign: 1,767 validated schedules, 5 topology families, graph sizes 10–100 tasks, 3 network regimes.",
+          "status": "active, MIT"
+        },
+        {
+          "name": "Tochal / agent-compiler (Mahdi-Rashidiyan)",
+          "url": "https://github.com/Mahdi-Rashidiyan/Tochal",
+          "kind": "OSS agent compiler (sequential → parallel schedule optimization)",
+          "evidence": "Three IR passes over ExecutionGraph: (1) asyncio.gather parallelism extraction, (2) sequential LLM-call merging into multi-part prompts, (3) speculative branch pre-start based on prior P(branch). Operates on deep copy so original graph is preserved. LangGraph import adapter is on the roadmap, not yet shipped.",
+          "status": "alpha, MIT"
+        },
+        {
+          "name": "FlowCompile — Optimizing Compiler for Structured LLM Workflows",
+          "url": "https://arxiv.org/abs/2605.13647",
+          "kind": "arXiv paper (cs.CL)",
+          "evidence": "Compile-time design-space exploration produces a reusable Pareto set of accuracy–latency operating points; structure-aware proxy composes sub-agent profiles through workflow graph Gc; up to 6.4× speedup over heuristically optimized configurations and routing baselines. Code at https://github.com/UMass-Embodied-AGI/FlowCompile.",
+          "status": "arXiv:2605.13647 submitted 2026-05-13"
+        },
+        {
+          "name": "Concursus — agent DAG compiler for AWS Bedrock AgentCore",
+          "url": "https://github.com/TianpeiLuke/concursus",
+          "kind": "Alpha OSS; declarative AgentDAG → provisioning plan",
+          "evidence": "Pure-Python compiler emits one CreateAgentRuntime per agent; topological Supervisor dispatches under one runtimeSessionId; MemoryStateStore replays from Blob events for resume. GovernorLoop wraps the compiler as a bounded dynamic outer loop. Boto3 is lazy-imported behind [agentcore] extra. Coupled to AgentCore runtime, not harness-agnostic.",
+          "status": "alpha"
+        },
+        {
+          "name": "DAGent (cpgames/dagent)",
+          "url": "https://github.com/cpgames/dagent",
+          "kind": "Electron desktop app, Claude Agent SDK-backed",
+          "evidence": "Dependency-aware task orchestration; parallel worktrees per task; Dev/QA/Merge specialized agents; iterative dev with automated verification. Windows-only, early development.",
+          "status": "early dev, Windows-only"
+        },
+        {
+          "name": "OmoiOS (kivo360)",
+          "url": "https://github.com/kivo360/OmoiOS",
+          "kind": "Apache-2.0 spec-driven agent swarm platform",
+          "evidence": "DependencyGraphService builds DAG with real dependencies; critical-path analysis drives parallelism in isolated Daytona sandboxes; DiscoveryService spawns new tasks during execution; IntelligentGuardian monitors every 60 s. Production evidence: one session cloned expressjs/express and ran 1,249 tests in spawned sandbox.",
+          "status": "active, Apache-2.0"
+        }
+      ],
+      "Gap": "None of these tools emit a signed decision provenance envelope recording (which scheduling decision was made, by which pass, with what latency estimate). All are coupled to a specific runtime (vLLM, AgentCore, Daytona, in-process simulator) and not a portable schema."
+    },
+    "Citation_Check": {
+      "verified": [
+        {
+          "ref": "LAMaS — Learning Latency-Aware Orchestration for Multi-Agent Systems",
+          "url": "https://arxiv.org/abs/2601.10560",
+          "arxivId": "2601.10560",
+          "status": "verified — abstract retrieved, title and authors confirmed, code at github.com/xishi404/LAMaS"
+        },
+        {
+          "ref": "FlowCompile — An Optimizing Compiler for Structured LLM Workflows",
+          "url": "https://arxiv.org/abs/2605.13647",
+          "arxivId": "2605.13647",
+          "status": "verified — arXiv page returned full abstract, v1 submitted 2026-05-13, cs.CL"
+        },
+        {
+          "ref": "OpenDAG-Agent",
+          "url": "https://github.com/ANRGUSC/opendag-agent",
+          "status": "verified — README documents P1 simulation campaign numbers"
+        }
+      ]
+    },
+    "Quantitative_Evidence": [
+      {
+        "metric": "LAMaS latency reduction vs MaAS/GDesigner/AgentDropout",
+        "value": "55.6–75.6% lower end-to-end latency across GSM8K, HumanEval, MATH, MMLU-Pro while maintaining competitive or better accuracy.",
+        "source": "https://arxiv.org/abs/2601.10560"
+      },
+      {
+        "metric": "LAMaS critical-path tokens",
+        "value": "622 vs 2501 on GSM8K (CP Tokens metric).",
+        "source": "https://arxiv.org/abs/2601.10560"
+      },
+      {
+        "metric": "LAMaS transfer to other MAS",
+        "value": "27–39% latency reduction when integrated into GDesigner/AgentDropout without replacing their graph construction.",
+        "source": "https://arxiv.org/abs/2601.10560"
+      },
+      {
+        "metric": "OpenDAG-Agent placement-aware HEFT vs naive API",
+        "value": "79 s / $10.29 (HEFT) vs 102 s / $18.53 (naive frontier API) — 22% faster, 44% cheaper. Cheap local-first reaches $0.02 at 178 s.",
+        "source": "https://github.com/ANRGUSC/opendag-agent"
+      },
+      {
+        "metric": "OpenDAG-Agent stochastic SHEFT",
+        "value": "Up to 3.2% p95 makespan improvement over MeanHEFT under LLM latency variance (paired Monte-Carlo, E1b).",
+        "source": "https://github.com/ANRGUSC/opendag-agent"
+      },
+      {
+        "metric": "FlowCompile speedup over routing/heuristic baselines",
+        "value": "Up to 6.4× speedup while maintaining strong task performance.",
+        "source": "https://arxiv.org/abs/2605.13647"
+      },
+      {
+        "metric": "FlowCompile compile cost",
+        "value": "No model retraining; cost is sub-agent profiling that scales linearly with the number of sub-agents and configurations searched.",
+        "source": "https://arxiv.org/abs/2605.13647"
+      }
+    ],
+    "UserImpact": {
+      "mechanism": "A harness-agnostic latency-aware DAG compiler with signed provenance gives the harness layer a stable contract: given a decomposition tree, the compiler decides node-level parallelism, batching, and execution-backend placement; the signed envelope records that decision so downstream tools (cost attribution, replay, regression detection) can reconstruct what the harness did. For users this caps p95 latency for multi-step agent tasks without requiring them to redesign the agent, because parallelism and backend selection are externalized.",
+      "downstreamEffects": [
+        "Drops multi-step agent p95 by 50%+ (LAMaS) without retraining the underlying model.",
+        "Enables placement-aware execution: a 22% latency and 44% cost reduction over naive frontier-API routing (OpenDAG-Agent).",
+        "FlowCompile's compile-time Pareto set lets operators pick a latency budget after deployment rather than re-tune the agent."
+      ],
+      "limitations": [
+        "LAMaS is learning-based; FlowCompile is compile-time but does not yet ship signed provenance envelopes.",
+        "OpenDAG-Agent and Tochal are research prototypes — Tochal simulates LLM latency with asyncio.sleep, so real-LLM speedups are not yet measured.",
+        "None of the surveyed OSS projects cross-validates the same compiled DAG on Pi and Hermes-style harnesses."
+      ]
+    }
+  },
+  {
+    "Cat": "13",
+    "TopicN": 3,
+    "TopicName": "캐시와 결과 재사용",
+    "IdeaIdx": 4,
+    "IdeaName": "Semantic cache coherence oracle",
+    "Definition": "GPTCache·LangCache·vLLM Automatic Prefix Caching 셋의 cross-harness 일관성 비교. 4-6개월. RATIONALE: 캐시 결정 일관성 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+    "OSS_Audit": {
+      "Verdict": "PARTIAL — three distinct cache systems exist with very different decision semantics (semantic embedding match, managed HTTP service, prefix-KV hash); none ship a cross-cache coherence oracle; no published benchmark compares hit-rates, miss penalties, and staleness across them on the same input stream",
+      "Findings": [
+        {
+          "name": "GPTCache (zilliztech)",
+          "url": "https://github.com/zilliztech/GPTCache",
+          "kind": "OSS semantic cache library (MIT)",
+          "evidence": "Modular design: LLM Adapter, Embedding Extractor (ONNX/HuggingFace/SentenceTransformers/Cohere), Cache Storage (SQLite/DuckDB/Postgres/MySQL/MariaDB/SQL Server/Oracle/DynamoDB), Vector Store (Milvus/FAISS/Hnswlib/PGVector/Chroma/DocArray/qdrant/weaviate), Similarity Evaluator (vector distance, ONNX albert-duplicate, exact, linalg.norm). Eviction: LRU/FIFO/LFU/RR. Distributed cache via Redis/memcached.",
+          "status": "active, 8.1k+ stars; NLPOSS 2023 paper https://aclanthology.org/2023.nlposs-1.24/"
+        },
+        {
+          "name": "Redis LangCache",
+          "url": "https://redis.io/langcache/",
+          "kind": "Managed semantic cache service (REST API + Python/JS SDK)",
+          "evidence": "Embedding generated server-side; two search strategies (exact case-insensitive + vector semantic); supports custom attributes for scoping/deletion; per-entry or cache-level TTL. Public preview on Redis Cloud, fully-managed private preview. Marketed as 'Save 90% on API costs'. Coupled to Redis Cloud — not self-hostable.",
+          "status": "preview, vendor-managed"
+        },
+        {
+          "name": "vLLM Automatic Prefix Caching (APC)",
+          "url": "https://docs.vllm.ai/en/stable/features/automatic_prefix_caching/",
+          "kind": "Inference-engine-level KV-cache reuse (OSS)",
+          "evidence": "Hashes each KV-cache block by parent hash + block tokens + LoRA IDs / multi-modality hashes / cache salts; since v0.11 default hashing is sha256 (collision-free). Supports cache_salt for multi-tenant cache isolation (privacy protection against timing-based inference). Block allocation uses ref_cnt + doubly linked free queue. APC only reduces prefill time, not decode.",
+          "status": "active, shipped in vLLM"
+        },
+        {
+          "name": "GenCache — Generative Caching for Structurally Similar Prompts (NeurIPS 2025)",
+          "url": "https://arxiv.org/pdf/2511.17565",
+          "kind": "arXiv / NeurIPS 2025 paper",
+          "evidence": "Program-synthesis cache: clusters structurally similar prompt-response pairs by embedding similarity, synthesizes a Python program that generates correct responses for new requests. 83% cache hit rate on WebShop, 98% on higher-similarity synthetic data; in agentic workflows, +20% hit rate and -34% end-to-end latency vs standard prompt matching. GPTCache returns 100% negative hits on structurally similar (non-repeated) prompts (Param-Only/Param-w-Synonym).",
+          "status": "NeurIPS 2025; Microsoft Research"
+        }
+      ],
+      "Gap": "The three named systems are at three different layers: GPTCache (client-side semantic over LLM responses), LangCache (managed HTTP service with vendor-controlled embeddings), vLLM APC (inference engine KV-cache reuse). They are not alternatives — they are stackable. No published cross-cache oracle quantifies: (a) semantic-cache hit coherence when the same prompt hits GPTCache, LangCache, and a custom embedding backend with different distance metrics; (b) staleness behavior when an underlying model is fine-tuned; (c) prefix-cache invalidation when prompt structure changes."
+    },
+    "Citation_Check": {
+      "verified": [
+        {
+          "ref": "GPTCache — Bang, NLPOSS 2023",
+          "url": "https://aclanthology.org/2023.nlposs-1.24/",
+          "status": "verified — Anthology ID 2023.nlposs-1.24 confirmed"
+        },
+        {
+          "ref": "vLLM Automatic Prefix Caching — official docs",
+          "url": "https://docs.vllm.ai/en/stable/features/automatic_prefix_caching/",
+          "status": "verified — official documentation retrieved"
+        },
+        {
+          "ref": "vLLM Prefix Caching Design",
+          "url": "https://docs.vllm.ai/en/stable/design/prefix_caching/",
+          "status": "verified — design doc confirms sha256 default hash, cache_salt isolation, ref_cnt block allocation"
+        },
+        {
+          "ref": "Redis LangCache",
+          "url": "https://redis.io/langcache/ and https://redis.io/docs/latest/develop/ai/context-engine/langcache/",
+          "status": "verified — vendor pages retrieved"
+        }
+      ]
+    },
+    "Quantitative_Evidence": [
+      {
+        "metric": "GPTCache speedup on cache hit",
+        "value": "2–10× faster response when cache is hit (vs LLM API call), per NLPOSS 2023 paper.",
+        "source": "https://aclanthology.org/2023.nlposs-1.24/"
+      },
+      {
+        "metric": "GenCache vs GPTCache on structurally-similar (non-repeated) prompts",
+        "value": "GPTCache: 90.92% / 88.71% hit rate but 100% of hits are NEGATIVE (incorrect). GenCache: 97.81% / 83.66% hit rate with 98.03% / 92.16% positive-hit rate.",
+        "source": "https://arxiv.org/pdf/2511.17565"
+      },
+      {
+        "metric": "GenCache end-to-end agent workflow gain",
+        "value": "+20% cache hit rate and -34% end-to-end execution latency vs standard prompt matching in two agentic workflows (Laser web-navigation agent on WebShop; AgentX cloud-ops agent).",
+        "source": "https://arxiv.org/pdf/2511.17565"
+      },
+      {
+        "metric": "GenCache cost model",
+        "value": "Cache lookup 0.176 s (embedding 22.16%, similarity search 4.5%); cache miss adds 0.056 s lookup + 0.075 s DB insert ≈ 2.1% overhead; LLM call on miss ≈ 3.5 s.",
+        "source": "https://arxiv.org/pdf/2511.17565"
+      },
+      {
+        "metric": "vLLM APC scope",
+        "value": "Reduces prefill-phase computation only; no benefit when (a) generation phase dominates or (b) prompts share no prefix.",
+        "source": "https://docs.vllm.ai/en/stable/features/automatic_prefix_caching/"
+      },
+      {
+        "metric": "vLLM APC privacy mechanism",
+        "value": "Per-request cache_salt is injected into first-block hash, isolating prefix reuse in multi-tenant deployments; protects against timing-based inference of cached content.",
+        "source": "https://docs.vllm.ai/en/stable/design/prefix_caching/"
+      },
+      {
+        "metric": "Redis LangCache cost claim",
+        "value": "Vendor-stated 90% API cost reduction with semantic caching; not independently benchmarked in our retrieved corpus.",
+        "source": "https://redis.io/langcache/"
+      }
+    ],
+    "UserImpact": {
+      "mechanism": "A semantic cache coherence oracle measures whether two caches (e.g., a client-side GPTCache and a vendor-managed LangCache) make consistent hit/miss decisions for the same prompt stream, and whether prefix-cache reuse remains valid after a model swap. For end users this protects against the silent-failure mode GenCache exposed (GPTCache returns 100% negative hits on structurally similar but not identical prompts — the user gets the wrong answer faster), and against stale-cache answers after a provider silently updates weights.",
+      "downstreamEffects": [
+        "Prevents the GPTCache-style 'wrong-but-fast' failure on near-duplicate prompts (GenCache evidence: 100% negative hit rate).",
+        "Lets a harness reason about cache invalidation as a first-class event when an upstream model is swapped (currently no API surfaces this).",
+        "Pairs with the vLLM cache_salt mechanism to give a portability story: same prompt, same cache key, regardless of which inference engine serves it."
+      ],
+      "limitations": [
+        "GPTCache's similarity thresholds (distance_threshold) are heuristic and not calibrated against downstream task accuracy.",
+        "LangCache is vendor-locked (Redis Cloud) and does not expose the embedding model choice.",
+        "vLLM APC is layer-bound to vLLM's KV-cache manager and does not generalize to other inference engines (SGLang, TensorRT-LLM) without equivalent re-implementation."
+      ]
+    }
+  },
+  {
+    "Cat": "13",
+    "TopicN": 4,
+    "TopicName": "비용 대비 정확도 최적화",
+    "IdeaIdx": 6,
+    "IdeaName": "Cost-accuracy frontier oracle cross-harness",
+    "Definition": "LangGraph·OpenAI의 cascade & routing 정책 비교 표준. 4-6개월. RATIONALE: cross-harness cascade 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+    "OSS_Audit": {
+      "Verdict": "PARTIAL — multiple published cascade / routing algorithms with quantitative Pareto fronts exist (FrugalGPT, unified cascade+routing, RouteLLM, LLMRouterBench, ADAPTIVECOMP, AgentTTS, Dynamic-Planning agents); a cross-harness standard oracle that runs the same workload through LangGraph, OpenAI Agents SDK, and a third harness on the same model set is absent",
+      "Findings": [
+        {
+          "ref": "FrugalGPT",
+          "kind": "OSS implementation + arXiv paper",
+          "url": "https://arxiv.org/abs/2305.05176",
+          "evidence": "DistilBERT regression scorer; learned cascade across GPT-J, J1-L, GPT-4. Cost reduction 50–98% vs best individual LLM API while matching performance; accuracy can improve up to 4% at same cost; OVERRULING dataset: -73% cost with +1% accuracy.",
+          "status": "verified, arXiv:2305.05176 (submitted 2023-05-09)"
+        },
+        {
+          "ref": "A Unified Approach to Routing and Cascading for LLMs",
+          "kind": "arXiv paper",
+          "url": "https://arxiv.org/html/2410.10347v3",
+          "evidence": "Cascade routing outperforms routing-only and cascade-only by up to 8% on RouterBench and up to 14% on SWE-Bench. New cascade strategy beats threshold-based cascade by up to 10% in several scenarios. Quality estimator noise directly drives performance gap.",
+          "status": "verified"
+        },
+        {
+          "ref": "LLMRouterBench (Jan 2026)",
+          "kind": "Industry benchmark synthesis",
+          "url": "https://aicost.tools/blog/llm-model-routing-by-complexity/",
+          "evidence": "400,000+ instances across 21 datasets and 33 models. Headline: many routing methods perform similarly under unified evaluation; several commercial routers fail to reliably outperform a simple baseline. Larger model ensembles show diminishing returns vs careful model curation.",
+          "status": "reported in 2026 industry review"
+        },
+        {
+          "ref": "Small language models as front-door routers (Mar 2026)",
+          "kind": "Research paper",
+          "url": "https://aicost.tools/blog/llm-model-routing-by-complexity/",
+          "evidence": "Qwen-2.5-3B router: 988 ms median latency at zero marginal cost; best exact-match accuracy 0.783. Study's viability bar of 0.85 accuracy at 2,000 ms P95 was met by NONE of the tested models. Authors name a 6–8 pp accuracy gap.",
+          "status": "reported 2026-03-26"
+        },
+        {
+          "ref": "ADAPTIVECOMP — query-complexity-based adaptive compute",
+          "kind": "Paper / OpenReview submission",
+          "url": "https://openreview.net/pdf?id=ZNWpUfwisS",
+          "evidence": "Information-theoretic complexity estimator; continuous allocation with provable optimality; uncertainty-aware early stopping. Achieves 47.3±3.2% (p<0.001) cost reduction across 8 benchmarks vs uniform high-compute baseline while matching accuracy. Theoretical bound: efficiency gain scales quadratically with task complexity variance.",
+          "status": "OpenReview submission (browser challenge prevented full text extraction; metadata confirmed)"
+        },
+        {
+          "ref": "AgentTTS — Test-time Compute-optimal Scaling in Multi-Stage Tasks",
+          "kind": "NeurIPS 2025 paper",
+          "url": "https://arxiv.org/abs/2508.00890",
+          "evidence": "Three empirical insights: (1) different subtasks prefer different model sizes, (2) test-time compute saturates with diminishing returns beyond optimal, (3) early-subtask budgets influence downstream. LLM-agent search framework with Archive/Environment feedback loop outperforms traditional and LLM-based baselines in search efficiency and final performance.",
+          "status": "NeurIPS 2025; arXiv:2508.00890"
+        },
+        {
+          "ref": "Learning When to Plan (Paglieri et al., 2025)",
+          "kind": "arXiv paper",
+          "url": "https://arxiv.org/abs/2509.03581",
+          "evidence": "Demonstrates 'Goldilocks' planning frequency on Crafter: always-plan (ReAct) and never-plan both underperform intermediate frequencies. Two-stage SFT+RL pipeline; C_tokens penalty directly scales planning frequency. Authors achieve full Crafter diamond collection with human-steered plans.",
+          "status": "arXiv:2509.03581 v3 (2026-02-17)"
+        },
+        {
+          "ref": "Anthropic Haiku/Sonnet/Opus tier cost guidance",
+          "kind": "Vendor guidance",
+          "url": "https://aicost.tools/blog/llm-model-routing-by-complexity/",
+          "evidence": "Anthropic tiers are 5× apart on effective rate (Haiku 4.5 to Opus 5); effort implementation spans 5 levels. Anthropic official: Haiku for simple tasks, Sonnet for most production workloads, Opus for hardest reasoning.",
+          "status": "vendor guidance, 2026"
+        },
+        {
+          "ref": "OpenAI reasoning-effort guidance",
+          "kind": "Vendor guidance",
+          "url": "https://aicost.tools/blog/llm-model-routing-by-complexity/",
+          "evidence": "OpenAI reasoning guide instructs to treat reasoning.effort as a tuning knob, not the primary way to recover quality — choose model tier instead. GPT-5.6 Luna vs Sol tiers 25× apart on effective rate after the July 30 cut.",
+          "status": "vendor guidance, 2026"
+        }
+      ],
+      "Gap": "FrugalGPT-style cascades have been published and re-implemented by multiple groups, but no oracle exposes a portable standard schema for (a) the cascade decision log, (b) the quality-estimate confidence, (c) the cost model parameters — across harnesses. LangGraph and OpenAI Agents SDK each ship their own routing/cascade policy; a benchmark that runs identical workloads through both with identical model sets and identical cost-quality curves has not been published."
+    },
+    "Citation_Check": {
+      "verified": [
+        {
+          "ref": "FrugalGPT — Chen, Zaharia, Zou, TMLR 2024",
+          "url": "https://arxiv.org/abs/2305.05176",
+          "arxivId": "2305.05176",
+          "status": "verified — arXiv page retrieved; submitted 2023-05-09 by Chen, Zaharia, Zou"
+        },
+        {
+          "ref": "AgentTTS — Wang et al., NeurIPS 2025",
+          "url": "https://arxiv.org/abs/2508.00890",
+          "arxivId": "2508.00890",
+          "status": "verified — arXiv page retrieved; v2 2025-10-21, accepted NeurIPS 2025"
+        },
+        {
+          "ref": "Learning When to Plan — Paglieri et al.",
+          "url": "https://arxiv.org/abs/2509.03581",
+          "arxivId": "2509.03581",
+          "status": "verified — v3 2026-02-17, 9 authors including Foerster and Rocktäschel"
+        },
+        {
+          "ref": "A Unified Approach to Routing and Cascading for LLMs",
+          "url": "https://arxiv.org/html/2410.10347v3",
+          "status": "verified HTML retrieved"
+        }
+      ]
+    },
+    "Quantitative_Evidence": [
+      {
+        "metric": "FrugalGPT cost reduction on HEADLINES",
+        "value": "98% cost reduction while matching GPT-4 performance; FrugalGPT sends only 16.6% of queries to GPT-4.",
+        "source": "https://arxiv.org/abs/2305.05176"
+      },
+      {
+        "metric": "FrugalGPT OVERRULING gain",
+        "value": "-73% cost with +1% accuracy vs best individual LLM (GPT-4).",
+        "source": "https://arxiv.org/abs/2305.05176"
+      },
+      {
+        "metric": "Cascade-routing vs baselines on SWE-Bench",
+        "value": "Up to 14% improvement over routing-only and cascade-only baselines.",
+        "source": "https://arxiv.org/html/2410.10347v3"
+      },
+      {
+        "metric": "Cascade-routing on RouterBench",
+        "value": "1–4% absolute AUC gain, 13–80% relative gain over naive linear interpolation baseline.",
+        "source": "https://arxiv.org/html/2410.10347v3"
+      },
+      {
+        "metric": "ADAPTIVECOMP cost reduction",
+        "value": "47.3±3.2% cost reduction across 8 benchmarks while matching uniform high-compute accuracy (p<0.001); up to 73% gain on heterogeneous datasets.",
+        "source": "https://openreview.net/pdf?id=ZNWpUfwisS"
+      },
+      {
+        "metric": "Small-LLM router accuracy ceiling",
+        "value": "Qwen-2.5-3B best exact-match 0.783; viability bar 0.85 unmet by any tested model.",
+        "source": "https://aicost.tools/blog/llm-model-routing-by-complexity/"
+      },
+      {
+        "metric": "Cascade economics tolerance band",
+        "value": "Cheap-first cascade into a 143×-cheaper model survives 99.3% failure rate on cost grounds alone. Claude Haiku 4.5 → Opus 5 tolerance band is 80%; GPT-5.6 Luna → Sol is 96%.",
+        "source": "https://aicost.tools/blog/llm-model-routing-by-complexity/"
+      },
+      {
+        "metric": "OpenAI tier ratio",
+        "value": "GPT-5.6 Luna vs Sol tiers 25× apart after 2026-07-30 pricing cut.",
+        "source": "https://aicost.tools/blog/llm-model-routing-by-complexity/"
+      },
+      {
+        "metric": "Anthropic tier ratio",
+        "value": "Haiku 4.5 to Opus 5 is 5× on effective rate; effort implementation spans 5 levels; mid-conversation effort changes invalidate cached prefix.",
+        "source": "https://aicost.tools/blog/llm-model-routing-by-complexity/"
+        }
+    ],
+    "UserImpact": {
+      "mechanism": "A cross-harness cost-accuracy oracle gives operators a single dashboard where LangGraph and OpenAI Agents SDK can be compared on identical inputs and identical model sets, exposing whether a harness's built-in cascade/routing policy is actually beating FrugalGPT, AgentTTS, or ADAPTIVECOMP baselines. End-user impact: agent products priced on token usage can confidently advertise cost numbers (e.g., 'X% of frontier quality at Y% of the cost') that have been measured rather than extrapolated from a single harness.",
+      "downstreamEffects": [
+        "Replaces vendor '40–85% savings, 95% of frontier quality' marketing claims with measured numbers per workload.",
+        "Static workload-bucket assignment (Haiku/Anthropic official guidance) captures most available saving without a learned router — the oracle makes that tradeoff visible.",
+        "Cascade economics table (tolerance band up to 96% failure for cheap-first) gives a quantitative basis for choosing when to add a learned router at all.",
+        "Connects to Cat 13 idea 4 (semantic cache coherence) and Cat 13 idea 0 (token budget) — the oracle should report cache hit rate and per-token budget consumption at each operating point."
+      ],
+      "limitations": [
+        "Quality estimator noise dominates cascade performance — accurate cost-quality estimates are prerequisites that most production harnesses do not provide.",
+        "Cache affinity is destroyed when a router escalates to a different model mid-conversation (Anthropic effort change documented), so the cascade must be per-workload not per-turn.",
+        "LLMRouterBench finding (Jan 2026): 'more destinations is not better routing' — careful model curation beats larger ensembles, so the oracle must report the model set, not just the algorithm."
+      ]
+    }
+  },
+  {
+    "Cat": "13",
+    "TopicN": 5,
+    "TopicName": "계산 자원의 동적 할당",
+    "IdeaIdx": 8,
+    "IdeaName": "Dynamic compute allocator",
+    "Definition": "작업 complexity 기반 동적 compute 할당 + 결정 provenance envelope. 4-8개월. RATIONALE: 동적 compute 할당 결정 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.",
+    "OSS_Audit": {
+      "Verdict": "PARTIAL — adaptive test-time compute allocation has multiple published algorithms (ADAPTIVECOMP, AgentTTS, Learning When to Plan, FrugalGPT cascade) and a small set of OSS reference implementations; no cross-harness standard, no signed provenance envelope",
+      "Findings": [
+        {
+          "name": "ADAPTIVECOMP",
+          "url": "https://openreview.net/pdf?id=ZNWpUfwisS",
+          "kind": "Theoretical framework + empirical study",
+          "evidence": "Lagrangian relaxation decomposes global budget constraint into per-instance sub-problems; closed-form oracle action b*(x; λ); binary search over dual variable λ for exact budget targeting; tree-based classifier (GBM) trained on oracle labels, <1% inference overhead. Task-level regret bounded by imitation error × worst-case per-instance gap. 12.8% relative accuracy improvement on MATH at matched budget, 91% imitation accuracy of Lagrangian oracle.",
+          "status": "submitted; 47.3% cost reduction (see Cat 13 idea 6 for full metrics)"
+        },
+        {
+          "name": "AgentTTS — Wang et al., NeurIPS 2025",
+          "url": "https://arxiv.org/abs/2508.00890",
+          "kind": "LLM-agent framework for compute-optimal allocation in multi-stage tasks",
+          "evidence": "Three insights on multi-stage TTS: subtasks prefer specific models, compute saturates, early-subtask budgets shape downstream scaling. Iterative Agent/Archive/Environment search loop produces interpretable guidelines and outperforms traditional + LLM-based baselines in search efficiency, robustness, and final performance. Code at NeurIPS 2025 paper page.",
+          "status": "NeurIPS 2025"
+        },
+        {
+          "name": "Learning When to Plan — Paglieri et al.",
+          "url": "https://arxiv.org/abs/2509.03581",
+          "kind": "arXiv paper (cs.AI)",
+          "evidence": "SFT+RL pipeline trains dynamic planning agents on Crafter; C_tokens penalty in the objective directly scales planning frequency at inference. Demonstrates 'Goldilocks' effect: always-plan (ReAct) and never-plan both underperform intermediate frequencies. Authors can be steered to full Crafter diamond collection via human-written plans.",
+          "status": "arXiv:2509.03581"
+        },
+        {
+          "name": "tbcontracts / TBCGraphGovernor",
+          "url": "https://pypi.org/project/token-budget-contracts/",
+          "kind": "Multi-agent token budget library",
+          "evidence": "Priority-weighted Reallocator, confidence-gated spending, OTel emission. The TBCGraphGovernor adapter wraps LangGraph nodes — the only surveyed OSS that exposes a graph-level dynamic compute (token) allocator with a typed ledger and OTel span emission.",
+          "status": "v0.3.0 published"
+        }
+      ],
+      "Gap": "Test-time compute allocation is a mature research area with quantitative benchmarks (47% cost reduction for ADAPTIVECOMP, Pareto front on MATH+GSM8K), but no OSS implements the full 'allocate → execute → attribute → audit' loop on a portable envelope. The Cat 13 idea 0 (token budget) and idea 8 (compute) overlap heavily; both need a single decision schema."
+    },
+    "Citation_Check": {
+      "verified": [
+        {
+          "ref": "ADAPTIVECOMP — Adaptive Test-Time Compute Allocation",
+          "url": "https://openreview.net/pdf?id=ZNWpUfwisS",
+          "status": "verified — OpenReview submission; metadata confirmed via abstract excerpt (browser challenge on full PDF)"
+        },
+        {
+          "ref": "AgentTTS — Wang et al., NeurIPS 2025",
+          "url": "https://arxiv.org/abs/2508.00890",
+          "arxivId": "2508.00890",
+          "status": "verified"
+        },
+        {
+          "ref": "Learning When to Plan — Paglieri et al.",
+          "url": "https://arxiv.org/abs/2509.03581",
+          "arxivId": "2509.03581",
+          "status": "verified"
+        }
+      ]
+    },
+    "Quantitative_Evidence": [
+      {
+        "metric": "ADAPTIVECOMP cost reduction (also reported in Cat 13 idea 6)",
+        "value": "47.3±3.2% reduction (p<0.001) across 8 benchmarks vs uniform high-compute; up to 73% on heterogeneous datasets; 12.8% relative accuracy gain on MATH at matched budget.",
+        "source": "https://openreview.net/pdf?id=ZNWpUfwisS"
+        },
+      {
+        "metric": "ADAPTIVECOMP oracle imitation accuracy",
+        "value": "Over 91% imitation accuracy; routing adds <1% overhead at inference.",
+        "source": "https://openreview.net/pdf?id=ZNWpUfwisS"
+      },
+      {
+        "metric": "ADAPTIVECOMP theoretical bound",
+        "value": "Efficiency gain ≤ (σ²_κ / E[κ]²) · ((c_max − c_min)/c_max) · η — scales quadratically with complexity variance.",
+        "source": "https://openreview.net/pdf?id=ZNWpUfwisS"
+      },
+      {
+        "metric": "Learning When to Plan — Goldilocks effect",
+        "value": "Intermediate planning frequencies outperform always-plan (ReAct) and never-plan on Crafter; C_tokens penalty directly tunes planning frequency.",
+        "source": "https://arxiv.org/abs/2509.03581"
+      },
+      {
+        "metric": "AgentTTS insight 2 (compute saturation)",
+        "value": "Increasing test-time compute initially improves performance, but beyond optimal point it causes oscillation or degradation — each model has a task-specific optimal budget.",
+        "source": "https://arxiv.org/abs/2508.00890"
+      },
+      {
+        "metric": "AgentTTS insight 3 (interdependence)",
+        "value": "Budget allocation for a preceding subtask affects model choice and sampling needs in downstream subtasks — optimal configuration must be re-evaluated jointly.",
+        "source": "https://arxiv.org/abs/2508.00890"
+      }
+    ],
+    "UserImpact": {
+      "mechanism": "A dynamic compute allocator that emits signed provenance (which subtask got which budget, why, with what model) gives end users predictable cost on long-running agent sessions — the 'Goldilocks' effect means always-allocate (ReAct) and never-allocate both waste resources, but the right allocation depends on subtask type. The signed envelope lets a downstream cost dashboard show per-turn compute decisions without re-deriving them, and lets a regulator audit whether a high-cost decision was justified by the underlying complexity estimate.",
+      "downstreamEffects": [
+        "47% cost reduction at matched accuracy (ADAPTIVECOMP) directly translates to lower per-session cost for end users on agent products priced per turn.",
+        "Per-subtask allocation prevents the most common waste pattern: a trivial subtask (formatting) consuming as much compute as the hardest (planning).",
+        "tbcontracts' confidence-gated block ('once the answer is good enough, stop spending') is a practical building block that should be ported to the harness-agnostic envelope.",
+        "Connect to Cat 13 idea 0 (token budget) — these are two views of the same decision; the same envelope should carry both token and compute budget attribution."
+      ],
+      "limitations": [
+        "The Lagrange-dual oracle in ADAPTIVECOMP requires offline Acc(x,b) computation (N×K model evaluations) which is the dominant cost; amortized at deployment but not for cold-start.",
+        "AgentTTS relies on an LLM agent as the searcher — itself incurs tokens, so the allocator's cost must be priced in.",
+        "Cross-subtask interdependence (AgentTTS insight 3) means a per-subtask static budget is suboptimal, but a fully joint allocation has exponential search space; no existing algorithm gives the Pareto curve on real harnesses."
+      ]
+    }
+  }
+]

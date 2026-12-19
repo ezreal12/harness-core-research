@@ -1,0 +1,13 @@
+{
+  "name": "flowprobe-common",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared primitives: canonical_json (RFC-8785), pii_scrubber, JSONL sink, event ids.",
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "test": "node --test tests/*.test.ts tests/llm-provider/*.test.ts",
+    "build": "tsc -p .",
+    "test:built": "tsc -p . && node --test tests/*.test.ts tests/llm-provider/*.test.ts"
+  }
+}

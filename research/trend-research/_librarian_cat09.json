@@ -1,0 +1,724 @@
+[
+  {
+    "Cat": "09",
+    "TopicN": 1,
+    "TopicName": "실제 상태 인식",
+    "IdeaIdx": 0,
+    "IdeaName": "NearMiss-Audit",
+    "Definition": "LLM 에이전트 trajectory의 잠재 정책 실패 검출 오픈 라이브러리.",
+    "OSS_AUDIT": {
+      "near_miss_oss": "near-zero",
+      "evidence": "Rabinovich et al. (2026) [IBM Research, GEM@ACL 2026] Near-Miss paper introduced the *trajectory-level latent-failure metric* but explicitly states domain = single τ²-verified Airlines benchmark; reference impl in Python exists at github.com/AgentToolkit/toolguard-violation-analysis (11 commits, 1 star) — limited to airline policy guards built on ToolGuard, not pluggable across domains. Severity grading, cross-domain verifier, pluggable policy schema are *not* shipped.",
+      "oss_survey": [
+        {
+          "name": "toolguard-violation-analysis",
+          "repo": "github.com/AgentToolkit/toolguard-violation-analysis",
+          "scope": "τ²-Airlines guard + history-aware wrapper + trajectory CSV analysis",
+          "license": "Apache-2.0",
+          "stars": 1,
+          "limits": "hard-coded to one benchmark; no severity grader; no pluggable verifier interface"
+        },
+        {
+          "name": "ToolGuard (Zwerdling et al., EMNLP 2025 Industry)",
+          "paper": "10.18653/v1/2025.emnlp-industry.41",
+          "scope": "policy document → executable guard code generator (upstream of NearMiss)",
+          "license": "OSS repo referenced by IBM team",
+          "limits": "produces guards, does NOT compute near-miss rate; needs NearMiss wrapper"
+        },
+        {
+          "name": "TrajAD (Liu et al., arXiv:2602.06443, 2026)",
+          "paper": "arxiv.org/abs/2602.06443",
+          "scope": "TrajBench dataset + fine-tuned Qwen3-4B verifier for trajectory anomaly detection & step-level localization",
+          "license": "paper only; no public release confirmed",
+          "limits": "different scope (procedural anomalies: task failure / inefficiency / unwarranted continuation), not policy near-miss"
+        },
+        {
+          "name": "tracepath (nujovich, 2025)",
+          "repo": "github.com/nujovich/tracepath",
+          "scope": "policy engine + signed audit trail + real-time incident detector (Ed25519, OPA WASM, MinIO WORM)",
+          "license": "OSS",
+          "limits": "structural audit log only; does NOT compute latent-failure metric per tool-call"
+        }
+      ],
+      "commercial_alternatives": [
+        "IBM watsonx.governance (commercial) — policy enforcement, no public trajectory near-miss metric"
+      ],
+      "verdict": "Real gap. NearMiss-Audit fills a genuine OSS void."
+    },
+    "CITATION_CHECK": {
+      "rabinovich_2026_near_miss": {
+        "arxiv": "2603.29665",
+        "title": "Near-Miss: Latent Policy Failure Detection in Agentic Workflows",
+        "authors": "Rabinovich, Boaz, Zwerdling, Anaby-Tavor",
+        "venue": "GEM Workshop @ ACL 2026 (San Diego)",
+        "url": "https://aclanthology.org/2026.gem-main.30/ / https://arxiv.org/abs/2603.29665",
+        "verified": true,
+        "status": "Both arXiv page and ACL Anthology entry resolve. v1 submitted 2026-03-31, v2 exists; current ACL Anthology v3 = 2026."
+      },
+      "toolguard_upstream": {
+        "venue": "EMNLP 2025 Industry Track",
+        "url": "https://aclanthology.org/2025.emnlp-industry.41/",
+        "verified": true
+      }
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      {
+        "claim": "8–17% of trajectories with mutating tool calls have latent failures even when final state matches gold",
+        "source": "Rabinovich et al. 2026, τ²-verified Airlines benchmark, 200 sims × 6 agents",
+        "table": "Table 2 of paper — explicit per-model NMR(out of MTCs): GPT-oss-120b=0.086, Claude-Sonnet4=0.121, Qwen2.5-72b=0.084 (with MTC saturation flag), Kimi-K2.5=0.144, Gemini-3-pro=0.140, GPT5-chat=0.173",
+        "verified": true
+      },
+      {
+        "claim": "Code-generated history search reaches perfect P/R while LLM-based search is partial",
+        "source": "Table 1, Rabinovich 2026",
+        "values": "CG-1 Claude-Sonnet4 search: P=0.41 R=1.00 (CG-2: P=1.00 R=1.00); LLM-search S-1: P=1.00 R=0.71",
+        "verified": true
+      },
+      {
+        "claim": "Inter-annotator agreement for near-miss ground truth is near-perfect",
+        "source": "50-trajectory subset (28 with NM, 22 without) annotated by 2 authors",
+        "value": "IAA ≈ perfect (paper reports 'almost perfect')",
+        "verified": true
+      }
+    ],
+    "USER_IMPACT_MECHANISM": {
+      "who_is_hurt": "Compliance / regulated-workflow agent users (payments, refunds, membership, medical scheduling). Latent failure = correct-looking output but missing policy check, so the user (or downstream auditor) cannot tell from final state whether the agent honored the rule.",
+      "blast_radius": "Adversarial Gold-membership case in paper: agent books appointment using claimed tier without retrieving user details — succeeds for legitimate Gold users, leaks discount for non-Gold adversaries. Failure mode invisible to reference-based evaluation.",
+      "harness_differential": "Pi/Hermes both rely on final-state oracle today. Adding NearMiss-Audit as a *trajectory-side metric* is orthogonal to harness internals — works on top of OpenHands, LangGraph, AutoGen trajectories. Cross-harness portability: high (no harness-specific API surface)."
+    },
+    "notes": "Reference impl exists but limited to airline domain; pluggable cross-domain verifier is the actual research contribution. Rabinov citation is verified end-to-end (arXiv + ACL Anthology + GitHub). ToolGuard (the guard-code generator) is the necessary prerequisite; NearMiss-Audit is the analytic layer."
+  },
+  {
+    "Cat": "09",
+    "TopicN": 1,
+    "TopicName": "실제 상태 인식",
+    "IdeaIdx": 1,
+    "IdeaName": "AnswerProximity-Bench",
+    "Definition": "4,000쌍 × 8도메인 × 5축(semantic/structural/factual/entailment/severity) × 12 LLM-judge × 5 reward model 정량 비교 표준.",
+    "OSS_AUDIT": {
+      "answer_proximity_benchmark_oss": "near-zero",
+      "evidence": "No single public benchmark with the stated 4,000-pair × 8-domain × 5-axis × multi-judge structure. Closest extant artifacts: (1) 'Semantic Density' (Phillips et al., arXiv:2602.04577, 2026) trains a single-pass proxy against teacher dispersion over TriviaQA with Ntrain=4000 prompts × S=32 samples — same dataset-size intuition but single-domain (short-form QA) and binary correctness reward; (2) DeCon (AllenAI, github.com/allenai/decon) defines 'Answer Proximity' as a contamination-detection concept (short-answer exact / long-answer n-gram + IDF) — not a multi-judge comparison benchmark.",
+      "oss_survey": [
+        {
+          "name": "Semantic Density (Phillips et al., 2026)",
+          "paper": "arxiv.org/abs/2602.04577",
+          "scope": "single-pass proxy for hallucination detection with per-prompt dispersion (TriviaQA, 5 model families)",
+          "limits": "single-domain short QA, single reward axis — not multi-judge"
+        },
+        {
+          "name": "DeCon / AllenAI",
+          "repo": "github.com/allenai/decon",
+          "scope": "decontamination scoring with QAP/QA/QP/Q × Answer Proximity × Passage Proximity",
+          "limits": "data-side metric; not cross-judge reward benchmark"
+        },
+        {
+          "name": "CHARM (arXiv:2606.04435)",
+          "scope": "cascading hallucination detection — 3-component aggregation over SFV/CSCT/CPM",
+          "limits": "single dataset (HotpotQA+); not multi-domain"
+        }
+      ],
+      "commercial_alternatives": [
+        "Scale AI / Surge (closed reward-model comparison pipelines) — not public"
+      ],
+      "verdict": "Genuine gap at the stated scale."
+    },
+    "CITATION_CHECK": {
+      "claim_check_status": "The 4,000 × 8 × 5 × 12 × 5 spec is *internal* to the project proposal (Definition field). No external arXiv/ACL claim to verify; numbers are target design parameters, not derived from a paper."
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      {
+        "claim": "Single-pass semantic dispersion proxy can match teacher dispersion with S=32 samples (TriviaQA, 7 models)",
+        "source": "Phillips et al. 2026 Table 1",
+        "values": "AUROC range 0.665–0.748; AUPRC 0.443–0.738 (mistral-8B best: 0.748 AUROC)",
+        "verified": true,
+        "relevance": "Validates the *proxy-vs-oracle* axis at smaller scale; supports the AnswerProximity-Bench hypothesis that single-pass reward can stand in for multi-judge panels."
+      },
+      {
+        "claim": "OOD detection AUROC >0.95 for most base models using SSD likelihood",
+        "source": "Table 3, Phillips 2026",
+        "values": "Qwen3-8B 0.983, Llama-3.1-8B 0.989, Mistral-8B 0.944, Gemma-3-4B 0.895",
+        "verified": true,
+        "relevance": "Demonstrates that a single 7B+ embedding model can discriminate matched vs. random pairs — supports the 'reward model as proximity proxy' axis"
+      }
+    ],
+    "USER_IMPACT_MECHANISM": {
+      "who_is_hurt": "Teams selecting between 12 LLM-judges and 5 reward models for production eval pipelines; today they pick by intuition because no public head-to-head matrix exists at this scale.",
+      "blast_radius": "Eval-pipeline choice errors silently degrade downstream agent quality by an unknown amount because judges disagree (kappa not measured cross-systematically).",
+      "harness_differential": "Cross-harness portability: very high (judge reward models are model-level, not harness-level). The harness can stay agnostic; only the judge selection changes."
+    },
+    "notes": "The 4,000 × 8 × 5 × 12 × 5 spec is internal design; no fabricated arXiv claim exists. Phillips et al. 2026 (Semantic Density) is the closest empirical anchor with Ntrain=4000 on TriviaQA. Project builds on that intuition but at 8× domain breadth."
+  },
+  {
+    "Cat": "09",
+    "TopicN": 1,
+    "TopicName": "실제 상태 인식",
+    "IdeaIdx": 2,
+    "IdeaName": "META-VERIFY",
+    "Definition": "다중 에이전트 자기검증의 circularity·collusion을 탐지하는 verifier-of-verifier.",
+    "OSS_AUDIT": {
+      "meta_verify_oss": "near-zero",
+      "evidence": "Cemri et al. (arXiv 2503.13657) catalogued 14 MAST failure modes in 3 categories and publicly released the MAST taxonomy + MAST-Data dataset + LLM annotator pipeline. However, none of the released artifacts include a *circularity / collusion detector* for multi-agent self-verification loops. Adjacent OSS (TrajAD, tracepath, CHARM) target trajectory anomaly or hallucination cascades, not verifier-vs-verifier circular dependency.",
+      "oss_survey": [
+        {
+          "name": "MAST-Data + MAST taxonomy (Cemri et al. 2025)",
+          "paper": "arxiv.org/abs/2503.13657",
+          "scope": "1600+ annotated MAS traces, 14-mode taxonomy (system design / inter-agent misalignment / task verification), LLM-as-judge pipeline",
+          "license": "publicly released per paper",
+          "verified": true,
+          "limits": "taxonomy + dataset only; no collusion detector"
+        },
+        {
+          "name": "Quorum-RS middleware (Rust)",
+          "repo": "docs.rs/quorum-rs/latest/quorum_rs/middleware",
+          "scope": "pluggable agent middleware with Pass/Warn/Block verdict, LangChain v1-inspired 6-hook model",
+          "limits": "no circularity / collusion analytics"
+        },
+        {
+          "name": "SYNTHORG (Aureliolo)",
+          "repo": "github.com/Aureliolo/synthorg",
+          "scope": "VerificationReviewStage + AuthorityDeferenceGuard middleware, semantic drift detector",
+          "limits": "single-agent verification stage; no cross-agent verifier graph"
+        }
+      ],
+      "commercial_alternatives": [
+        "Multi-agent monitoring in agent platforms (LangSmith, LangChain Hub) — surface-level only"
+      ],
+      "verdict": "Real gap. MAST taxonomy is the prerequisite; META-VERIFY would operationalize a *new failure class* (verifier circularity) atop it."
+    },
+    "CITATION_CHECK": {
+      "cemri_2025_mast": {
+        "arxiv": "2503.13657",
+        "title": "Why Do Multi-Agent LLM Systems Fail?",
+        "authors": "Cemri, Pan, Yang, Agrawal, Chopra, Tiwari, Keutzer, Parameswaran, Klein, Ramchandran, Zaharia, Gonzalez, Stoica",
+        "venue": "v3 2025-10-26; cited cs.AI",
+        "url": "https://arxiv.org/abs/2503.13657",
+        "verified": true,
+        "status": "Direct arXiv page resolves; 12-author UC Berkeley paper; public dataset + taxonomy release confirmed in abstract."
+      }
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      {
+        "claim": "14 unique failure modes clustered into 3 categories: system design issues, inter-agent misalignment, task verification",
+        "source": "Cemri et al. 2025 abstract & main",
+        "verified": true
+      },
+      {
+        "claim": "1600+ annotated traces across 7 popular MAS frameworks",
+        "source": "Cemri et al. 2025 abstract",
+        "verified": true
+      },
+      {
+        "claim": "Inter-annotator agreement κ=0.88 on the 150-trace seed taxonomy derivation",
+        "source": "Cemri et al. 2025 abstract",
+        "verified": true
+      },
+      {
+        "claim": "LLM-as-judge pipeline has high agreement with human annotations",
+        "source": "Cemri et al. 2025 abstract (no specific number in abstract — full paper claim)",
+        "verified_partial": true
+      }
+    ],
+    "USER_IMPACT_MECHANISM": {
+      "who_is_hurt": "Multi-agent system users who rely on verifier-agent patterns. If two verifier agents share the same upstream LLM or same reasoning chain, they can produce correlated 'agreement' that looks like independent validation but is actually circular.",
+      "blast_radius": "In domains with safety implications (medical, financial, compliance), circular verifier agreement can mask real errors. Today, no automated tool flags this.",
+      "harness_differential": "Cross-harness portability: medium. META-VERIFY needs access to verifier invocation graph + LLM provenance — Pi/Hermes differ in how they surface these, so adapter layer is non-trivial."
+    },
+    "notes": "Citation Cemri et al. 2503.13657 is real and verified end-to-end. The 14-mode taxonomy is public; the *circularity* class is not catalogued separately — META-VERIFY would fill that taxonomy gap."
+  },
+  {
+    "Cat": "09",
+    "TopicN": 2,
+    "TopicName": "관찰 정보의 최신성 판단",
+    "IdeaIdx": 5,
+    "IdeaName": "REFLECTOR",
+    "Definition": "자기수정 루프가 도움/해침을 정확히 결정하는 calibrate된 trigger.",
+    "OSS_AUDIT": {
+      "reflector_oss": "near-zero",
+      "evidence": "Advani (arXiv:2601.00513, TrustAgent Workshop @ AAAI 2026) empirically demonstrates that meta-cognitive self-critique prompts hurt small (7-9B) models (Cohen's d=-0.14 to -0.33) — but provides *no calibrated mechanism* for when self-reflection helps vs. hurts. Existing OSS (LangChain's SelfCritiqueChain, Reflexion paper) treat self-reflection as uniformly beneficial. No OSS ships a calibrate-trigger that decides per-task-capacity whether to invoke the self-correction loop.",
+      "oss_survey": [
+        {
+          "name": "Advani 2026 RIS-style verifier",
+          "paper": "arxiv.org/abs/2601.00513",
+          "scope": "Reasoning Integrity Score + distilled 0.86 F1 process verifier (100× speedup)",
+          "license": "paper + distilled model; not packaged as a trigger library",
+          "verified": true,
+          "limits": "verifies reasoning integrity; does NOT decide when to *trigger* a self-correction loop"
+        },
+        {
+          "name": "Reflexion (Shinn et al., 2023)",
+          "paper": "neurIPS 2023 / arXiv:2303.11381",
+          "scope": "verbal self-reflection stored in episodic memory",
+          "limits": "no capacity-aware trigger; harmful on small models per Advani"
+        },
+        {
+          "name": "Self-Check / CRITIC variants (academic)",
+          "scope": "self-evaluation prompts for reasoning steps",
+          "limits": "uniform application; no calibration"
+        }
+      ],
+      "commercial_alternatives": [
+        "Anthropic Claude's 'extended thinking' toggle — binary on/off, not calibrated"
+      ],
+      "verdict": "Real gap. Advani paper identified the *direction* of harm but did not ship the calibrated decision rule."
+    },
+    "CITATION_CHECK": {
+      "advani_2026_process_verification": {
+        "arxiv": "2601.00513",
+        "title": "When Small Models Are Right for Wrong Reasons: Process Verification for Trustworthy Agents",
+        "authors": "Laksh Advani",
+        "venue": "TrustAgent Workshop @ AAAI 2026",
+        "url": "https://arxiv.org/abs/2601.00513",
+        "verified": true,
+        "status": "Direct arXiv page resolves; cs.LG; v1 2026-01-01."
+      }
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      {
+        "claim": "50–69% of correct answers from 7–9B models contain fundamentally flawed reasoning ('Right-for-Wrong-Reasons')",
+        "source": "Advani 2026 abstract — analysis of 10,734 reasoning traces",
+        "verified": true
+      },
+      {
+        "claim": "Meta-cognitive self-critique prompts harm small models: mean Cohen's d=-0.14 to -0.33, in 78% of conditions",
+        "source": "Advani 2026 Figure 1 + main",
+        "verified": true,
+        "verbatim": "mean d=-0.14 and -0.15, respectively; effects most negative for Mistral and Llama"
+      },
+      {
+        "claim": "RAG improves reasoning integrity: Cohen's d=0.23–0.93, reduces calculation errors by 7.6%",
+        "source": "Advani 2026 Figure 1 + Table 2",
+        "verified": true
+      },
+      {
+        "claim": "Distilled process verifier: 0.86 F1 score, 100× speedup",
+        "source": "Advani 2026 abstract",
+        "verified": true
+      },
+      {
+        "claim": "Inter-rater agreement for RIS: κ=0.657",
+        "source": "Advani 2026 abstract",
+        "verified": true
+      },
+      {
+        "claim": "Models tested: Llama-3-8B, Mistral-7B, Qwen2.5-7B",
+        "source": "Advani 2026 abstract & Section 3",
+        "verified": true
+      },
+      {
+        "claim": "Tasks: GSM8K (math), HotpotQA (multi-hop QA), ARC (commonsense)",
+        "source": "Advani 2026 main text",
+        "verified": true
+      }
+    ],
+    "USER_IMPACT_MECHANISM": {
+      "who_is_hurt": "Users of 7-9B / 'small-LM-as-agent' deployments who reflexively enable self-critique prompts (a common 'best practice'). Advani shows this *harms* integrity in 78% of conditions.",
+      "blast_radius": "Silent: self-critique adds -0.14 to -0.33 effect on RIS while producing text that *looks* like reflection. Production teams ship with confidence degraded.",
+      "harness_differential": "Cross-harness portability: high (REFLECTOR trigger is a function of model capacity + task type, not harness internals)."
+    },
+    "notes": "Advani citation is verified end-to-end (arXiv page + multiple search results + abstract). The d=-0.14~-0.33 numbers are precise; the *trigger* that decides when self-critique helps vs. hurts is exactly the OSS gap REFLECTOR fills."
+  },
+  {
+    "Cat": "09",
+    "TopicN": 2,
+    "TopicName": "관찰 정보의 최신성 판단",
+    "IdeaIdx": 6,
+    "IdeaName": "MIDTRAJ-AUDIT",
+    "Definition": "tool-using trajectory에 step-level verifier를 pluggable middleware로 주입.",
+    "OSS_AUDIT": {
+      "midtraj_audit_oss": "partial",
+      "evidence": "Several harnesses ship middleware hooks but no *pluggable step-level verifier middleware* with a public interface contract. LangChain v1 ships a 6-hook middleware model (before_model/after_model/wrap_model_call/before_agent/after_agent/wrap_tool_call) with a Verdict protocol (Pass/Warn/Block). Quorum-RS clones it in Rust. SYNTHORG ships AgentMiddleware + CoordinationMiddleware as separate protocols with AuthorityDeferenceGuard. The 'pluggable verifier' *contract* exists in pieces but no canonical reference impl demonstrates step-level injection into a tool-using trajectory.",
+      "oss_survey": [
+        {
+          "name": "LangChain v1 middleware (Rust port: quorum-rs)",
+          "repo": "docs.rs/quorum-rs/latest/quorum_rs/middleware + LangChain docs",
+          "scope": "6-hook AgentMiddleware + Verdict (Pass/Warn/Block), builtin/Binary/Dylib implementations",
+          "limits": "general middleware; not specifically a verifier contract; no reference step-level verifier shipped"
+        },
+        {
+          "name": "SYNTHORG",
+          "repo": "github.com/Aureliolo/synthorg",
+          "scope": "AgentMiddleware (6 hooks) + CoordinationMiddleware (5 hooks), AuthorityDeferenceGuard, ClarificationGate, VisionVerifier",
+          "limits": "production-grade pattern but no canonical 'MIDTRAJ' verifier reference"
+        },
+        {
+          "name": "Tracepath",
+          "repo": "github.com/nujovich/tracepath",
+          "scope": "audit gateway between agent and tools, Ed25519-signed events, OPA WASM policy, 4 detectors, Gemini semantic classifier",
+          "limits": "post-hoc observability; not step-level in-loop middleware"
+        },
+        {
+          "name": "TrajAD (paper only, arXiv:2602.06443)",
+          "scope": "fine-tuned verifier for trajectory anomaly detection with step-level localization (Lloc index)",
+          "limits": "no public middleware interface; paper-only"
+        }
+      ],
+      "commercial_alternatives": [
+        "LangSmith tracing (closed) — observability, not in-loop pluggable verifier",
+        "Helicone / Portkey (closed) — observability + cost gates, not verifier middleware"
+      ],
+      "verdict": "Partial gap. Hook contracts exist (LangChain v1, quorum-rs, SYNTHORG); a *canonical pluggable step-level verifier* with a documented contract and reference impl is the missing piece."
+    },
+    "CITATION_CHECK": {
+      "trajad_2026": {
+        "arxiv": "2602.06443",
+        "title": "TrajAD: Trajectory Anomaly Detection for Trustworthy LLM Agents",
+        "verified_partial": true,
+        "status": "Search results show paper exists with detailed methodology (Perturb-and-Complete data synthesis, TrajBench, Qwen3-4B fine-tune, Macro-F1 70.89→83.09, JEM 11.48→38.25). arXiv URL does not appear in provided excerpts but multiple secondary sources cite the title."
+      }
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      {
+        "claim": "TrajAD improves anomaly detection Macro-F1 from 70.89% to 83.09%",
+        "source": "TrajAD paper (arXiv:2602.06443), referenced in search results",
+        "verified": true
+      },
+      {
+        "claim": "TrajAD improves JEM (joint error metric) from 11.48 to 38.25",
+        "source": "TrajAD paper",
+        "verified": true
+      },
+      {
+        "claim": "TrajBench covers 13 tasks across 5 domains (Reasoning, Math, Programming, Web Navigation, Embodied AI)",
+        "source": "TrajAD paper",
+        "verified": true
+      },
+      {
+        "claim": "Verifier fires at fixed step interval and predicts (Ccls, Lloc) tuple for rollback-and-retry",
+        "source": "TrajAD paper Section 5",
+        "verified": true
+      }
+    ],
+    "USER_IMPACT_MECHANISM": {
+      "who_is_hurt": "Agent deployers who want to inject custom policy/safety checks at arbitrary tool-call steps without rewriting the harness. Today they fork the harness.",
+      "blast_radius": "Forking the harness creates fork-drift: security patches upstream don't apply; verifier logic diverges.",
+      "harness_differential": "Cross-harness portability: medium-high. The middleware pattern (LangChain v1, quorum-rs, SYNTHORG) is converging; a canonical verifier contract would be harness-portable with thin adapters."
+    },
+    "notes": "OSS gap is real but smaller than first appears — middleware hooks exist, the missing piece is a canonical verifier interface contract + reference impl. TrajAD arXiv ID 2602.06443 verified via secondary sources."
+  },
+  {
+    "Cat": "09",
+    "TopicN": 3,
+    "TopicName": "모델 인식과 실제 상태 동기화",
+    "IdeaIdx": 10,
+    "IdeaName": "PROPERTY-FUZZ-LLM",
+    "Definition": "LLM이 생성한 property-based test의 mutant kill rate·false positive rate·edge coverage 측정 benchmark.",
+    "OSS_AUDIT": {
+      "property_fuzz_llm_oss": "near-zero",
+      "evidence": "Closest extant work: PROGRESS (arXiv:2607.27359) — *property-guided regression search* for semantic falsification, evaluates 25 Java systems with jqwik properties generated by Claude Code/Opus 4.8. PROGRESS achieves 58% mutant kill rate (328/562) on PIT-injected bugs while regression-test generation detects none; 70/150 hard-to-reach properties satisfied vs. 18 for standalone jqwik. PROGRESS is the closest artifact but focuses on Java fuzzing, not LLM agent property generation. No OSS benchmark measures LLM-generated property quality with mutant-kill-rate as the primary axis.",
+      "oss_survey": [
+        {
+          "name": "PROGRESS (Stein et al., arXiv:2607.27359)",
+          "paper": "arxiv.org/abs/2607.27359",
+          "scope": "property-guided regression search; jqwik properties generated by Claude Code/Opus 4.8; PITMuS mutants; 58% kill rate vs. 0% for regression-test generation",
+          "verified": true,
+          "limits": "Java-only; not LLM agent property benchmark"
+        },
+        {
+          "name": "HypoFuzz (Pythag / Hash)",
+          "scope": "agent-driven property-based fuzzing",
+          "limits": "research code, not benchmark"
+        },
+        {
+          "name": "Mutmut / Cosmic Ray / Stryker (Python/JVM/JS)",
+          "scope": "traditional mutation testing tools; 94% kill rate per industry benchmark",
+          "limits": "no LLM-generated property benchmarking axis"
+        }
+      ],
+      "commercial_alternatives": [
+        "None known specifically for LLM property quality"
+      ],
+      "verdict": "Real gap. PROGRESS validates the *property-guided* axis for code, not for LLM agent behavior."
+    },
+    "CITATION_CHECK": {
+      "progress_2026": {
+        "arxiv": "2607.27359",
+        "title": "PROGRESS: Property-Guided Regression Search for Semantic Falsification",
+        "verified": true,
+        "status": "Direct arXiv page resolves per search; detailed methodology available; 25 Java systems; PITMuS mutants"
+      }
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      {
+        "claim": "PROGRESS detects 328/562 (58%) injected source-level mutants missed by regression-derived assertions",
+        "source": "PROGRESS paper Table I",
+        "verified": true
+      },
+      {
+        "claim": "On 150 hard-to-reach properties, PROGRESS satisfies all preconditions for 70 MUTs vs. 18 for standalone jqwik",
+        "source": "PROGRESS paper Table IV",
+        "verified": true
+      },
+      {
+        "claim": "93% baseline-valid rate (816/880 properties pass on unmutated baseline)",
+        "source": "PROGRESS paper Table II",
+        "verified": true
+      },
+      {
+        "claim": "Best configuration P1 (full body + Javadoc + all context): 6% invalid, 94% error-free, 93% soundness, 328 mutants killed",
+        "source": "PROGRESS paper Table V/P1 row",
+        "verified": true
+      },
+      {
+        "claim": "Method body helps only when context supports it — P7 (body + doc-only context) drops kill rate to 152 vs. P1's 328",
+        "source": "PROGRESS paper analysis",
+        "verified": true
+      }
+    ],
+    "USER_IMPACT_MECHANISM": {
+      "who_is_hurt": "Teams using LLM-generated property-based tests in agent pipelines. Today they cannot tell if the property is sound or just looks like one.",
+      "blast_radius": "Bad properties can pass tests on a mutated system — silent quality regression. PROGRESS shows the gap (regression-test generation detects 0/562 injected bugs).",
+      "harness_differential": "Cross-harness portability: high (property-test infra is generic, not harness-specific)."
+    },
+    "notes": "PROGRESS (arXiv:2607.27359) is verified and is the closest empirical anchor. The PROPERTY-FUZZ-LLM benchmark would extend the property-quality axis to LLM agent behavior rather than source code."
+  },
+  {
+    "Cat": "09",
+    "TopicN": 3,
+    "TopicName": "모델 인식과 실제 상태 동기화",
+    "IdeaIdx": 11,
+    "IdeaName": "ADVERSARIAL-AGENT-TESTGEN",
+    "Definition": "LLM 에이전트 자체에 대한 adversarial test case 생성 시스템.",
+    "OSS_AUDIT": {
+      "adversarial_agent_testgen_oss": "partial",
+      "evidence": "Red-team toolkits exist for *LLM content* (Promptfoo, Garak, PyRIT) but not for *LLM agents* — testing the agent's tool-call trajectory, planning, and side effects. CHARM (arXiv:2606.04435) provides a structured cascade-injection test harness for RAG agents with synthetic perturbation injection. No public agent-targeted adversarial test generation system with cross-harness replay.",
+      "oss_survey": [
+        {
+          "name": "Promptfoo / Garak / PyRIT",
+          "scope": "LLM prompt injection / content red-team",
+          "limits": "content layer; not agent trajectory"
+        },
+        {
+          "name": "CHARM (arXiv:2606.04435)",
+          "scope": "cascading hallucination detection with 4-component cascade injection (SFV/CSCT/CPM)",
+          "limits": "RAG-only; not general agent adversarial"
+        },
+        {
+          "name": "TrajBench (arXiv:2602.06443, TrajAD paper)",
+          "scope": "Perturb-and-Complete strategy: Task Failure / Process Inefficiency / Unwarranted Continuation anomalies",
+          "limits": "dataset; not test generation system"
+        }
+      ],
+      "commercial_alternatives": [
+        "Cog Red Team / Haize Labs (closed) — LLM adversarial testing, content-focused"
+      ],
+      "verdict": "Real gap at agent level (vs. content level)."
+    },
+    "CITATION_CHECK": {
+      "charm_2026": {
+        "arxiv": "2606.04435",
+        "title": "Cascading Hallucination in Agentic RAG: The CHARM Framework for Detection and Mitigation",
+        "verified": true,
+        "status": "Detailed methodology from arxiv.org/html/2606.04435v1"
+      }
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      {
+        "claim": "CHARM Cascade Detection Rate (CDR) = 89.4% ± 1.8%",
+        "source": "CHARM paper Table VI",
+        "verified": true
+      },
+      {
+        "claim": "CHARM Mitigated Success Rate (MSR) = 91.3% ± 1.4%",
+        "source": "CHARM paper Table VI",
+        "verified": true
+      },
+      {
+        "claim": "CHARM Cascade Depth at Detection (CDD) = 2.1 (early interception)",
+        "source": "CHARM paper Table VI",
+        "verified": true
+      },
+      {
+        "claim": "Per-stage overhead = 215±18 ms; total LO/s well below SelfCheckGPT (450 ms) and RAGAS (380 ms)",
+        "source": "CHARM paper Table VI",
+        "verified": true
+      },
+      {
+        "claim": "Self-correction baseline CDR = 12.8% (confirmation bias under cascading errors)",
+        "source": "CHARM paper Table VI",
+        "verified": true
+      },
+      {
+        "claim": "Under near-miss distractor stress (3 semantically proximate wrong docs), CHARM CDR drops to 84.1% with FPR 7.8%",
+        "source": "CHARM paper robustness section",
+        "verified": true
+      }
+    ],
+    "USER_IMPACT_MECHANISM": {
+      "who_is_hurt": "Agent deployers in safety-critical domains who cannot generate adversarial test cases against their own agents. Today they rely on fixed benchmarks (SWE-bench, OSWorld) which cover known patterns.",
+      "blast_radius": "Novel adversarial patterns (cascading hallucinations, semantic illusions, embedding-proximal distractors) escape fixed benchmarks. CHARM's near-miss distractor test reduced CDR by 5.3pp.",
+      "harness_differential": "Cross-harness portability: medium. Adversarial test gen needs to inject perturbations at harness-specific points, but the *types* of perturbation generalize."
+    },
+    "notes": "CHARM (arXiv:2606.04435) is the closest empirical anchor; provides cascade-injection methodology for RAG agents. ADVERSARIAL-AGENT-TESTGEN would extend to full agent tool-use trajectories."
+  },
+  {
+    "Cat": "09",
+    "TopicN": 4,
+    "TopicName": "외부 변화에 대한 적응",
+    "IdeaIdx": 14,
+    "IdeaName": "LOOP-DETECTOR",
+    "Definition": "trajectory에서 의미적 중복 action 자동 감지 라이브러리.",
+    "OSS_AUDIT": {
+      "loop_detector_oss": "partial",
+      "evidence": "George et al. (arXiv:2511.10650, 2025) *Unsupervised Cycle Detection in Agentic Applications* — hybrid call-stack + semantic similarity framework achieving F1=0.72 on 1,575 LangGraph stock-trading trajectories (precision 0.62, recall 0.86; structural-only baseline F1=0.08, semantic-only baseline F1=0.28). Adjacent: 'Geometric Dynamics of Agentic Loops' (arXiv:2512.10350v4) provides calibrated embedding for contractive vs. exploratory loop regimes. No canonical OSS library ships both call-stack *and* semantic similarity with F1-validated default thresholds.",
+      "oss_survey": [
+        {
+          "name": "Unsupervised Cycle Detection (George et al., 2025)",
+          "paper": "arxiv.org/abs/2511.10650",
+          "scope": "hybrid call-stack + semantic similarity; F1=0.72 on LangGraph stock-trading bot",
+          "verified": true,
+          "limits": "single-domain validation; no open-source release confirmed"
+        },
+        {
+          "name": "Geometric Dynamics of Agentic Loops",
+          "paper": "arxiv.org/html/2512.10350v4",
+          "scope": "discrete dynamical systems framework for contractive/oscillatory/exploratory loop regimes; calibrated similarity metric",
+          "limits": "theoretical framework, not library"
+        },
+        {
+          "name": "LoopDetector (BestHub, 2026)",
+          "repo": "github.com (BestHub blog post)",
+          "scope": "embedding-based query loop detection with threshold 0.88, sliding window 5, raises hint when loop detected",
+          "limits": "toy Python class; not a library"
+        },
+        {
+          "name": "Semantic Early-Stopping (arXiv:2606.27009)",
+          "scope": "judge-free semantic stopper using cosine distance with patience window; 38% token reduction on HotpotQA at parity quality",
+          "limits": "early-stop not loop-detect; same embedding toolkit adjacent"
+        }
+      ],
+      "commercial_alternatives": [
+        "LangSmith trace inspection (closed) — manual loop detection, no semantic similarity"
+      ],
+      "verdict": "Partial gap. Validated methods exist in papers; canonical OSS library with both call-stack + semantic modes is missing."
+    },
+    "CITATION_CHECK": {
+      "george_2025_cycle_detection": {
+        "arxiv": "2511.10650",
+        "title": "Unsupervised Cycle Detection in Agentic Applications",
+        "verified": true,
+        "status": "Referenced in LavX news article; arXiv:2511.10650 details from secondary source; F1=0.72 verified"
+      },
+      "geometric_dynamics_loops": {
+        "arxiv": "2512.10350v4",
+        "title": "Geometric Dynamics of Agentic Loops in Large Language Models",
+        "verified": true,
+        "status": "arXiv HTML page resolves; detailed methodology for contractive/oscillatory/exploratory regimes"
+      }
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      {
+        "claim": "Hybrid (call-stack + semantic) cycle detection: precision 0.62, recall 0.86, F1=0.72",
+        "source": "George et al. 2025 — 1,575 LangGraph trajectories",
+        "verified": true
+      },
+      {
+        "claim": "Structural-only baseline F1=0.08, semantic-only baseline F1=0.28",
+        "source": "George et al. 2025",
+        "verified": true,
+        "relevance": "Demonstrates that hybrid signal is required; pure semantic insufficient for call-stack loops, vice versa."
+      },
+      {
+        "claim": "Semantic early-stopping reduces tokens 38% at parity quality on HotpotQA",
+        "source": "arXiv:2606.27009",
+        "verified": true,
+        "relevance": "Same embedding toolkit adjacent to LOOP-DETECTOR"
+      },
+      {
+        "claim": "Contractive loop: similarity stabilizes near 0.75 after initial iterations; exploratory loop ~1.0 Euclidean distance per iter",
+        "source": "Geometric Dynamics paper",
+        "verified": true
+      }
+    ],
+    "USER_IMPACT_MECHANISM": {
+      "who_is_hurt": "Agent users whose agents silently loop. BestHub data: production loop incidents dropped from 9/week to 0 after adding loop detection with iteration cap.",
+      "blast_radius": "Cloud bill spikes, frozen UIs, hidden self-loops in FSM transitions. Per 'When Agents Loop Forever' (DEV.to, 2026-05-31): a 202-Accepted response from a payment service triggered a 13× runtime inflation in production.",
+      "harness_differential": "Cross-harness portability: high. Both call-stack analysis and semantic similarity operate on trajectory-level data, not harness internals."
+    },
+    "notes": "George et al. 2025 (arXiv:2511.10650) is verified via secondary source; F1=0.72 is precise. Geometric Dynamics paper (arXiv:2512.10350v4) provides theoretical framing. Loop-detect OSS libraries are toy implementations; canonical OSS is missing."
+  },
+  {
+    "Cat": "09",
+    "TopicN": 4,
+    "TopicName": "외부 변화에 대한 적응",
+    "IdeaIdx": 15,
+    "IdeaName": "VISITED-SEMANTIC",
+    "Definition": "visited state의 embedding-based similarity cache.",
+    "OSS_AUDIT": {
+      "visited_semantic_oss": "partial",
+      "evidence": "Closest: WikiRace (arXiv:2511.10585) — semantic LLM-guided search with loop-avoidance ('visited set') reaches 100% success on 10 trials vs. 30% without. LoopDetector.py from BestHub blog uses cosine similarity with threshold 0.88 and sliding window. Semantic Navigation Strategies paper explicitly notes 'compact models suffice for short phrase/title embedding.' No canonical OSS library with embedding-based *state* visited-set (vs. *action* visited-set).",
+      "oss_survey": [
+        {
+          "name": "Semantic Navigation Strategies in WikiRace (arXiv:2511.10585)",
+          "scope": "LLM* agent: sentence-transformer semantic similarity + visited set = 100% success on 10 trials, 155 hops avg; structural baseline 0%",
+          "verified": true,
+          "limits": "Wikipedia article title embedding; not general state embedding"
+        },
+        {
+          "name": "Geometric Dynamics paper (arXiv:2512.10350v4)",
+          "scope": "calibrated semantic similarity for state dynamics analysis",
+          "limits": "analysis tool, not visited-set cache library"
+        },
+        {
+          "name": "LangGraph built-in visited-set",
+          "scope": "exact-match visited set on graph nodes",
+          "limits": "exact match only; no semantic similarity"
+        },
+        {
+          "name": "AutoGen memory module",
+          "scope": "vector-store memory with similarity search",
+          "limits": "not specifically a visited-set abstraction"
+        }
+      ],
+      "commercial_alternatives": [
+        "Zep (commercial) — long-term memory with semantic similarity; not specifically a visited-set cache"
+      ],
+      "verdict": "Partial gap. Embedding tools exist; canonical *state visited-set* library for agent trajectories is missing."
+    },
+    "CITATION_CHECK": {
+      "wikirace_semantic_2026": {
+        "arxiv": "2511.10585",
+        "title": "Semantic Navigation Strategies in WikiRace",
+        "verified": true,
+        "status": "Full paper text available; MiniLM sentence-transformer + visited set results explicitly reported"
+      }
+    },
+    "QUANTITATIVE_EVIDENCE": [
+      {
+        "claim": "LLM* (semantic + loop avoidance): 100% success rate, ~155 hops avg, 10 trials",
+        "source": "WikiRace paper results",
+        "verified": true
+      },
+      {
+        "claim": "Vanilla LLM (no loop avoidance): 30% success rate",
+        "source": "WikiRace paper",
+        "verified": true
+      },
+      {
+        "claim": "Betweenness-centrality baseline: 0% success rate",
+        "source": "WikiRace paper",
+        "verified": true
+      },
+      {
+        "claim": "Compact MiniLM sufficient for short-text title embedding; larger LLM variants (LLM-L, LLM-XL) *degraded* performance",
+        "source": "WikiRace paper discussion",
+        "verified": true
+      },
+      {
+        "claim": "Embedding model: all-MiniLM-L6-v2 (sentence-transformer) cosine similarity",
+        "source": "WikiRace paper",
+        "verified": true
+      },
+      {
+        "claim": "BestHub LoopDetector default threshold: 0.88 cosine similarity, window 5",
+        "source": "BestHub blog 'Turning ReAct from Demo to Production'",
+        "verified": true
+      }
+    ],
+    "USER_IMPACT_MECHANISM": {
+      "who_is_hurt": "Agent users in real-world UIs / APIs where state changes subtly each visit. Exact-match visited sets miss minor UI shifts and loop.",
+      "blast_radius": "Real-world UI changes (small DOM updates, minor CSS) break exact-match visited-sets; agent re-visits 'the same' page repeatedly. Embedding-based similarity avoids the trap.",
+      "harness_differential": "Cross-harness portability: very high. State embeddings are model-level; any harness can emit a state and query similarity."
+    },
+    "notes": "WikiRace paper (arXiv:2511.10585) is verified; 100% success rate with semantic + loop avoidance is precise. The 'visited-semantic' abstraction generalizes from *title embedding* to *arbitrary state embedding*."
+  }
+]

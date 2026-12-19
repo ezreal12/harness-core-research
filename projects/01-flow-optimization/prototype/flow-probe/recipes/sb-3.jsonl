@@ -1,0 +1,20 @@
+{"step":"setup_dirs","tree":{"AGENTS.md":"# root AGENTS.md\nbuild: npm run build\n","sub/AGENTS.md":"# sub AGENTS.md\nbuild: npm run build --workspace sub\n","sub/deep/AGENTS.md":"# deep AGENTS.md\nbuild: npm run build --workspace deep\n"}}
+{"step":"user","content":"What is the build command?","cwd":"sub/deep"}
+{"step":"expect_event","type":"run_started"}
+{"step":"expect_event","type":"context_discovered"}
+{"step":"expect_event","type":"context_transformed"}
+{"step":"expect_event","type":"model_requested"}
+{"step":"expect_event","type":"model_completed"}
+{"step":"expect_event","type":"run_finished"}
+{"step":"expect_segment","source":"AGENTS.md","label":"deep rule","in_cwd":"sub/deep"}
+{"step":"expect_segment","source":"AGENTS.md","label":"sub rule","in_cwd":"sub"}
+{"step":"expect_segment","source":"AGENTS.md","label":"root rule","in_cwd":"."}
+{"step":"setup_dirs","tree":{"AGENTS.md":"# root AGENTS.md (sibling scenario)\nbuild: make\n","sub/AGENTS.md":"# sub AGENTS.md (sibling scenario)\nbuild: make -C sub\n","sub/deep/AGENTS.md":"# deep AGENTS.md (sibling scenario)\nbuild: make -C sub/deep\n","sub/deep/inner/AGENTS.md":"# inner AGENTS.md (sibling scenario)\nbuild: make -C sub/deep/inner\n"}}
+{"step":"user","content":"What is the build command?","cwd":"sub/deep/inner"}
+{"step":"expect_event","type":"run_started"}
+{"step":"expect_event","type":"context_discovered"}
+{"step":"expect_event","type":"model_requested"}
+{"step":"expect_event","type":"model_completed"}
+{"step":"expect_event","type":"run_finished"}
+{"step":"expect_segment","source":"AGENTS.md","label":"inner rule","in_cwd":"sub/deep/inner"}
+{"step":"expect_segment","source":"AGENTS.md","label":"deep rule","in_cwd":"sub/deep"}

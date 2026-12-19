@@ -1,0 +1,155 @@
+{
+  "category": "08-환경",
+  "category_title_ko": "환경",
+  "category_title_en": "Environment / Cross-environment Adaptation",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "08",
+      "topic_n": 1,
+      "idea_idx": 0,
+      "tier": "A",
+      "total": 79,
+      "name": "Cross-environment awareness oracle",
+      "one_liner": "여러 환경에서 인식력을 한 점수로 비교하는 표준",
+      "what_is_this": "지금 AI agent들은 웹(WebArena, 웹사이트 자동화 벤치마크), 운영체제(OSWorld, GUI 자동화 테스트 환경), 코드 저장소(SWE-bench, 깃허브 이슈 해결 벤치마크), 모바일(AndroidWorld, 안드로이드 자동화 벤치마크) 같은 매우 다른 환경에서 일합니다. 각 환경은 '이 agent가 얼마나 잘하는가'를 따로 채점하지만, '새 환경을 얼마나 빨리 파악하는가'를 비교하는 점수는 없습니다. 이것은 마치 수영·달리기·자전거를 각각 채점하면서 '운동 능력' 종합 점수를 안 매기는 것과 같습니다. oracle은 여기서 '참조 기준'이라는 뜻으로, 환경 인식을 통합 측정하는 점수표를 뜻합니다.",
+      "what_to_build": "4개 벤치마크(WebArena 812개 작업, OSWorld 369개 작업, SWE-bench 2,294개 작업, AndroidWorld 116개 작업)에 공통 environment probe(환경 탐지 질문, 환경이 바뀌었는지 묻는 작은 미션)를 주입합니다. 입력은 agent의 observation(관찰 결과), 출력은 awareness 점수(0~1 사이)와 discoverability budget(환경을 파악하는 데 쓴 동작 수)입니다. harness envelope(agent 실행 껍데기 로그)에 awareness 점수를 부착해 deployment 전 '이 agent를 이 환경에 풀어도 되는가'를 데이터로 판단하게 만듭니다.",
+      "why_it_matters": "예를 들어 GPT-4는 WebArena에서 14.41%, AndroidWorld M3A(GPT-4 기반 모바일 agent)는 30.6%, SWE-bench Claude 2는 1.96%인데, 이건 그냥 작업 성공률입니다. 'agent가 화면 구조를 파악하는 데 몇 번의 클릭이 필요한가'를 환경마다 측정하면, 새 환경 배포 시 silent miss(조용한 실패, agent가 멈추지 않고 틀린 답을 내는 경우)를 미리 잡을 수 있습니다.",
+      "tech_keywords": [
+        "WebArena",
+        "OSWorld",
+        "SWE-bench",
+        "AndroidWorld",
+        "discoverability metric",
+        "harness envelope"
+      ],
+      "oss_competition": "no_direct_competitor_as_of_2026_09 — 각 벤치마크의 작업 성공률 oracle은 OSS(공개 소스 소프트웨어)로 존재하지만 4개 환경을 가로지르는 awareness oracle은 없음"
+    },
+    {
+      "rank": 2,
+      "cat": "08",
+      "topic_n": 1,
+      "idea_idx": 1,
+      "tier": "A",
+      "total": 79,
+      "name": "Environment freshness detector",
+      "one_liner": "UI나 도구가 바뀌었는지 자동 감지하는 지문 인식기",
+      "what_is_this": "agent가 쓰는 웹페이지 버튼, GUI 화면, 도구 명세가 어제와 오늘이 다를 수 있습니다. 이런 환경 변화(staleness, 신선도 저하)를 사람이 매번 확인하기 힘듭니다. detector는 환경의 '지문(fingerprint, 환경 상태를 짧게 요약한 해시값)'을 매번 측정해서 '어제와 다르다'고 알려주는 감시 카메라 같은 도구입니다. DOM diff(Document Object Model 차이 비교, 웹페이지 구조 변경 감지) 도구들은 있지만, UI 변화 + 도구 명세 변화 + 라이브러리 버전 변화 + 환경 설정까지 한꺼번에 추적하는 통합 detector는 없습니다.",
+      "what_to_build": "agent의 매 동작 전후로 environment fingerprint를 계산합니다. UI 지문(웹/스크린샷 해시), 도구 지문(JSON schema 해시), 라이브러리 지문(package 버전), 환경 변수 지문 4개를 묶어 환경 변화 점수를 냅니다. 지문 차이가 임계값(설정한 허용 한계선)을 넘으면 envelope에 environment_changed=true 플래그를 자동으로 기록합니다. 입출력은 fingerprint hash와 delta, 환경 변화 시점 turn 번호입니다.",
+      "why_it_matters": "WebArena가 reproducible(재현 가능)을 강조하는 이유가 live 환경 변동 때문입니다. 실세계에서 agent가 3일 전 학습한 UI 구조로 결제 버튼을 누르다 silent fail하는 일이 흔합니다. freshness detector가 있으면 '어제와 다른 UI라 실패했다'와 '모델이 멍청해서 실패했다'를 자동으로 분리해서 사용자 책임이 줄어듭니다.",
+      "tech_keywords": [
+        "environment fingerprint",
+        "DOM diff",
+        "tool signature drift",
+        "JSON schema hash",
+        "stale environment"
+      ],
+      "oss_competition": "부분적 OSS만 존재(dirkknibbe/uipe, bighippoman/agentlens, ticuong78/dom-agent — 모두 웹/DOM 한쪽만 다룸), UI + 도구 + 라이브러리 통합 fingerprint detector는 부재"
+    },
+    {
+      "rank": 3,
+      "cat": "08",
+      "topic_n": 4,
+      "idea_idx": 5,
+      "tier": "A",
+      "total": 79,
+      "name": "Cross-environment reconfiguration oracle",
+      "one_liner": "환경이 바뀌면 plan 재구성 능력을 비교하는 표준",
+      "what_is_this": "agent가 WebArena에서 학습한 web 동작을 OSWorld GUI에 가져가면 잘 안 됩니다. Rawles et al. 2024에서 SeeAct(웹용 agent)를 Android에 적응시키니 15.5%, Android 전용 M3A는 30.6%로 15%p 떨어졌습니다. '환경이 바뀌었을 때 agent가 plan을 다시 짜는 능력'을 환경별로 측정하는 표준이 없습니다. oracle은 환경 변화 후 재구성 지연, 재구성 후 성공률, 재구성에 든 토큰×turn 비용 4가지를 한 표에 보여주는 비교 기준입니다.",
+      "what_to_build": "WebArena와 OSWorld 두 환경에 동일 작업을 두고 환경 변화(예: UI 개편, 도구 변경)를 인위적으로 가합니다. 입력은 environment delta hash(환경 변화 지문)와 두 환경의 observation, 출력은 (a) 재구성 지연 시간, (b) 재구성 후 성공률, (c) 토큰 비용입니다. cross-env oracle envelope에 4축 메트릭을 묶어서 'agent X를 환경 Y에 배포하면 비용이 얼마, 성공률은 얼마'를 미리 보여줍니다.",
+      "why_it_matters": "현재는 web agent가 mobile 환경에서 silent degrade(조용히 성능 저하)해도 '왜?'를 알 수 없습니다. cross-env oracle이 있으면 'WebArena 학습 agent를 OSWorld에 풀면 46% 성공률 손실이 예상된다' 같은 의사결정을 데이터로 내릴 수 있어 잘못된 배포를 막습니다.",
+      "tech_keywords": [
+        "environment delta hash",
+        "reconfiguration latency",
+        "cross-benchmark oracle",
+        "WebArena OSWorld comparison",
+        "SeeAct M3A"
+      ],
+      "oss_competition": "부분적 OSS만 존재(dirkknibbe/uipe는 단일 UI 환경 scene-graph diff, WebArena/OSWorld/SWE-bench/AndroidWorld는 환경별 성공률 oracle만 제공), cross-env 통합 재구성 비교 oracle은 부재"
+    },
+    {
+      "rank": 4,
+      "cat": "08",
+      "topic_n": 3,
+      "idea_idx": 4,
+      "tier": "A",
+      "total": 79,
+      "name": "Plan reconfiguration provenance",
+      "one_liner": "왜 plan을 바꿨는지 envelope에 영구 기록",
+      "what_is_this": "agent가 처음에 짠 plan을 3번째 turn에 갑자기 바꾸면, 사용자는 '왜 바꿨는가'를 알 수 없습니다. LLM은 자연어로만 plan을 바꾸므로 외부 audit(감사 추적)이 불가능합니다. provenance는 '이 결정이 어디서 왔는가'의 출처 기록입니다. 이것은 W3C PROV-DM(2013년 표준) 같은 학술 기반은 있지만 LLM agent 도메인에 typed envelope(타입이 정해진 로그 봉투, 표준 양식)으로 적용된 reference 구현은 없습니다.",
+      "what_to_build": "envelope에 reconfiguration_event 속성을 추가합니다. 입력은 환경 observation(관찰)과 plan 변경 결정, 출력은 signed envelope(서명된 봉투, 위조 방지 도장이 찍힌 로그)입니다. 내용에는 old_step_id, new_step_id, trigger={env_delta_hash, fingerprint}, invalidated_assumption_ids[]가 들어가며, 사용자는 6개월 후에도 '이 결정이 왜 일어났는가'를 재생성할 수 있습니다. PROV-DM의 Entity/Activity/Agent + LLM-specific Trigger/Update relation을 결합합니다.",
+      "why_it_matters": "Shop3(arXiv:2011.01774)가 지적한 'humans reviewing a plan lack context about information sources'가 LLM agent에도 그대로 적용됩니다. plan 변경 audit이 가능하면, 같은 환경 변화가 다시 와도 agent가 어떻게 대응할지 예측·검증할 수 있어 안전성이 크게 올라갑니다.",
+      "tech_keywords": [
+        "provenance envelope",
+        "PROV-DM",
+        "plan repair",
+        "signed log",
+        "trigger fingerprint"
+      ],
+      "oss_competition": "부분적 OSS만 존재(blueprints/multi-agent-coordinator.md의 handoff-envelope schema, PROV-DM W3C 표준, arXiv:2606.04990 evidence tracing survey), LLM agent plan 재구성 전용 typed envelope reference 구현은 부재"
+    },
+    {
+      "rank": 5,
+      "cat": "08",
+      "topic_n": 2,
+      "idea_idx": 2,
+      "tier": "A",
+      "total": 79,
+      "name": "Environment freshness oracle",
+      "one_liner": "환경 staleness 감지 + 자동 재구성 통합 표준",
+      "what_is_this": "detector(감지기)가 환경 변화를 '본다'고 끝나면 안 됩니다. 변화를 보면 agent가 자동으로 plan을 다시 짜거나 작업을 잠시 멈춰야 합니다. freshness oracle은 '감지 + 자동 trigger(자동 작동 신호)' 두 축을 합친 통합 표준입니다. OSWorld 논문 §5.2가 보고한 'VLM(비전 언어 모델) agent가 예측 동작 반복, 예기치 못한 창에서 오는 노이즈를 못 다룸' 같은 실패 패턴이 정확히 detector와 trigger가 분리돼서 생긴 일입니다.",
+      "what_to_build": "두 모듈로 구성됩니다. (1) Detector 모듈은 UI·도구·라이브러리 fingerprint를 매 turn 측정합니다. (2) Trigger 모듈은 delta > 임계값이면 자동 pause + replan을 발동합니다. envelope에 environment_changed_at=turn_N, delta={ui:0.7, tools:0.3}, action_taken=replan 같은 표준 이벤트가 signed로 기록됩니다. 정보 조회 task는 staleness 무시, 결제·이메일 task는 즉시 pause 같은 task 임계값 정책도 포함합니다.",
+      "why_it_matters": "WebArena 'UA hint' 실험(Zhou et al. 2024 Table 2)에서 unachievable 작업 SR(성공률)이 44.44%에서 77.78%로 33%p 뛰었습니다. 명시적 trigger가 있으면 환경 변화 적응이 자동화되어, OSWorld에서 12.24% agent SR이 trigger 활성화 시 더 일관되게 유지될 잠재력이 큽니다.",
+      "tech_keywords": [
+        "staleness trigger",
+        "auto replan",
+        "task-criticality threshold",
+        "environment pause policy",
+        "WebArena UA hint"
+      ],
+      "oss_competition": "부분적 OSS만 존재(dirkknibbe/uipe compare_states, Claude-oversight Stop hook 검증기는 가장 가까운 trigger reference이지만 환경 변화에 무관), 감지 + 자동 trigger 결합 oracle은 부재"
+    },
+    {
+      "rank": 6,
+      "cat": "08",
+      "topic_n": 6,
+      "idea_idx": 7,
+      "tier": "A",
+      "total": 77,
+      "name": "Cross-environment adaptation oracle",
+      "one_liner": "환경 적응 실패를 2D 매트릭스로 분류하는 표준",
+      "what_is_this": "agent가 환경에 적응 못 하는 일이 흔하지만, 그 실패가 '같은 동작 반복'인지 '잘못된 가정'인지 '조기 종료'인지 구분 안 됩니다. Cemri et al. 2025 MAST(다중 agent 실패 분류 연구) 논문이 14개 failure mode(실패 모드)와 3개 category(스펙 불일치, agent 간 오정렬, 검증 실패)를 정의했지만 multi-agent 시스템에 초점이 맞춰져 있어 single-agent 환경 적응에 1:1 매핑하기 어렵습니다. 환경 변화 fingerprint(환경 차이 지문) 축과 결합하면 'FM-1.3 step repetitions × WebArena UI change' 같은 2차원 매트릭스로 진단할 수 있습니다.",
+      "what_to_build": "harness-agnostic(어떤 agent 실행 프레임워크에서나 쓸 수 있는) oracle이 다음 4가지를 함께 보고합니다: (a) MAST mode id, (b) 환경 변화 fingerprint, (c) 적응 지연 시간, (d) 재시도 후 성공률. 입력은 agent trace, 출력은 2D 매트릭스의 한 칸입니다. LLM judge(o1 모델)가 Cohen's κ = 0.77 일치도로 자동 분류하며 사용자는 '어떤 retry 정책이 어느 환경에 효과적인가'를 데이터로 확인합니다.",
+      "why_it_matters": "MAST case study(§5) 'ChatDev가 만든 체스 프로그램이 모든 검증 라운드를 통과했지만 런타임 버그가 있음'이 대표 사례입니다. 환경 적응 oracle이 superficial verification(겉보기에만 통과한 검증)을 막아주고, FM-2.6 reasoning-action mismatch 13.98% 같은 흔한 실패를 환경 축별로 정량 비교할 수 있게 합니다.",
+      "tech_keywords": [
+        "MAST failure taxonomy",
+        "cross-environment retry",
+        "Cohen's kappa",
+        "LLM-as-judge",
+        "2D failure matrix"
+      ],
+      "oss_competition": "부분적 OSS만 존재(multi-agent-systems-failure-taxonomy/MAST, Claude-oversight, OpenTelemetry gen_ai.* semantic conventions), 환경 적응 × MAST failure mode 결합 harness-agnostic oracle은 부재"
+    },
+    {
+      "rank": 7,
+      "cat": "08",
+      "topic_n": 5,
+      "idea_idx": 6,
+      "tier": "A",
+      "total": 77,
+      "name": "External change adaptation envelope",
+      "one_liner": "외부 변화 적응 결정을 envelope에 서명",
+      "what_is_this": "agent가 쓰는 외부 도구(예: GitHub API v2에서 v3로 바뀜, CLI 버전 업그레이드)가 바뀌면 agent는 모른 채 옛날 명세로 호출하다 실패합니다. OpenTelemetry gen_ai.*(LLM 호출 표준 속성명)는 12개 이상의 표준 속성을 제공해 Microsoft Foundry, Arize Phoenix, Langfuse, OpenLLMetry가 모두 채택했지만, '호출 전후의 외부 상태 변화'를 담는 속성은 별도로 없습니다. envelope은 '외부 변화 → agent 적응'과 '모델 자체 변경'을 trace에서 분리할 수 있게 만드는 표준 로그 봉투입니다.",
+      "what_to_build": "envelope에 external_change_event 속성을 추가합니다. 구성요소는 fingerprint_before, fingerprint_after, delta_components[], adaptation_action, latency_ms 5개 필드입니다. OpenTelemetry gen_ai.* namespace(예: gen_ai.tool.*)와 결합해 signed envelope으로 부착합니다. merovingian freshness 3축(CLI fresh/stale/attention/unknown, build fingerprint, git state) state machine을 참고해 12가지 envelope variant를 정의합니다. 입출력은 tool call trace, 외부 상태 변화 이벤트입니다.",
+      "why_it_matters": "evidence tracing survey(arXiv:2606.04990) §6가 'stale memory affects privileged action, agent invokes tool outside intended boundary'를 지적합니다. envelope이 있으면 'agent가 외부 API 변경에 자동 적응한 호출'과 '모델이 자체적으로 다른 결정을 한 호출'을 분리할 수 있어 도구 호출 횟수 최적화의 blind spot을 메웁니다.",
+      "tech_keywords": [
+        "OpenTelemetry gen_ai",
+        "signed envelope",
+        "external state fingerprint",
+        "tool version drift",
+        "adaptation provenance"
+      ],
+      "oss_competition": "부분적 OSS만 존재(OpenTelemetry gen_ai.* semantic conventions, merovingian freshness issue #31 — 가장 가까운 typed envelope reference이지만 CLI/build/git 3축 한정), 외부 변화 적응 결정 provenance 전용 4-field typed envelope은 부재"
+    }
+  ]
+}

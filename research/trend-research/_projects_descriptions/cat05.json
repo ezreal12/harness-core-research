@@ -1,0 +1,73 @@
+{
+  "category": "05-컨텍스트",
+  "category_title_ko": "컨텍스트",
+  "category_title_en": "Context / Compression",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "05", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 85,
+      "name": "Adaptive context-budget allocator",
+      "one_liner": "LLM 컨텍스트 예산을 자동 배분하는 지능형 관리자",
+      "what_is_this": "LLM에게 한 번에 보낼 수 있는 텍스트 양에는 한계가 있다(이를 컨텍스트 윈도우라고 부른다). 이 프로젝트는 작업의 난이도, 사용하는 모델, 응답 시간 약속(SLA)에 따라 컨텍스트 예산을 자동으로 조절하는 똑똑한 예산 관리자를 만든다. 매번 결정할 때마다 어떤 근거로 그런 배분을 골랐는지 기록(envelope provenance)도 함께 남겨서, 나중에 왜 그렇게 됐는지 추적할 수 있게 한다.",
+      "what_to_build": "입력은 작업의 복잡도, 모델의 한계, 응답 속도 요구사항이다. 출력은 각 LLM 호출에 얼마만큼의 컨텍스트를 할당할지 결정한 결과와 그 결정 이유(envelope)이다. 구성 요소는 (1) 작업 복잡도 추정 모듈, (2) 모델별 한계 데이터베이스, (3) 실시간 예산 재할당 정책, (4) 결정 provenance envelope 생성기이다. ContextBudget(BACM-RL)은 sequential decision problem으로 formulate해 GRPO + curriculum RL로 학습한 사례이고, ACE는 raw/abstract/drop 3-type reversible orchestration을 제공한다.",
+      "why_it_matters": "지금 LangGraph나 OpenAI Agents SDK 같은 에이전트 프레임워크에서 컨텍스트 예산은 대부분 개발자가 직접 숫자를 박아 넣거나 단순 규칙으로 정한다. 50턴이 넘어가는 멀티스텝 업무에서는 후반부에 컨텍스트가 모자라서 실패가 나는데, 그 원인을 추적할 단서가 없다. 이 프로젝트가 envelope를 기록하면, LangGraph와 OpenAI Agents SDK 사이의 결정 일관성을 95% 이상으로 맞추고 장기간 작업 완주율을 20~30% 끌어올릴 수 있다.",
+      "tech_keywords": ["context budget", "GRPO", "curriculum learning", "provenance envelope", "long-horizon agent"],
+      "oss_competition": "ContextBudget(BACM-RL, github.com/yw-0311/ContextBudget)와 ACE(arXiv:2606.31564)가 근접 OSS이지만 둘 다 결정 provenance envelope을 부착하지 않는다. 본 프로젝트는 envelope 부착 oracle 레이어가 차별점이다."
+    },
+    {
+      "rank": 2,
+      "cat": "05", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 82,
+      "name": "Compression-decompression oracle",
+      "one_liner": "프롬프트 압축 시 정확도 손실을 측정하는 감시 장치",
+      "what_is_this": "긴 프롬프트를 짧게 압축하면 LLM 응답 속도가 빨라지고 비용이 줄어든다(LLMLingua로 최대 20배 압축 가능). 하지만 압축이 너무 세면 답변 정확도가 조용히(silent fail) 떨어질 수 있다. 이 프로젝트는 압축 전후의 정확도 손실을 자동으로 측정해 기록하는 감시 장치(oracle)를 만든다.",
+      "what_to_build": "입력은 원본 프롬프트, 압축된 프롬프트, LLM 응답이다. 출력은 압축 비율 대비 정확도 손실 envelope이다. 구성 요소는 (1) LLMLingua 기반 압축기, (2) FActScore 같은 사실 정확도 측정기, (3) 압축 전후 정확도 차이 계산기, (4) 결과를 envelope에 기록하는 로거이다. LLMLingua는 20배 압축에서 minimal loss를, LLMLingua-2는 3~6배 빠른 속도를, LongLLMLingua는 10배 압축에서도 LongBench 성능을 유지한다고 보고된다.",
+      "why_it_matters": "현재 RAG나 비용 절감용 추론 팀이 압축을 적용할 때 정확도가 얼마나 떨어지는지 따로 측정하지 않는다. 그래서 '왜 갑자기 답이 이상해졌지?' 같은 문제가 발생한다. oracle이 있으면 (1) 압축 후 faithfulness 손실이 ±2% 이내인지 자동으로 확인하고, (2) 압축 비율 vs 비용 vs 정확도의 트레이드오프 곡선을 envelope에 남길 수 있다.",
+      "tech_keywords": ["LLMLingua", "FActScore", "prompt compression", "faithfulness envelope", "compression oracle"],
+      "oss_competition": "microsoft/LLMLingua(6.6k stars, MIT)와 shmsw25/FActScore(EMNLP 2023)이 기반 OSS이지만 둘을 묶어 downstream 정확도 손실을 envelope에 기록하는 oracle은 없다."
+    },
+    {
+      "rank": 3,
+      "cat": "05", "topic_n": 2, "idea_idx": 4, "tier": "A", "total": 76,
+      "name": "RAG faithfulness cross-harness oracle",
+      "one_liner": "여러 에이전트 프레임워크의 RAG 충실도를 동시 비교",
+      "what_is_this": "RAG(검색 증강 생성, Retrieval-Augmented Generation)는 LLM이 답변할 때 외부 문서를 함께 참고하게 하는 기술이다. 같은 RAG 시스템을 LangGraph와 OpenAI Agents SDK 같은 다른 프레임워크에서 실행하면 retrieval 결과나 충실도(faithfulness)가 다르게 나올 수 있다. 이 프로젝트는 같은 입력으로 여러 프레임워크를 동시에 돌려 충실도 차이를 측정하는 비교 감시자다.",
+      "what_to_build": "입력은 RAG 시스템, 동일 쿼리 세트, 비교 대상 하네스 목록이다. 출력은 하네스별 faithfulness 점수와 그 차이이다. 구성 요소는 (1) Ragas·FaithJudge·FaithEval 기반 faithfulness 측정기(0~1 범위 claim-wise NLI), (2) LangGraph/OpenAI Agents SDK 동시 실행 어댑터, (3) trajectory scorer, (4) Cohen's κ 기준 측정 안정성 보고서이다. FaithJudge의 o3-mini-high는 FaithBench에서 balanced accuracy 68.8%, HHEM-2.1-open은 F1-macro 63.7%를 기록했다.",
+      "why_it_matters": "agentic-rag-eval-harness의 평가에 따르면 RAGAS만 통과한 trajectory에서도 30~52%가 hidden failure를 가지고 있다. 현재로선 한 프레임워크에서 점수가 좋게 나와도 다른 프레임워크로 바꾸면 어떻게 달라질지 가늠할 방법이 없다. oracle이 동일 시스템 동일 prompt 동일 context에서 하네스 간 측정 안정성 Cohen's κ ≥ 0.6을 보장하면, 멀티 하네스 운영자가 신뢰성 있는 비교를 할 수 있다.",
+      "tech_keywords": ["RAG faithfulness", "Ragas", "FaithJudge", "cross-harness oracle", "agent reliability"],
+      "oss_competition": "ravenZ3/agentic-rag-eval-harness가 가장 근접하지만 OpenAI Agents SDK와의 cross-comparison을 자동화하지 않는다. 본 프로젝트는 FaithJudge·FaithEval·Ragas 위의 cross-harness 자동 비교 레이어가 차별점이다."
+    },
+    {
+      "rank": 4,
+      "cat": "05", "topic_n": 2, "idea_idx": 5, "tier": "A", "total": 73,
+      "name": "Atomic-fact boundary detector",
+      "one_liner": "사실 단위 분해 경계를 표준화하는 경계 결정자",
+      "what_is_this": "FActScore 같은 사실성 평가 도구는 LLM 응답을 '하나의 주장' 단위(atomic fact)로 잘게 쪼개서 각각 사실인지 검증한다. 문제는 '얼마나 잘게 쪼갤 것인가'에 대한 기준이 없다는 점이다. 한 문장을 통째로 하나의 사실로 볼지, 동사/목적어별로 쪼갤지 도구마다 다르다. 이 프로젝트는 어디까지 쪼갤지 경계(boundary)를 정하는 표준을 제시한다.",
+      "what_to_build": "입력은 LLM 응답 텍스트이다. 출력은 atomic fact로 분해된 목록과 각 분해 결정의 boundary provenance이다. 구성 요소는 (1) FActScore 분해기(문장당 평균 4.4개 atomic fact, 생성당 26~41개 분해), (2) Google DeepMind SAFE 비교기(16K facts에서 crowdsource와 72% 일치, 20× cheap), (3) HHEM-2.1 cross-check, (4) cross-LLM boundary 일치율 측정 oracle이다. FActScore 자동 estimator error rate는 사람 주석 대비 2% 미만이다.",
+      "why_it_matters": "ChatGPT의 biography task FActScore는 58%, InstructGPT는 42%, rare entities에서는 80%에서 16%로 떨어진다. 의료·법률·규제 AI처럼 사실 정밀도가 중요한 분야에서 faithfulness 측정 결과가 도구마다 들쭉날쭉하면 동일 응답에 대한 평가 신뢰가 무너진다. boundary가 표준화되면 cross-LLM 동일 응답 분해 일치율 85% 이상, 도구 간 점수 차이 5% 이내로 좁힐 수 있다.",
+      "tech_keywords": ["FActScore", "atomic fact", "boundary detection", "SAFE evaluator", "factuality standard"],
+      "oss_competition": "shmsw25/FActScore(1000+ stars, MIT)와 google-deepmind/long-form-factuality가 기반 OSS이지만 boundary 정의 자체는 heuristic으로 남겨둔다. 본 프로젝트는 cross-LLM boundary 일치 oracle과 표준 boundary schema 제시가 차별점이다."
+    },
+    {
+      "rank": 5,
+      "cat": "05", "topic_n": 3, "idea_idx": 8, "tier": "A", "total": 73,
+      "name": "Semantic chunking oracle",
+      "one_liner": "문서 분할 전략 자동 비교 측정기",
+      "what_is_this": "RAG에서 긴 문서를 LLM에 넣기 좋게 작은 조각(chunk)으로 자르는 방법이 여러 가지다. 고정 크기로 잘라내거나(fixed window), 의미가 바뀌는 지점에서 자르거나(semantic chunking), 문서 전체를 먼저 임베딩한 후 조각을 만들거나(late chunking) 하는 식이다. 이 프로젝트는 같은 문서·같은 검색기·같은 LLM로 여러 chunking 전략을 동시에 돌려 정확도·지연시간·비용을 비교하는 측정기다.",
+      "what_to_build": "입력은 동일 corpus, 동일 retriever, 동일 LLM, 동일 query set, 비교할 chunker 목록이다. 출력은 chunker별 retrieval 정확도와 latency·cost의 Pareto frontier이다. 구성 요소는 (1) jina-ai/late-chunking(long-context embedding 후 mean pooling으로 cross-chunk 의존성 보존), (2) LangChain SemanticChunker(percentile/standard_deviation breakpoint), (3) fixed-size/recursive splitter, (4) nDCG@10/RAGAS context precision 자동 측정기, (5) chunker × retriever × dataset Pareto envelope이다. Late Chunking은 SciFact nDCG@10 66.10%(Traditional 64.20%), NFCorpus 29.98%(Traditional 23.46%)를 기록했다.",
+      "why_it_matters": "RAG 운영자가 fixed chunking을 쓸지 semantic chunking을 쓸지는 보통 감으로 정한다. SemanticChunker가 fixed-512 대비 RAGAS context precision 0.51 → 0.68(+33% relative)을 보일 때도 있지만, semantic ingestion은 47분·$3.20으로 fixed의 12분·$0.80보다 4배 비싸다. oracle이 정확도 차이가 5% 이상 나는 chunker 쌍을 자동으로 알려주면, 비용 대비 효과를 정량적으로 결정할 수 있다.",
+      "tech_keywords": ["semantic chunking", "late chunking", "LangChain SemanticChunker", "RAGAS", "Pareto frontier"],
+      "oss_competition": "jina-ai/late-chunking과 LangChain SemanticChunker가 기반 OSS이지만 cross-method comparison oracle은 없다. 본 프로젝트는 동일 조건 자동 비교 + Pareto envelope 기록이 차별점이다."
+    },
+    {
+      "rank": 6,
+      "cat": "05", "topic_n": 3, "idea_idx": 9, "tier": "A", "total": 71,
+      "name": "GraphRAG entity-relation boundary detector",
+      "one_liner": "GraphRAG의 엔티티/관계 분해 표준화 도구",
+      "what_is_this": "GraphRAG는 단순한 chunk 검색이 아니라 문서에서 사람·장소·사건 같은 엔티티(entity)와 그 사이의 관계(relation)를 뽑아내 지식 그래프를 만들고, 관련 커뮤니티 단위로 요약해서 답변하는 RAG 방식이다. 문제는 같은 문서를 GraphRAG에 넣어도 LLM의 prompt에 따라 엔티티와 관계가 다르게 뽑힌다는 점이다. 이 프로젝트는 어디까지를 엔티티로 보고 어디부터 관계로 볼지 경계를 정하는 표준을 만든다.",
+      "what_to_build": "입력은 동일 corpus, 동일 LLM, 서로 다른 boundary prompt들이다. 출력은 prompt별 entity set과 relation set, 그리고 그 Jaccard 유사도와 LazyGraphRAG cost-quality 곡선이다. 구성 요소는 (1) microsoft/graphrag(MIT, v2까지 release, 2026-09 기준 maintenance mode) + Leiden community detection + map-reduce summarizer, (2) LazyGraphRAG 통합(relevance test budget 100/500/1500 단일 parameter), (3) GraphRAG-DRIFT 동적 community selector(level 1에서 77% token cost reduction), (4) cross-prompt entity boundary oracle, (5) cost-quality envelope이다. Edge et al. 2024의 AP News 50 question 평가에서 root-level summary는 naïve RAG 대비 comprehensiveness 72%, diversity 62%를 이겼다.",
+      "why_it_matters": "GraphRAG는 Microsoft Discovery/Azure Local에서 쓰이는 강력한 global sensemaking 도구지만, LLM이 어떻게 entity를 분해했는지 추적할 단서가 없어 동일 corpus에 다른 entity set이 나오면 동일 query에도 다른 community summary가 생성된다. oracle이 동일 corpus × 동일 LLM × 5 boundary prompt에서 entity set Jaccard ≥ 0.7을 보장하고, LazyGraphRAG budget 100/500/1500의 cost-quality 곡선을 자동으로 노출하면 운영자가 정량적으로 튜닝할 수 있다.",
+      "tech_keywords": ["GraphRAG", "LazyGraphRAG", "entity boundary", "knowledge graph", "Leiden community"],
+      "oss_competition": "microsoft/graphrag(35.8k stars, MIT, v2 2025-02 release)와 통합된 LazyGraphRAG가 기반 OSS이지만 decomposition boundary 결정 표준은 prompt 의존으로 남겨둔다. 본 프로젝트는 boundary 결정 provenance oracle + LazyGraphRAG cost-quality 곡선 자동 측정이 차별점이다."
+    }
+  ]
+}

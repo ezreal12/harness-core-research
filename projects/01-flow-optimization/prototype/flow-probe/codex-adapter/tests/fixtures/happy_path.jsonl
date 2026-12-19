@@ -1,0 +1,7 @@
+{"type":"thread.started","thread_id":"th-1","model":"codex-mini","harness_version":"0.57.0"}
+{"type":"turn.started","turn_id":"t-1"}
+{"type":"item.created","item":{"type":"message","id":"msg-u","role":"user","content":"hello"}}
+{"type":"item.created","item":{"type":"tool_call","id":"tc-1","call_id":"call-1","name":"shell","arguments":{"cmd":"echo hi"}}}
+{"type":"item.completed","item":{"type":"tool_result","id":"tr-1","call_id":"call-1","output":"hi\n","status":"ok","latency_ms":4}}
+{"type":"turn.completed","turn_id":"t-1","usage":{"input_tokens":12,"output_tokens":7},"finish_reason":"stop"}
+{"type":"thread.completed","thread_id":"th-1","status":"success","exit_reason":"task_complete","total_cost_usd":0.00012}

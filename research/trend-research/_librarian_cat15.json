@@ -1,0 +1,423 @@
+[
+  {
+    "Cat": "15",
+    "CatName": "관측 (Observation)",
+    "TopicN": 1,
+    "TopicName": "전체 실행 흐름 추적",
+    "IdeaIdx": 0,
+    "IdeaName": "Cross-harness trace envelope 호환성",
+    "Definition_KO_Raw": "LangSmith, Phoenix, Helicone 등의 같은 trajectory trace가 cross-harness 호환되는지 측정하는 도구.",
+    "Status_OSSExists": "no (원문 주장)",
+    "Status_CommercialOnly": "no (원문 주장)",
+    "Period_Months": "4-8",
+    "Librarian_Audit": {
+      "OSS_Exists_Corrected": "partial — 여러 cross-harness / cross-framework 도구가 등장했지만 어느 것도 LangSmith·Phoenix·Helicone 3개 trace format에 대해 명시적 호환성 oracle을 제공하지는 않음",
+      "Commercial_Only_Corrected": "no",
+      "ClosestMatches": [
+        {
+          "name": "OpenTrajectory",
+          "url": "https://github.com/abhid1234/opentrajectory",
+          "kind": "OSS (MIT reference code / CC0 spec)",
+          "scope": "벤더 중립 에이전트 trajectory 포맷 + zero-dep capture SDK + Inspector; Claude Code, Codex CLI, Antigravity CLI, LangGraph/LangSmith 4개 capture 어댑터 제공. OpenTelemetry GenAI semantic conventions로 매핑 가능",
+          "match_to_idea": "entry #1에 가장 직접 대응. 다만 conformance corpus + 9 cases + judge benchmark 24/24 모두 캡처 시점 기준, 3개 harness trace envelope 호환성 oracle은 별도 — 부분 충족"
+        },
+        {
+          "name": "MASEval",
+          "url": "https://maseval.readthedocs.io/en/stable/",
+          "kind": "OSS (Apache 2.0-class 라이브러리)",
+          "scope": "agent-agnostic, system eval, trace-first 비교 매트릭스; LangGraph·smolagents·custom framework 모두 동일 benchmark에서 비교 가능",
+          "match_to_idea": "Trace-First + Agent-Agnostic column 모두 ✅ — cross-harness 비교를 구조적으로 지원하지만 trace envelope schema 호환성을 직접 측정하지는 않음"
+        },
+        {
+          "name": "agent-trace-analyzer (Marvinmw, cross-framework SE analysis)",
+          "url": "https://github.com/Marvinmw/agent-design-artifact",
+          "kind": "OSS (MIT; artifact for paper)",
+          "scope": "126 model configs × 43 agent frameworks, 64,380 trajectories 15개 행동 feature + TraceSchema v1; corpus baseline(per-protocol percentile) + intervention recipe 8개",
+          "match_to_idea": "cross-framework 행동 분석으로 가장 큰 표본을 보유. I² heterogeneity + leave-one-framework-out sensitivity로 framework 의존 행동 vs universal 행동 분리. envelope 호환성 oracle은 별개"
+        },
+        {
+          "name": "AgentCompass",
+          "url": "https://arxiv.org/abs/2607.13705",
+          "kind": "OSS 인프라 + 4 kind of harness 내장",
+          "scope": "Benchmark × Harness × Environment 분리로 cross-harness trajectory 비교 가능. unified RunResult + trajectory schema 내장; model-side, environment-side, framework-side failure 카테고리화",
+          "match_to_idea": "TrajectoryAnalyzer로 cross-harness 비교를 직접 지원. entry #1의 envelope 호환성 oracle은 component-level envelope(=full record schema)으로는 충족"
+        }
+      ]
+    },
+    "QuantitativeEvidence": [
+      {
+        "claim": "Harness-Bench는 6 harnesses × 8 model backends × 106 sandboxed offline tasks에서 5,088 trajectories를 생성",
+        "source_url": "https://arxiv.org/abs/2605.27922",
+        "arxiv_id": "2605.27922",
+        "verified": true
+      },
+      {
+        "claim": "Harness-Bench는 execution traces를 unified trace schema로 reconstruct + per-harness native behavior를 보존",
+        "source_url": "https://arxiv.org/html/2605.27922",
+        "verified": true
+      },
+      {
+        "claim": "agent-trace-analyzer는 126 configs × 43 agent frameworks에서 64,380 trajectories, 2.47M turns 분석 (paper artifact)",
+        "source_url": "https://github.com/Marvinmw/agent-design-artifact",
+        "verified": true
+      },
+      {
+        "claim": "OpenTrajectory는 4 capture adapter에서 118 SDK tests + 15 Inspector tests 통과",
+        "source_url": "https://github.com/abhid1234/opentrajectory",
+        "verified": true
+      },
+      {
+        "claim": "AgentCompass는 20+ benchmarks + 5 capability dimensions에서 통합 trajectory analysis 지원 (Figure 1, Table 3)",
+        "source_url": "https://arxiv.org/abs/2607.13705",
+        "verified": true
+      }
+    ],
+    "CommercialVenders_ForReference": [
+      {"name": "LangSmith", "url": "https://docs.langchain.com/oss/python/langchain/observability", "kind": "SaaS, LangChain-adjacent, $39/seat/month Plus tier, Enterprise self-host only"},
+      {"name": "Arize Phoenix", "url": "https://github.com/Arize-ai/phoenix", "kind": "OSS Elastic 2.0 self-host + closed Arize AX cloud"},
+      {"name": "Helicone", "url": "https://github.com/helicone/helicone/", "kind": "OSS Apache 2.0 proxy + Mintlify에 2026-03 인수 후 maintenance mode"},
+      {"name": "Langfuse", "url": "https://github.com/langfuse/langfuse", "kind": "OSS MIT 34.1k stars, ClickHouse에 2026-01 인수"}
+    ],
+    "UserImpact_Mechanism": "동일 trajectory에 대해 harness마다 다른 trace schema/envelope로 인해 발생하는 cross-harness 회귀 비교 불가능 문제를 해소. harness migration, A/B 배포, vendor lock-in 완화 시 동일 trace envelope을 양쪽 harness에서 출력·소비 가능한지가 핵심 안전속성. OpenTelemetry GenAI semantic convention으로의 결정론적 매핑이 표준으로 자리 잡을 가능성이 높음(particula.tech, 2026-05: OTel `gen_ai` attribute 63개 key stability:development, Langfuse가 가장 넓은 coverage). 확립 시 vendor 별 trace format lock-in이 사라지고 harness-agnostic replay가 가능해져 multi-harness 환경에서 MTTR(평균 복구 시간)이 감소하고 vendor 협상력이 생김. CAT 15 entry #1 oracle이 부재하면 '어느 harness를 도입해도 동일 trajectory로 비교·감사할 수 없다'는 정량 검증 불가능 영역이 됨.",
+    "OpenQuestions_Librarian": [
+      "OpenTrajectory는 초창기 (1 star, 2026Q3 시점). production-grade oracle이 되려면 conformance corpus 확장과 weighted-per-harness compatibility matrix 필요",
+      "Helicone의 Mintlify 인수 (2026-03)와 Langfuse의 ClickHouse 인수 (2026-01)는 langsmith/pheonix/helicone 3-way 비교가 2026 H2부터 시장 재편 상태임을 의미. 'cross-harness' oracle이 어느 시점에 안정화될지 시장 의존"
+    ],
+    "Period_Months_Corrected": "4-8"
+  },
+  {
+    "Cat": "15",
+    "TopicN": 2,
+    "TopicName": "병목 지점 진단",
+    "IdeaIdx": 2,
+    "IdeaName": "Cross-harness bottleneck detection oracle",
+    "Definition_KO_Raw": "LangSmith, Phoenix, Helicone의 동일 trajectory bottleneck detection 비교.",
+    "Status_OSSExists": "no (원문 주장)",
+    "Status_CommercialOnly": "no (원문 주장)",
+    "Period_Months": "4-6",
+    "Librarian_Audit": {
+      "OSS_Exists_Corrected": "partial — 각 vendor는 자체 bottleneck detection을 제공하나 동일 trajectory에 대한 detection 결과 일치성을 측정하는 oracle은 부재",
+      "Commercial_Only_Corrected": "no",
+      "ClosestMatches": [
+        {
+          "name": "Helicone proxy + Langfuse OTel ingest + Phoenix OpenInference",
+          "url": "https://ctaio.dev/en/labs/agentic-orchestration/compare/langsmith-vs-helicone-vs-phoenix-vs-langfuse/",
+          "scope": "Phoenix flame graph view는 per-run latency bottleneck을 명시적으로 시각화. Langfuse도 per-span latency + cache hit/miss 표시. 그러나 동일 trajectory를 3개 vendor에 동시 ingest 했을 때 bottleneck detection 결과가 일치하는지 측정한 공개 oracle은 부재"
+        },
+        {
+          "name": "monk (Blueconomy)",
+          "url": "https://github.com/Blueconomy/monk",
+          "scope": "replay-able trace 분석으로 bottleneck 식별 but cross-harness consistency oracle 아님",
+          "match_to_idea": "OpenTelemetry 기반 latency_spike detector 보유. but 1-harness 기준"
+        }
+      ]
+    },
+    "QuantitativeEvidence": [
+      {
+        "claim": "Langfuse는 OTel GenAI semantic convention 지원 범위에서 3 vendor 중 가장 깊음 (Langfuse 34.1k stars, LangChain Series B $125M Oct 2025)",
+        "source_url": "https://particula.tech/blog/helicone-vs-langfuse-vs-langsmith-llm-observability",
+        "verified": true
+      },
+      {
+        "claim": "monk는 8 datasets / 25,875 calls 분석에서 retry loop, context bloat, agent loop 등 15 deterministic detector + ~$201/day waste (~6,000 USD/month) 식별",
+        "source_url": "https://github.com/Blueconomy/monk",
+        "verified": true
+      },
+      {
+        "claim": "AgentCompass는 trajectories의 latency spike를 build-in analyzer로 자동 감지",
+        "source_url": "https://arxiv.org/abs/2607.13705",
+        "verified": true
+      }
+    ],
+    "CommercialVenders_ForReference": [
+      {"name": "LangSmith", "url": "https://docs.langchain.com/oss/python/langchain/observability", "trace_first": true},
+      {"name": "Phoenix", "url": "https://github.com/Arize-ai/phoenix", "trace_first": true, "flame_graph": true},
+      {"name": "Langfuse", "url": "https://github.com/langfuse/langfuse", "trace_first": true, "otel_native": true}
+    ],
+    "UserImpact_Mechanism": "동일 trajectory를 여러 harness에서 동시 관측할 때, bottleneck(예: LLM 호출 vs tool 호출 vs sub-agent dispatch)이 harness마다 다르게 보고되면 잘못된 최적화 결정을 내릴 위험. cross-harness bottleneck detection oracle은 'vendor를 바꿔도 동일 trace의 어떤 step이 병목인지 일관되게 알 수 있는가'를 검증. 현재는 vendor별 latency 측정 위치 자체가 다름(LangSmith의 chain/llm/tool/retriever/parser 노드 구분, Phoenix의 OpenInference span, Langfuse의 OTel export — particulra.tech 2026-05: LangSmith는 OTel ingest를 받아도 LangChain run model로 flatten되어 non-LangChain span fidelity 손실). oracle이 부재하면 multi-vendor observability 환경의 평균 latency, p95 비교가 사실상 불가능.",
+    "OpenQuestions_Librarian": [
+      "OTel `gen_ai` semantic convention이 development stability (63 attribute keys) — convention이 안정화될 때 비로소 cross-vendor bottleneck detection 결과 비교가 가능해질 전망 (particula.tech 2026-05)"
+    ],
+    "Period_Months_Corrected": "4-6"
+  },
+  {
+    "Cat": "15",
+    "TopicN": 2,
+    "TopicName": "병목 지점 진단",
+    "IdeaIdx": 3,
+    "IdeaName": "Waste pattern catalog",
+    "Definition_KO_Raw": "토큰·latency·cost 낭비 패턴을 자동 catalog로 분류.",
+    "Status_OSSExists": "no (원문 주장)",
+    "Status_CommercialOnly": "no (원문 주장)",
+    "Period_Months": "4-6",
+    "Librarian_Audit": {
+      "OSS_Exists_Corrected": "YES — waste pattern catalog는 이미 OSS에서 가장 경쟁이 활발한 영역; 원문의 'no OSS'는 2025년경 기준, 2026 Q2 기준 다수 OSS 등장",
+      "Commercial_Only_Corrected": "no",
+      "ClosestMatches": [
+        {
+          "name": "monk (Blueconomy)",
+          "url": "https://github.com/Blueconomy/monk",
+          "kind": "OSS",
+          "scope": "15 deterministic detector (retry_loop, empty_return, model_overkill, context_bloat, agent_loop, handoff_loop, error_cascade, token_bloat, latency_spike, cross_turn_memory, tool_dependency, output_format, plan_execution, span_consistency). PatronusAI TRAIL benchmark (20 error categories, human-labeled) ground truth와 비교 검증",
+          "match_to_idea": "entry #3과 정확히 동일 목표를 달성. 8 datasets / 25,875 calls 분석에서 8,892 findings, ~$200/day waste"
+        },
+        {
+          "name": "tracekit (0xKoda)",
+          "url": "https://github.com/0xKoda/tracekit/",
+          "kind": "OSS Rust CLI",
+          "scope": "RETRY_LOOP, EDIT_CASCADE, TOOL_FANOUT, REDUNDANT_REREAD, CONTEXT_BLOAT, ERROR_REPROMPT_CHURN, SUBAGENT_OVERHEAD 7개 detector. OpenCode / Claude Code / Codex trace support",
+          "match_to_idea": "waste pattern catalog — coding-agent에 특화"
+        },
+        {
+          "name": "caum (caum-systems)",
+          "url": "https://github.com/caum-systems/caum-agent-waste-report-2026",
+          "kind": "OSS",
+          "scope": "structural observation (TOOL_COHERENCE, EXECUTION_SUBSTANCE, STRUCTURAL_COHERENCE, ZT_SIMILARITY, REGIME classification). EXPLORER/WARMING_UP/GRIND/LOOP 4-regime classifier. 80K real sessions (nebius/SWE-agent-trajectories). AUC@step 10 = 0.741, AUC@full = 0.814. LOOP regime 시 P(failure) = 88.7%, ~$1.7M/year savings at 10K runs/day",
+          "match_to_idea": "waste 분류 + failure-prediction loop catalog"
+        },
+        {
+          "name": "arxiv 2606.01365 (Failure-aware observability for wasted computation)",
+          "url": "https://arxiv.org/abs/2606.01365",
+          "kind": "preprint paper + framework",
+          "scope": "three-agent architecture에서 wasted computation을 online signal(loop, budget pressure, low information gain, tool instability)로 진단. 165 GAIA traces: 평균 58.1% of tokens이 first warning 이후 소비됨. 10-task pilot에서 post-warning fraction 0.638 → 0.304로 감소",
+          "match_to_idea": "waste taxonomy (loops, tool-instability, budget-pressure, low-info-gain, evidence-gap) — paper figure에서 명시적으로 분류"
+        }
+      ]
+    },
+    "QuantitativeEvidence": [
+      {
+        "claim": "monk는 8 datasets / 25,875 calls 분석 → 8,892 findings, ~$201/day waste (~$6K/month 절감 가능)",
+        "source_url": "https://github.com/Blueconomy/monk",
+        "verified": true
+      },
+      {
+        "claim": "monk가 본 최악의 token spike: 단일 web_search가 583K tokens 주입 = session median의 26배",
+        "source_url": "https://github.com/Blueconomy/monk",
+        "verified": true
+      },
+      {
+        "claim": "monk: 87%의 GAIA / SWE-bench run이 1개 이상 unhandled tool error → downstream LLM call 낭비",
+        "source_url": "https://github.com/Blueconomy/monk",
+        "verified": true
+      },
+      {
+        "claim": "caum: 80,036 sessions (nebius/SWE-agent-trajectories, Llama 8B/70B/405B) 검증, AUC@full = 0.814, P(failure|LOOP) = 88.7%, failed = 2x longer (31 vs 15 steps), $1.7M/year at 10K runs/day",
+        "source_url": "https://github.com/caum-systems/caum-agent-waste-report-2026",
+        "verified": true
+      },
+      {
+        "claim": "arxiv:2606.01365: 165 GAIA traces 중 warned failed runs의 mean post-warning token fraction = 0.581, median 0.611",
+        "source_url": "https://arxiv.org/abs/2606.01365",
+        "verified": true
+      },
+      {
+        "claim": "arxiv:2606.01365: 10-task Level-2 pilot에서 post-warning token fraction 0.638 → 0.304로 감소",
+        "source_url": "https://arxiv.org/abs/2606.01365",
+        "verified": true
+      }
+    ],
+    "UserImpact_Mechanism": "waste pattern catalog는 이미 production에서 절감 가능한 가장 직접적인 ROI를 가진 관측 카테고리. caum의 $1.7M/year(10K runs/day) 추정과 monk의 ~$6K/month(8 datasets 합산) 추정은 multi-agent 운영 cost의 5-15%가 패턴 기반 낭비임을 시사. CAT 15 entry #3의 oracle이 부재하면 '이 패턴이 재발 가능한가', 'fix가 진짜 통했는가' 같은 회귀 검증 불가. arxiv:2606.01365의 post-warning fraction 0.638→0.304 같은 pilot은 catalog + warning-triggered intervention의 결합 가치를 보여주며, 사용자 영향으로는 (a) 인프라 비용 직접 감소, (b) latency p95 안정화 (retry loop / context bloat 제거), (c) 안전성 향상 (단일 web_search가 26x median tokens 주입 사례와 같은 prompt-injection-friendly waste vector 제거).",
+    "OpenQuestions_Librarian": [
+      "monk와 tracekit, caum은 각각 detector set이 일부 중첩·부분 상이 — cross-tool benchmark 부재. CAT 15 category 자체가 cross-harness comparability에 집중하므로 waste catalog에서 'oracle = cross-tool agreement on detection'으로서 Cat 15 #2와도 연관"
+    ],
+    "Period_Months_Corrected": "4-6",
+    "Status_Correction_Note": "원문 Status 'OSS_EXISTS: no'는 2025년 하반기 기준에 가까우나 2026 Q2 기준으로는 OSS가 이미 매우 활성화된 영역. 권고: 변경 또는 양비고"
+  },
+  {
+    "Cat": "15",
+    "TopicN": 3,
+    "TopicName": "정확성 회귀 진단",
+    "IdeaIdx": 4,
+    "IdeaName": "Cross-harness accuracy regression detector",
+    "Definition_KO_Raw": "harness 간 accuracy regression detection 일치성 측정.",
+    "Status_OSSExists": "no (원문 주장)",
+    "Status_CommercialOnly": "no (원문 주장)",
+    "Period_Months": "4-6",
+    "Librarian_Audit": {
+      "OSS_Exists_Corrected": "partial — 'cross-harness 동일 task 동일 정확도 회귀' oracle은 부재; 단일 harness 내부 accuracy regression detection은 dataset·eval tool 보유",
+      "Commercial_Only_Corrected": "no",
+      "ClosestMatches": [
+        {
+          "name": "AgentCompass (arxiv 2607.13705)",
+          "url": "https://arxiv.org/abs/2607.13705",
+          "scope": "Table 3에서 'model performance fluctuates significantly depending on the employed harness, as evidenced by the discrepancies between OpenClaw and OpenHands on SkillsBench, or Mini-SWE-agent and OpenHands on the SWE-bench variants' — 즉 cross-harness 정확도 변동을 직접 측정, regression detection의 oracle로 활용 가능",
+          "match_to_idea": "가장 직접적 cross-harness regression detection. OpenClaw ↔ OpenHands, Mini-SWE-agent ↔ OpenHands 정확도 차이를 정량 제시"
+        },
+        {
+          "name": "Harness-Bench (arxiv 2605.27922)",
+          "url": "https://arxiv.org/abs/2605.27922",
+          "scope": "6 harnesses × 8 model backends × 106 tasks → 5,088 trajectories (Codex 추가 106). completion + process quality + efficiency 모두 cross-harness 측정",
+          "match_to_idea": "config-level diagnostics of model-harness pairings — paper의 결론 'agent capability should be reported at the model-harness configuration level rather than attributed to the base model alone'가 cross-harness regression 또는 non-regression을 평가하는 직접 근거"
+        },
+        {
+          "name": "Xiaona-ai agent-eval",
+          "url": "https://github.com/xiaona-ai/agent-eval",
+          "scope": "Consistency reports (multi-run comparison with threshold checks), LLM-as-judge evaluation (v0.4), trajectory quality scoring, judge cost tracking",
+          "match_to_idea": "cross-run regression detector but cross-harness는 명시적이지 않음"
+        },
+        {
+          "name": "Xiaona-ai FaithBench comparison",
+          "url": "https://github.com/xiaona-ai/agent-eval",
+          "scope": "Claude Sonnet 4.6 83% / Cohen's κ 0.68, GPT-5.2 77%/0.55 — judge 모델별 hallucination detection 정확도가 달라서 cross-judge regression 위험",
+          "match_to_idea": "single judge model이라도 모델 swap 시 accuracy regression 발생 → cross-harness × cross-judge 영향"
+        }
+      ]
+    },
+    "QuantitativeEvidence": [
+      {
+        "claim": "AgentCompass Table 3: model performance fluctuates significantly between OpenClaw vs OpenHands on SkillsBench, Mini-SWE-agent vs OpenHands on SWE-bench variants",
+        "source_url": "https://arxiv.org/abs/2607.13705",
+        "verified": true
+      },
+      {
+        "claim": "Harness-Bench: 5,194 trajectories / 6 harnesses / 8 model backends, completion·process quality·efficiency·failure behavior 모두 cross-configuration 변동 측정",
+        "source_url": "https://arxiv.org/abs/2605.27922",
+        "verified": true
+      },
+      {
+        "claim": "agent-trace-analyzer paper artifact: 126 model configs / 43 agent frameworks / 64,380 trajectories / 2.47M turns — per-configuration percentiles + bootstrap CI + permutation null + leave-one-framework-out sensitivity",
+        "source_url": "https://github.com/Marvinmw/agent-design-artifact",
+        "verified": true
+      },
+      {
+        "claim": "Xiaona-ai agent-eval FaithBench: Claude Sonnet 4.6 83% (κ 0.68), GPT-5.2 77% (κ 0.55), DeepSeek v3.2 70% (κ 0.31), Grok 4.1 Fast 70% (κ 0.29) — 5 judge 모델 accuracy gap 13%pts, κ 0.39 gap",
+        "source_url": "https://github.com/xiaona-ai/agent-eval",
+        "verified": true
+      }
+    ],
+    "UserImpact_Mechanism": "harness를 바꿨는데 정확도가 떨어지면 production 중단 결정이 필요하고, 들인 자동화 투자 회수가 사라짐. AgentCompass와 Harness-Bench가 harness 간 정확도 변동을 정량화하기 시작했지만 '동일 task suite × 동일 baseline prompt에 대해 N개 harness를 돌렸을 때 정확도 회귀가 일관되게 감지되는 oracle'은 아직 약함. 사용자 영향으로는 (a) vendor 선택 의사결정의 신뢰성 (AgentCompass Table 3 같은 자료가 vendor의 marketing claim을 대체), (b) 회귀 release gate의 cross-harness 보강 (model upgrade 시 harness까지 같이 검증해야 함), (c) cross-judge regression 차단 (judge 모델 swap 시 accuracy 평가 신뢰도 하락 방지). Xiaona-ai FaithBench의 5-judge 13%pts accuracy gap은 단일 judge oracle만으로는 cross-harness cross-judge regression detection이 불가능함을 의미.",
+    "OpenQuestions_Librarian": [
+      "AgentCompass, Harness-Bench 둘 다 cross-harness 정확도 변동을 측정하지만 '회귀(regression)' 기준(예: ≥3% 감소 alert) 합의는 아직 표준화되지 않음. CAT 15 entry #4의 oracle이 이 threshold를 정의할 수 있음"
+    ],
+    "Period_Months_Corrected": "4-6"
+  },
+  {
+    "Cat": "15",
+    "TopicN": 3,
+    "TopicName": "정확성 회귀 진단",
+    "IdeaIdx": 5,
+    "IdeaName": "Root cause envelope",
+    "Definition_KO_Raw": "accuracy 변화의 root cause 결정 provenance을 envelope로 부착.",
+    "Status_OSSExists": "no (원문 주장)",
+    "Status_CommercialOnly": "no (원문 주장)",
+    "Period_Months": "4-8",
+    "Librarian_Audit": {
+      "OSS_Exists_Corrected": "partial — 여러 도구가 trajectory·step·verdict provenance을 기록하지만 cross-harness cross-version root cause 비교 oracle은 부재",
+      "Commercial_Only_Corrected": "no",
+      "ClosestMatches": [
+        {
+          "name": "OpenTrajectory outcome.verdict",
+          "url": "https://github.com/abhid1234/opentrajectory",
+          "scope": "ref judge fills outcome.verdict via Gemini 2.5 Flash with 4-point diagnosis (HARNESS/TRAINING/PRODUCT/BOTH/CLEAN). 24-case in-sample 24/24 (100%), 14-case held-out 13/14 (92.9%). 4 adapters (Claude Code, Codex, Antigravity, LangGraph) 동일한 envelope로 cross-harness 진단 가능",
+          "match_to_idea": "envelope에 root cause label 자체를 포함하는 가장 직접적 구현. 다만 1 star / 0 fork (2026-09 시점)로 maturity 낮음"
+        },
+        {
+          "name": "AgentCompass trajectory analyzer",
+          "url": "https://arxiv.org/abs/2607.13705",
+          "scope": "model-side, environment-side, framework-side failure 분리 — root cause taxonomy가 trajectory에 함께 기록됨",
+          "match_to_idea": "단일 harness 내에서는 충족, cross-harness 일관 envelope oracle은 보강 필요"
+        },
+        {
+          "name": "caum (regime classification)",
+          "url": "https://github.com/caum-systems/caum-agent-waste-report-2026",
+          "scope": "EXPLORER/WARMING_UP/GRIND/LOOP regime + TCR/ESR/SCI/ZT_SIMILARITY 5 signals. compute savings $1.7M/year at 10K runs/day",
+          "match_to_idea": "structural root cause 분류 (LOOP regime의 P(failure)=88.7%) — root cause envelope에 실용적"
+        }
+      ]
+    },
+    "QuantitativeEvidence": [
+      {
+        "claim": "OpenTrajectory judge 4-point diagnosis: 24-case in-sample 100% (24/24), 14-case held-out 92.9% (13/14). PRODUCT → TRAINING bias가 principled prompt sharpening으로 사라짐",
+        "source_url": "https://github.com/abhid1234/opentrajectory",
+        "verified": true
+      },
+      {
+        "claim": "RL Trajectory Auditor는 336 sessions에서 88.1% detection rate (The Competence Illusion paper, zenodo 18928199)",
+        "source_url": "https://github.com/abhid1234/opentrajectory",
+        "verified": true
+      },
+      {
+        "claim": "caum 80K session validation: AUC@step 10 = 0.741, AUC@full session = 0.814, Cohen's d = +0.977",
+        "source_url": "https://github.com/caum-systems/caum-agent-waste-report-2026",
+        "verified": true
+      },
+      {
+        "claim": "caum: LOOP detection F1 = 0.742 (UDS<0.55 threshold), P(failure|LOOP) = 88.7%",
+        "source_url": "https://github.com/caum-systems/caum-agent-waste-report-2026",
+        "verified": true
+      }
+    ],
+    "UserImpact_Mechanism": "정확도가 떨어졌을 때 '모델 문제 / harness 문제 / prompt 문제 / 데이터 문제 / 환경 문제'를 구분하지 못하면 원인 추적에 시간과 비용이 폭증. OpenTrajectory의 outcome.verdict가 4-class (HARNESS/TRAINING/PRODUCT/BOTH/CLEAN)로 정확히 분리하고 in-sample 24/24, held-out 13/14 안정. 하지만 (a) 이 oracle이 4 adapters에만 적용되고 (b) LangGraph는 single-LLM export만 검증되었으며 multi-tool agent trace는 아직 synthetic-only라는 한계. 사용자 영향으로는 (a) MTTR(Mean Time To Root Cause) 단축 — A/B 환경에서 정확도가 X% 떨어졌을 때 4-class 한 줄로 1차 분류 가능, (b) fix effort의 정확한 산정 (HARNESS면 harness 수정, PRODUCT면 prompt/product 수정). caum의 LOOP 분류(P(failure)=88.7%)는 root-cause envelope의 '다음 step 추천'을 정량화한 사례로 같이 활용 가치가 큼.",
+    "OpenQuestions_Librarian": [
+      "OpenTrajectory는 단순 cross-harness trajectory 포맷만 있고 cross-harness 정확성 회귀 root cause oracle은 부재 — Cat 15 entry #1이 envelope 표준화, entry #5가 root cause 라벨 표준화로 함께 가는 paired oracle"
+    ],
+    "Period_Months_Corrected": "4-8"
+  },
+  {
+    "Cat": "15",
+    "TopicN": 4,
+    "TopicName": "재현 가능한 실행 기록",
+    "IdeaIdx": 6,
+    "IdeaName": "Cross-harness reproducibility benchmark",
+    "Definition_KO_Raw": "harness 간 같은 trajectory replay 일치성 측정.",
+    "Status_OSSExists": "no (원문 주장)",
+    "Status_CommercialOnly": "no (원문 주장)",
+    "Period_Months": "4-6",
+    "Librarian_Audit": {
+      "OSS_Exists_Corrected": "partial — replay 가능한 trajectory는 있지만 cross-harness replay 결과 일치성 oracle은 부재",
+      "Commercial_Only_Corrected": "no",
+      "ClosestMatches": [
+        {
+          "name": "AgentCompass Trajectory Recording",
+          "url": "https://arxiv.org/abs/2607.13705",
+          "scope": "comprehensive, versioned trajectory captured per task. PreparedTask + RunResult materialize — multi-environment에서 replay 가능한 표준 schema",
+          "match_to_idea": "replay 표준은 충족, cross-harness replay 결과 일치성 oracle은 별도"
+        },
+        {
+          "name": "Harness-Bench sandboxed offline tasks",
+          "url": "https://arxiv.org/abs/2605.27922",
+          "scope": "106 sandboxed offline tasks, each with task manifests + fixtures + evaluators + execution traces. 'reducing benchmark drift and making runs reproducible and independently scorable'",
+          "match_to_idea": "reproducibility 표준화 자체. harness 본연의 실행 동작은 보존하면서 외부 조건 통일"
+        },
+        {
+          "name": "LangGraph PostgresSaver / SqliteSaver checkpointing",
+          "url": "https://www.langchain.com/langgraph",
+          "scope": "thread_id로 conversation history를 checkpointer에 저장 후 replay 가능. LangGraph 1.2에서 안정화",
+          "match_to_idea": "단일 harness 내 replay는 표준화. cross-harness replay는 별도"
+        },
+        {
+          "name": "OpenTelemetry trace context propagation",
+          "url": "https://muhammadamal.my.id/blog/observability-for-multi-agent-systems-langsmith-and-phoenix-in-2025/",
+          "scope": "W3C Trace Context (traceparent, tracestate) header로 multi-service trace stitch. 여러 harness가 동일 trace를 공유 가능",
+          "match_to_idea": "replay가 아니라 cross-service stitch — cross-harness replay와 직교"
+        }
+      ]
+    },
+    "QuantitativeEvidence": [
+      {
+        "claim": "Harness-Bench 106 sandboxed offline tasks + 5,194 trajectories = reproducibly scorable, drifts를 줄이고 independent scoring 가능",
+        "source_url": "https://arxiv.org/abs/2605.27922",
+        "verified": true
+      },
+      {
+        "claim": "AgentCompass PreparedTask + RunResult schema — 모든 harness에서 동일 포맷으로 replay 가능",
+        "source_url": "https://arxiv.org/abs/2607.13705",
+        "verified": true
+      },
+      {
+        "claim": "agent-trace-analyzer: 142 model configurations에서 parsed trajectory corpus ~12GB, paper publication 시 public DOI-indexed repository로 release 예정",
+        "source_url": "https://github.com/Marvinmw/agent-design-artifact",
+        "verified": true
+      }
+    ],
+    "CommercialVenders_ForReference": [
+      {"name": "LangGraph Checkpointer", "url": "https://www.langchain.com/langgraph", "kind": "Postgres/SQLite/Redis checkpointer with thread_id, replay from any node — but cross-harness replay는 별개"},
+      {"name": "AutoGen StateStore / Mem0", "url": "https://github.com/microsoft/autogen", "kind": "plugin-based memory, requires custom integration for cross-harness replay"}
+    ],
+    "UserImpact_Mechanism": "동일 input × 동일 prompt × 동일 model에 대해 harness A와 harness B를 돌렸을 때 결과 trajectory가 동일하거나 결정론적으로 매핑 가능한지가 reproducibility의 핵심. CAT 15 entry #6 oracle이 부재하면 (a) harness vendor를 바꿨을 때 회귀가 일어났는지 판단 불가, (b) regulator가 audit trail의 cross-platform 일관성을 요청할 때 답할 수 없음, (c) 동일 task을 다양한 harness에서 A/B 테스트하여 model의 harness-independent capability을 분리할 수 없음. Harness-Bench와 AgentCompass가 이 방향의 첫 학술 사례이며, particulra.tech(2026-05)와 LangSmith 자기 문서가 모두 'cross-tool migration cost 3-5 engineering days'를 인정하는 것은 정확히 같은 문제. oraacle이 정착되면 vendor lock-in 강도가 결정론적 숫자로 표시되어 procurement 협상력이 생김.",
+    "OpenQuestions_Librarian": [
+      "non-determinism 원인(LLM sampling temperature, parallel ordering, time-dependent caches)을 controllability envelope에 분리하는 것이 다음 단계 — Cat 15 entry #1, #5, #6이 모두 결정론성 envelope를 향해 수렴"
+    ],
+    "Period_Months_Corrected": "4-6"
+  }
+]

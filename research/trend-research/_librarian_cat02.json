@@ -1,0 +1,868 @@
+{
+  "cat": "02",
+  "librarian_id": "cat02-2026-09-03",
+  "projects": [
+    {
+      "idea_idx": 0,
+      "idea_name": "Cross-harness guideline portability bench",
+      "evidence": {
+        "primary_citations": [
+          "Khattab et al., 2024/2026. DSPy framework (MIPROv2, GEPA optimizer). https://dspy.ai/",
+          "LangChain/LangGraph docs (LangGraph state-graph orchestration) - https://langchain.com/langgraph",
+          "OpenAI Agents SDK - https://openai.com/index/openai-agents-sdk/",
+          "Wang et al., 2023-10. PromptAgent (ICLR 2024). arXiv:2310.16427 - https://arxiv.org/abs/2310.16427 (9.1%, 7.7%, 6% over APE)",
+          "Zhang et al., 2024-10. AFlow (ICLR 2025 Oral). arXiv:2410.10762 - https://arxiv.org/abs/2410.10762 (5.7% avg improvement; 4.55% of GPT-4o inference cost)"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "DSPy LangGraph OpenAI Agents SDK comparison benchmark",
+            "cross-harness prompt optimization benchmark",
+            "agentic-coding-harness-benchmarks"
+          ],
+          "repos_found": [
+            "github.com/aarora79/agentic-coding-harness-benchmarks — measures harness x model on SWE tasks (Claude Code, pi, omp, kiro-cli); reports cost/quality frontier. Partial overlap with Cat=02.0 goal but scoped to SWE coding, not prompt guideline generation."
+          ],
+          "oss_exists_verified": true,
+          "commercial_exists": false,
+          "note": "Adjacent OSS exists for harness x model x SWE coding benchmark (aarora79/agentic-coding-harness-benchmarks). NO OSS specifically benchmarks guideline/prompt generation quality across LangGraph/OpenAI Agents SDK/DSPy. The Cat=02 claim of 'no OSS' remains valid for the guideline-portability goal as stated, though the broader cross-harness benchmarking ecosystem is partially covered."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "AFlow vs handcrafted workflows, avg accuracy gain",
+            "value": "+5.7%",
+            "baseline": "state-of-the-art handcrafted agentic workflows",
+            "source": "arXiv:2410.10762 (Zhang et al., 2024, ICLR 2025 Oral)"
+          },
+          {
+            "metric": "AFlow on smaller models vs GPT-4o, cost fraction",
+            "value": "4.55% of GPT-4o inference cost",
+            "baseline": "GPT-4o inference cost (USD)",
+            "source": "arXiv:2410.10762"
+          },
+          {
+            "metric": "PromptAgent vs APE, GPT-3.5/4/PaLM-2 gains",
+            "value": "+9.1% / +7.7% / +6.0%",
+            "baseline": "Automatic Prompt Engineer baseline",
+            "source": "arXiv:2310.16427"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 6,
+          "first_of_kind": true,
+          "concurrent_examples": [
+            "Agentic Harness Engineering (Lin et al., 2026) — automates harness evolution (adjacent)",
+            "HARBOR (arXiv 2026) — optimizes harnesses against benchmarks (adjacent)",
+            "Harness Engineering source-code study (arXiv:2609.00006, 2026-09) — anatomical survey of 11 harnesses; finds 29 recurring design patterns but no cross-harness guideline portability benchmark",
+            "HarnessBridge (arXiv:2606.12882, 2026-06) — learnable bidirectional harness controller for Terminal-Bench 2.0 / SWE-bench Verified (adjacent)",
+            "aarora79/agentic-coding-harness-benchmarks (2026-07) — coding-task harness x model benchmark"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["LangGraph", "OpenAI Agents SDK", "DSPy"],
+          "reference_implementation_url": "https://dspy.ai/"
+        }
+      },
+      "rationale_v2": "Cross-harness guideline portability is a high-impact, well-evidenced gap: DSPy/MIPROv2/GEPA, LangGraph, and OpenAI Agents SDK all optimize prompts internally but no published benchmark measures guideline quality across them on identical tasks. AFlow (ICLR 2025 Oral) showed 5.7% avg improvement and 4.55% GPT-4o cost; PromptAgent (ICLR 2024) showed 6-9% over APE; together they prove cross-harness prompt optimization is non-trivial. Pi and Hermes baseline (per harness-core-research/pi-hermes-baseline.md) both expose AGENTS.md-style resource loaders, so reproducing the same prompt across them is feasible.",
+      "rationale_v2_score": {
+        "RV": 4,
+        "UI": 4,
+        "F": 5,
+        "E": 5
+      },
+      "rationale_v2_text": "RV=4: real evidence (AFlow, PromptAgent) but no published cross-harness guideline benchmark exists yet, so the claim is forward-looking. UI=4: real LLM users switching between LangGraph/DSPy/OpenAI SDK would directly benefit from guideline portability — currently they must re-tune per harness. F=5: Pi and Hermes both implement AGENTS.md-style prompt assembly with explicit context-loading boundaries (per pi-hermes-baseline.md), so a portable guideline schema is implementable today. E=5: standard benchmark scaffolding (DSPy Evaluate, LangSmith traces) exists; 4-6 month scope is realistic."
+    },
+    {
+      "idea_idx": 1,
+      "idea_name": "User-correctable guideline editor",
+      "evidence": {
+        "primary_citations": [
+          "Wang et al., 2023-10. PromptAgent (ICLR 2024). arXiv:2310.16427 - https://arxiv.org/abs/2310.16427 — uses MCTS to synthesize expert prompts; user-edit step absent",
+          "Zhang et al., 2024-10. AFlow (ICLR 2025 Oral). arXiv:2410.10762 - https://arxiv.org/abs/2410.10762 — MCTS over code-represented workflows; no user-edit step",
+          "DSPy (Khattab et al., 2024-2026) - https://dspy.ai/ — prompt optimizers (MIPROv2, GEPA) but no line-level user editor",
+          "Khattab et al., 2026-05. GEPA (arXiv:2507.19457, ICLR 2026 Oral) — reflective prompt evolution; no human-in-the-loop editor"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "PromptAgent user editing prompt",
+            "AFlow user editable workflow",
+            "human-in-the-loop prompt optimization line editor"
+          ],
+          "repos_found": [
+            "github.com/geekan/MetaGPT (AFlow impl) — MCTS search only, no user-edit step",
+            "github.com/stanfordnlp/dspy — optimizers only, no line editor"
+          ],
+          "oss_exists_verified": false,
+          "commercial_exists": false,
+          "note": "No OSS provides a line-level user-editable prompt/guideline editor on top of MCTS-based optimizers. PromptAgent/AFlow/GEPA all stop at the optimizer output. Closest adjacent: Cursor/Continue.dev have user-editable prompts but no MCTS backend."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "PromptAgent gains over APE",
+            "value": "+9.1% (GPT-3.5), +7.7% (GPT-4), +6.0% (PaLM-2)",
+            "baseline": "Automatic Prompt Engineer baseline",
+            "source": "arXiv:2310.16427"
+          },
+          {
+            "metric": "AFlow avg improvement over handcrafted baselines",
+            "value": "+5.7% across 6 benchmarks",
+            "baseline": "state-of-the-art handcrafted workflows",
+            "source": "arXiv:2410.10762"
+          },
+          {
+            "metric": "AFlow cost vs GPT-4o (smaller model)",
+            "value": "4.55% of GPT-4o inference cost",
+            "baseline": "GPT-4o USD cost per task",
+            "source": "arXiv:2410.10762"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 2,
+          "first_of_kind": true,
+          "concurrent_examples": [
+            "GEPA (arXiv:2507.19457, ICLR 2026 Oral) — reflective evolution; no user editor",
+            "HarnessBridge (arXiv:2606.12882, 2026-06) — learnable harness; no editor"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["DSPy", "LangGraph", "AFlow"],
+          "reference_implementation_url": "https://github.com/geekan/MetaGPT/tree/main/aflow"
+        }
+      },
+      "rationale_v2": "User-correctable guideline editor closes a real gap: MCTS-based prompt optimizers (PromptAgent, AFlow, GEPA) all run end-to-end with no human-in-the-loop edit step, and prompt engineers routinely want to override specific lines that the optimizer keeps mis-tuning. With PromptAgent gains of +6-9% over APE and AFlow's 4.55% GPT-4o-cost fraction, even a small line-level user edit could combine MCTS-found structural insight with human domain priors.",
+      "rationale_v2_score": {
+        "RV": 3,
+        "UI": 5,
+        "F": 4,
+        "E": 4
+      },
+      "rationale_v2_text": "RV=3: prompt engineering is real, but the gap (no line-editor) is conceptual rather than empirically quantified; no published A/B test shows user-edited prompts beat optimizer-only. UI=5: any prompt engineer using AFlow/AFlow/DSPy today cannot easily correct a single bad line without re-running optimization. F=4: AFlow's code-represented workflow format makes line-level editing natural, but no published editor API exists. E=4: 4-8 month scope is realistic; need MCTS tree persistence + diff UI."
+    },
+    {
+      "idea_idx": 3,
+      "idea_name": "Cross-harness atomic node schema 표준화",
+      "evidence": {
+        "primary_citations": [
+          "Li et al., 2026-05-21. GraphFlow: A Graph-Based Workflow Management for Efficient LLM-Agent Serving (ICML 2026). arXiv:2605.22566 - https://arxiv.org/abs/2605.22566 — introduces wGraph primitive DAG (avg +4.95pp accuracy, 4x KV memory reduction)",
+          "Xie et al., 2026-04-16. SGA-MCTS: Decoupling Planning from Execution via Training-Free Atomic Experience Retrieval (ACL Findings 2026). arXiv:2604.14712 - https://arxiv.org/abs/2604.14712 — 4-field SGA atoms (State, Goal, Action); +13.86% absolute improvement for 8B model vs zero-shot",
+          "de Martim, 2025-10-07 (revised 2026-04-28). Deterministic Legal Agents — SAT-Graph API (arXiv:2510.06002). https://arxiv.org/abs/2510.06002 — defines canonical primitive API with audit log"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "GraphFlow wGraph DAG agent",
+            "SGA-MCTS github",
+            "SAT-Graph API canonical primitive"
+          ],
+          "repos_found": [
+            "github.com/hmartim/sat-graph-api — formal OpenAPI 3.x spec only, no reference implementation",
+            "github.com/Sundiasy/TopoDIM — implements graph generation policy (related but different abstraction)"
+          ],
+          "oss_exists_verified": false,
+          "commercial_exists": false,
+          "note": "Each of GraphFlow/SGA-MCTS/SAT-Graph has its own atomic-node concept (wGraph / SGA atom / canonical primitive), but no shared 4-field typed schema (node_id, schema_ref, deterministic_primitive, llm_intent_translation) crosses the three. The OSS_EXISTS=no claim holds."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "GraphFlow average accuracy gain",
+            "value": "+4.95pp across 5 benchmarks",
+            "baseline": "existing workflow-based agent baselines",
+            "source": "arXiv:2605.22566 (Li et al., ICML 2026)"
+          },
+          {
+            "metric": "GraphFlow KV memory reduction",
+            "value": "~4x",
+            "baseline": "stateful per-workflow KV cache",
+            "source": "arXiv:2605.22566"
+          },
+          {
+            "metric": "SGA-MCTS 8B absolute accuracy gain",
+            "value": "+13.86% over zero-shot (success rate 30.93% → 44.79%)",
+            "baseline": "zero-shot 8B model",
+            "source": "arXiv:2604.14712 (Xie et al., ACL Findings 2026)"
+          },
+          {
+            "metric": "SGA-MCTS token compression factor",
+            "value": "6.9x raw → atoms",
+            "baseline": "raw MCTS trajectories",
+            "source": "arXiv:2604.14712"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 5,
+          "first_of_kind": false,
+          "concurrent_examples": [
+            "GraphFlow wGraph (2026-05) — defines node-level DAG but no cross-harness standard",
+            "SGA-MCTS SGA atom (2026-04) — defines State/Goal/Action atom but no cross-harness schema",
+            "SAT-Graph API canonical primitive (2026-04 rev) — defines typed primitives but domain-specific to legal KG",
+            "TopoDIM (ACL Findings 2026, arXiv:2601.10120) — heterogeneous topology generator with three interaction modes",
+            "Graph-of-Agents (GoA, arXiv:2604.17148, 2026-04) — graph-based multi-agent message passing"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["LangGraph", "DSPy", "OpenAI Agents SDK", "AFlow"],
+          "reference_implementation_url": "https://github.com/Sundiasy/TopoDIM (related but not identical)"
+        }
+      },
+      "rationale_v2": "Cross-harness atomic node schema is well-precedented by three concurrent 2026 systems (GraphFlow, SGA-MCTS, SAT-Graph API) each defining their own node abstraction. GraphFlow's 4x KV memory reduction and +4.95pp accuracy, plus SGA-MCTS's +13.86% 8B gain, prove node-level abstraction is the right unit of efficiency. A standardized 4-field schema (node_id, schema_ref, deterministic_primitive, llm_intent_translation) is feasible because all three existing primitives map cleanly into these fields, but no shared envelope exists.",
+      "rationale_v2_score": {
+        "RV": 5,
+        "UI": 4,
+        "F": 4,
+        "E": 4
+      },
+      "rationale_v2_text": "RV=5: three concurrent papers (GraphFlow ICML 2026, SGA-MCTS ACL Findings 2026, SAT-Graph API 2026) all converge on the same idea from different angles; the lack of cross-harness schema is a real, evidenced gap. UI=4: a LLM user running Pi + Hermes + LangGraph today must hand-port workflow graphs between systems; a typed schema would save engineering time. F=4: GraphFlow's wGraph + SAT-Graph's typed primitive show the abstraction is implementable, but enforcement at harness boundary needs adapter code. E=4: 6-10 month scope reasonable; primary deliverable is a JSON Schema + adapter library."
+    },
+    {
+      "idea_idx": 4,
+      "idea_name": "Probability isolation enforcement",
+      "evidence": {
+        "primary_citations": [
+          "de Martim, 2025-10-07 (rev 2026-04-28). Deterministic Legal Agents — SAT-Graph API (arXiv:2510.06002). https://arxiv.org/abs/2510.06002 — formally articulates 'Probability Isolation' principle for legal agents; isolates stochastic behavior to intent translation, semantic anchoring, and final narrative synthesis",
+          "Harrisburg University team, 2026-08. GxP-Agent: Process-DAG Topology for Reliable Clinical Trial Programming with LLM Agents. arXiv:2608.16890 - https://arxiv.org/abs/2608.16890 — encodes DAG topology deterministically; 100% structural match on ADSL benchmark vs 0% for all single-shot baselines (49/49 variables)"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "SAT-Graph probability isolation enforcement",
+            "GxP-Agent probability isolation",
+            "deterministic typed primitive LLM agent boundary enforcement"
+          ],
+          "repos_found": [
+            "github.com/hmartim/sat-graph-api — OpenAPI spec only, no Python enforcement library released",
+            "GxP-Agent repo not yet public (only paper)"
+          ],
+          "oss_exists_verified": false,
+          "commercial_exists": false,
+          "note": "The 'Probability Isolation' concept is articulated in the SAT-Graph API paper but no public Python/Rust enforcement library implements the boundary. GxP-Agent (clinical trial) is a domain-specific implementation of the same idea but does not generalize to harness-level enforcement."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "GxP-Agent ADSL structural match",
+            "value": "100% (49/49 variables, 254 correct records, 0% variance across 3 runs)",
+            "baseline": "0% for single-shot Claude/GPT-4o/Gemini",
+            "source": "arXiv:2608.16890 (GxP-Agent, 2026)"
+          },
+          {
+            "metric": "GxP-Agent ADAE first-attempt structural match",
+            "value": "100% (55 variables, 1191 records)",
+            "baseline": "best non-DAG baseline 59.2%",
+            "source": "arXiv:2608.16890"
+          },
+          {
+            "metric": "GxP-Agent DAG vs non-DAG Fisher's exact test",
+            "value": "p=0.011",
+            "baseline": "non-DAG architectures (single-agent, flat multi-agent, embedding-RAG)",
+            "source": "arXiv:2608.16890"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 3,
+          "first_of_kind": false,
+          "concurrent_examples": [
+            "SAT-Graph API (de Martim, 2026-04 rev) — articulates Probability Isolation principle in legal domain",
+            "GxP-Agent (arXiv:2608.16890, 2026-08) — clinical-trial DAG with deterministic typed primitives",
+            "GraphFlow (arXiv:2605.22566, ICML 2026) — wGraph deterministic node composition"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["LangGraph", "DSPy", "OpenAI Agents SDK"],
+          "reference_implementation_url": "https://github.com/hmartim/sat-graph-api"
+        }
+      },
+      "rationale_v2": "Probability Isolation is partially pre-empted: the SAT-Graph API paper (arXiv:2510.06002) explicitly names the principle, and GxP-Agent (arXiv:2608.16890) demonstrates it achieves 100% vs 0% in a real domain. The Cat=02 OSS_EXISTS=no claim is correct — neither ships a harness-level enforcement library — but the conceptual contribution is reduced. The differentiation must be in the enforcement layer (typed context/event schema with run-time boundary checks), not in re-articulating the principle.",
+      "rationale_v2_score": {
+        "RV": 3,
+        "UI": 4,
+        "F": 3,
+        "E": 3
+      },
+      "rationale_v2_text": "RV=3: SAT-Graph API already names 'Probability Isolation' and GxP-Agent proves it works; the Cat=02 idea is essentially 'enforce that principle at harness boundary' which is incremental rather than first-of-kind. UI=4: real users running high-stakes agents (clinical, legal, financial) would benefit from a run-time enforcement library. F=3: SAT-Graph's OpenAPI spec and GxP-Agent's LangGraph compile pipeline are reference implementations, but a generic harness-agnostic enforcement schema is not yet designed. E=3: 6-10 month scope realistic but the conceptual contribution over SAT-Graph API is small."
+    },
+    {
+      "idea_idx": 6,
+      "idea_name": "Contract 보존 검증 harness",
+      "evidence": {
+        "primary_citations": [
+          "Ye, Q. & Tan, J. 2026-01-13 (rev 2026-03-25). Agent Contracts: A Formal Framework for Resource-Bounded Autonomous AI Systems (COINE 2026 @ AAMAS, oral). arXiv:2601.08815 - https://arxiv.org/abs/2601.08815 — 90% token reduction, 525x lower variance in iterative workflows; 0 conservation violations across 50 multi-agent trials"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "Agent Contracts Ye Tan github",
+            "conservation law contract multi-agent LLM",
+            "Agent Contracts reference implementation"
+          ],
+          "repos_found": [
+            "github.com/flyersworder/agent-contracts — referenced in arXiv:2601.08815 §1 as 'reference implementation with Google ADK or LiteLLM'; status: under active development, experiment code only, not a general-purpose library"
+          ],
+          "oss_exists_verified": true,
+          "commercial_exists": false,
+          "note": "The Agent Contracts paper has a reference implementation linked from the paper itself (https://github.com/flyersworder/agent-contracts) using Google ADK + LiteLLM. So the claim '90% token reduction 단일 시스템 검증' is correct (single-system ADK/LiteLLM) but a full cross-harness (Pi/Hermes) reproduction library does NOT exist. The Cat=02 contribution is precisely the Pi/Hermes harness reproduction + cross-task violation boundary definition."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "Agent Contracts token reduction (iterative workflows)",
+            "value": "−90% (p=0.0007, paired t-test)",
+            "baseline": "uncontracted agent loop",
+            "source": "arXiv:2601.08815 (Ye & Tan, 2026)"
+          },
+          {
+            "metric": "Agent Contracts variance reduction",
+            "value": "525x lower (5.29B → 10.1M)",
+            "baseline": "uncontracted agent loop",
+            "source": "arXiv:2601.08815"
+          },
+          {
+            "metric": "Multi-agent conservation law violations",
+            "value": "0 across 50 trials",
+            "baseline": "uncontracted delegation",
+            "source": "arXiv:2601.08815"
+          },
+          {
+            "metric": "Quality-resource tradeoff (URGENT vs BALANCED mode)",
+            "value": "70% → 86% success rate (p≈0.05)",
+            "baseline": "URGENT mode (no extended reasoning)",
+            "source": "arXiv:2601.08815"
+          },
+          {
+            "metric": "Single-agent crisis communication token reduction",
+            "value": "−23% (p=0.005) with equivalent quality",
+            "baseline": "uncontracted single-agent",
+            "source": "arXiv:2601.08815"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 1,
+          "first_of_kind": false,
+          "concurrent_examples": [
+            "Khan, S. 2026-06-02. Token Budgets: An Empirical Catalog of 63 LLM-Agent Budget-Overrun Incidents (arXiv:2606.04056) — independent corroboration of the budget-overrun problem; proposes Rust affine-ownership Budget type as structural mitigation"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["Google ADK", "LiteLLM"],
+          "reference_implementation_url": "https://github.com/flyersworder/agent-contracts"
+        }
+      },
+      "rationale_v2": "Contract preservation is one of the strongest Cat=02 candidates. Ye & Tan's 90% token reduction with 525x variance reduction (arXiv:2601.08815) is the single most impactful quantitative result in the category. The original paper validates on Google ADK / LiteLLM only; Pi and Hermes (per pi-hermes-baseline.md) use different loop structures (TypeScript vs Python, async with explicit context-loading boundaries), so cross-harness reproduction is non-trivial but well-scoped. Khan's concurrent arXiv:2606.04056 catalog of 63 budget-overrun incidents independently confirms the problem.",
+      "rationale_v2_score": {
+        "RV": 5,
+        "UI": 5,
+        "F": 4,
+        "E": 4
+      },
+      "rationale_v2_text": "RV=5: arXiv:2601.08815 (COINE 2026 oral) provides p=0.0007 evidence for 90% token reduction; concurrently corroborated by arXiv:2606.04056's 63-incident catalog. UI=5: any LLM agent user experiencing runaway loops (the '$47K problem') benefits directly. F=4: reference implementation on ADK/LiteLLM exists; Pi/Hermes port needs new harness-aware adapters but the contract schema is portable. E=4: 4-8 month scope; primary work is Pi/Hermes adapter + violation boundary catalog."
+    },
+    {
+      "idea_idx": 7,
+      "idea_name": "Decision provenance envelope",
+      "evidence": {
+        "primary_citations": [
+          "Zhai, Z., Tan, X., Zou, G., Wang, X., Zhang, W. 2026-07-31. HyperAgent: Planning and Acting over Tool-Schema Hypergraphs for Tool-Use LLM Agents. arXiv:2608.02650 - https://arxiv.org/abs/2608.02650 — Task DAG with schema-level dependency edges; AppWorld improvement",
+          "Tan, X., Wang, X., Liu, Q., Xu, X., Yuan, X., Zhu, L., Zhang, W. 2026. SkillZip: Contract-Preserving Graph Compression for Scalable Agent Skill Libraries. arXiv:2608.05604 - https://arxiv.org/abs/2608.05604 — 3.46x compression, 99.2% dependency preservation, 98.7% verifier reachability; +12.2pp on ALFWorld vs SkillDAG",
+          "Zhao, Y. 2026-06-22. Grade: Graph Representation of LLM Agent Dependency and Execution. arXiv:2606.22741 - https://arxiv.org/abs/2606.22741 — single typed graph with execution + dependency edges, both layers carry distinct failure modes"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "decision provenance envelope github",
+            "trace envelope decision rationale signed",
+            "HyperAgent SkillZip open source library"
+          ],
+          "repos_found": [
+            "github.com/AB2511/decision-provenance-engine — produces JSON Decision Trace + Provenance DAG (Gemini-based, partial overlap with Cat=02.7 goal)",
+            "github.com/enkronos/traceforge — portable trace envelopes for governed agent execution (more general, partial overlap)",
+            "github.com/provenex/provenex-core — signed JSON receipts (HMAC-SHA256 / Ed25519) per retrieval/tool call; policy evaluator; framework adapters for LangChain/LangGraph/CrewAI/LlamaIndex/MCP (STRONGEST existing OSS in this space — signed receipts ≈ signed envelopes)",
+            "github.com/yzhao062/Grade (referenced in arXiv:2606.22741) — Grade graph implementation"
+          ],
+          "oss_exists_verified": true,
+          "commercial_exists": false,
+          "note": "OSS_EXISTS=no claim is INCORRECT for IdeaIdx 7. provenex-core (signed receipt envelopes for AI decisions, framework-agnostic, 2026-05 release) and traceforge (portable trace envelopes for governed execution, 2026-03 release) directly address the decision provenance envelope goal. The Cat=02 contribution is then narrowed to the *support graph + decision rationale schema link* aspect specifically — none of the OSS systems link the dependency graph to the decision rationale via a typed schema link, so the support-graph side remains uncovered."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "SkillZip ALFWorld improvement vs SkillDAG",
+            "value": "+12.2pp",
+            "baseline": "SkillDAG baseline",
+            "source": "arXiv:2608.05604 (Tan et al., 2026)"
+          },
+          {
+            "metric": "SkillZip compression ratio",
+            "value": "3.46x with 71.0% active storage reduction",
+            "baseline": "raw skill context",
+            "source": "arXiv:2608.05604"
+          },
+          {
+            "metric": "SkillZip dependency preservation rate",
+            "value": "99.2%",
+            "baseline": "raw section graph",
+            "source": "arXiv:2608.05604"
+          },
+          {
+            "metric": "HyperAgent improvement on AppWorld",
+            "value": "task completion ↑, redundant API calls ↓, LLM interactions ↓, token consumption ↓",
+            "baseline": "existing agent baselines",
+            "source": "arXiv:2608.02650"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 4,
+          "first_of_kind": false,
+          "concurrent_examples": [
+            "HyperAgent (arXiv:2608.02650) — schema-level dependency links",
+            "SkillZip (arXiv:2608.05604) — contract-preserving graph compression",
+            "Grade (arXiv:2606.22741) — typed two-layer graph representation",
+            "provenex-core (github, 2026-05) — signed receipts for retrieval/tool calls"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["LangGraph", "OpenAI Agents SDK"],
+          "reference_implementation_url": "https://github.com/provenex/provenex-core (closest existing OSS)"
+        }
+      },
+      "rationale_v2": "Decision provenance envelope has significant concurrent OSS coverage (provenex-core signed receipts, traceforge portable envelopes, AB2511 decision provenance engine) that the Cat=02 source did not account for. The narrowing contribution is the 'support graph + decision rationale schema link' specifically — SkillZip and Grade show how to encode dependency graphs at scale, and provenex-core shows signed envelope patterns. Cross-harness reproduction on Pi/Hermes is the gap that remains.",
+      "rationale_v2_score": {
+        "RV": 3,
+        "UI": 3,
+        "F": 4,
+        "E": 3
+      },
+      "rationale_v2_text": "RV=3: conceptual contribution is now incremental over provenex-core + SkillZip + Grade. UI=3: provenance needs are partially met by existing OSS, so the residual gap is narrow. F=4: Pi and Hermes both have explicit context-loading boundaries (per pi-hermes-baseline.md), making envelope attachment feasible. E=3: should re-scope to support-graph + decision-rationale schema link (6-10 month scope, less ambitious than original)."
+    },
+    {
+      "idea_idx": 9,
+      "idea_name": "Hire/fire trace provenance",
+      "evidence": {
+        "primary_citations": [
+          "Sampath, S. & Baskaran, A. 2026-01-10. Adaptive Orchestration: Scalable Self-Evolving Multi-Agent Systems. arXiv:2601.09742 - https://arxiv.org/abs/2601.09742 — proposes Self-Evolving Concierge with DMoE, LRU eviction, Surgical History Pruning; 'Just-in-Time' orchestration architecture",
+          "Manoranjan, V. & Gaikwad, N.S. 2026-01-15 (rev 2026-03-26). When Identity Overrides Incentives: Representational Choices as Governance Decisions in Multi-Agent LLM Systems. arXiv:2601.10102 - https://arxiv.org/abs/2601.10102 — FAccT 2026; shows personas shift equilibrium attainment by up to 90pp"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "Adaptive Orchestration github DMoE",
+            "sub-agent hire fire trace envelope multi-agent",
+            "agent lifecycle decision provenance"
+          ],
+          "repos_found": [
+            "Adaptive Orchestration paper (arXiv:2601.09742) does NOT link to a public repo — proof-of-concept only"
+          ],
+          "oss_exists_verified": false,
+          "commercial_exists": false,
+          "note": "Adaptive Orchestration is a paper-only proof-of-concept. AutoGen / MetaGPT / ChatDev / ApexRelay provide role pools but NOT sub-agent hire/fire decision provenance recording. No commercial harness offers this either. The OSS_EXISTS=no claim holds."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "Persona-induced equilibrium shift (Manoranjan)",
+            "value": "up to 90 percentage points",
+            "baseline": "persona-present vs persona-absent condition",
+            "source": "arXiv:2601.10102"
+          },
+          {
+            "metric": "Nash equilibrium rate, Qwen-32B Tragedy-dominant",
+            "value": "65-90% with explicit payoffs + no personas",
+            "baseline": "~0% with personas present",
+            "source": "arXiv:2601.10102"
+          },
+          {
+            "metric": "Adaptive Orchestration success rates",
+            "value": "maintains high task success while reducing token consumption (no specific numeric given in paper)",
+            "baseline": "static agent swarms",
+            "source": "arXiv:2601.09742"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 3,
+          "first_of_kind": false,
+          "concurrent_examples": [
+            "Adaptive Orchestration (arXiv:2601.09742) — proposes hire/fire but doesn't trace provenance",
+            "Manoranjan & Gaikwad (arXiv:2601.10102) — proves persona/payoff choice is governance-relevant",
+            "DMoE-as-knowledge-routing (arXiv:2606.14243, 2026-06) — decoupled mixture-of-experts for parametric knowledge; related concept but different goal"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["AutoGen", "MetaGPT", "OpenHuman", "Omnigent"],
+          "reference_implementation_url": "https://arxiv.org/abs/2601.09742 (no OSS repo linked)"
+        }
+      },
+      "rationale_v2": "Hire/fire trace provenance is a real gap: Adaptive Orchestration (arXiv:2601.09742) proposes dynamic agent hire/fire but does not record the decision rationale, and Manoranjan & Gaikwad (arXiv:2601.10102, FAccT 2026) demonstrate that the choice of persona/payoff visibility is a governance decision that can shift system behavior by 90pp. Without trace envelopes for hire/fire decisions, multi-agent systems are not auditable for governance. Pi and Hermes both have explicit context-loading boundaries that would make envelope attachment feasible.",
+      "rationale_v2_score": {
+        "RV": 4,
+        "UI": 3,
+        "F": 4,
+        "E": 4
+      },
+      "rationale_v2_text": "RV=4: Adaptive Orchestration is a proof-of-concept (not production-validated) and Manoranjan/Gaikwad's 90pp shift is a strong empirical signal that hire/fire choices are governance-critical. UI=3: only multi-agent system operators with governance/compliance requirements would benefit directly. F=4: Pi/Hermes context-loading boundaries + AutoGen role API provide the hook points. E=4: 4-8 month scope is realistic; primary work is decision-recording protocol + cross-harness replay corpus."
+    },
+    {
+      "idea_idx": 10,
+      "idea_name": "Persona/payoff 명시 채널",
+      "evidence": {
+        "primary_citations": [
+          "Manoranjan, V. & Gaikwad, N.S. 2026-01-15 (rev 2026-03-26). When Identity Overrides Incentives: Representational Choices as Governance Decisions in Multi-Agent LLM Systems. arXiv:2601.10102 - https://arxiv.org/abs/2601.10102 — FAccT 2026; personas suppress payoff-aligned behavior, bias equilibrium selection; same binary design choice shifts equilibrium by up to 90pp"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "persona payoff orthogonal channel harness",
+            "persona pay-off API multi-agent LLM governance"
+          ],
+          "repos_found": [
+            "sagents/agentgate/preloop/cordum HITL OSS referenced in Cat=12.4 description; none of these expose a typed persona-vs-payoff channel"
+          ],
+          "oss_exists_verified": false,
+          "commercial_exists": false,
+          "note": "No OSS or commercial harness separates persona and payoff into typed orthogonal channels. AutoGen/ApexRelay provide role templates but role = persona + objective, not orthogonal. The OSS_EXISTS=no claim holds."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "Persona-induced equilibrium shift",
+            "value": "up to 90pp",
+            "baseline": "persona-present vs persona-absent",
+            "source": "arXiv:2601.10102"
+          },
+          {
+            "metric": "Qwen models Nash equilibrium rate, Tragedy-dominant",
+            "value": "65-90% (no-persona + explicit-payoff) vs near-0% (persona + implicit-payoff)",
+            "baseline": "no-persona vs persona condition",
+            "source": "arXiv:2601.10102"
+          },
+          {
+            "metric": "Green-dominant equilibrium (Qwen-32B)",
+            "value": "drops from 96.1% → 16.6% when personas removed + payoffs visible (interaction effect)",
+            "baseline": "persona + hidden payoff",
+            "source": "arXiv:2601.10102"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 2,
+          "first_of_kind": false,
+          "concurrent_examples": [
+            "Manoranjan & Gaikwad (arXiv:2601.10102) — proves persona/payoff orthogonality is governance-relevant",
+            "Multi-Agent Systems are Mixtures of Experts (arXiv:2605.25929, 2026-05) — analyzes implicit routing via Friedkin-Johnsen dynamics; orthogonal mechanism analysis"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["AutoGen", "MetaGPT"],
+          "reference_implementation_url": "https://arxiv.org/abs/2601.10102"
+        }
+      },
+      "rationale_v2": "Persona/payoff orthogonal channel is empirically well-grounded by Manoranjan & Gaikwad (FAccT 2026): the same binary design choice shifts Nash equilibrium attainment by up to 90pp. The Cat=02 contribution is the *typed API surface* that lets harness preserve/alter persona and payoff independently — currently they are entangled in role prompts. Pi and Hermes (per baseline) both load persona/prompt from AGENTS.md files, so an orthogonal channel can be added at the resource-loader boundary.",
+      "rationale_v2_score": {
+        "RV": 4,
+        "UI": 4,
+        "F": 4,
+        "E": 3
+      },
+      "rationale_v2_text": "RV=4: FAccT 2026 paper (arXiv:2601.10102) provides strong empirical evidence (4 LLM families × 53 scenarios × 7 persona formulations) that persona/payoff orthogonality matters. UI=4: real users running strategic multi-agent systems currently cannot separate persona from payoff; this affects deployment of governance-relevant agents. F=4: Pi/Hermes AGENTS.md resource loaders expose the prompt assembly boundary. E=3: 4-8 month scope; needs typed channel + cross-harness harness-level adapters."
+    },
+    {
+      "idea_idx": 11,
+      "idea_name": "Topology 변형 결정론성 측정",
+      "evidence": {
+        "primary_citations": [
+          "Sun, R., Ding, J., Gong, C., Gu, T., Jiang, Y., Zhang, J., Pan, L., Lü, L. 2026-01-15 (ACL Findings 2026, July). TopoDIM: One-shot Topology Generation of Diverse Interaction Modes for Multi-Agent Systems. arXiv:2601.10120 - https://arxiv.org/abs/2601.10120 — 46.41% token reduction, +1.50% accuracy over SOTA",
+          "Rodriguez Jr., R.R. 2026-01 (rev 2026-04-08). Emergent Coordination in Multi-Agent Systems via Pressure Fields and Temporal Decay. arXiv:2601.08129 - https://arxiv.org/abs/2601.08129 — 48.5% solve rate vs 12.6% (conversation) vs 1.5% (hierarchical), all p<0.001"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "TopoDIM github",
+            "pressure field multi-agent github",
+            "topology as artifact replay trace envelope"
+          ],
+          "repos_found": [
+            "github.com/Sundiasy/TopoDIM — official TopoDIM implementation (R-GCN policy + benchmark)",
+            "github.com/Govcraft/pressure-field-experiment — pressure-field coordination reference implementation"
+          ],
+          "oss_exists_verified": true,
+          "commercial_exists": false,
+          "note": "OSS_EXISTS=no claim is INCORRECT for IdeaIdx 11. Both TopoDIM and pressure-field have public reference implementations. The Cat=02 contribution is then narrowed to *cross-harness topology determinism measurement* — testing whether the same input produces the same topology across Pi/Hermes — which is not addressed by either repo."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "TopoDIM total token reduction",
+            "value": "−46.41%",
+            "baseline": "state-of-the-art multi-agent topology baselines",
+            "source": "arXiv:2601.10120 (Sun et al., ACL Findings 2026)"
+          },
+          {
+            "metric": "TopoDIM avg task performance",
+            "value": "+1.50% over SOTA",
+            "baseline": "G-Designer, AgentDropout, GPTSwarm",
+            "source": "arXiv:2601.10120"
+          },
+          {
+            "metric": "Pressure-field solve rate",
+            "value": "48.5% vs 12.6% (conversation) vs 1.5% (hierarchical)",
+            "baseline": "AutoGen-style conversation and hierarchical control on meeting room scheduling",
+            "source": "arXiv:2601.08129 (Rodriguez, 2026)"
+          },
+          {
+            "metric": "Pressure-field vs hierarchical solve rate ratio",
+            "value": ">30x",
+            "baseline": "hierarchical control",
+            "source": "arXiv:2601.08129"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 3,
+          "first_of_kind": false,
+          "concurrent_examples": [
+            "TopoDIM (arXiv:2601.10120, ACL Findings 2026)",
+            "Pressure-field (arXiv:2601.08129, 2026)",
+            "Graph-of-Agents GoA (arXiv:2604.17148, 2026-04) — graph-based message passing with 3 of 6 agents"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["OpenHuman", "Haystack"],
+          "reference_implementation_url": "https://github.com/Sundiasy/TopoDIM"
+        }
+      },
+      "rationale_v2": "Topology determinism measurement is a strong Cat=02 candidate with two well-evidenced reference methods (TopoDIM 46.41% token reduction, pressure-field 48.5% solve rate). The Cat=02 contribution is narrower than the original 'OSS doesn't exist' claim — both have public repos. What remains uncovered is cross-harness topology determinism (same input → same topology across Pi/Hermes), which is a measurement protocol question. Pi/Hermes have very different sub-agent lifecycles (TypeScript extension model vs Python skill loop), so the cross-harness determinism measurement is non-trivial but feasible.",
+      "rationale_v2_score": {
+        "RV": 4,
+        "UI": 3,
+        "F": 3,
+        "E": 3
+      },
+      "rationale_v2_text": "RV=4: TopoDIM + pressure-field give strong quantitative baselines; the cross-harness determinism question is real but narrower than the original Cat=02 framing. UI=3: only multi-agent users care about cross-harness topology equivalence. F=3: Pi's extension-core vs Hermes's skill-loop differ structurally, so determinism measurement needs adapter code per harness. E=3: 4-6 month scope for the measurement protocol."
+    },
+    {
+      "idea_idx": 12,
+      "idea_name": "cross-candidate judge interaction 보존 cache 정책",
+      "evidence": {
+        "primary_citations": [
+          "Liang, S., Wang, Z., Chu, J., Xia, P., Zang, H., Zhou, D. 2026-01-13. When KV Cache Reuse Fails in Multi-Agent Systems: Cross-Candidate Interaction is Crucial for LLM Judges. arXiv:2601.08343 - https://arxiv.org/abs/2601.08343 — defines JCR (Judge Consistency Rate); KV reuse drops JCR significantly while accuracy stays stable",
+          "Suarez, P.M. 2026-05-10. INV-15: A Formal Safety Invariant for KV-Cache Reuse in Multi-Agent Judge Pipelines. Zenodo.20552807 - https://doi.org/10.5281/zenodo.20412807 — formal safety invariant requiring judge agents with JCR risk > 0.7 to use dense prefill; 0 INV-15 violations in production"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "JCR judge consistency rate github",
+            "dense prefill judge multi-agent library",
+            "INV-15 ContextForge KV cache safety"
+          ],
+          "repos_found": [
+            "ContextForge (referenced in Zenodo.20412807) — production JCR Safety Gate implementation on AMD Instinct MI300X (commercial / not fully open)",
+            "Disagreement-Gated Judge KV Reuse (DG-JKR) — paper-only as of 2026-02 (https://gitlab.com/fars-a/judge-disagreement-gated-kv-reuse), code available but experimental"
+          ],
+          "oss_exists_verified": true,
+          "commercial_exists": false,
+          "note": "OSS_EXISTS=no claim is PARTIALLY incorrect. JCR is a published metric (arXiv:2601.08343) and DG-JKR provides a training-free gating method that improves JCR from 66% → 74.38% on HumanEval. The Cat=02 contribution is the *harness-agnostic cache policy envelope* — attaching JCR + dense-prefill requirement to the trace envelope so any harness can enforce it."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "JCR drop with KV reuse (Naive Reuse on HumanEval)",
+            "value": "JCR ~66% (vs 100% dense prefill baseline)",
+            "baseline": "dense prefill judge (JCR=100%)",
+            "source": "arXiv:2601.08343 (Liang et al., 2026)"
+          },
+          {
+            "metric": "JCR with KVCOMM method",
+            "value": "~61%",
+            "baseline": "dense prefill",
+            "source": "arXiv:2601.08343"
+          },
+          {
+            "metric": "DG-JKR (disagreement-gated) JCR improvement",
+            "value": "74.38% (vs 66% Naive Reuse) on HumanEval, +8.13pp",
+            "baseline": "Naive Reuse judge",
+            "source": "FARS paper 2026-02 (DG-JKR)"
+          },
+          {
+            "metric": "Masking ablation JCR collapse",
+            "value": "approaches random-choice behavior for N=4 candidates",
+            "baseline": "no cross-candidate attention masking",
+            "source": "arXiv:2601.08343"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 2,
+          "first_of_kind": false,
+          "concurrent_examples": [
+            "Liang et al. (arXiv:2601.08343, 2026-01) — defines JCR metric and failure mode",
+            "DG-JKR (FARS, 2026-02) — training-free gating improvement",
+            "INV-15 (Suarez, 2026-05) — production safety invariant; ContextForge implementation"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["vLLM", "LangChain", "OpenAI Agents SDK"],
+          "reference_implementation_url": "https://gitlab.com/fars-a/judge-disagreement-gated-kv-reuse (experimental)"
+        }
+      },
+      "rationale_v2": "Cross-candidate judge cache policy is well-precedented by JCR (arXiv:2601.08343), DG-JKR (FARS 2026-02), and INV-15 (Zenodo 2026-05). The Cat=02 contribution is the harness-agnostic envelope attachment — making JCR + dense-prefill requirement part of the trace envelope that any harness can read. Pi and Hermes (per baseline) both use cache strategies; adding JCR to their judge-class agent traces is feasible. Quantitative baselines are strong (66% vs 100% JCR drop).",
+      "rationale_v2_score": {
+        "RV": 4,
+        "UI": 4,
+        "F": 4,
+        "E": 4
+      },
+      "rationale_v2_text": "RV=4: JCR failure mode is well-quantified (arXiv:2601.08343) and INV-15 already proves the production pattern works. The Cat=02 contribution is the envelope integration layer, not the metric itself. UI=4: any LLM user with multi-agent judge pipelines benefits from safer default cache policies. F=4: Pi and Hermes both have trace structures that can carry JCR attributes. E=4: 4-6 month scope for envelope schema + harness adapters."
+    },
+    {
+      "idea_idx": 13,
+      "idea_name": "Local-rule 기반 global safety harness-agnostic schema",
+      "evidence": {
+        "primary_citations": [
+          "Zaichyk, S. 2026-01-18. Semantic Fusion: Verifiable Alignment in Decentralized Multi-Agent Systems. arXiv:2601.12580 - https://arxiv.org/abs/2601.12580 — bisimulation theorem; local validation = global safety; 250-agent simulation with 11,325 validated updates; convergence under probabilistic refresh"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "Semantic Fusion Zaichyk github",
+            "bisimulation multi-agent verification",
+            "local rule global safety multi-agent LLM"
+          ],
+          "repos_found": [
+            "github.com/fiazaich/SAR_MAS_sim — reference implementation of Semantic Fusion simulation; theorem_validator.py confirms bisimulation score=1.0"
+          ],
+          "oss_exists_verified": true,
+          "commercial_exists": false,
+          "note": "Zaichyk's reference implementation is on GitHub (fiazaich/SAR_MAS_sim). The Cat=02 contribution is then narrowed to *typed context/event schema* that ties Semantic Fusion's bisimulation theorem into Pi/Hermes harness context — making local rule validation automatically emit global audit envelope entries."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "Semantic Fusion simulation validated updates",
+            "value": "11,325 updates across 250 agents",
+            "baseline": "search-and-rescue multi-agent scenario",
+            "source": "arXiv:2601.12580 (Zaichyk, 2026)"
+          },
+          {
+            "metric": "Bisimulation score (validator)",
+            "value": "1.0 (both stuttering and probabilistic)",
+            "baseline": "theoretical bisimulation claim",
+            "source": "github.com/fiazaich/SAR_MAS_sim (tools/theorem_validator.py)"
+          },
+          {
+            "metric": "Pressure-field solve rate (related stigmergic alternative)",
+            "value": "48.5% vs 1.5% hierarchical (30x improvement)",
+            "baseline": "hierarchical control",
+            "source": "arXiv:2601.08129 (Rodriguez, 2026)"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 2,
+          "first_of_kind": false,
+          "concurrent_examples": [
+            "Zaichyk Semantic Fusion (arXiv:2601.12580, 2026-01) — bisimulation theorem",
+            "Aegean consensus protocol (arXiv:2512.20184, 2025-12) — consensus for stochastic agents; 1.2-20x latency reduction",
+            "Pressure-field (arXiv:2601.08129, 2026) — alternative stigmergic approach"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["LangGraph", "OpenHuman"],
+          "reference_implementation_url": "https://github.com/fiazaich/SAR_MAS_sim"
+        }
+      },
+      "rationale_v2": "Local-rule → global safety schema is conceptually strong (Zaichyk's bisimulation theorem, validated with 11,325 updates across 250 agents) but the practical harness integration is largely unbuilt. The Cat=02 contribution is the typed schema that wires Semantic Fusion's local validation through to automatic global audit envelope emission. Pi/Hermes have explicit context/event boundaries (per pi-hermes-baseline.md), so the schema attachment is feasible.",
+      "rationale_v2_score": {
+        "RV": 4,
+        "UI": 3,
+        "F": 3,
+        "E": 3
+      },
+      "rationale_v2_text": "RV=4: Zaichyk's bisimulation is a clean theoretical foundation with empirical validation; the harness-agnostic schema is the missing bridge. UI=3: only multi-agent system operators with safety/audit requirements benefit directly. F=3: Pi/Hermes context structures are well-defined but adding a typed event schema requires non-trivial adapter work. E=3: 6-10 month scope is appropriate for a reference implementation + bisimulation harness port."
+    },
+    {
+      "idea_idx": 14,
+      "idea_name": "Convergence-marker trace envelope",
+      "evidence": {
+        "primary_citations": [
+          "Li, J., Zhang, Q., Yu, Y., Fu, Q., Ye, D. 2024-02-08. More Agents Is All You Need (Agent Forest). arXiv:2402.05120 - https://arxiv.org/abs/2402.05120 — sampling-and-voting method; scales performance with ensemble size",
+          "Ruan, C., Wang, Y., Shi, Z., Li, J. 2025-12-23. Reaching Agreement Among Reasoning LLM Agents (Aegean). arXiv:2512.20184 - https://arxiv.org/abs/2512.20184 — consensus protocol for stochastic agents; 1.2-20x latency reduction; provable safety/liveness",
+          "DarkForest (arXiv:2605.25188, 2026-05) — controlled-communication coordination; up to +30.7% on benchmark metrics; up to 6.5x token reduction",
+          "From Diagnosis to Redesign: Using Quantitative Ethnography to Improve Multi-Agent LLM Reasoning (arXiv:2608.22566, 2026) — formal 'convergence markers' (Agreement, Acknowledgement) in CACS coding scheme; revised system accuracy 27.78% → 40.28%"
+        ],
+        "oss_audit": {
+          "search_terms_used": [
+            "Agent Forest github",
+            "Aegean consensus LLM github",
+            "convergence marker trace envelope multi-agent"
+          ],
+          "repos_found": [
+            "github.com/MoreAgentsIsAllYouNeed/AgentForest — Agent Forest sampling-and-voting implementation",
+            "github.com/yilong-w/AgentForest (alternative) — also referenced"
+          ],
+          "oss_exists_verified": true,
+          "commercial_exists": false,
+          "note": "OSS_EXISTS=no claim is INCORRECT. Agent Forest (arXiv:2402.05120) has public reference implementations. The Cat=02 contribution is then narrowed to *convergence-marker trace envelope* specifically — attaching convergence timestamps to the trace envelope so overthinking/exploration/forgetting metrics are deterministic and harness-portable. Aegean (arXiv:2512.20184) implements similar convergence detection but does not generalize as an envelope attribute."
+        },
+        "user_impact_metrics": [
+          {
+            "metric": "Aegean latency reduction vs SOTA",
+            "value": "1.2-20x avg, up to 11x P99",
+            "baseline": "state-of-the-art multi-agent orchestration",
+            "source": "arXiv:2512.20184 (Ruan et al., 2025)"
+          },
+          {
+            "metric": "Aegean token consumption reduction",
+            "value": "1.1-4.4x",
+            "baseline": "non-consensus baselines",
+            "source": "arXiv:2512.20184"
+          },
+          {
+            "metric": "Aegean accuracy retention",
+            "value": "within 2.5% of baselines while saving tokens",
+            "baseline": "accuracy parity",
+            "source": "arXiv:2512.20184"
+          },
+          {
+            "metric": "DarkForest benchmark accuracy gain",
+            "value": "up to +30.7% on benchmark metrics, 6.5x token reduction",
+            "baseline": "communication-heavy multi-agent baselines",
+            "source": "arXiv:2605.25188"
+          },
+          {
+            "metric": "Agent Forest step-wise gains",
+            "value": "15-42% improvement that increases with inherent difficulty",
+            "baseline": "single-agent step-wise performance",
+            "source": "arXiv:2402.05120"
+          },
+          {
+            "metric": "Quantitative Ethnography redesign accuracy gain",
+            "value": "27.78% → 40.28% (~45% relative, McNemar p=.0359)",
+            "baseline": "initial 5-agent multi-agent debate system",
+            "source": "arXiv:2608.22566"
+          }
+        ],
+        "novelty_check": {
+          "concurrent_papers_2026": 4,
+          "first_of_kind": false,
+          "concurrent_examples": [
+            "Aegean consensus (arXiv:2512.20184, 2025-12) — incremental quorum detection",
+            "DarkForest (arXiv:2605.25188, 2026-05) — controlled communication, calibrated belief state",
+            "Quantitative Ethnography (arXiv:2608.22566, 2026) — formal Convergence Markers category (Agreement, Acknowledgement)",
+            "How Much Thinking is Enough (arXiv:2605.23926, 2026) — quantifies overthinking redundancy 61-93%"
+          ]
+        },
+        "feasibility": {
+          "pi_supported": true,
+          "hermes_supported": true,
+          "additional_harnesses": ["AgentForest", "Aegean"],
+          "reference_implementation_url": "https://github.com/MoreAgentsIsAllYouNeed/AgentForest"
+        }
+      },
+      "rationale_v2": "Convergence-marker trace envelope is partially pre-empted by Agent Forest (arXiv:2402.05120), Aegean (arXiv:2512.20184, 1.2-20x latency), DarkForest (arXiv:2605.25188, +30.7% on benchmarks), and Quantitative Ethnography (arXiv:2608.22566, formal Convergence Markers category). The Cat=02 contribution is the *envelope attribute* specifically — making convergence detection portable across Pi/Hermes/LangGraph so the overthinking/exploration/forgetting metrics are measured identically. Pi/Hermes have very different multi-turn loop structures, so cross-harness convergence envelope is non-trivial but feasible.",
+      "rationale_v2_score": {
+        "RV": 3,
+        "UI": 3,
+        "F": 3,
+        "E": 3
+      },
+      "rationale_v2_text": "RV=3: four concurrent papers establish the convergence-detection idea; the Cat=02 envelope contribution is incremental. UI=3: convergence-marker benefits are clearest for users with multi-agent debate / consensus workflows. F=3: Pi/Hermes have different convergence semantics (TypeScript event-driven vs Python loop), making envelope standardization non-trivial. E=3: 4-8 month scope for envelope + adapters."
+    }
+  ]
+}

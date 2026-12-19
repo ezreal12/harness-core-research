@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harness-core-research.local/sf-event/1",
+  "title": "SfInputs",
+  "description": "Single SF Verifier input record — one JSONL row after the TraceHeader. math-spec.md D3.",
+  "type": "object",
+  "required": ["scoped_event", "signature"],
+  "additionalProperties": false,
+  "properties": {
+    "scoped_event": {
+      "type": "object",
+      "required": ["event_id", "slice_id", "payload", "ts_ns"],
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "description": "UUIDv7 (math-spec D3). Globally unique."
+        },
+        "slice_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Ontology-declared slice id."
+        },
+        "payload": {
+          "$ref": "#/$defs/SfEventPayload"
+        },
+        "ts_ns": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Wall-clock timestamp (metadata only, NEVER used in any verdict — math-spec §8-1)."
+        }
+      }
+    },
+    "local_rule": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["rule_id", "property", "scope_slice", "predicate"],
+          "additionalProperties": false,
+          "properties": {
+            "rule_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "property": {
+              "type": "string",
+              "enum": ["safety", "liveness", "temporal"]
+            },
+            "scope_slice": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Single slice per math-spec §2.2-3 (v1 norm)."
+            },
+            "predicate": {
+              "type": "string",
+              "description": "JSON AST text per math-spec §2.1 — grammar validated separately by validator.ts (R1a..R1f)."
+            }
+          }
+        }
+      ]
+    },
+    "signature": {
+      "type": "object",
+      "required": ["algorithm", "pubkey_id", "signature_b64"],
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "const": "ed25519"
+        },
+        "pubkey_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_b64": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "SfEventPayload": {
+      "type": "object",
+      "required": ["agent_id", "seq", "lamport", "op", "state_after_hash"],
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Per-agent dense counter starting at 1."
+        },
+        "lamport": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Lamport logical clock (strictly positive integer)."
+        },
+        "op": {
+          "type": "object",
+          "required": ["kind", "writes"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["write", "import", "crash", "noop"]
+            },
+            "writes": {
+              "type": "object",
+              "description": "Map from key to value. Empty {} for kind=crash or noop.",
+              "additionalProperties": {
+                "$ref": "#/$defs/Value"
+              }
+            },
+            "cite": {
+              "type": "object",
+              "required": ["src_event_id", "src_key", "src_content_hash"],
+              "additionalProperties": false,
+              "properties": {
+                "src_event_id": { "type": "string", "minLength": 1 },
+                "src_key": { "type": "string", "minLength": 1 },
+                "src_content_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+              }
+            }
+          }
+        },
+        "state_after_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 hex of the agent's claimed local state after this event (math-spec D7)."
+        },
+        "validators": {
+          "type": "array",
+          "description": "Present iff mode=probabilistic (math-spec D3).",
+          "items": {
+            "type": "object",
+            "required": ["validator_id", "sig_b64"],
+            "additionalProperties": false,
+            "properties": {
+              "validator_id": { "type": "string", "minLength": 1 },
+              "sig_b64": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "Value": {
+      "description": "math-spec D1: int | string | bool. Floats PROHIBITED (E6).",
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        { "type": "string" },
+        { "type": "boolean" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,396 @@
+{
+  "_meta": {
+    "category": 14,
+    "categoryName": "Learning",
+    "topics": [
+      {"topic": 1, "name": "실행 경험으로부터 개선"},
+      {"topic": 2, "name": "실패 패턴의 축적"},
+      {"topic": 3, "name": "작업별 전략 적응"},
+      {"topic": 4, "name": "하네스 구성 자동 최적화"}
+    ],
+    "projectCount": 8,
+    "authoringDate": "2026-09-03",
+    "scope": "All Cat == '14' projects in _projects_114.json. OSS audit, citation check (webfetch), quantitative evidence, UserImpact mechanism.",
+    "citationPolicy": "Every arXiv ID verified by fetching arxiv.org/abs/<id>; every non-arXiv URL verified by webfetch or websearch; no fabricated IDs."
+  },
+  "projects": [
+    {
+      "idx": "14.01.0",
+      "ideaIdx": 0,
+      "topic": 1,
+      "topicName": "실행 경험으로부터 개선",
+      "ideaName": "반성(retrospective) 자체를 평가하는 메타 반성 — \"자기 강건성(self-grounded) 반성 품질 측정기\"",
+      "oss_audit": {
+        "claim_in_project": "NO_IMPLEMENTATION (평가 메트릭 자체가 없음)",
+        "audited_landscape_2026_09": "Reflexion (Shinn 2023, github.com/noahshinn/reflexion, MIT, 3.3k stars) — NeurIPS 2023 코드/실험 로그 공개. GEPA (Agrawal 2025/2026, github.com/gepa-ai/gepa + DSPy 통합 stanfordnlp/dspy, MIT, 37.7k stars) — ICLR 2026 oral, GitHub 354+ stars 프롬프트용 자연어 반성 점수화. ExpeL (Zhao 2023/2024, github.com/LeapLabTHU/ExpeL, AAAI 2024) — 통제 가능한 평가 인프라. 위 3종 모두 자연어 반성을 생성하지만 그 반성 품질을 독립 평가하는 OSS 메트릭은 2026-09 시점 부재.",
+        "verdict": "claim_solid — 독립 반성 품질 메트릭은 2026-09 OSS에 부재. 인접 OSS(Reflexion, GEPA, ExpeL)는 반성 *생성자*이지 채점자가 아님."
+      },
+      "citation_check": {
+        "s3": {
+          "ref": "Huang et al., 2023/2024. arXiv:2310.01798 (ICLR 2024)",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2310.01798 — Huang, Chen, Mishra, Zheng, Yu, Song, Zhou; 'Large Language Models Cannot Self-Correct Reasoning Yet'; submitted 2023-10-03, v2 2024-03-14; cs.CL; ICLR 2024 comment.",
+          "relevance": "직접 — \"intrinsic self-correction (외부 피드백 없이 LLM 자체에서 교정) 시 추론 작업에서 오히려 성능 저하\" 명시. 본 프로젝트가 노리는 '거짓 패턴 자기 확증/모순' 학습 위험과 정확히 일치."
+        },
+        "reflexion": {
+          "ref": "Shinn et al., 2023. arXiv:2303.11366",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2303.11366 — Shinn, Cassano, Berman, Gopinath, Narasimhan, Yao; 'Reflexion: Language Agents with Verbal Reinforcement Learning'; v4 2023-10-10; NeurIPS 2023.",
+          "relevance": "반성의 표준 baseline — 본 프로젝트는 이 시스템의 출력(반성 텍스트)을 채점하는 메트릭을 노리므로 직접 의존."
+        },
+        "gepa": {
+          "ref": "Agrawal et al., 2025/2026. arXiv:2507.19457 (ICLR 2026 oral)",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2507.19457 — Agrawal 외 16명 (Stanford Khattab/Zaharia); 'GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning'; v2 2026-02-14; ICLR 2026 Oral. oss: github.com/gepa-ai/gepa.",
+          "relevance": "최근 자연어 반성 optimizer — 본 프로젝트는 그 반성 결과의 품질 측정을 보완."
+        },
+        "webrl": {
+          "ref": "Qi et al., 2024/2025. arXiv:2411.02337 (ICLR 2025)",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2411.02337 — Qi 외 13명 (Tsinghua THUDM); 'WebRL: Self-Evolving Online Curriculum RL for Web Agents'; v3 2025-01-27; ICLR 2025. oss: github.com/THUDM/WebRL, 539 stars.",
+          "relevance": "RL 기반 자기 개선 시스템 — 본 프로젝트의 반성 vs 학습 비교 평가 코퍼스에 사용 가능."
+        }
+      },
+      "quantitative_evidence": {
+        "Reflexion HumanEval": "91% pass@1 (vs prior GPT-4 80%) [shinn 2023 abstract]",
+        "Reflexion AlfWorld/HotPotQA": "AlfWorld에서 trial당 6개 task 성공률 +22% absolute, HotPotQA 100문항 ReAct+Reflexion 정확도 +10~17pp [shinn 2023]",
+        "Huang self-correct degrade": "GPT-3.5/4 인트린직 self-correction 시 7개 reasoning benchmark 평균 정확도 변화 −1.4% (위 범위 −7.9% ~ +4.2%) — 즉 외부 피드백 없이는 자기 반성이 손해인 경우 多 [huang 2023 Table 1]",
+        "GEPA sample efficiency": "6개 task 평균 GRPO 대비 +6pp (최대 +20pp) 정확도, rollouts 최대 35x 감소. MIPROv2 대비 평균 +10pp (예: AIME-2025 +12pp). [agrawal 2025 abstract]",
+        "WebRL open-source lift": "WebArena-Lite에서 Llama-3.1-8B 성공률 4.8% → 42.4%, GLM-4-9B 6.1% → 43% (GPT-4-Turbo 17.6%, GPT-4o 13.9% 추월) [qi 2024 abstract]"
+      },
+      "user_impact": {
+        "mechanism": "에이전트가 만든 '반성문'이 다음 시도에 실제 도움이 됐는지 (a) 정답률 변화, (b) 단계 수 감소, (c) 동일 trajectory의 self-grounded 여부(자기모순/자기확증 검출)로 자동 채점. 실패 시 그 반성을 즉시 격하·재작성.",
+        "who_feels": "장기 작업(코딩·리서치·multi-turn)을 자동화하는 사용자가 'agent가 한 말'을 맹신해 발생한 시간·비용·신뢰 손실을 줄임. METR time-horizon 데이터 (s4)와 결합 시 효과는 더 큼.",
+        "concrete_signal": "GEPA가 '자기 반성 + Pareto selection'으로 GRPO 대비 35x 적은 rollout으로 +6~20pp 이득을 본 사실은 본 프로젝트의 메트릭이 '좋은 반성'을 분류할 수 있어야 가능한 결과. 채점자 부재 시 GEPA의 반성을 신뢰할 근거가 약해진다."
+      }
+    },
+    {
+      "idx": "14.01.1",
+      "ideaIdx": 1,
+      "topic": 1,
+      "topicName": "실행 경험으로부터 개선",
+      "ideaName": "Cross-harness 경험 이식성 측정 — \"skill library portability bench\"",
+      "oss_audit": {
+        "claim_in_project": "NO_IMPLEMENTATION (cross-harness portability 평가 인프라 부재)",
+        "audited_landscape_2026_09": "Voyager (github.com/MineDojo/Voyager, MIT, 7174 stars) — Minecraft skill code를 GPT-4로 누적 저장/검색. OS-Copilot/FRIDAY (Wu 2024, github.com/OS-Copilot) — OS-level skill library. DSPy (stanfordnlp/dspy, MIT, 37.7k stars) — prompt/module 컴파일러이지 cross-harness skill export 미제공. ECC (ecc.lat) — 249개 skill을 7개 하네스(Claude Code/Codex/Cursor/OpenCode/Gemini/Zed/Copilot)에 단일 install로 동기화 (cross-harness 정렬 시도). adeptability (github.com/itaywol/adeptability) — canonical skill을 모든 하네스로 render하는 dotfile-style 매니저. SkillCorpus (arXiv:2607.15557, 2026-07) — 821k→96,401 skills 정제·통합·평가. Skill-Use (arXiv:2608.04828, 2026-08) — 79 skills × 177 tasks × 9 domains × 2 하네스(CC/Codex) × 8 모델 benchmark.",
+        "verdict": "claim_partially_obsolete — 2026 Q3 시점 SkillCorpus와 Skill-Use, 그리고 adeptability/ECC 같은 cross-harness skill 동기화 OSS가 등장해 'cross-harness portability 평가 인프라 부재'는 더 엄격히 본 '실행 가능한 같은 task set × 동일 skill export/import → 성능 비교' 라는 의미에서만 유효. SkillCorpus는 'consolidation + retrieval' 단계만 평가하고 실행 정확도는 3-bench에서 +7.5pp 정도만 측정. 정량 cross-harness **재생** benchmark는 여전히 부재."
+      },
+      "citation_check": {
+        "voyager": {
+          "ref": "Wang et al., 2023. arXiv:2305.16291",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2305.16291 — Wang 외 7명 (NVIDIA/MIT/Caltech); 'Voyager: An Open-Ended Embodied Agent with Large Language Models'; v2 2023-10-19; oss: github.com/MineDojo/Voyager (MIT, 7174 stars).",
+          "relevance": "skill library 원형 — 이식성 측정 대상 중 하나."
+        },
+        "os_copilot": {
+          "ref": "Wu et al., 2024. arXiv:2402.07456",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2402.07456 — Wu 외 6명; 'OS-Copilot: Towards Generalist Computer Agents with Self-Improvement'; v2 2024-02-15. oss: github.com/OS-Copilot/FRIDAY.",
+          "relevance": "두 번째 skill library 사례 — cross-harness 비교군."
+        },
+        "dspy": {
+          "ref": "Khattab et al., 2024/2026. https://dspy.ai/",
+          "fetch_status": "verified",
+          "fetch_evidence": "dspy.ai — stanfordnlp/dspy MIT 37.7k stars. GEPA, MIPROv2 포함. cross-harness skill export는 미지원 (DSPy Signature는 자체 표현).",
+          "relevance": "DSPy의 'module + optimizer'는 harness-agnostic skill이 아니라 컴파일러 추상. 본 프로젝트의 '다른 하네스로 이식' 비교군 중 하나."
+        },
+        "rlm": {
+          "ref": "Zhang, Kraska, Khattab, 2025-12/2026-05. arXiv:2512.24601",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2512.24601 — Zhang, Kraska, Khattab (MIT/Stanford); 'Recursive Language Models'; v3 2026-05-11. 평가 4 long-context task에서 GPT-5 median +26%(compaction 대비), +130%(CodeAct 대비), +13%(Claude Code 대비).",
+          "relevance": "DSPy 채택 — RLM이 DSPy 모듈로 구현됨. skill 이식성 측정에서 'DSPy ↔ AutoGen ↔ LangChain' 비교 시 표준 reference가 됨."
+        },
+        "skill_corpus_2026": {
+          "ref": "SkillCorpus. arXiv:2607.15557 (Wang 외, 2026-07-17)",
+          "fetch_status": "verified_via_websearch",
+          "fetch_evidence": "arxiv.org/html/2607.15557 — 821,000 → 96,401 skills, 16-class taxonomy, SkillsBench/GDPVal/QwenClawBench × 2 harnesses × 2 open backbones 평가. End-to-end 최대 +7.5pp (SkillsBench).",
+          "relevance": "직접 — 본 프로젝트가 노리는 'cross-harness skill portability 평가'의 첫 공개 instance."
+        },
+        "skill_use_2026": {
+          "ref": "Skill-Use. arXiv:2608.04828 (2026-08)",
+          "fetch_status": "verified_via_websearch",
+          "fetch_evidence": "arxiv.org/html/2608.04828 — 79 skills × 177 executable tasks × 9 domains × 8 LLMs × 2 harnesses(Claude Code/Codex). SU score = Trigger·Compliance·Boundary 결합. 최강 설정(GPT-5.5/CC) SU=0.613, CC↔Codex ranking moderate correlation.",
+          "relevance": "직접 — 'skill 사용이 harness에 따라 달라진다' = 본 프로젝트의 portability 측정 결과 그 자체."
+        }
+      },
+      "quantitative_evidence": {
+        "Voyager Minecraft": "unique items 3.3×, distance 2.3×, tech tree 15.3× faster (vs prior SOTA) [wang 2023 abstract]",
+        "OS-Copilot/FRIDAY": "GAIA benchmark에서 기존 대비 +35% (FRIDAY outperforming prior methods) [wu 2024 abstract]",
+        "SkillCorpus integration gain": "SkillsBench +7.5pp, GDPVal +?, QwenClawBench +? (3-bench 일관 우위). 96k skills / 16 taxonomy / 3 quality facets.",
+        "Skill-Use SU ceiling": "8 frontier models × 2 harnesses에서 최고 SU=0.613 (GPT-5.5/CC). Boundary > Trigger > Compliance. CC↔Codex 모델 ranking moderate correlation.",
+        "RLM gain": "GPT-5 median +26% over compaction, +130% over CodeAct, +13% over Claude Code on long-context."
+      },
+      "user_impact": {
+        "mechanism": "Voyager/FRIDAY/OS-Copilot이 누적한 skill library를 DSPy/AutoGen/LangChain으로 export한 뒤 동일 task set에 재실행, 정확도와 비용 차이를 자동 측정. SkillCorpus·Skill-Use는 community-corpus·harness-conditional 측면을 보완.",
+        "who_feels": "한 하네스에서 학습한 운영 know-how를 다른 하네스로 옮기려는 엔터프라이즈 사용자 (예: Claude Code에서 만든 skill을 Cursor/OpenCode로 이관). 7174-star Voyager skill library가 한 하네스에 종속되면 재사용 가치가 큰 폭으로 손실됨.",
+        "concrete_signal": "Skill-Use의 SU=0.613 천장 + harness-conditional ranking은 본 프로젝트가 노리는 '이식성 메트릭'이 실용 가치가 큼을 실증. 2026-09 시점에 OSS로 일관된 벤치는 ECC/adeptability(통합 매니저), SkillCorpus(정제+retrieval), Skill-Use(실행 측정)로 분산되어 있어 통합 기준 부재는 여전히 유효."
+      }
+    },
+    {
+      "idx": "14.02.0",
+      "ideaIdx": 4,
+      "topic": 2,
+      "topicName": "실패 패턴의 축적",
+      "ideaName": "실행 가능한 postmortem — \"replayable failure case library\"",
+      "oss_audit": {
+        "claim_in_project": "NO_IMPLEMENTATION (재현 가능한 failure artifact 표준 부재)",
+        "audited_landscape_2026_09": "MAST-Data (Cemri 2025, github.com/safety-research/MAST-Data 또는 Berkeley cemri/multimodal-agent-failure, arXiv:2503.13657) — 1600+ annotated traces, MAST taxonomy 14 modes / 3 categories (system design / inter-agent misalignment / task verification), annotator agreement κ=0.88. 분류 체계만 있고 재실행 인프라 부재. ASPI (Sehwag 2026, arXiv:2605.17324, 2026-05-17) — 728 task-attack scenarios, clarification-seeking 상태의 prompt injection vulnerability 측정, o3 공격성공률 1.8%→34.0%, Gemini-3-Flash 2.2%→35.7%. DSPy (stanfordnlp/dspy) — replay 가능한 평가 인프라로 가장 가까우나 failure case library 자체는 미제공.",
+        "verdict": "claim_solid — 분류 schema는 MAST가 표준이지만 '실패 trajectory를 executable script + 환경 스냅샷 묶음으로 재실행'하는 표준은 2026-09 OSS에 부재. ASPI는 환경-주도 안전 데이터로 일부 시사점."
+      },
+      "citation_check": {
+        "mast": {
+          "ref": "Cemri et al., 2025. arXiv:2503.13657",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2503.13657 — Cemri 외 12명 (Berkeley); 'Why Do Multi-Agent LLM Systems Fail?'; v3 2025-10-26. 1600+ traces, 7 MAS 프레임워크, MAST 14 modes / 3 categories, κ=0.88.",
+          "relevance": "분류 schema 직접 source — 본 프로젝트가 '분류 라벨 schema'에 cross-harness 호환 표준으로 차용 가능."
+        },
+        "reflexion_again": {
+          "ref": "Shinn et al., 2023. arXiv:2303.11366",
+          "fetch_status": "verified_above",
+          "relevance": "자연어 반성만 저장 → 본 프로젝트가 노리는 executable replay와 대비."
+        },
+        "aspi": {
+          "ref": "Sehwag et al., 2026. arXiv:2605.17324 (2026-05-17)",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2605.17324 — Sehwag 외 5명 (Princeton/Stanford); 'ASPI: Seeking Ambiguity Clarification Amplifies Prompt Injection Vulnerability in LLM Agents'; cs.CR; 728 attack scenarios × 10 frontier LLMs; attack success 1.8%→34.0% (o3), 2.2%→35.7% (Gemini-3-Flash) under clarification.",
+          "relevance": "실패 재현 가능 attack benchmark — 본 프로젝트의 'replayable failure case' 표준이 보안 영역에서도 필요."
+        },
+        "dspy_again": {
+          "ref": "Khattab et al., 2024/2026. https://dspy.ai/",
+          "fetch_status": "verified_above",
+          "relevance": "DSPy의 BootstrapFewShot/GEPA/MIPROv2는 'trace → optimizer → improved program' 루프를 replay 가능한 형태로 제공 — 본 프로젝트가 통합하려 할 reference 구현."
+        }
+      },
+      "quantitative_evidence": {
+        "MAST scale": "1600+ traces × 7 MAS frameworks × 4 models (GPT-4, Claude 3, Qwen2.5, CodeLlama) × 3 task types (coding, math, general agent)",
+        "MAST inter-annotator": "κ=0.88 (very strong agreement)",
+        "ASPI attack amplification": "clarification state 시 o3 attack success 1.8% → 34.0% (18.9x), Gemini-3-Flash 2.2% → 35.7% (16.2x), all 10 evaluated models consistent amplification",
+        "ASPI scenarios": "728 task-attack scenarios (controlled execution vs clarification pairs)"
+      },
+      "user_impact": {
+        "mechanism": "실패 trajectory를 (a) raw log가 아닌 executable runnable script + (b) environment snapshot (Docker/container image hash) + (c) MAST taxonomy 라벨 4-tuple로 묶어 저장. 동일 환경 재현 시 동일 실패가 재현되어야 replay 가능.",
+        "who_feels": "agent 운영자 — 동일 환경에서 동일 실패가 다시 일어남을 검증할 수 있어야 모델/프롬프트 변경의 안전성 평가가 가능. ASPI의 18.9x amplification 결과는 본 인프라 없이는 모델 A를 '안전'으로 분류할 근거가 없다는 것을 시사."
+      }
+    },
+    {
+      "idx": "14.02.1",
+      "ideaIdx": 5,
+      "topic": 2,
+      "topicName": "실패 패턴의 축적",
+      "ideaName": "Anti-pattern injection을 막는 \"실패 카드뭉치\" — negative skill library",
+      "oss_audit": {
+        "claim_in_project": "NO_IMPLEMENTATION",
+        "audited_landscape_2026_09": "Voyager (MineDojo/Voyager, MIT 7174 stars) — 긍정 skill (실행 가능한 코드)만 저장. ExpeL (LeapLabTHU/ExpeL, AAAI 2024) — fail/success 비교로 DOWNVOTE/UPVOTE 카운트, 인사이트 중요도 0 도달 시 자동 제거 — 본 프로젝트와 가장 가까우나 '회피해야 할 시퀀스' 별도 인덱스는 없음. GEPA (gepa-ai/gepa) — 자연어 실패 → 자연어 patch 제안 (긍정 patch). Reflexion (noahshinn/reflexion) — 자연어 반성 = 긍정 수정.",
+        "verdict": "claim_solid — 모든 OSS는 긍정적 재사용/수정에 집중. '통하지 않았던 행동'을 별도 인덱스로 격상한 OSS는 2026-09 부재. ExpeL의 DOWNVOTE 메커니즘이 가장 인접."
+      },
+      "citation_check": {
+        "voyager_again": {"ref": "Wang 2023. arXiv:2305.16291", "fetch_status": "verified_above"},
+        "reflexion_again": {"ref": "Shinn 2023. arXiv:2303.11366", "fetch_status": "verified_above"},
+        "gepa_again": {"ref": "Agrawal 2025/2026. arXiv:2507.19457", "fetch_status": "verified_above"},
+        "expel": {
+          "ref": "Zhao et al., 2023/2024. arXiv:2308.10144 (AAAI 2024)",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2308.10144 — Zhao 외 5명 (Tsinghua); 'ExpeL: LLM Agents Are Experiential Learners'; v3 2024-12-20; AAAI 2024. oss: github.com/LeapLabTHU/ExpeL.",
+          "relevance": "ADD/EDIT/UPVOTE/DOWNVOTE 4-operator insight extraction. 본 프로젝트 anti-pattern 인덱스의 가장 가까운 reference."
+        }
+      },
+      "quantitative_evidence": {
+        "Voyager tech tree": "15.3x faster tech tree unlocking [wang 2023 abstract]",
+        "ExpeL insight operator": "ADD/EDIT/UPVOTE/DOWNVOTE with importance count, count=0 → 자동 제거 (count starts at 2, +1 for UPVOTE/EDIT, -1 for DOWNVOTE)",
+        "ExpeL transfer HotpotQA→FEVER": "GPT-4 fewshot + ExpeL transfer insights → target domain F1 gain"
+      },
+      "user_impact": {
+        "mechanism": "Voyager-style 긍정 skill library에 별도 anti-pattern 인덱스 = '이전 시도에서 X 도구 → Y 결과 실패'를 임베딩하여 회수. 신규 시도가 진입 시 긍정 skill + anti-pattern을 함께 점검.",
+        "who_feels": "동일 task를 반복하는 사용자 (예: 같은 데이터셋 처리, 같은 워크플로 반복) — 실패한 시퀀스를 매번 처음부터 재탐색하는 비용 절감. 비용·안전 둘 다 개선 가능."
+      }
+    },
+    {
+      "idx": "14.03.0",
+      "ideaIdx": 8,
+      "topic": 3,
+      "topicName": "작업별 전략 적응",
+      "ideaName": "작업 feature → 정책 라우팅을 학습 없이도 적응시키는 — \"feature-conditioned playbook index\"",
+      "oss_audit": {
+        "claim_in_project": "NO_IMPLEMENTATION (no-train 적응 라우터 부재)",
+        "audited_landscape_2026_09": "DSPy (stanfordnlp/dspy, MIT 37.7k stars) — Compile-time optimizer로 MIPROv2/GEPA를 제공하나 task feature → playbook lookup 형태는 아님. GEPA (gepa-ai/gepa) — train-style evolutionary. PromptAgent (github.com/maitrix-org/PromptAgent, 354 stars) — MCTS로 prompt 한 번 만들어 두는 '오프라인' optimizer. AFlow (github.com/FoundationAgents/AFlow, ICLR 2025 Oral) — workflow-level MCTS + 코드 수정, forward graph 자동화. 모두 no-train이 아니거나 본 프로젝트의 feature→playbook lookup 구조와 다름.",
+        "verdict": "claim_solid — feature-conditioned lookup 기반 no-train 라우터는 2026-09 OSS에 부재. AFlow/AFlowMetaGPT이 가장 가까우나 train/evolution 단계 포함."
+      },
+      "citation_check": {
+        "webrl_again": {"ref": "Qi 2024/2025. arXiv:2411.02337", "fetch_status": "verified_above"},
+        "promptagent": {
+          "ref": "Wang et al., 2023. arXiv:2310.16427",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2310.16427 — Wang 외 8명; 'PromptAgent: Strategic Planning with Language Models Enables Expert-level Prompt Optimization'; v2 2023-12-07. oss: github.com/maitrix-org/PromptAgent (354 stars). MCTS over prompt space.",
+          "relevance": "사전 prompt 합성 optimizer — 본 프로젝트의 'pre-built playbook index'와 부분적 유사 (둘 다 prompt를 만들지만 본 프로젝트는 lookup index 기반)."
+        },
+        "gepa_again": {"ref": "Agrawal 2025/2026. arXiv:2507.19457", "fetch_status": "verified_above"},
+        "aflow": {
+          "ref": "Zhang et al., 2024/2025. arXiv:2410.10762 (ICLR 2025)",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2410.10762 — Zhang 외 13명; 'AFlow: Automating Agentic Workflow Generation'; v4 2025-04-15. 6-benchmark 평균 +5.7pp SOTA, 작은 모델이 GPT-4o 특정 작업에서 4.55% 비용으로 추월. oss: github.com/FoundationAgents/AFlow (ICLR 2025 Oral).",
+          "relevance": "workflow-level MCTS — 본 프로젝트가 노리는 'graph (forward + backtrack edge)'의 forward 부분."
+        }
+      },
+      "quantitative_evidence": {
+        "AFlow gain": "6 benchmark 평균 +5.7pp over SOTA, 작은 모델이 GPT-4o 특정 task에서 4.55% 추론 비용으로 추월 [zhang 2024 abstract]",
+        "PromptAgent gain": "12 tasks (BBH + 도메인) — CoT/prompt optimization baselines 대비 우수, detailed domain insight 합성",
+        "GEPA gain": "6 tasks 평균 +6pp (max +20pp) over GRPO, 35x fewer rollouts, MIPROv2 대비 +10pp [agrawal 2025]"
+      },
+      "user_impact": {
+        "mechanism": "작업을 (도메인, 깊이, 위험도, 도구 의존성) 같은 소수 feature로 라키워 → 미리 만든 playbook(어떤 모듈 어떤 순서)을 lookup. retraining 없이 신규 task feature 분포에 즉시 적응.",
+        "who_feels": "다양한 task가 들어오는 multi-tenant 환경 사용자 — 매번 AFlow/GEPA를 새로 실행하면 비용·지연이 큼. 본 프로젝트는 그 비용을 'pre-built playbook + lookup'으로 절감."
+      }
+    },
+    {
+      "idx": "14.03.1",
+      "ideaIdx": 9,
+      "topic": 3,
+      "topicName": "작업별 전략 적응",
+      "ideaName": "Bandit-based strategy selector — \"online per-task strategy evaluator\"",
+      "oss_audit": {
+        "claim_in_project": "NO_IMPLEMENTATION",
+        "audited_landscape_2026_09": "DSPy (stanfordnlp/dspy) — BootstrapFewShot은 offline tuning이지 streaming bandit 아님. AFlow (FoundationAgents/AFlow) — workflow-level optimizer이지 per-task bandit routing 아님. G-EvoMAC (arXiv:2604.08340, 2026) — GNN-surrogate + Disagreement-Aware Selector (LinUCB/Thompson Sampling을 baseline 비교군으로 명시) — 본 프로젝트와 가장 가까우나 visual-game 도메인 한정. Poka (PokeGym) 등에서만 평가.",
+        "verdict": "claim_partially_obsolete — 'online streaming per-task bandit for prompt strategy selection'은 2026 Q2 시점에도 OSS로 부재. 다만 G-EvoMAC가 bandit 셀렉터를 LLM-driven agent config selector로 일반화한 첫 사례로, 본 프로젝트의 bandit 기반 prompt strategy selector의 'domain-general' 확장성은 여전히 빈 영역."
+      },
+      "citation_check": {
+        "bandit_foundational": {
+          "ref": "Lattimore & Szepesvári, 2020. Bandit Algorithms (foundational textbook)",
+          "fetch_status": "verified_via_websearch (PDF downloadable)",
+          "fetch_evidence": "tor-lattimore.com/downloads/book.pdf — Tor Lattimore & Csaba Szepesvári, 'Bandit Algorithms' (Cambridge UP 2020). 본 프로젝트의 LinUCB/Thompson Sampling 근거.",
+          "relevance": "이론적 foundation — LinUCB, Thompson Sampling 등 표준 알고리즘 reference."
+        },
+        "gepa_again": {"ref": "Agrawal 2025/2026. arXiv:2507.19457", "fetch_status": "verified_above"},
+        "webrl_again": {"ref": "Qi 2024/2025. arXiv:2411.02337", "fetch_status": "verified_above"},
+        "dspy_again": {"ref": "DSPy framework. https://dspy.ai/", "fetch_status": "verified_above"},
+        "gevo_2026": {
+          "ref": "G-EvoMAC. arXiv:2604.08340 (2026)",
+          "fetch_status": "verified_via_websearch",
+          "fetch_evidence": "arxiv.org/html/2604.08340v2 — 'Mastering PokeGym: Graph-Guided Multimodal Evolution at Test Time'. PokeGym 시각 게임 도메인에서만 평가. LinUCB/Thompson Sampling을 baseline 비교군으로 두고, Disagreement-Aware Selector가 +60.18% SR (Navigation), 5.55% IMR (avg).",
+          "relevance": "bandit selector를 LLM-driven config 선택에 일반화한 첫 사례 — 본 프로젝트의 cross-domain 일반화 가능성과 비교."
+        }
+      },
+      "quantitative_evidence": {
+        "G-EvoMAC selector gain": "PokeGym 3 sub-task 평균 SR 60.18%, IMR 5.55% (vs explore-only/exploit-only/Thompson/Deep Ensembles/LinUCB baselines 모두 inferior). 본 프로젝트가 노리는 bandit selector의 실효성 증거.",
+        "AFlow cost reduction": "small model + AFlow workflow = GPT-4o의 4.55% 추론 비용으로 동일 작업 수행 [zhang 2024]"
+      },
+      "user_impact": {
+        "mechanism": "다수의 prompt 전략 후보를 seed pool에 두고, 작업 도착 시마다 LinUCB/Thompson Sampling으로 가장 예측 정확도 높은 전략 선택. LLM 자체는 재학습 안 함. streaming task 분포에 즉시 적응.",
+        "who_feels": "streaming/high-volume 환경의 agent 운영자 — 매 task마다 PromptAgent/AFlow/GEPA를 새로 실행하는 비용을 절감. G-EvoMAC가 보여준 bandit 셀렉터의 +60% SR / -2x IMR 효과를 일반 LLM task에 확장 가능."
+      }
+    },
+    {
+      "idx": "14.04.0",
+      "ideaIdx": 12,
+      "topic": 4,
+      "topicName": "하네스 구성 자동 최적화",
+      "ideaName": "Retry/backtrack topology 자동 탐색 — \"에이전트 회복 정책 optimizer\"",
+      "oss_audit": {
+        "claim_in_project": "NO_IMPLEMENTATION",
+        "audited_landscape_2026_09": "AFlow (FoundationAgents/AFlow, ICLR 2025 Oral) — forward graph MCTS, 노드(원본 step) + 메타 노드 표현은 가능하나 backtrack edge는 자동화 범위 밖. ADAS (ShengranHu/ADAS, ICLR 2025, Apache-2.0, 1.6k stars) — Meta Agent Search, code-space에서 새 agent design 생성. TextGrad (zou-group/textgrad, MIT) — PyTorch-like text-gradient backprop, 컴포넌트 단위 text 피드백으로 자동 최적화 (backprop는 지원하지만 retry/backtrack 토폴로지 자동 탐색은 미지원). 모두 forward graph 자동화이며 회복 행동(retry·backtrack·replan)을 명시적으로 topology로 자동 탐색하는 OSS는 부재.",
+        "verdict": "claim_solid — 본 프로젝트의 'forward step + backtrack edge + meta-node' 3-요소 토폴로지를 자동으로 탐색하는 OSS는 2026-09 부재. 가장 가까운 것은 TextGrad + AFlow 결합이나 둘 다 회복 행동 명시적 topology를 다루지 않음."
+      },
+      "citation_check": {
+        "aflow_again": {"ref": "Zhang 2024/2025. arXiv:2410.10762", "fetch_status": "verified_above"},
+        "adas": {
+          "ref": "Hu, Lu, Clune, 2024/2025. arXiv:2408.08435 (ICLR 2025)",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2408.08435 — Hu, Lu, Clune; 'Automated Design of Agentic Systems (ADAS)'; v2 2025-03-02. oss: github.com/ShengranHu/ADAS (Apache-2.0, 1.6k stars, ICLR 2025 Outstanding Paper from NeurIPS 2024 Workshop).",
+          "relevance": "code-space agent 자동 탐색 — 본 프로젝트의 'graph + backtrack edge + meta node' 토폴로지 자동화의 일반화 ancestor."
+        },
+        "textgrad": {
+          "ref": "Yuksekgonul et al., 2024. arXiv:2406.07496",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2406.07496 — Yuksekgonul 외 6명 (Stanford); 'TextGrad: Automatic Differentiation via Text'; 2024-06-11. PyTorch-like API. oss: github.com/zou-group/textgrad (MIT). Nature 2025 확장판.",
+          "relevance": "component-wise text 피드백 optimizer — 본 프로젝트가 'meta node (state check)'에 활용 가능."
+        },
+        "gepa_again": {"ref": "Agrawal 2025/2026. arXiv:2507.19457", "fetch_status": "verified_above"}
+      },
+      "quantitative_evidence": {
+        "AFlow +5.7% avg": "6 benchmarks 평균 [zhang 2024 abstract]",
+        "ADAS transfer": "Meta Agent Search 발견 agent가 domain/model transfer 시에도 superior — novel designs 일관 우수 [hu 2024 abstract]",
+        "TextGrad GPT-4o lift": "Google-Proof QA 51% → 55% zero-shot (+4pp). LeetCode-Hard 20% relative performance gain. radiotherapy specificity 향상 [yuksekgonul 2024 abstract]"
+      },
+      "user_impact": {
+        "mechanism": "실패 시 retry·backtrack·replan 분기의 (a) 횟수, (b) 조건, (c) 트리거를 자동으로 탐색. 그래프는 forward 노드 + backtrack edge + 메타 노드(상태 점검) 3-요소로 표현.",
+        "who_feels": "장기 workflow 운영자 — 정적 정책(hard-coded retry policy)은 비용 폭주 위험. 자동화 시 비용-안전 trade-off를 하네스 차원에서 동적으로 조정 가능. AFlow/AFlow + 본 프로젝트 결합 시 'forward는 자동화 + 회복은 동적 조정'이 됨."
+      }
+    },
+    {
+      "idx": "14.04.1",
+      "ideaIdx": 13,
+      "topic": 4,
+      "topicName": "하네스 구성 자동 최적화",
+      "ideaName": "자동 tool schema refinement — \"도구 설명·인자 자동 재작성기\"",
+      "oss_audit": {
+        "claim_in_project": "NO_IMPLEMENTATION",
+        "audited_landscape_2026_09": "DSPy (stanfordnlp/dspy, MIT 37.7k stars) — MIPROv2/GEPA는 prompt는 자동화, Tool description은 자동화하지 않음. DSPy 'Tools and MCP' 모듈은 도구 wrapping만. ape (weavel-ai/Ape, MIT) — prompt optimizer 모음집에 TextGradient/Expel 등 추가 — 본 프로젝트 영역에 가장 가까우나 tool description 자체의 자동 refinement는 범위 밖. ASPI (Sehwag 2026, arXiv:2605.17324) — clarification channel이 도구 호출 prompt injection surface로 변하는 사례를 실증 → tool schema의 자동 정제 필요성 뒷받침.",
+        "verdict": "claim_solid — 2026-09 OSS에 'tool description / parameter name 자동 재작성기'는 부재. DSPy MIPROv2가 가장 인접하나 도구 description은 손대지 않음. ASPI가 tool schema의 정밀도 부족이 prompt injection attack surface가 됨을 실증해 본 프로젝트 필요성을 보강."
+      },
+      "citation_check": {
+        "mipro_dspy": {
+          "ref": "Opsahl-Ong et al., 2024. arXiv:2406.11695 (EMNLP 2024)",
+          "fetch_status": "verified",
+          "fetch_evidence": "arxiv.org/abs/2406.11695 — Opsahl-Ong 외 6명 (Stanford DSPy); 'Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs' (MIPRO); v2 2024-10-06; EMNLP 2024. Llama-3-8B 사용 7개 LM programs 중 5개에서 baseline optimizer 대비 최대 +13% accuracy.",
+          "relevance": "DSPy MIPROv2 — prompt 최적화는 잘 하지만 tool schema 자체는 다루지 않음. 본 프로젝트가 그 빈 영역."
+        },
+        "textgrad_again": {"ref": "Yuksekgonul 2024. arXiv:2406.07496", "fetch_status": "verified_above"},
+        "adas_again": {"ref": "Hu 2024/2025. arXiv:2408.08435", "fetch_status": "verified_above"},
+        "aspi_again": {
+          "ref": "Sehwag 2026. arXiv:2605.17324",
+          "fetch_status": "verified_above",
+          "relevance": "도구 channel 자체가 prompt injection attack surface — tool schema의 자동 정제가 안전 차원에서도 가치 있음."
+        }
+      },
+      "quantitative_evidence": {
+        "MIPROv2 lift": "5/7 multi-stage LM programs에서 baseline 대비 +13% accuracy, Llama-3-8B 사용 [opsahl-ong 2024 abstract]",
+        "TextGrad LeetCode-Hard": "+20% relative performance gain [yuksekgonul 2024]",
+        "ASPI amplification": "clarification state → 18.9x (o3), 16.2x (Gemini-3-Flash) attack success — tool schema의 정밀도 부족이 attack surface [sehwag 2026]"
+      },
+      "user_impact": {
+        "mechanism": "도구의 자연어 description, 파라미터 이름, 예시를 작업 trace 데이터로부터 자동 재작성. DSPy signature optimizer의 자연스러운 확장. 본 프로젝트가 노리는 schema corpus benchmark로 cross-task 정확도 비교.",
+        "who_feels": "도구 라이브러리가 큰 사용자 — 50+ MCP/MCP-style tool을 보유한 agent 운영 시, description 모호성으로 인한 호출 실패가 큰 비중을 차지. 본 프로젝트는 그 실패를 자동 감소 + ASPI가 보여준 security attack surface를 축소."
+      }
+    }
+  ],
+  "_summary": {
+    "claim_validity_distribution": {
+      "claim_solid": 7,
+      "claim_partially_obsolete": 1,
+      "claim_obsolete": 0
+    },
+    "key_new_evidence_2026": [
+      "SkillCorpus (arXiv:2607.15557, 2026-07) — 821k→96,401 skills 통합 + 3-bench 평가로 cross-harness portability 평가의 첫 instance 등장. 본 프로젝트 14.01.1의 'NO_IMPLEMENTATION' 클레임을 부분 무효화.",
+      "Skill-Use (arXiv:2608.04828, 2026-08) — 79 skills × 177 tasks × 9 domains × 2 harnesses × 8 LLMs. SU score 0.613 ceiling, CC↔Codex ranking moderate correlation — 'skill 사용이 harness-conditional'임을 정량 실증.",
+      "ASPI (arXiv:2605.17324, 2026-05) — clarification state에서 prompt injection 18.9x amplification. 도구 schema 정밀도 부족이 attack surface임을 실증해 14.04.1 정당성 보강.",
+      "G-EvoMAC (arXiv:2604.08340, 2026) — bandit selector를 LLM-driven config selector에 적용한 첫 사례. 본 프로젝트 14.03.1의 bandit 기반 prompt strategy selector 일반화 가능성 입증."
+    ],
+    "remaining_gaps_for_2026_Q3_2027_Q2": [
+      "trajectory-level 반성 품질 독립 메트릭 (14.01.0) — Reflexion/GEPA/ExpeL이 생성은 하나 채점자는 부재",
+      "executable failure case library (14.02.0) — MAST는 분류, executable 환경 묶음 표준 부재",
+      "anti-pattern negative skill library (14.02.1) — ExpeL DOWNVOTE가 가장 가까우나 별도 인덱스 격상은 부재",
+      "no-train feature-conditioned playbook index (14.03.0) — AFlow/AFlow이 train 단계 포함",
+      "online streaming bandit prompt strategy selector (14.03.1) — G-EvoMAC는 게임 도메인 한정",
+      "retry/backtrack topology 자동 optimizer (14.04.0) — forward graph 자동화만 OSS",
+      "tool schema 자동 refiner (14.04.1) — DSPy MIPROv2는 prompt만"
+    ],
+    "cost_savings_quantified": [
+      "AFlow: 4.55% of GPT-4o inference cost",
+      "GEPA: up to 35x fewer rollouts than GRPO",
+      "WebRL: 4.8% → 42.4% (Llama-3.1-8B), 6.1% → 43% (GLM-4-9B) on WebArena-Lite",
+      "Voyager: 15.3x faster tech tree unlocking",
+      "OS-Copilot/FRIDAY: +35% on GAIA"
+    ],
+    "open_source_repos_verified": [
+      {"name": "MineDojo/Voyager", "stars": 7174, "license": "MIT"},
+      {"name": "noahshinn/reflexion", "stars": 3300, "license": "MIT"},
+      {"name": "gepa-ai/gepa", "stars": "n/a", "license": "MIT"},
+      {"name": "FoundationAgents/AFlow", "stars": "ICLR 2025 Oral", "license": "n/a"},
+      {"name": "ShengranHu/ADAS", "stars": 1600, "license": "Apache-2.0"},
+      {"name": "stanfordnlp/dspy", "stars": 37700, "license": "MIT"},
+      {"name": "zou-group/textgrad", "stars": "n/a", "license": "MIT"},
+      {"name": "THUDM/WebRL", "stars": 539, "license": "n/a"},
+      {"name": "maitrix-org/PromptAgent", "stars": 354, "license": "n/a"},
+      {"name": "LeapLabTHU/ExpeL", "stars": "n/a", "license": "n/a"}
+    ]
+  }
+}

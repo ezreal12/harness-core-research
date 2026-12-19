@@ -1,0 +1,147 @@
+{
+  "category": "13-자원",
+  "category_title_ko": "자원",
+  "category_title_en": "Resource / Cost-latency Optimization",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "13",
+      "topic_n": 4,
+      "idea_idx": 6,
+      "tier": "A",
+      "total": 73,
+      "name": "Cost-accuracy frontier oracle cross-harness",
+      "one_liner": "여러 하네스 비용-품질 곡선 비교 오라클",
+      "key_concepts": [
+        {"term": "cost-accuracy frontier", "ko_explanation": "비용(달러)과 정확도(품질) 사이의 최외곽 곡선. 같은 정확도를 더 싸게, 또는 같은 비용으로 더 정확하게 달성하는 운영점이 이 곡선 위에 있다."},
+        {"term": "oracle", "ko_explanation": "정해진 입력에 대해 정해진 방식으로 답을 내는 표준 측정 도구. 실험의 심판 역할."},
+        {"term": "cascade routing", "ko_explanation": "어떤 질문에는 작은 모델부터 시도하고 확신이 부족하면 큰 모델로 보내는 다단계 라우팅 정책."},
+        {"term": "Pareto frontier", "ko_explanation": "두 목표(비용과 정확도)를 동시에 개선할 수 없는 운영점들이 만드는 최외곽 경계."},
+        {"term": "cross-harness", "ko_explanation": "여러 종류의 에이전트 프레임워크(LangGraph, OpenAI Agents SDK 등)에 공통으로 적용되는 것."}
+      ],
+      "how_it_works": "1단계: 동일 프롬프트 스트림과 동일 모델 묶음을 여러 하네스에 입력한다. 2단계: 각 하네스의 cascade·routing 정책이 어떤 호출을 어느 모델로 보냈는지 기록한다. 3단계: 호출 로그로부터 비용과 정확도를 같은 측정 규칙으로 계산한다. 4단계: 하네스별 비용-정확도 곡선을 그려 비교 차트를 만든다. 5단계: 모든 라우팅 결정을 서명된(envelope) 형태로 저장해 사후 감사가 가능하게 한다.",
+      "principle": "근본 원리는 Pareto 최적화다. 비용-품질 같은 두 목표는 한쪽을 줄이면 다른 쪽이 늘기 쉽고, 최선은 둘 다 개선되지 않는 운영점들의 집합인 Pareto 곡선이다. cascade·routing 정책은 이 곡선 위에서 어디를 찍을지 결정하는 규칙이다. 마케팅의 90% 절감 주장은 어떤 하네스에서 어떤 모델로 측정했느냐에 따라 의미가 달라지므로, 동일 입력·동일 모델 묶음·동일 측정 규칙을 강제하는 표준 오라클이 있어야 실측값을 신뢰할 수 있다.",
+      "terminology": [
+        {"term": "cascade", "ko_explanation": "작은 모델 답이 불확실할 때만 큰 모델로 보내는 다단계 라우팅. 계단식이라는 뜻."},
+        {"term": "routing", "ko_explanation": "질문 복잡도를 보고 처음부터 어느 모델로 보낼지 고르는 정책. cascade의 첫 단계와 유사."},
+        {"term": "decision provenance envelope", "ko_explanation": "결정(왜 이 모델로 보냈는지)을 변조 불가한 봉투에 기록해 사후에 재현·감사 가능하게 하는 장부."},
+        {"term": "model tier", "ko_explanation": "공급자가 제공하는 모델 등급(예: Haiku/Sonnet/Opus, GPT-5 Luna/Sol). 등급 간 가격 비율이 cascade 경제성의 핵심."},
+        {"term": "tolerance band", "ko_explanation": "cascade가 비용상 정당화되는 실패 한도. 실패율이 이 값을 넘으면 cascade가 손해가 된다."}
+      ],
+      "tech_keywords": ["cascade routing", "Pareto frontier", "FrugalGPT", "decision provenance envelope", "cross-harness benchmark"],
+      "related_projects": "cat13의 Semantic cache coherence oracle와 결합해 동일 운영점에서 캐시 적중률까지 함께 보고. cat16의 Pareto frontier oracle와 측정 방법론 공유."
+    },
+    {
+      "rank": 2,
+      "cat": "13",
+      "topic_n": 2,
+      "idea_idx": 2,
+      "tier": "A",
+      "total": 70,
+      "name": "Latency-aware execution DAG compiler",
+      "one_liner": "작업 그래프를 지연 고려해 실행 계획 재작성",
+      "key_concepts": [
+        {"term": "DAG", "ko_explanation": "방향성 비순환 그래프. 작업 간 의존 관계를 표현하는 자료구조. 검색→요약→답변처럼 순서가 있는 흐름을 노드와 화살표로 그린다."},
+        {"term": "compiler", "ko_explanation": "입력 그래프를 여러 최적화 단계를 거쳐 더 빠른 실행 계획으로 변환하는 도구."},
+        {"term": "critical path", "ko_explanation": "전체 작업이 끝나기까지 가장 긴 시간 동안 계속 실행되는 의존성 경로. 여기만 줄여도 총 지연이 줄어든다."},
+        {"term": "speculative execution", "ko_explanation": "아직 확신은 없지만 다음에 실행될 가능성이 큰 분기를 미리 시작해 두는 기법."},
+        {"term": "decision provenance envelope", "ko_explanation": "병렬화 결정(어떤 패스로 무엇을 합쳤는지)을 변조 불가한 봉투에 남기는 장부."}
+      ],
+      "how_it_works": "1단계: 작업 그래프(예: 검색 → 요약 → 답변)를 입력으로 받는다. 2단계: 그래프에서 서로 의존하지 않는 노드를 모아 동시에 실행 가능한 묶음으로 바꾼다. 3단계: 연속된 작은 LLM 호출은 한 번의 다중 파트 호출로 합친다. 4단계: critical path 분석으로 가장 긴 의존성 경로를 찾아 그쪽에 우선 자원을 배치한다. 5단계: 다음 분기가 실행될 가능성이 높으면 미리 시작해 둔다. 6단계: 각 단계의 결정(어떤 노드를 합쳤고, 무엇을 미리 시작했는지)을 서명된 envelope에 기록한다.",
+      "principle": "근본 원리는 의존성 그래프의 critical path 분석이다. 전체 작업이 끝나는 데 걸리는 시간은 가장 긴 경로의 합이므로 그 경로만 단축해도 총 지연이 줄어든다. 컴파일러는 사람이 짠 그래프를 그대로 실행하지 않고, 병렬화·병합·추측 실행 같은 패스로 실행 시간을 단축한다. LAMaS 연구에서 55~75%, OpenDAG-Agent에서 22% 지연 단축을 보였듯, 동일 모델·동일 프롬프트에서도 실행 순서만 바꿔 큰 차이를 낼 수 있다.",
+      "terminology": [
+        {"term": "latency", "ko_explanation": "요청을 보내고 첫 응답이 올 때까지의 지연 시간. 보통 ms 단위."},
+        {"term": "throughput", "ko_explanation": "단위 시간당 처리량. 초/분당 몇 요청을 처리하는지."},
+        {"term": "prefill", "ko_explanation": "LLM이 입력 전체를 한 번에 읽어 처리하는 단계. 이후 토큰을 생성하는 decode 단계와 구분된다."},
+        {"term": "makespan", "ko_explanation": "DAG 전체가 끝나기까지 걸린 총 시간. critical path 길이와 거의 일치한다."},
+        {"term": "p95 latency", "ko_explanation": "요청 중 95%가 이 시간 안에 끝난다는 지표. 꼬리 지연을 잡는 표준 측정값."}
+      ],
+      "tech_keywords": ["DAG scheduling", "critical path analysis", "speculative execution", "decision provenance envelope", "execution graph"],
+      "related_projects": "cat13의 Dynamic compute allocator와 결합해 작업별 compute 배분까지 결정. cat07의 실행 그래프 분석과 방법론 공유."
+    },
+    {
+      "rank": 3,
+      "cat": "13",
+      "topic_n": 5,
+      "idea_idx": 8,
+      "tier": "B",
+      "total": 64,
+      "name": "Dynamic compute allocator",
+      "one_liner": "질문 난이도별 추론 연산량 동적 배분",
+      "key_concepts": [
+        {"term": "compute allocator", "ko_explanation": "질문별 난이도를 보고 추론에 쓸 연산량(시간·메모리)을 가변 배분하는 시스템."},
+        {"term": "test-time compute", "ko_explanation": "추론 시점에 추가로 쓰는 연산. 같은 모델이라도 더 많이 생각하면 더 정확한 답을 낼 수 있다."},
+        {"term": "Lagrangian duality", "ko_explanation": "총 예산이라는 제약 조건 하에서 난이도별 최적 배분을 수학적으로 푸는 기법."},
+        {"term": "Goldilocks effect", "ko_explanation": "항상 계획을 세우거나 아예 안 세우는 것보다 중간 빈도가 가장 좋다는 현상."},
+        {"term": "confidence gating", "ko_explanation": "모델이 충분히 확신한다는 신호를 주면 지출을 중단하는 조기 종료 게이트."}
+      ],
+      "how_it_works": "1단계: 각 입력의 복잡도를 추정한다(정보 이론적 측정이나 경량 분류기로 추정한 후도). 2단계: 총 예산 제약을 Lagrangian duality로 풀어 각 작업에 줄 최적 연산량을 계산한다. 3단계: 하위 작업별로 모델 크기·샘플링 횟수·단계 수를 배분한다. 4단계: 작업이 답을 충분히 얻었다는 확신 신호를 보내면 연산을 조기 종료한다. 5단계: 어떤 작업에 얼마를 왜 줬는지를 서명된 결정 envelope에 기록한다.",
+      "principle": "근본 원리는 비균등 배분의 효율이다. 균일한 고연산 baseline은 쉬운 질문에 낭비, 어려운 질문에는 부족한 양쪽 손해를 본다. ADAPTIVECOMP 연구는 8개 벤치마크에서 47.3% 비용 절감을 보여줬고, 다단계 에이전트에서는 중간 단계에 적절한 배분만으로 끝까지 품질이 좋아지는 Goldilocks 효과가 있다. 단순히 항상 무거운 연산을 쓰는 것보다, 신뢰도가 충분하면 멈추는 confidence gating이 같은 예산으로 더 많은 작업을 끝낼 수 있다.",
+      "terminology": [
+        {"term": "FLOPS", "ko_explanation": "부동소수점 연산 횟수. 추론 연산량을 잴 때 흔히 쓰는 단위."},
+        {"term": "budget constraint", "ko_explanation": "전체 비용 또는 토큰 상한. 이 안에서 어디에 얼마나 쓸지 결정한다."},
+        {"term": "imitation accuracy", "ko_explanation": "학습된 결정기가 이론적 최적해(라그랑주 오라클)을 얼마나 잘 흉내 내는지."},
+        {"term": "compute saturation", "ko_explanation": "연산을 늘려도 성능이 더는 안 좋아지는 현상. 어느 모델엔 작업별 최적 지점이 있다."},
+        {"term": "subtask interdependence", "ko_explanation": "앞 단계의 연산 배분이 뒤 단계의 모델 선택·샘플링 필요량에 영향을 주는 관계."}
+      ],
+      "tech_keywords": ["test-time compute scaling", "Lagrangian optimization", "Goldilocks effect", "confidence gating", "complexity estimation"],
+      "related_projects": "cat13의 Adaptive token budget allocator와 같은 envelope 공유(같은 결정의 두 면). cat05의 context budget 분배와 복잡도 추정 모듈 공유."
+    },
+    {
+      "rank": 4,
+      "cat": "13",
+      "topic_n": 3,
+      "idea_idx": 4,
+      "tier": "B",
+      "total": 64,
+      "name": "Semantic cache coherence oracle",
+      "one_liner": "여러 캐시 시스템의 적중 일관성 측정",
+      "key_concepts": [
+        {"term": "semantic cache", "ko_explanation": "질문 문자열이 정확히 같지 않아도 의미가 비슷하면 캐시 적중으로 보는 시스템."},
+        {"term": "coherence", "ko_explanation": "여러 캐시가 같은 입력에 같은 적중/비적중 결정을 내리는 정도. 일관성."},
+        {"term": "prefix KV cache", "ko_explanation": "대화·프롬프트의 앞부분(prefix)을 모델의 key-value 메모리에 저장해 재사용하는 GPU 안의 캐시."},
+        {"term": "negative hit", "ko_explanation": "캐시는 적중이라고 했지만 실제 답은 틀린 경우. 가장 위험한 실패 모드."},
+        {"term": "cache invalidation", "ko_explanation": "모델이 바뀌거나 정책이 바뀌어 기존 캐시 답을 더는 신뢰할 수 없을 때 폐기·갱신하는 절차."}
+      ],
+      "how_it_works": "1단계: 같은 프롬프트 스트림을 GPTCache·vLLM APC·Redis LangCache 셋에 동시에 흘려보낸다. 2단계: 각 캐시의 적중/비적중 결정과 적중 시점의 답변을 기록한다. 3단계: 정답 검증기로 적중이라고 한 답이 실제로 맞는지 확인한다(특히 의미 캐시가 구조적으로 비슷한 프롬프트에서 틀리는지 측정). 4단계: 모델을 미세조정하거나 가중치를 교체한 뒤 캐시가 옛 답을 그대로 주는지 staleness를 측정한다. 5단계: 캐시 간 일관성 차이를 보고서로 정리한다.",
+      "principle": "근본 원리는 검증 없는 적중은 적중이 아니다라는 점이다. GenCache 연구가 GPTCache에서 100% 적중이 모두 부정확한 답이었음을 보였듯, 캐시는 빨라도 틀리면 의미 없는 가속이다. vLLM의 prefix KV cache는 같은 prefix의 경우 prefill을 건너뛰므로 다른 종류의 재사용이다. 캐시는 (1) 의미 캐시(응답 단계), (2) prefix KV 캐시(추론 단계), (3) 서버 캐시(관리 주체) 세 층으로 나뉘고, 같은 입력에 대해 셋의 결정이 서로 일관적인지 측정하는 것이 coherence oracle의 역할이다.",
+      "terminology": [
+        {"term": "embedding", "ko_explanation": "텍스트를 숫자 벡터로 바꾼 표현. 의미가 비슷한 두 문장은 벡터 공간에서도 가까이 위치한다."},
+        {"term": "cosine similarity", "ko_explanation": "두 벡터 사이의 각도로 본 유사도. 1에 가까울수록 의미가 비슷하다."},
+        {"term": "hit rate", "ko_explanation": "전체 요청 중 캐시 적중 비율. 높을수록 비용·지연이 줄어든다."},
+        {"term": "staleness", "ko_explanation": "모델·정책이 바뀌었는데 캐시는 옛 답을 그대로 들고 있는 상태."},
+        {"term": "embedding distance threshold", "ko_explanation": "이 값 이하의 거리면 적중이라고 판단하는 임계값. 너무 낮추면 비적중이 늘고, 너무 높이면 negative hit가 늘어난다."}
+      ],
+      "tech_keywords": ["semantic caching", "prefix KV cache", "GenCache", "cache invalidation", "negative hit detection"],
+      "related_projects": "cat13의 Cost-accuracy frontier oracle와 결합해 운영점별 캐시 적중률 보고. cat13의 Adaptive token budget allocator와 cache_salt 등 공유 토대 사용."
+    },
+    {
+      "rank": 5,
+      "cat": "13",
+      "topic_n": 1,
+      "idea_idx": 0,
+      "tier": "B",
+      "total": 58,
+      "name": "Adaptive token budget allocator",
+      "one_liner": "작업 복잡도별 다중 에이전트 토큰 재분배",
+      "key_concepts": [
+        {"term": "token budget", "ko_explanation": "한 번의 에이전트 호출 또는 한 세션에 쓸 수 있는 토큰의 총량. 비용 상한의 단위."},
+        {"term": "priority-weighted", "ko_explanation": "우선순위(예: 연구 에이전트 3, 검색 에이전트 1)에 따라 가중치를 두고 자원을 나눠 주는 방식."},
+        {"term": "reallocator", "ko_explanation": "한 에이전트가 다 쓴 토큰을 우선순위가 더 낮고 남아 있는 에이전트에서 끌어오는 재분배기."},
+        {"term": "confidence-gated spending", "ko_explanation": "모델이 충분히 확신한다는 신호를 주면 추가 지출을 멈추는 조기 종료 정책."},
+        {"term": "decision provenance envelope", "ko_explanation": "왜 토큰을 옮겼고, 어디서 멈췄는지를 변조 불가한 봉투에 기록하는 장부."}
+      ],
+      "how_it_works": "1단계: 다중 에이전트 작업 그래프와 총 토큰 예산을 입력으로 받는다. 2단계: 사전 토큰 추정기(tiktoken, anthropic.tokenizer)로 각 노드의 예상 토큰을 계산한다. 3단계: 우선순위 가중치에 따라 노드별 토큰 배분을 정한다. 4단계: 호출 결과를 보고 부족한 노드는 우선순위가 낮고 남아 있는 노드에서 토큰을 끌어온다. 5단계: 모델이 충분한 확신 신호를 보내면 더 쓰지 않고 멈춘다. 6단계: 모든 배분·재배분·중단 결정을 envelope에 담아 OpenTelemetry span으로 내보낸다.",
+      "principle": "근본 원리는 희소 자원의 비균등 분배다. 한 에이전트가 토큰을 다 쓰면 다른 에이전트가 굶게 되므로 우선순위 가중치로 분배하고, 부족분이 생기면 우선순위가 낮은 쪽에서 끌어온다. 단, 끌어올 때는 donor의 최소 보장치(min_reserve)를 지켜야 donor가 마비되지 않는다. 단순 잔액 체크는 4-way 분기에서 실제 예산의 4배까지 초과 지출을 허용하므로, 결정 envelope이 변조 불가해야 사후 감사·비용 청구가 신뢰할 수 있다. 토큰 추정 정확도가 전체 정책의 상한선이므로 len(text)/4 같은 단순 근사는 위험하다.",
+      "terminology": [
+        {"term": "token", "ko_explanation": "LLM이 텍스트를 잘게 쪼갠 단위. 입력·출력 모두 토큰 단위로 청구된다."},
+        {"term": "min_reserve", "ko_explanation": "donor 에이전트가 다른 에이전트에 토큰을 줄 때 donor 자신이 최소한 남겨야 하는 양."},
+        {"term": "OpenTelemetry span", "ko_explanation": "분산 추적 표준에서 한 단계의 작업을 표현하는 단위. 시작·끝·속성을 담는다."},
+        {"term": "atomic reservation", "ko_explanation": "여러 분기가 동시에 같은 잔액을 읽지 못하게 잠그는 단위 작업. fan-out 초과 지출을 막는다."},
+        {"term": "fan-out", "ko_explanation": "하나 노드가 여러 자식 노드를 동시에 호출해 작업이 곱리는 패턴."}
+      ],
+      "tech_keywords": ["token budget contract", "priority reallocation", "confidence-gated spending", "OpenTelemetry span", "tiktoken"],
+      "related_projects": "cat13의 Dynamic compute allocator와 같은 envelope 공유(같은 결정의 두 면). cat05의 Adaptive context-budget allocator와 복잡도 추정 모듈 공유."
+    }
+  ]
+}

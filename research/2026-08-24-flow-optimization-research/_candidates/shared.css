@@ -1,0 +1,814 @@
+/* =========================================================================
+   _candidates/ 디자인 시스템 — "Cadet observation log"
+   각 후보 페이지는 같은 디자인 토큰을 공유한다.
+   Subject: 후속 연구 후보 13개의 초보자용 설명.
+   Palette: 흐린 콘크리트 종이 + 딥 마젠타(1차) + 트레이스 틸(보조) + 신호 앰버(경고/전이).
+   Type: 세리프 본문 + 모노 캡션 + tabular numerals.
+========================================================================== */
+
+:root {
+  /* 표면 (라이트) */
+  --surface:        #E9E5DD;   /* 콘크리트 종이 */
+  --surface-raised: #DFDAD0;   /* 카드 */
+  --surface-sunken: #D1CCC2;   /* 디바이더·코드 바닥 */
+  --rule:           #B6B0A4;   /* 가는 구분선 */
+  --rule-strong:    #8A857A;   /* 강조 구분선 */
+
+  /* 잉크 (라이트) */
+  --ink:            #1B1A18;   /* 본문 1차 */
+  --ink-2:          #3F3D38;   /* 본문 2차 */
+  --ink-3:          #6E6A60;   /* 캡션·캡션의 캡션 */
+  --ink-on-accent:  #FFFFFF;   /* 액센트 위 글자 */
+
+  /* 액센트 (라이트) */
+  --accent:         #7B1F4B;   /* 딥 마젠타 — 1차 액센트 */
+  --accent-2:       #1F6475;   /* 트레이스 틸 — 보조 액센트 */
+  --accent-3:       #8A6E2A;   /* 신호 앰버 — 경고·전이 */
+
+  /* 상태 (라이트) — 액센트와 분리 */
+  --status-progress: #2C5E3B;
+  --status-progress-bg: #C7D9CC;
+  --status-pending:  #7B5A1F;
+  --status-pending-bg: #E2D3A8;
+  --status-blocked:  #7A2B2B;
+  --status-blocked-bg: #DDB7B7;
+  --status-neutral:  #4A4742;
+  --status-neutral-bg: #D7D2C5;
+
+  /* 타입 */
+  --font-serif: "Iowan Old Style", "Charter", "Sitka Text", "Cambria", "Georgia", serif;
+  --font-mono:  "JetBrains Mono", "SF Mono", "Cascadia Code", "Source Code Pro", "Menlo", "Consolas", monospace;
+
+  --leading-body: 1.65;
+  --leading-tight: 1.22;
+  --tracking-eyebrow: 0.14em;
+  --tracking-cap: 0.08em;
+}
+
+/* 다크 — 시스템 + 명시 */
+:root:not([data-theme="light"]) {
+  --surface:        #161614;
+  --surface-raised: #1F1D1A;
+  --surface-sunken: #100F0D;
+  --rule:           #34322D;
+  --rule-strong:    #54514A;
+
+  --ink:            #E9E4D8;
+  --ink-2:          #BDB8AC;
+  --ink-3:          #807B70;
+  --ink-on-accent:  #FFFFFF;
+
+  --accent:         #D45A82;
+  --accent-2:       #4FB5C7;
+  --accent-3:       #D8A656;
+
+  --status-progress: #5FA579;
+  --status-progress-bg: #1A2620;
+  --status-pending:  #D8A656;
+  --status-pending-bg: #2A2014;
+  --status-blocked:  #D17B7B;
+  --status-blocked-bg: #2A1818;
+  --status-neutral:  #9E9A8E;
+  --status-neutral-bg: #1F1D1A;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface:        #161614;
+    --surface-raised: #1F1D1A;
+    --surface-sunken: #100F0D;
+    --rule:           #34322D;
+    --rule-strong:    #54514A;
+    --ink:            #E9E4D8;
+    --ink-2:          #BDB8AC;
+    --ink-3:          #807B70;
+    --ink-on-accent:  #FFFFFF;
+    --accent:         #D45A82;
+    --accent-2:       #4FB5C7;
+    --accent-3:       #D8A656;
+    --status-progress: #5FA579;
+    --status-progress-bg: #1A2620;
+    --status-pending:  #D8A656;
+    --status-pending-bg: #2A2014;
+    --status-blocked:  #D17B7B;
+    --status-blocked-bg: #2A1818;
+    --status-neutral:  #9E9A8E;
+    --status-neutral-bg: #1F1D1A;
+  }
+}
+
+:root[data-theme="dark"] {
+  --surface:        #161614;
+  --surface-raised: #1F1D1A;
+  --surface-sunken: #100F0D;
+  --rule:           #34322D;
+  --rule-strong:    #54514A;
+  --ink:            #E9E4D8;
+  --ink-2:          #BDB8AC;
+  --ink-3:          #807B70;
+  --ink-on-accent:  #FFFFFF;
+  --accent:         #D45A82;
+  --accent-2:       #4FB5C7;
+  --accent-3:       #D8A656;
+  --status-progress: #5FA579;
+  --status-progress-bg: #1A2620;
+  --status-pending:  #D8A656;
+  --status-pending-bg: #2A2014;
+  --status-blocked:  #D17B7B;
+  --status-blocked-bg: #2A1818;
+  --status-neutral:  #9E9A8E;
+  --status-neutral-bg: #1F1D1A;
+}
+
+/* ----- Reset & base ----- */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: var(--leading-body);
+  font-feature-settings: "kern", "liga";
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5 { text-wrap: balance; margin: 0; }
+p { margin: 0 0 1em; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--accent-2); }
+code, kbd, samp, pre { font-family: var(--font-mono); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ----- Layout ----- */
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 1.4rem;
+}
+.container-wide {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.4rem;
+}
+
+/* ----- Eyebrow / kicker ----- */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+}
+.eyebrow.muted { color: var(--ink-3); }
+
+/* ----- Page chrome ----- */
+.hero {
+  padding: 4.4rem 0 3.2rem;
+  border-bottom: 1px solid var(--rule);
+}
+.hero .num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  letter-spacing: 0.08em;
+}
+.hero h1 {
+  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  margin: 0.4rem 0 0.8rem;
+}
+.hero .deck {
+  font-size: 1.15rem;
+  color: var(--ink-2);
+  max-width: 36em;
+}
+
+/* index-only hero (smaller) */
+.hero-compact {
+  padding: 3.6rem 0 2.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+.hero-compact h1 {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.018em;
+  font-weight: 600;
+  margin: 0.4rem 0 0.4rem;
+}
+.hero-compact .deck {
+  font-size: 1.05rem;
+  color: var(--ink-2);
+  max-width: 38em;
+}
+
+/* ----- Section ----- */
+.section {
+  padding: 3.2rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.section:last-of-type { border-bottom: none; }
+.section h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.2rem);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.012em;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.section h2 + .deck {
+  font-size: 1.05rem;
+  color: var(--ink-2);
+  margin-bottom: 1.8rem;
+  max-width: 36em;
+}
+.section h3 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.4rem;
+}
+.section h4 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 1.4rem;
+  margin-bottom: 0.3rem;
+  color: var(--ink-2);
+}
+
+/* ----- Prose ----- */
+.prose p { font-size: 1.04rem; margin-bottom: 1.15em; }
+.prose p.lede { font-size: 1.18rem; color: var(--ink); }
+.prose strong { color: var(--ink); }
+.prose em { font-style: italic; }
+.prose ul, .prose ol { padding-left: 1.4rem; margin: 0.5em 0 1.2em; }
+.prose li { margin-bottom: 0.4em; }
+.prose code {
+  font-size: 0.92em;
+  background: var(--surface-sunken);
+  padding: 0.1em 0.36em;
+  border-radius: 3px;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+}
+.prose blockquote {
+  margin: 2rem 0;
+  padding: 0.4rem 0 0.4rem 1.4rem;
+  border-left: 3px solid var(--accent-3);
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+/* ----- Pull quote ----- */
+.pullquote {
+  margin: 2.2rem 0;
+  padding: 1.2rem 1.5rem;
+  background: var(--surface-raised);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+}
+.pullquote p { margin: 0; font-size: 1.08rem; line-height: 1.55; }
+
+/* ----- Sources box ----- */
+.sources {
+  margin: 1.4rem 0;
+  padding: 1rem 1.2rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.sources h5 {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 0.7rem;
+  font-weight: 600;
+}
+.sources ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.sources li {
+  font-size: 0.92rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.8rem;
+  align-items: baseline;
+}
+.sources li .kind {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-3);
+}
+
+/* ----- Status pill ----- */
+.pill {
+  display: inline-block;
+  padding: 0.18em 0.7em;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.pill.progress { background: var(--status-progress-bg); color: var(--status-progress); }
+.pill.pending  { background: var(--status-pending-bg);  color: var(--status-pending); }
+.pill.blocked  { background: var(--status-blocked-bg);  color: var(--status-blocked); }
+.pill.neutral  { background: var(--status-neutral-bg);  color: var(--status-neutral); }
+
+/* ----- Fact grid (왼쪽 라벨, 오른쪽 값) ----- */
+.fact-grid {
+  display: grid;
+  grid-template-columns: 8em 1fr;
+  gap: 0.5rem 1.4rem;
+  margin: 1.4rem 0;
+  padding: 1rem 1.2rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.fact-grid dt {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-top: 0.1rem;
+}
+.fact-grid dd {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+/* ----- Figure (인라인 SVG) ----- */
+.figure {
+  margin: 2rem 0;
+  padding: 1.4rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow-x: auto;
+}
+.figure svg { display: block; max-width: 100%; height: auto; color: var(--ink); }
+.figure figcaption {
+  margin-top: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+.figure figcaption strong { color: var(--ink-2); font-weight: 600; }
+
+/* ----- Step list (n 단계 진행 표시) ----- */
+.steps {
+  counter-reset: step;
+  list-style: none;
+  padding: 0;
+  margin: 1.2rem 0;
+}
+.steps > li {
+  position: relative;
+  padding: 0.6rem 0 0.6rem 3.2rem;
+  border-bottom: 1px dashed var(--rule);
+}
+.steps > li:last-child { border-bottom: none; }
+.steps > li::before {
+  counter-increment: step;
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+.steps > li h4 {
+  margin: 0 0 0.2rem;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.steps > li p { margin: 0; font-size: 0.96rem; color: var(--ink-2); }
+
+/* ----- Tags row ----- */
+.tag-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 1.4rem; }
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.16em 0.6em;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--rule);
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+}
+.tag.gap {
+  background: var(--status-pending-bg);
+  border-color: var(--status-pending);
+  color: var(--status-pending);
+}
+
+/* ----- Index grid (13개 후보 카드) ----- */
+.index-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 2rem 0 1rem;
+}
+@media (max-width: 880px) {
+  .index-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 540px) {
+  .index-grid { grid-template-columns: 1fr; }
+}
+.candidate-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 1rem 1.1rem 1.1rem;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.12s, transform 0.12s;
+}
+.candidate-card:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+.candidate-card .num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+.candidate-card h3 {
+  margin: 0.4rem 0 0.5rem;
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.candidate-card .tags {
+  margin-top: auto;
+  padding-top: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.candidate-card .pill { font-size: 0.62rem; padding: 0.12em 0.55em; }
+.candidate-card .must {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--accent-3);
+  letter-spacing: 0.04em;
+  margin-top: 0.6rem;
+}
+
+/* ----- Footer ----- */
+.foot {
+  padding: 2.4rem 0 3.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  text-align: center;
+  border-top: 1px solid var(--rule);
+}
+.foot strong { color: var(--ink-2); }
+
+/* ----- Reduced motion ----- */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* =========================================================================
+   GUIDE COMPONENTS — 14섹션 구현 가이드용
+   기존 디자인 톤을 유지하면서 "실제 코드 + 실행 가이드" 톤을 더한다.
+   색·그림자·테두리는 토그만에서만 가져온다.
+========================================================================== */
+
+/* ----- 환경 준비 박스 (OS·Python·API 키·submodule) ----- */
+.env-prep {
+  margin: 1.4rem 0;
+  padding: 1.2rem 1.4rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.env-prep h4 {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 0.7rem;
+  font-weight: 600;
+}
+.env-prep dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 8em 1fr;
+  gap: 0.5rem 1rem;
+}
+.env-prep dt {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-2);
+  padding-top: 0.1rem;
+}
+.env-prep dd {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+.env-prep dd code {
+  font-size: 0.88em;
+  background: var(--surface-sunken);
+  padding: 0.1em 0.42em;
+  border-radius: 3px;
+  border: 1px solid var(--rule);
+}
+
+/* ----- 디렉토리 트리 (코드 블록 안에) ----- */
+.guide-tree {
+  margin: 1.2rem 0;
+  padding: 1rem 1.2rem;
+  background: var(--surface-sunken);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ink);
+  white-space: pre;
+  overflow-x: auto;
+}
+.guide-tree .marker {
+  color: var(--ink-3);
+}
+.guide-tree .file {
+  color: var(--accent-2);
+}
+.guide-tree .dir {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ----- 단계 (Step) — 파일 단위 구현 절차 ----- */
+.guide-steps {
+  counter-reset: gstep;
+  list-style: none;
+  padding: 0;
+  margin: 1.4rem 0;
+}
+.guide-steps > li {
+  position: relative;
+  padding: 1rem 0 1rem 3.2rem;
+  border-bottom: 1px solid var(--rule);
+}
+.guide-steps > li:last-child { border-bottom: none; }
+.guide-steps > li::before {
+  counter-increment: gstep;
+  content: "STEP " counter(gstep, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-2);
+  letter-spacing: 0.08em;
+}
+.guide-steps > li h4 {
+  margin: 0 0 0.3rem;
+  font-size: 1.06rem;
+  color: var(--ink);
+}
+.guide-steps > li .why {
+  margin: 0.2rem 0 0.6rem;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  font-style: italic;
+}
+.guide-steps > li p { margin: 0 0 0.6rem; font-size: 0.96rem; }
+
+/* ----- 코드 펜스 (fenced code in steps) ----- */
+.guide-fence {
+  margin: 0.6rem 0 0.8rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface-sunken);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-x: auto;
+  white-space: pre;
+}
+.guide-fence .cmt { color: var(--ink-3); }
+.guide-fence .kw  { color: var(--accent); }
+.guide-fence .str { color: var(--accent-3); }
+.guide-fence .num { color: var(--accent-2); }
+
+/* ----- 게이트 (각 단계 끝 통과 조건) ----- */
+.guide-gate {
+  margin: 0.7rem 0 0;
+  padding: 0.6rem 0.9rem;
+  background: var(--surface-raised);
+  border-left: 3px solid var(--status-progress);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+.guide-gate strong {
+  color: var(--status-progress);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ----- 함정 (자주 막히는 지점) ----- */
+.pitfall {
+  margin: 0.7rem 0;
+  padding: 0.8rem 1rem 0.8rem 1rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent-3);
+  border-radius: 0 4px 4px 0;
+}
+.pitfall h5 {
+  margin: 0 0 0.3rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+.pitfall h5 .num {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent-3);
+  letter-spacing: 0.04em;
+}
+.pitfall .symptom { margin: 0 0 0.3rem; font-size: 0.92rem; color: var(--ink-2); }
+.pitfall .fix     { margin: 0; font-size: 0.92rem; color: var(--ink); }
+.pitfall code     {
+  font-size: 0.86em;
+  background: var(--surface-sunken);
+  padding: 0.06em 0.34em;
+  border-radius: 3px;
+  border: 1px solid var(--rule);
+}
+
+/* ----- 첫 실행 + 예상 출력 ----- */
+.run-block {
+  margin: 1.2rem 0;
+  padding: 1rem 1.2rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.run-block h4 {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.run-block .cmd {
+  margin: 0 0 0.7rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--surface-sunken);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.run-block .expect {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  background: var(--surface-sunken);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--ink-2);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* ----- 4개 프로젝트 시나리오 카드 그리드 ----- */
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+}
+@media (max-width: 540px) {
+  .scenario-grid { grid-template-columns: 1fr; }
+}
+.scenario-card {
+  padding: 0.9rem 1rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.scenario-card h5 {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+}
+.scenario-card p { margin: 0; font-size: 0.92rem; color: var(--ink); }
+
+/* ----- 버전 핀 박스 ----- */
+.ver-pin {
+  margin: 1rem 0;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.ver-pin h4 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.ver-pin table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+.ver-pin td {
+  padding: 0.32rem 0.6rem;
+  border-bottom: 1px dashed var(--rule);
+  color: var(--ink);
+}
+.ver-pin td:first-child {
+  font-family: var(--font-mono);
+  color: var(--ink-2);
+  width: 12em;
+}
+.ver-pin code {
+  font-size: 0.86em;
+  background: var(--surface-sunken);
+  padding: 0.06em 0.34em;
+  border-radius: 3px;
+  border: 1px solid var(--rule);
+}
+
+/* ----- 결정 "왜" 한 줄 박스 (5계층 답변 보조) ----- */
+.why-inline {
+  margin: 0.8rem 0;
+  padding: 0.7rem 1rem;
+  background: var(--surface-raised);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+.why-inline strong {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+/* ----- 인덱스 카드 "구현 가능성 1줄" ----- */
+.candidate-card .doable {
+  margin-top: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent-2);
+  letter-spacing: 0.02em;
+}

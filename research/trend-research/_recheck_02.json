@@ -1,0 +1,166 @@
+[
+  {
+    "cat": "02",
+    "idea_idx": 0,
+    "name": "Cross-harness guideline portability bench",
+    "rationale_extended": "LangGraph·OpenAI Agents SDK·DSPy 셋 모두 자체 prompt optimization을 내장하지만 cross-harness 비교 corpus는 부재하다. 본 연구는 동일 task에 대해 세 harness가 생성한 가이드를 동일 메트릭으로 평가하고 portable 한 벤치마크로 공개한다. PromptAgent/MIPROv2로 합성된 가이드를 cross-harness 실행해 가이드 품질을 정량 비교하는 것이 핵심이다.",
+    "source_links": [
+      {"title": "Opsahl-Ong et al., 2024. Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs (MIPROv2, EMNLP 2024)", "url": "https://arxiv.org/abs/2406.11695"},
+      {"title": "DSPy: MIPROv2 Optimizer. Official documentation", "url": "https://dspy.ai/api/optimizers/MIPROv2/"},
+      {"title": "OpenAI Agents SDK (openai-agents-python). Official repo (29k+ stars)", "url": "https://github.com/openai/openai-agents-python"},
+      {"title": "LangGraph: Stateful agents orchestration framework. Official docs", "url": "https://docs.langchain.com/oss/python/langgraph/"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 1,
+    "name": "User-correctable guideline editor",
+    "rationale_extended": "PromptAgent/AFlow은 MCTS·코드 합성으로 expert-level 가이드를 자동 생성하지만, 사용자가 라인 단위로 직접 편집해 반영·재학습하는 단계는 없다. 본 연구는 MCTS 합성 가이드를 사용자 편집 인터페이스로 노출하고, 편집 패턴을 학습해 다음 합성에 반영하는 editor-in-the-loop 시스템을 만든다.",
+    "source_links": [
+      {"title": "Wang et al., 2023. PromptAgent: Strategic Planning with Language Models Enables Expert-level Prompt Optimization (ICLR 2024)", "url": "https://arxiv.org/abs/2310.16427"},
+      {"title": "Zhang et al., 2025. AFlow: Automating Agentic Workflow Generation (ICLR 2025 Oral)", "url": "https://arxiv.org/abs/2410.10762"},
+      {"title": "FoundationAgents/AFlow. Official GitHub repository (560+ stars)", "url": "https://github.com/FoundationAgents/AFlow"},
+      {"title": "XinyuanWangCS/PromptAgent. Official GitHub repository", "url": "https://github.com/XinyuanWangCS/PromptAgent"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 2,
+    "name": "Guideline freshness detector",
+    "rationale_extended": "도구·환경이 업데이트되면 기존 prompt는 silent fail을 일으키지만 자동 탐지 표준은 부재하다. 본 연구는 GEPA의 natural language reflection과 TextGrad의 textual gradient를 결합해, 실행 메트릭 drift를 감지하고 prompt를 자동 재합성하는 freshness detector를 만든다.",
+    "source_links": [
+      {"title": "Agrawal et al., 2025. GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (ICLR 2026 Oral)", "url": "https://arxiv.org/abs/2507.19457"},
+      {"title": "Yuksekgonul et al., 2024/2025. TextGrad: Automatic Differentiation via Text (Nature 2025)", "url": "https://arxiv.org/abs/2406.07496"},
+      {"title": "gepa-ai/gepa. Official GitHub repository", "url": "https://github.com/gepa-ai/gepa"},
+      {"title": "zou-group/textgrad. Official GitHub repository", "url": "https://github.com/zou-group/textgrad"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 3,
+    "name": "Cross-harness atomic node schema 표준화",
+    "rationale_extended": "GraphFlow의 wGraph atomic node, SGA-MCTS의 State-Goal-Action atom, SIGMA의 sibling reasoning unit은 모두 typed atomic decomposition을 추구하지만 표준 schema는 없다. 본 연구는 이 세 결과를 받아 `node_id, schema_ref, deterministic_primitive, llm_intent_translation` 4-필드 typed schema로 harness-agnostic primitive 라이브러리를 만든다.",
+    "source_links": [
+      {"title": "Li et al., 2026. GraphFlow: A Graph-Based Workflow Management for Efficient LLM-Agent Serving (ICML 2026). wGraph", "url": "https://arxiv.org/abs/2605.22566"},
+      {"title": "Xie et al., 2026. SGA-MCTS: Decoupling Planning from Execution via Training-Free Atomic Experience Retrieval", "url": "https://arxiv.org/abs/2604.14712"},
+      {"title": "Ren et al., 2025. SIGMA: Refining Large Language Model Reasoning via Sibling-Guided Monte Carlo Augmentation", "url": "https://arxiv.org/abs/2506.06470"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 4,
+    "name": "Probability isolation enforcement",
+    "rationale_extended": "GraphFlow/SGA-MCTS는 wGraph atomic node와 SGA atom에서 deterministic primitive와 probabilistic intent를 분리하지만 harness-level enforcement 표준은 부재하다. 본 연구는 deterministic typed primitive가 traversal·시간·인과의 구조적 책임을 갖고 LLM은 의도 변환만 담당하는 boundary를 harness에 강제하는 라이브러리를 구축한다.",
+    "source_links": [
+      {"title": "Li et al., 2026. GraphFlow: A Graph-Based Workflow Management for Efficient LLM-Agent Serving (ICML 2026)", "url": "https://arxiv.org/abs/2605.22566"},
+      {"title": "Xie et al., 2026. SGA-MCTS: Decoupling Planning from Execution via Training-Free Atomic Experience Retrieval", "url": "https://arxiv.org/abs/2604.14712"},
+      {"title": "Yuksekgonul et al., 2024/2025. TextGrad: Automatic Differentiation via Text (Nature 2025)", "url": "https://arxiv.org/abs/2406.07496"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 5,
+    "name": "Schema-typed tool selection verification",
+    "rationale_extended": "HyperAgent의 Tool-Schema Hypergraph는 schema level에서 tool 관계를 모델링해 결정성을 보장하지만 harness 간 검증 표준은 없다. 본 연구는 HyperAgent schema graph를 Pi/Hermes 위에서 동일 schema에서 동일 tool selection 결정이 나오는지 일치율을 측정하고, A*-Thought-style per-node cost와 결합해 trace 결정성을 보장하는 verifier를 만든다.",
+    "source_links": [
+      {"title": "Zhai et al., 2026. HyperAgent: Planning and Acting over Tool-Schema Hypergraphs for Tool-Use LLM Agents", "url": "https://arxiv.org/abs/2608.02650"},
+      {"title": "Xu et al., 2025. A*-Thought: Efficient Reasoning via Bidirectional Compression for Low-Resource Settings (NeurIPS 2025)", "url": "https://arxiv.org/abs/2505.24550"},
+      {"title": "AI9Stars/AStar-Thought. Official GitHub repository", "url": "https://github.com/AI9Stars/AStar-Thought"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 6,
+    "name": "Contract 보존 검증 harness",
+    "rationale_extended": "Agent Contracts(Ye & Tan)는 input/output·자원·시간·success criteria를 contract로 묶고 delegation에서 90% token reduction·525× variance 절감을 보였지만 단일 시스템 검증이다. 본 연구는 보존 법칙을 Pi/Hermes harness에서 cross-task 재현하고, OneFlow의 collapse boundary와 결합해 contract 위반이 발생하는 input boundary를 정의한다.",
+    "source_links": [
+      {"title": "Ye & Tan, 2026. Agent Contracts: A Formal Framework for Resource-Bounded Autonomous AI Systems", "url": "https://arxiv.org/abs/2601.08815"},
+      {"title": "Xu et al., 2026. Rethinking the Value of Multi-Agent Workflow: A Strong Single Agent Baseline (OneFlow)", "url": "https://arxiv.org/abs/2601.12307"},
+      {"title": "Shi et al., 2026. LAMaS: Learning Latency-Aware Orchestration for Multi-Agent Systems", "url": "https://arxiv.org/abs/2601.10560"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 7,
+    "name": "Decision provenance envelope",
+    "rationale_extended": "HyperAgent의 support graph는 tool selection 결정을 deficit-oriented expansion으로 보존하지만, 더 일반적인 dependency 결정의 provenance 표준 envelope는 부재하다. Advani의 Reasoning Integrity Score는 small model의 Right-for-Wrong-Reasons를 50-69% 측정했지만 provenance envelope 표준은 없다. 본 연구는 두 결과를 결합해 표준 envelope을 정의한다.",
+    "source_links": [
+      {"title": "Zhai et al., 2026. HyperAgent: Planning and Acting over Tool-Schema Hypergraphs for Tool-Use LLM Agents", "url": "https://arxiv.org/abs/2608.02650"},
+      {"title": "Advani, 2026. When Small Models Are Right for Wrong Reasons: Process Verification for Trustworthy Agents (AAAI 2026 TrustAgent Workshop)", "url": "https://arxiv.org/abs/2601.00513"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 8,
+    "name": "Heterogeneous LLM DAG cost frontier",
+    "rationale_extended": "OneFlow(Xu et al.)는 homogeneous multi-agent workflow가 single-agent + multi-turn + KV cache 재사용으로 동일 정확도를 낼 수 있음을 증명했다. SC-MAS(Zhao et al.)는 heterogeneous edge-level collaboration이 MMLU +3.35%/-15.38%, MBPP +3.53%/-12.13%를 보였다. 본 연구는 heterogeneous LLM DAG의 cost frontier를 cross-harness 측정해 single-agent로 collapse할 수 없는 heterogeneous 케이스를 보존한다.",
+    "source_links": [
+      {"title": "Xu et al., 2026. Rethinking the Value of Multi-Agent Workflow: A Strong Single Agent Baseline (OneFlow)", "url": "https://arxiv.org/abs/2601.12307"},
+      {"title": "Zhao et al., 2026. SC-MAS: Constructing Cost-Efficient Multi-Agent Systems with Edge-Level Heterogeneous Collaboration", "url": "https://arxiv.org/abs/2601.09434"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 9,
+    "name": "Hire/fire trace provenance",
+    "rationale_extended": "Adaptive Orchestration의 DMoE는 capability gap을 감지해 sub-agent를 hire하고 LRU evict한다. Żywot et al.은 orchestrator reasoning이 sub-agent reasoning보다 압도적이고 sub-agent reasoning은 negative benefit일 수 있음을 보였다. LAMaS는 critical-path-aware credit assignment로 50%+ latency 절감을 보였다. 본 연구는 이 세 결과를 결합해 DMoE hire/fire 결정에 trace envelope을 부착하고 cross-harness 동일 결정 일치율을 측정한다.",
+    "source_links": [
+      {"title": "Sampath & Baskaran, 2026. Adaptive Orchestration: Scalable Self-Evolving Multi-Agent Systems", "url": "https://arxiv.org/abs/2601.09742"},
+      {"title": "Żywot et al., 2026. Can Small Agents Collaborate to Beat a Single Large Language Model?", "url": "https://arxiv.org/abs/2601.11327"},
+      {"title": "Shi et al., 2026. LAMaS: Learning Latency-Aware Orchestration for Multi-Agent Systems", "url": "https://arxiv.org/abs/2601.10560"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 10,
+    "name": "Persona/payoff 명시 채널",
+    "rationale_extended": "Manoranjan & Gaikwad(FAccT 2026)은 persona가 payoff보다 강하게 작용해 4-agent 게임에서 균형을 90pp 변화시킴을 보였다. TopoDIM은 persona와 무관한 topology 차원에서 heterogeneous interaction을 다룬다. 본 연구는 persona와 payoff를 orthogonal 채널로 분리하는 API를 정의하고, harness가 둘을 보존·변경 가능한 측정 표준을 만든다.",
+    "source_links": [
+      {"title": "Manoranjan & Gaikwad, 2026. When Identity Overrides Incentives: Representational Choices as Governance Decisions in Multi-Agent LLM Systems (ACM FAccT 2026)", "url": "https://arxiv.org/abs/2601.10102"},
+      {"title": "Sun et al., 2026. TopoDIM: One-shot Topology Generation of Diverse Interaction Modes for Multi-Agent Systems (ACL Findings 2026)", "url": "https://arxiv.org/abs/2601.10120"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 11,
+    "name": "Topology 변형 결정론성 측정",
+    "rationale_extended": "TopoDIM(Sun et al.)은 토큰 -46.41%·성능 +1.50%, pressure field(Rodriguez)는 meeting scheduling 48.5% solve rate, Han et al.은 topology가 conformity dynamics와 wrong-but-sure cascade를 결정함을 보였다. 본 연구는 이 세 결과를 결합해 topology 추상화가 harness-agnostic하게 동일 topology를 결정론적으로 재구성하는지 측정하고, signed trace envelope로 보존 가능성을 검증한다.",
+    "source_links": [
+      {"title": "Sun et al., 2026. TopoDIM: One-shot Topology Generation of Diverse Interaction Modes for Multi-Agent Systems (ACL Findings 2026)", "url": "https://arxiv.org/abs/2601.10120"},
+      {"title": "Rodriguez, 2026. Emergent Coordination in Multi-Agent Systems via Pressure Fields and Temporal Decay", "url": "https://arxiv.org/abs/2601.08129"},
+      {"title": "Han et al., 2026. Conformity Dynamics in LLM Multi-Agent Systems: The Roles of Topology and Self-Social Weighting", "url": "https://arxiv.org/abs/2601.05606"},
+      {"title": "Govcraft/pressure-field-experiment. Official GitHub repository", "url": "https://github.com/Govcraft/pressure-field-experiment"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 12,
+    "name": "cross-candidate judge interaction 보존 cache 정책",
+    "rationale_extended": "Liang et al.은 KV cache reuse가 judge 일관성(JCR)을 떨어뜨리고 cross-candidate attention이 dense prefill 결정 보존에 결정적임을 보였다. OneFlow는 single-agent + KV cache reuse로 homogeneous multi-agent workflow를 collapse할 수 있음을 보였다. 본 연구는 judge 단계에서 dense prefill을 강제하고 JCR 메트릭을 trace envelope에 첨부해 cross-harness 동일 judge 결정 일치율을 측정한다.",
+    "source_links": [
+      {"title": "Liang et al., 2026. When KV Cache Reuse Fails in Multi-Agent Systems: Cross-Candidate Interaction is Crucial for LLM Judges", "url": "https://arxiv.org/abs/2601.08343"},
+      {"title": "Xu et al., 2026. Rethinking the Value of Multi-Agent Workflow: A Strong Single Agent Baseline (OneFlow)", "url": "https://arxiv.org/abs/2601.12307"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 13,
+    "name": "Local-rule 기반 global safety harness-agnostic schema",
+    "rationale_extended": "Zaichyk(ACM TAAS 2026)의 Semantic Fusion은 local validation과 global coherence의 bisimulation 동치성을 증명하고 250-agent·11,000 update 시뮬레이션에서 convergence를 보였다. Wu et al.의 RIRS는 training-free routing으로 multi-agent QA에서 agent routing을 다룬다. 본 연구는 두 결과를 결합해 local rule 검증을 통과하면 자동으로 global audit envelope을 기록하는 harness-agnostic schema를 정의한다.",
+    "source_links": [
+      {"title": "Zaichyk, 2026. Semantic Fusion: Verifiable Alignment in Decentralized Multi-Agent Systems (ACM TAAS 2026)", "url": "https://arxiv.org/abs/2601.12580"},
+      {"title": "Wu et al., 2025. Talk to Right Specialists: Iterative Routing in Multi-agent Systems for Question Answering (RIRS)", "url": "https://arxiv.org/abs/2501.07813"}
+    ]
+  },
+  {
+    "cat": "02",
+    "idea_idx": 14,
+    "name": "Convergence-marker trace envelope",
+    "rationale_extended": "Agent Forest(Li et al.)는 sampling-and-voting으로 agent 수를 늘릴수록 LLM 성능이 향상됨을 보였다. KV Cache Reuse Fails(Liang et al.)은 judge 단계에서 cross-candidate interaction 보존이 결정적임을 보였다. 본 연구는 두 결과를 결합해 multi-task 응답 수렴 시점을 envelope에 부착하고, overthinking·exploration·잊힘 메트릭을 결정론적으로 추출하는 표준을 만든다.",
+    "source_links": [
+      {"title": "Li et al., 2024. More Agents Is All You Need (Agent Forest)", "url": "https://arxiv.org/abs/2402.05120"},
+      {"title": "Liang et al., 2026. When KV Cache Reuse Fails in Multi-Agent Systems: Cross-Candidate Interaction is Crucial for LLM Judges", "url": "https://arxiv.org/abs/2601.08343"},
+      {"title": "MoreAgentsIsAllYouNeed/AgentForest. Official GitHub repository", "url": "https://github.com/MoreAgentsIsAllYouNeed/AgentForest"}
+    ]
+  }
+]

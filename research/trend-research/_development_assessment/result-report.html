@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>114 프로젝트 개발 가능성 평가 — 4분류 결과</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; max-width: 1200px; margin: 24px auto; padding: 0 16px; line-height: 1.6; color: #222; background: #fafafa; }
+  h1 { border-bottom: 3px solid #333; padding-bottom: 8px; }
+  h2 { margin-top: 32px; padding: 8px 12px; border-left: 5px solid; background: #fff; border-radius: 4px; }
+  h2.A { border-color: #2e7d32; background: #e8f5e9; }
+  h2.B { border-color: #c62828; background: #ffebee; }
+  h2.C { border-color: #f57c00; background: #fff3e0; }
+  h2.D { border-color: #616161; background: #f5f5f5; }
+  h3 { margin-top: 24px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px 0; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  th, td { border: 1px solid #e0e0e0; padding: 8px 10px; text-align: left; vertical-align: top; font-size: 14px; }
+  th { background: #f0f0f0; font-weight: 600; }
+  tr:hover { background: #f8f8f8; }
+  code { background: #f0f0f0; padding: 2px 5px; border-radius: 3px; font-size: 13px; color: #c7254e; }
+  .explain-box { background: #fff; border: 1px solid #ddd; border-left: 5px solid #1976d2; padding: 14px 18px; margin: 12px 0; border-radius: 4px; }
+  .explain-box h3 { margin-top: 0; color: #1976d2; }
+  .group-intro { background: #fff; border-radius: 4px; padding: 10px 14px; margin: 8px 0; border-left: 4px solid; }
+  .group-intro.A { border-color: #2e7d32; background: #f1f8f4; }
+  .group-intro.B { border-color: #c62828; background: #fef5f5; }
+  .group-intro.C { border-color: #f57c00; background: #fff8f0; }
+  .group-intro.D { border-color: #616161; background: #f7f7f7; }
+  .tier-S { color: #d32f2f; font-weight: 700; }
+  .tier-A { color: #1976d2; font-weight: 700; }
+  .tier-B { color: #616161; font-weight: 700; }
+  .summary-table th { background: #1976d2; color: #fff; }
+  .meta { color: #666; font-size: 13px; }
+  .toc { background: #fff; padding: 14px 18px; border: 1px solid #ddd; border-radius: 4px; margin: 16px 0; }
+  .toc ol { margin: 6px 0; padding-left: 24px; }
+  .toc a { color: #1976d2; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<h1>114 프로젝트 개발 가능성 평가 — 4분류 결과</h1>
+<p class="meta">평가 일자: 2026-09-08 · 분류 기준: <code>research/trend-research/_development_assessment/CRITERIA.md</code> · 입력 데이터: <code>manifest_v1.json</code></p>
+<p>이름은 초보 개발자가 한 줄만 보고도 동작을 짐작할 수 있도록 재작성했습니다 (영어명 직역 아님).</p>
+<hr>
+
+<h2 id="sec0">0. 4분류란 무엇인가 (초보자용 설명)</h2>
+<p>이 평가는 "이 프로젝트를 <strong>실제 코드로 만들 수 있다면 어떤 형태가 자연스러운가</strong>"를 4가지로 나눈 것입니다.</p>
+<div class="explain-box">
+<h3>A. skill-development-feasible — "작고 깔끔한 플러그인"</h3>
+<ul>
+<li><strong>뜻</strong>: 단독으로 돌아가는 작은 프로그램. 외부 환경에 끼워 넣기만 하면 작동.</li>
+<li><strong>비유</strong>: USB 메모리처럼 꽂기만 하면 됨.</li>
+<li><strong>특징</strong>: 단일 책임, 표준 입출력(텍스트/JSON), 다른 하네스 코드를 건드리지 않음, 약 100~1,000줄.</li>
+<li><strong>예</strong>: "입력 텍스트 받아 점수 내는 함수", "결정론적 로그 패턴 탐지기", "JSON → JSON 변환 라이브러리".</li>
+</ul>
+</div>
+<div class="explain-box">
+<h3>B. harness-development-feasible — "하네스 안쪽을 직접 손대야만"</h3>
+<ul>
+<li><strong>뜻</strong>: 에이전트 하네스(런타임) 내부 hook 단계에 개입해야만 동작. 일반 플러그인으로는 부족.</li>
+<li><strong>비유</strong>: 자동차 엔진룸에 직접 배선을 추가하는 작업.</li>
+<li><strong>특징</strong>: pre/post call 단계 변경, 이벤트 루프 수정, sandbox/proxy 설치, 1,000줄 이상 + 다중 모듈.</li>
+<li><strong>예</strong>: "도구 호출 직전에 정책 검사하고 차단", "세션 이벤트에 provenance 봉투 부착", "cross-harness replay orchestrator".</li>
+</ul>
+</div>
+<div class="explain-box">
+<h3>C. both — "작은 조각은 플러그인, 전체는 하네스 확장"</h3>
+<ul>
+<li><strong>뜻</strong>: 가장 작은 코어만 떼어내면 skill로 가능하지만, 진짜 가치를 발휘하려면 harness hook이 필요.</li>
+<li><strong>비유</strong>: 리모컨의 버튼(스킬)과 리모컨이 통신하는 무선 칩(하네스) 둘 다 있어야 함.</li>
+<li><strong>특징</strong>: 점진적 도입 가능 — 먼저 스킬 wrapper부터 시작, 나중에 harness 통합.</li>
+<li><strong>예</strong>: "envelope 검증기는 스킬, 실제 발급은 hook", "분류기는 스킬, 강제 개입은 harness".</li>
+</ul>
+</div>
+<div class="explain-box">
+<h3>D. neither — "코드로 만들 수 있는 형태가 아님"</h3>
+<ul>
+<li><strong>뜻</strong>: 본질이 표준/규약 문서, 벤치마크 데이터셋, 학술 개념이거나 다른 미구현 프로젝트에 완전 종속.</li>
+<li><strong>비유</strong>: 요리법(스킬)이나 조리 도구(하네스)가 아니라, "요리 평가 기준표" 또는 "요리 경연 대회 규정".</li>
+<li><strong>특징</strong>: 산출물은 RFC/스키마/논문/벤치마크 환경이며 코드 자체가 아니거나 다른 사람/회사가 먼저 만들어야 가능.</li>
+<li><strong>예</strong>: "Cross-harness atomic node schema 표준", "Long-horizon cross-domain 벤치마크", "Semantic Fusion bisimulation 이론".</li>
+</ul>
+</div>
+
+<h2 id="sec1">1. 전체 분포 (Top-line)</h2>
+<table class="summary-table">
+<thead><tr><th>분류</th><th>개수</th><th>비율</th><th>설명</th></tr></thead>
+<tbody>
+<tr><td><strong>A</strong> 작은 플러그인</td><td>40</td><td>35.1%</td><td>작고 깔끔한 플러그인. 외부 의존 없이 그 자체로 돌아감.</td></tr>
+<tr><td><strong>B</strong> 하네스 확장 필요</td><td>17</td><td>14.9%</td><td>하네스(런타임) 안쪽을 직접 손대야만 동작.</td></tr>
+<tr><td><strong>C</strong> 둘 다 자연스러움</td><td>30</td><td>26.3%</td><td>작은 조각은 플러그인 가능, 전체 기능은 하네스 확장 필요.</td></tr>
+<tr><td><strong>D</strong> 코드로 불가</td><td>27</td><td>23.7%</td><td>개념/표준/벤치마크 — 코드로 만들 수 있는 형태가 아님.</td></tr>
+<tr style="background:#fff8e1;font-weight:700;"><td>합계</td><td>114</td><td>100.0%</td><td></td></tr>
+</tbody>
+</table>
+<p><strong>한 줄 요약</strong>: 114개 중 40개는 즉시 작은 플러그인으로 만들 수 있고, 17개는 하네스를 직접 손대야 하며, 30개는 둘 다 가능하고, 27개는 코드 형태가 아닙니다.</p>
+
+<div class="toc">
+<strong>목차</strong>
+<ol>
+<li><a href="#sec0">0. 4분류란 무엇인가 (초보자용 설명)</a></li>
+<li><a href="#sec1">1. 전체 분포 (Top-line)</a></li>
+<li><a href="#sec2-1">2.1. A. 작은 플러그인 (skill) — 40개</a></li>
+<li><a href="#sec2-2">2.2. B. 하네스 확장 필요 — 17개</a></li>
+<li><a href="#sec2-3">2.3. C. 둘 다 자연스러움 (skill + harness) — 30개</a></li>
+<li><a href="#sec2-4">2.4. D. 코드로 만들 수 없음 — 27개</a></li>
+</ol>
+</div>
+
+<h2 id="sec2-1" class="A">A. 작은 플러그인 (skill) — 40개</h2>
+<div class="group-intro A"><strong>작고 깔끔한 플러그인. 외부 의존 없이 그 자체로 돌아감.</strong></div>
+<table>
+<thead><tr><th style="width:80px;">ID</th><th style="width:280px;">한국어 이름</th><th style="width:60px;">tier</th><th style="width:170px;">카테고리</th><th>초보자 한 줄 설명</th></tr></thead>
+<tbody>
+<tr><td><code>01-4-15</code></td><td><strong>열린 정답 채점기</strong></td><td><span class="tier-S">S</span></td><td>cat01 의도</td><td>정해진 답 없는 산출물을 사람 없이 점수 매김</td></tr>
+<tr><td><code>01-4-16</code></td><td><strong>조용한 실패 점수기</strong></td><td><span class="tier-S">S</span></td><td>cat01 의도</td><td>성공한 듯하지만 사실 망한 케이스 잡아냄</td></tr>
+<tr><td><code>02-4-10</code></td><td><strong>페르소나/손익 채널</strong></td><td><span class="tier-S">S</span></td><td>cat02 계획</td><td>역할별 이해관계 명시 채널 합의</td></tr>
+<tr><td><code>06-1-0</code></td><td><strong>메모리 시스템 호환성 측정기</strong></td><td><span class="tier-S">S</span></td><td>cat06 메모리</td><td>다른 메모리 시스템끼리 얼마나 호환되는지 점수</td></tr>
+<tr><td><code>12-1-0</code></td><td><strong>역할 배정 출처 기록기</strong></td><td><span class="tier-S">S</span></td><td>cat12 멀티에이전트</td><td>누가 어떤 역할을 맡았는지 다시 검증/되돌리기</td></tr>
+<tr><td><code>14-1-0</code></td><td><strong>반성문 진정성 점수기</strong></td><td><span class="tier-S">S</span></td><td>cat14 학습</td><td>모델 반성이 진짜인지 숫자로 평가</td></tr>
+<tr><td><code>14-2-4</code></td><td><strong>실패 사례 재현 모음집</strong></td><td><span class="tier-S">S</span></td><td>cat14 학습</td><td>실패한 작업을 그대로 다시 돌려볼 수 있게 저장</td></tr>
+<tr><td><code>14-3-8</code></td><td><strong>상황별 응대법 검색기</strong></td><td><span class="tier-S">S</span></td><td>cat14 학습</td><td>지금 작업에 맞는 요령을 인덱스로 찾아줌</td></tr>
+<tr><td><code>14-4-13</code></td><td><strong>툴 설명 자동 다듬기</strong></td><td><span class="tier-S">S</span></td><td>cat14 학습</td><td>툴 이름/설명이 헷갈릴 때 더 좋게 다시 써줌</td></tr>
+<tr><td><code>01-1-1</code></td><td><strong>원래 목표 잊어버림 측정기</strong></td><td><span class="tier-A">A</span></td><td>cat01 의도</td><td>대화가 길어질수록 원래 목표와 멀어지는지 계측</td></tr>
+<tr><td><code>01-2-6</code></td><td><strong>요구사항 vs 안전성 격차 측정기</strong></td><td><span class="tier-A">A</span></td><td>cat01 의도</td><td>요구된 기능과 안전 보장 사이 빈자리 측정</td></tr>
+<tr><td><code>01-3-11</code></td><td><strong>직접 찾기 vs 물어보기 비교 평가</strong></td><td><span class="tier-A">A</span></td><td>cat01 의도</td><td>모델이 직접 답 찾을 때 vs 물어볼 때 차이 평가</td></tr>
+<tr><td><code>02-1-1</code></td><td><strong>계획 봉투</strong></td><td><span class="tier-A">A</span></td><td>cat02 계획</td><td>계획을 다른 하네스로 전달할 때 포장 규격</td></tr>
+<tr><td><code>03-3-6</code></td><td><strong>반복 멈춤 판단기</strong></td><td><span class="tier-A">A</span></td><td>cat03 추론</td><td>같은 생각이 계속 도는지 보고 &quot;그만할까?&quot; 판단</td></tr>
+<tr><td><code>03-4-10</code></td><td><strong>시스템1/2 라우팅 봉투</strong></td><td><span class="tier-A">A</span></td><td>cat03 추론</td><td>쉬운 일 vs 어려운 일 자동 라우팅 봉투</td></tr>
+<tr><td><code>05-1-1</code></td><td><strong>압축 품질 측정기</strong></td><td><span class="tier-A">A</span></td><td>cat05 컨텍스트</td><td>텍스트 압축했을 때 정보 얼마나 손실됐는지 측정</td></tr>
+<tr><td><code>05-2-5</code></td><td><strong>사실 경계선 탐지기</strong></td><td><span class="tier-A">A</span></td><td>cat05 컨텍스트</td><td>사실 단위 어디서 끊을지 자동 분할</td></tr>
+<tr><td><code>05-3-8</code></td><td><strong>의미 단위 쪼개기 평가기</strong></td><td><span class="tier-A">A</span></td><td>cat05 컨텍스트</td><td>문서를 의미 단위로 잘랐을 때 품질 비교</td></tr>
+<tr><td><code>06-2-2</code></td><td><strong>검색 후 자가 교정 비교기</strong></td><td><span class="tier-A">A</span></td><td>cat06 메모리</td><td>검색 결과를 스스로 다시 검증하는 방법들 비교</td></tr>
+<tr><td><code>06-3-4</code></td><td><strong>메모리 신선도 측정기</strong></td><td><span class="tier-A">A</span></td><td>cat06 메모리</td><td>오래된 메모리/최신 메모리 중 어떤 게 맞는지</td></tr>
+<tr><td><code>06-4-6</code></td><td><strong>메모리 모순 탐지기</strong></td><td><span class="tier-A">A</span></td><td>cat06 메모리</td><td>서로 다른 메모리가 충돌할 때 어느 게 정답인지</td></tr>
+<tr><td><code>07-2-3</code></td><td><strong>툴 선택 득실 계산기</strong></td><td><span class="tier-A">A</span></td><td>cat07 도구</td><td>이걸 쓸지 말지 비용/효과 미리 계산</td></tr>
+<tr><td><code>07-3-6</code></td><td><strong>툴 결과 파싱 표준</strong></td><td><span class="tier-A">A</span></td><td>cat07 도구</td><td>툴 출력 파싱 결과 봉투 형식 합의</td></tr>
+<tr><td><code>08-1-1</code></td><td><strong>환경 변화 감지기</strong></td><td><span class="tier-A">A</span></td><td>cat08 환경</td><td>코드/환경 바뀌었는지 4가지 지문으로 감지</td></tr>
+<tr><td><code>08-5-6</code></td><td><strong>외부 변경 적응 봉투</strong></td><td><span class="tier-A">A</span></td><td>cat08 환경</td><td>외부 API/툴 변경됐을 때 영향/대응 봉투 부착</td></tr>
+<tr><td><code>09-1-0</code></td><td><strong>아깝게 놓친 실수 탐지기</strong></td><td><span class="tier-A">A</span></td><td>cat09 품질</td><td>거의 정답이지만 한 끗 차이인 실패 찾아내기</td></tr>
+<tr><td><code>09-2-5</code></td><td><strong>자기 반성 점수 매기는 함수</strong></td><td><span class="tier-A">A</span></td><td>cat09 품질</td><td>모델이 한 자기 비판을 0~100점으로 채점</td></tr>
+<tr><td><code>10-1-0</code></td><td><strong>실패 심각도 수치화기</strong></td><td><span class="tier-A">A</span></td><td>cat10 오류</td><td>실패가 얼마나 심각한지 0~1 점수로 환산</td></tr>
+<tr><td><code>12-2-4</code></td><td><strong>한 명으로 합쳐짐 측정기</strong></td><td><span class="tier-A">A</span></td><td>cat12 멀티에이전트</td><td>여러 에이전트가 결국 한 명처럼 되는지 측정</td></tr>
+<tr><td><code>14-2-5</code></td><td><strong>하면 안 되는 것들 모음</strong></td><td><span class="tier-A">A</span></td><td>cat14 학습</td><td>&quot;이렇게 하지 마세요&quot; 예제 라이브러리</td></tr>
+<tr><td><code>15-2-3</code></td><td><strong>낭비 패턴 카탈로그</strong></td><td><span class="tier-A">A</span></td><td>cat15 관측</td><td>&quot;이런 식으로 쓰면 돈만 날린다&quot; 패턴 모음</td></tr>
+<tr><td><code>16-1-0</code></td><td><strong>5채널 성공 점수 매기기</strong></td><td><span class="tier-A">A</span></td><td>cat16 평가</td><td>텍스트/DB/UI/API/FS 각각 잘 됐는지 점수화</td></tr>
+<tr><td><code>16-2-2</code></td><td><strong>영역별 정확도 매트릭스</strong></td><td><span class="tier-A">A</span></td><td>cat16 평가</td><td>8개 분야 × 5개 모델 정확도 한 표로 비교</td></tr>
+<tr><td><code>04-1-0</code></td><td><strong>오류 깊이별 작업 분해기</strong></td><td><span class="tier-B">B</span></td><td>cat04 행동</td><td>지금 작업 얼마나 깊게 쪼갤지 자동 결정</td></tr>
+<tr><td><code>07-1-1</code></td><td><strong>툴 설명 변동 추적기</strong></td><td><span class="tier-B">B</span></td><td>cat07 도구</td><td>툴 설명이 바뀌었을 때 영향받는 부분 추적</td></tr>
+<tr><td><code>09-4-14</code></td><td><strong>같은 일 반복 도는 루프 탐지기</strong></td><td><span class="tier-B">B</span></td><td>cat09 품질</td><td>툴 호출이 같은 곳 맴도는지 감지</td></tr>
+<tr><td><code>09-4-15</code></td><td><strong>이미 갔던 곳인지 기억 검색기</strong></td><td><span class="tier-B">B</span></td><td>cat09 품질</td><td>지금 상태가 이전에 본 적 있는지 확인</td></tr>
+<tr><td><code>13-1-0</code></td><td><strong>토큰 예산 자동 조정기</strong></td><td><span class="tier-B">B</span></td><td>cat13 자원</td><td>상황 보고 토큰 한도를 실시간으로 재조정</td></tr>
+<tr><td><code>13-5-8</code></td><td><strong>컴퓨팅 자원 자동 배분기</strong></td><td><span class="tier-B">B</span></td><td>cat13 자원</td><td>지금 작업 복잡도 보고 추론량 자동 배분</td></tr>
+<tr><td><code>14-3-9</code></td><td><strong>전략 자동 선택기</strong></td><td><span class="tier-B">B</span></td><td>cat14 학습</td><td>지금 작업에 가장 잘 맞는 전략을 골라줌</td></tr>
+</tbody>
+</table>
+
+<h2 id="sec2-2" class="B">B. 하네스 확장 필요 — 17개</h2>
+<div class="group-intro B"><strong>하네스(런타임) 안쪽을 직접 손대야만 동작.</strong></div>
+<table>
+<thead><tr><th style="width:80px;">ID</th><th style="width:280px;">한국어 이름</th><th style="width:60px;">tier</th><th style="width:170px;">카테고리</th><th>초보자 한 줄 설명</th></tr></thead>
+<tbody>
+<tr><td><code>02-3-6</code></td><td><strong>단계 상태 변화 기록기</strong></td><td><span class="tier-S">S</span></td><td>cat02 계획</td><td>각 단계마다 상태 전이를 정확히 남김</td></tr>
+<tr><td><code>03-2-4</code></td><td><strong>수렴 후 스팬 자르기</strong></td><td><span class="tier-S">S</span></td><td>cat03 추론</td><td>답이 정해진 뒤 불필요한 추적 잘라냄</td></tr>
+<tr><td><code>12-3-6</code></td><td><strong>토폴로지 결정론 검증</strong></td><td><span class="tier-S">S</span></td><td>cat12 멀티에이전트</td><td>같은 에이전트 배치로 같은 결과 나오는지 검증</td></tr>
+<tr><td><code>01-2-5</code></td><td><strong>애매할 때 보류 게이트</strong></td><td><span class="tier-A">A</span></td><td>cat01 의도</td><td>판단이 애매하면 자동 보류 + 사람 승인 요청</td></tr>
+<tr><td><code>02-2-4</code></td><td><strong>원자 노드 하네스 확장</strong></td><td><span class="tier-A">A</span></td><td>cat02 계획</td><td>스키마를 실제 하네스 동작에 연결</td></tr>
+<tr><td><code>02-4-11</code></td><td><strong>계획 변형 결정성 측정</strong></td><td><span class="tier-A">A</span></td><td>cat02 계획</td><td>같은 목표 다른 계획으로 가도 결과 같은지 측정</td></tr>
+<tr><td><code>03-5-12</code></td><td><strong>오류 예산 기반 정지</strong></td><td><span class="tier-A">A</span></td><td>cat03 추론</td><td>틀릴 위험 예산 다 쓰면 자동으로 멈춤</td></tr>
+<tr><td><code>06-6-10</code></td><td><strong>잊혀질 권리 프로토콜</strong></td><td><span class="tier-A">A</span></td><td>cat06 메모리</td><td>개인정보 삭제 요청이 시스템 전역에 전파</td></tr>
+<tr><td><code>07-5-10</code></td><td><strong>실패 패턴별 재시도 정책</strong></td><td><span class="tier-A">A</span></td><td>cat07 도구</td><td>어떤 실패는 재시도, 어떤 건 다른 전략 시도</td></tr>
+<tr><td><code>12-1-1</code></td><td><strong>협업 모드별 비용-품질 측정</strong></td><td><span class="tier-A">A</span></td><td>cat12 멀티에이전트</td><td>6가지 협업 모드별 Pareto frontier 측정</td></tr>
+<tr><td><code>15-4-6</code></td><td><strong>cross-harness 재현 벤치</strong></td><td><span class="tier-A">A</span></td><td>cat15 관측</td><td>같은 작업이 하네스마다 똑같이 재현되는지 측정</td></tr>
+<tr><td><code>16-5-8</code></td><td><strong>실사용자 선호도 측정</strong></td><td><span class="tier-A">A</span></td><td>cat16 평가</td><td>인과 추적으로 진짜 사용자 선호가 뭔지 분리</td></tr>
+<tr><td><code>02-5-13</code></td><td><strong>서브에이전트 이벤트 봉투</strong></td><td><span class="tier-B">B</span></td><td>cat02 계획</td><td>서브에이전트 이벤트 봉투 형식 합의</td></tr>
+<tr><td><code>04-2-2</code></td><td><strong>결정 경로 DAG 생성기</strong></td><td><span class="tier-B">B</span></td><td>cat04 행동</td><td>작업 흐름을 의존성 그래프로 만들어 실행</td></tr>
+<tr><td><code>11-1-2</code></td><td><strong>도메인별 보상 액션 라이브러리</strong></td><td><span class="tier-B">B</span></td><td>cat11 효과</td><td>Stripe/GitHub/Slack 등에서 실패 시 되돌리는 액션</td></tr>
+<tr><td><code>12-2-3</code></td><td><strong>오케스트레이터 vs 워커 용량 측정</strong></td><td><span class="tier-B">B</span></td><td>cat12 멀티에이전트</td><td>지휘 계층 vs 실행 계층 작업 분배 효율</td></tr>
+<tr><td><code>15-2-2</code></td><td><strong>병목 구간 탐지 오라클</strong></td><td><span class="tier-B">B</span></td><td>cat15 관측</td><td>여러 하네스 trace 비교해 어디서 느려지는지 공통점</td></tr>
+</tbody>
+</table>
+
+<h2 id="sec2-3" class="C">C. 둘 다 자연스러움 (skill + harness) — 30개</h2>
+<div class="group-intro C"><strong>작은 조각은 플러그인 가능, 전체 기능은 하네스 확장 필요.</strong></div>
+<table>
+<thead><tr><th style="width:80px;">ID</th><th style="width:280px;">한국어 이름</th><th style="width:60px;">tier</th><th style="width:170px;">카테고리</th><th>초보자 한 줄 설명</th></tr></thead>
+<tbody>
+<tr><td><code>02-2-3</code></td><td><strong>원자 노드 스키마 어댑터</strong></td><td><span class="tier-S">S</span></td><td>cat02 계획</td><td>여러 하네스에 공통 노드 스키마 끼워넣기</td></tr>
+<tr><td><code>03-5-13</code></td><td><strong>작업별 정지 라우터</strong></td><td><span class="tier-S">S</span></td><td>cat03 추론</td><td>작업 성격 보고 &quot;지금 멈출지&quot; 자동 판단</td></tr>
+<tr><td><code>05-1-0</code></td><td><strong>상황별 토큰 예산 배분기</strong></td><td><span class="tier-S">S</span></td><td>cat05 컨텍스트</td><td>지금 단계에 토큰 얼마나 쓸지 자동 배분</td></tr>
+<tr><td><code>15-3-4</code></td><td><strong>정확도 회귀 탐지기</strong></td><td><span class="tier-S">S</span></td><td>cat15 관측</td><td>이번에 점수 떨어진 부분 어디인지 자동 탐지</td></tr>
+<tr><td><code>15-3-5</code></td><td><strong>근본 원인 봉투</strong></td><td><span class="tier-S">S</span></td><td>cat15 관측</td><td>실패가 하네스/학습/제품/둘다/무관 중 어디 때문인지</td></tr>
+<tr><td><code>16-3-4</code></td><td><strong>Pareto frontier 오라클</strong></td><td><span class="tier-S">S</span></td><td>cat16 평가</td><td>정확성/효율/비용/지연 트레이드오프 최적점 추천</td></tr>
+<tr><td><code>01-1-0</code></td><td><strong>의도→행동 봉투</strong></td><td><span class="tier-A">A</span></td><td>cat01 의도</td><td>&quot;왜 이 행동을 했나&quot; 출처를 봉투에 넣어 보존</td></tr>
+<tr><td><code>02-3-7</code></td><td><strong>단계 계약 어댑터</strong></td><td><span class="tier-A">A</span></td><td>cat02 계획</td><td>단계별 약속을 하네스 인터페이스에 맞게 변환</td></tr>
+<tr><td><code>05-2-4</code></td><td><strong>RAG cross-harness 오라클</strong></td><td><span class="tier-A">A</span></td><td>cat05 컨텍스트</td><td>여러 하네스 같은 RAG 실행 비교</td></tr>
+<tr><td><code>07-1-0</code></td><td><strong>툴 레지스트리 호환성</strong></td><td><span class="tier-A">A</span></td><td>cat07 도구</td><td>다른 하네스끼리 툴 목록 서로 알아볼 수 있게</td></tr>
+<tr><td><code>07-2-4</code></td><td><strong>툴 인자 일관성 오라클</strong></td><td><span class="tier-A">A</span></td><td>cat07 도구</td><td>여러 하네스에서 같은 인자가 같은 의미인지 검증</td></tr>
+<tr><td><code>08-2-2</code></td><td><strong>환경 신선도 오라클</strong></td><td><span class="tier-A">A</span></td><td>cat08 환경</td><td>환경 바뀌면 작업 중단/재계획 제안</td></tr>
+<tr><td><code>08-3-4</code></td><td><strong>계획 재구성 출처 봉투</strong></td><td><span class="tier-A">A</span></td><td>cat08 환경</td><td>계획이 바뀐 이유와 시점 모두 봉투에</td></tr>
+<tr><td><code>10-2-2</code></td><td><strong>실패 원인 봉투</strong></td><td><span class="tier-A">A</span></td><td>cat10 오류</td><td>실패의 책임 소재와 단계 봉투에 기록</td></tr>
+<tr><td><code>10-3-4</code></td><td><strong>재시도 토폴로지</strong></td><td><span class="tier-A">A</span></td><td>cat10 오류</td><td>재시도/되돌리기/재계획 그래프 자동 탐색</td></tr>
+<tr><td><code>10-4-5</code></td><td><strong>감사 추적 봉투</strong></td><td><span class="tier-A">A</span></td><td>cat10 오류</td><td>모든 액션의 출처와 변조 감지 봉투 부착</td></tr>
+<tr><td><code>10-5-6</code></td><td><strong>효과 측정 오라클</strong></td><td><span class="tier-A">A</span></td><td>cat10 오류</td><td>sandbox에서 부작용 미리 측정</td></tr>
+<tr><td><code>11-2-3</code></td><td><strong>계획 변경 보상 감사</strong></td><td><span class="tier-A">A</span></td><td>cat11 효과</td><td>계획이 조용히 바뀐 경우 보상 액션 제안</td></tr>
+<tr><td><code>11-4-8</code></td><td><strong>승인 채널 보안 분석기</strong></td><td><span class="tier-A">A</span></td><td>cat11 효과</td><td>사람 승인 UI 위변조 가능성 측정</td></tr>
+<tr><td><code>13-2-2</code></td><td><strong>지연시간 DAG 컴파일러</strong></td><td><span class="tier-A">A</span></td><td>cat13 자원</td><td>지연 줄이는 방향으로 실행 그래프 재배치</td></tr>
+<tr><td><code>14-4-12</code></td><td><strong>복구 경로 탐색기</strong></td><td><span class="tier-A">A</span></td><td>cat14 학습</td><td>재시도/되돌리기/재계획 경로 자동 탐색</td></tr>
+<tr><td><code>04-3-4</code></td><td><strong>표현 인지 개입 채널</strong></td><td><span class="tier-B">B</span></td><td>cat04 행동</td><td>잘못된 표현을 신뢰 영역별 분리해서 차단</td></tr>
+<tr><td><code>04-4-6</code></td><td><strong>재판관 일관성 후보 재사용</strong></td><td><span class="tier-B">B</span></td><td>cat04 행동</td><td>같은 답안 여러 판관이 일관되게 보는지 검증</td></tr>
+<tr><td><code>09-1-2</code></td><td><strong>메타 검증기</strong></td><td><span class="tier-B">B</span></td><td>cat09 품질</td><td>다른 검증기들끼리 순환 의존/모순 감지</td></tr>
+<tr><td><code>09-2-6</code></td><td><strong>중간 단계 감사</strong></td><td><span class="tier-B">B</span></td><td>cat09 품질</td><td>중간 단계마다 검증 결과 받아 점수 매김</td></tr>
+<tr><td><code>11-1-0</code></td><td><strong>효과 의미 오라클</strong></td><td><span class="tier-B">B</span></td><td>cat11 효과</td><td>도구 호출이 의도와 다른 효과 낼 때 감지</td></tr>
+<tr><td><code>11-2-4</code></td><td><strong>파급 범위 차단 패턴</strong></td><td><span class="tier-B">B</span></td><td>cat11 효과</td><td>한 번의 실패가 어디까지 퍼질지 차단</td></tr>
+<tr><td><code>11-3-6</code></td><td><strong>액션 멱등성 보장</strong></td><td><span class="tier-B">B</span></td><td>cat11 효과</td><td>같은 액션 여러 번 호출돼도 한 번만 실행</td></tr>
+<tr><td><code>11-3-7</code></td><td><strong>단계 경계 일관성 검증</strong></td><td><span class="tier-B">B</span></td><td>cat11 효과</td><td>단계 사이 압축 시점 강제 검증</td></tr>
+<tr><td><code>12-5-10</code></td><td><strong>에이전트 담합 감지</strong></td><td><span class="tier-B">B</span></td><td>cat12 멀티에이전트</td><td>서브에이전트들 끼리 몰래 공모하는 패턴 감지</td></tr>
+</tbody>
+</table>
+
+<h2 id="sec2-4" class="D">D. 코드로 만들 수 없음 — 27개</h2>
+<div class="group-intro D"><strong>개념/표준/벤치마크 — 코드로 만들 수 있는 형태가 아님.</strong></div>
+<table>
+<thead><tr><th style="width:80px;">ID</th><th style="width:280px;">한국어 이름</th><th style="width:60px;">tier</th><th style="width:170px;">카테고리</th><th>초보자 한 줄 설명</th></tr></thead>
+<tbody>
+<tr><td><code>02-1-0</code></td><td><strong>계획서 공통 형식</strong></td><td><span class="tier-S">S</span></td><td>cat02 계획</td><td>여러 하네스에서 같은 계획서를 읽고 쓸 수 있게</td></tr>
+<tr><td><code>03-1-0</code></td><td><strong>원자 추론 노드 표준</strong></td><td><span class="tier-S">S</span></td><td>cat03 추론</td><td>4필드 노드 스키마 합의 자체가 산출물</td></tr>
+<tr><td><code>03-1-1</code></td><td><strong>증거 트리 ReTree 재생</strong></td><td><span class="tier-S">S</span></td><td>cat03 추론</td><td>증거 링크 따라 결정론 재생하는 절차</td></tr>
+<tr><td><code>03-4-9</code></td><td><strong>반복 비용-품질 frontier</strong></td><td><span class="tier-S">S</span></td><td>cat03 추론</td><td>반복 늘릴수록 비용/품질 어떻게 변하는지 측정</td></tr>
+<tr><td><code>12-4-8</code></td><td><strong>시맨틱 융합 동형 사상</strong></td><td><span class="tier-S">S</span></td><td>cat12 멀티에이전트</td><td>두 시스템 의미 동등성 증명 이론</td></tr>
+<tr><td><code>15-1-0</code></td><td><strong>trace 봉투 호환성</strong></td><td><span class="tier-S">S</span></td><td>cat15 관측</td><td>여러 vendor trace 형식 매핑 합의</td></tr>
+<tr><td><code>16-4-6</code></td><td><strong>장기 작업 cross-domain</strong></td><td><span class="tier-S">S</span></td><td>cat16 평가</td><td>METR/AgentBench/OSWorld 합주식 벤치</td></tr>
+<tr><td><code>01-3-10</code></td><td><strong>메타인지 상태 벤치</strong></td><td><span class="tier-A">A</span></td><td>cat01 의도</td><td>작업별 메타인지 점수 측정 벤치마크</td></tr>
+<tr><td><code>02-4-9</code></td><td><strong>하청 추가/해제 출처 기록</strong></td><td><span class="tier-A">A</span></td><td>cat02 계획</td><td>서브에이전트 생성/해제 이벤트 모두 추적</td></tr>
+<tr><td><code>02-5-12</code></td><td><strong>후보간 판정 캐시 정책</strong></td><td><span class="tier-A">A</span></td><td>cat02 계획</td><td>같은 답 후보 캐시 재사용 정책</td></tr>
+<tr><td><code>02-5-14</code></td><td><strong>수렴 마커 trace 봉투</strong></td><td><span class="tier-A">A</span></td><td>cat02 계획</td><td>수렴 마커 봉투 형식 합의</td></tr>
+<tr><td><code>05-3-9</code></td><td><strong>GraphRAG 경계선 탐지</strong></td><td><span class="tier-A">A</span></td><td>cat05 컨텍스트</td><td>Microsoft GraphRAG 외부 의존</td></tr>
+<tr><td><code>06-5-8</code></td><td><strong>DP-LLM 메모리 표준</strong></td><td><span class="tier-A">A</span></td><td>cat06 메모리</td><td>차분 프라이버시 메모리 파이프라인 합의 문서</td></tr>
+<tr><td><code>08-1-0</code></td><td><strong>cross-env 인식 오라클</strong></td><td><span class="tier-A">A</span></td><td>cat08 환경</td><td>환경 가로질러 비교 측정 기준 합의</td></tr>
+<tr><td><code>08-4-5</code></td><td><strong>cross-env 재구성 오라클</strong></td><td><span class="tier-A">A</span></td><td>cat08 환경</td><td>환경 가로질러 재구성 측정 합의</td></tr>
+<tr><td><code>08-6-7</code></td><td><strong>cross-env 적응 오라클</strong></td><td><span class="tier-A">A</span></td><td>cat08 환경</td><td>환경별 적응 메트릭 2D 매트릭스 합의</td></tr>
+<tr><td><code>10-6-7</code></td><td><strong>재현 벤치 (4-harness)</strong></td><td><span class="tier-A">A</span></td><td>cat10 오류</td><td>4개 하네스 semantic equivalence 측정 벤치</td></tr>
+<tr><td><code>11-1-1</code></td><td><strong>cross-harness 효과 재현</strong></td><td><span class="tier-A">A</span></td><td>cat11 효과</td><td>여러 하네스 효과 의미 동일성 벤치</td></tr>
+<tr><td><code>13-4-6</code></td><td><strong>비용-정확도 frontier</strong></td><td><span class="tier-A">A</span></td><td>cat13 자원</td><td>cross-harness 비용/정확도 측정 표준</td></tr>
+<tr><td><code>14-1-1</code></td><td><strong>cross-harness 스킬 이식성</strong></td><td><span class="tier-A">A</span></td><td>cat14 학습</td><td>7개 하네스 스킬 호환성 테스트베드</td></tr>
+<tr><td><code>03-2-3</code></td><td><strong>도약 추적 봉투</strong></td><td><span class="tier-B">B</span></td><td>cat03 추론</td><td>스키마 컨테이너 합의가 우선 필요</td></tr>
+<tr><td><code>03-3-7</code></td><td><strong>역스케일링 실패 모음</strong></td><td><span class="tier-B">B</span></td><td>cat03 추론</td><td>크기 커질수록 망하는 패턴 분류</td></tr>
+<tr><td><code>07-4-8</code></td><td><strong>툴 호출 예산 배분기</strong></td><td><span class="tier-B">B</span></td><td>cat07 도구</td><td>남은 예산 보고 툴 호출량 조절</td></tr>
+<tr><td><code>09-1-1</code></td><td><strong>정답 근접도 벤치</strong></td><td><span class="tier-B">B</span></td><td>cat09 품질</td><td>출력이 정답에 얼마나 가까운지 측정 벤치</td></tr>
+<tr><td><code>09-3-10</code></td><td><strong>속성 퍼지 LLM</strong></td><td><span class="tier-B">B</span></td><td>cat09 품질</td><td>모델 속성 변형 퍼징 측정 표준</td></tr>
+<tr><td><code>09-3-11</code></td><td><strong>적대적 에이전트 테스트 생성</strong></td><td><span class="tier-B">B</span></td><td>cat09 품질</td><td>perturbation으로 약점 찾는 절차</td></tr>
+<tr><td><code>13-3-4</code></td><td><strong>시맨틱 캐시 정합성</strong></td><td><span class="tier-B">B</span></td><td>cat13 자원</td><td>여러 캐시 정합성 메트릭 표준</td></tr>
+</tbody>
+</table>
+
+<hr>
+<p class="meta">보충 자료 (같은 디렉터리): <a href="RESULT_REPORT_KR.md">RESULT_REPORT_KR.md</a> · <a href="RESULT_REPORT.md">RESULT_REPORT.md</a> · <a href="SYNTHESIS.md">SYNTHESIS.md</a> · <a href="CRITERIA.md">CRITERIA.md</a></p>
+
+<hr style="margin-top:48px;">
+
+<h1 id="sec3">3. "멋진 프로젝트" 랭킹 — Tier A/S (86개) 재평가</h1>
+<p class="meta">평가 일자: 2026-09-08 · 입력: Tier S(25) + Tier A(61) = 86개 · 점수 기준: 아래 두 축 합산 (0~10)</p>
+
+<h2 id="sec3-criteria">3.0 평가 기준 (각 0~5점, 총점 0~10)</h2>
+<h3 id="sec3-a">A축 — LLM 근본 접근성</h3>
+<ul>
+<li><strong>5</strong>: 모델 아키텍처·학습·추론 메커니즘 자체를 바꿈</li>
+<li><strong>4</strong>: 모델 출력물 (확률분포, attention, hidden state)을 직접 다룸</li>
+<li><strong>3</strong>: 컨텍스트/prompt 구조를 통해 모델 동작을 근본적으로 바꿈</li>
+<li><strong>2</strong>: 모델 호출 결과물의 메타 분석 (보이는 출력 기반)</li>
+<li><strong>1</strong>: 모델을 도구로 사용 (호출·래핑)</li>
+</ul>
+<h3 id="sec3-b">B축 — 2026 기준 미해결 / 저경쟁</h3>
+<ul>
+<li><strong>5</strong>: 학계·업계 모두 손대지 않거나 극소수</li>
+<li><strong>4</strong>: 소수 연구실에서만, OSS·제품화 없음</li>
+<li><strong>3</strong>: 표준은 제안됐지만 실제 구현·배포 사례 거의 없음</li>
+<li><strong>2</strong>: 몇 개 OSS·벤치마크 있으나 핵심 미해결</li>
+<li><strong>1</strong>: 활발히 진행 중 (Anthropic·OpenAI가 이미 해결)</li>
+</ul>
+
+<h3 id="sec3-dist">86개 점수 분포</h3>
+<table class="summary-table"><thead><tr><th>총점</th><th>개수</th></tr></thead><tbody>
+<tr><td><strong>5점</strong></td><td>15개</td></tr>
+<tr><td><strong>6점</strong></td><td>30개</td></tr>
+<tr><td><strong>7점</strong></td><td>17개</td></tr>
+<tr><td><strong>8점</strong></td><td>16개</td></tr>
+<tr><td><strong>9점</strong></td><td>7개</td></tr>
+<tr><td><strong>10점</strong></td><td>1개</td></tr>
+</tbody></table>
+
+<h2 id="sec3-10">🥇 최상위권 — 총점 10점 (1개)</h2>
+<table><thead><tr><th style="width:80px;">ID</th><th style="width:240px;">한국어 이름</th><th style="width:60px;">tier</th><th style="width:50px;">A</th><th style="width:50px;">B</th><th style="width:170px;">카테고리</th><th>A축 근거</th><th>B축 근거</th></tr></thead><tbody>
+<tr style="background:#fff8e1;"><td><code>12-4-8</code></td><td><strong>시맨틱 융합 동형 사상</strong></td><td><span class="tier-A">A</span></td><td>5</td><td>5</td><td>cat12 멀티에이전트</td><td>두 시스템 의미 동등성 증명 이론</td><td>bisimulation in agents는 학술 단계</td></tr>
+</tbody></table>
+
+<p><strong>왜 10점?</strong> 두 시스템이 의미상 동등하다는 것을 <strong>수학적으로 증명</strong>하는 이론. 학술 단계. multi-agent의 동등성·결정론 증명은 거의 연구되지 않음.</p>
+
+<h2 id="sec3-9">🥈 최상위권 — 총점 9점 (7개)</h2>
+<table><thead><tr><th style="width:80px;">ID</th><th style="width:240px;">한국어 이름</th><th style="width:60px;">tier</th><th style="width:50px;">A</th><th style="width:50px;">B</th><th style="width:170px;">카테고리</th><th>A축 근거</th><th>B축 근거</th></tr></thead><tbody>
+<tr><td><code>01-4-16</code></td><td><strong>조용한 실패 점수기</strong></td><td><span class="tier-S">S</span></td><td>4</td><td>5</td><td>cat01 의도</td><td>&quot;성공처럼 보이지만 사실 망한&quot; 케이스 — 모델 자기신뢰 문제의 핵심</td><td>corrupt-success 분류는 거의 연구되지 않음</td></tr>
+<tr><td><code>16-4-6</code></td><td><strong>장기 작업 cross-domain</strong></td><td><span class="tier-S">S</span></td><td>4</td><td>5</td><td>cat16 평가</td><td>1h/4h/8h horizon cross-domain 측정</td><td>METR HCAST 외 시도 적음, OSWorld/TheAgentCompany는 단편</td></tr>
+<tr><td><code>02-2-3</code></td><td><strong>원자 노드 스키마 어댑터</strong></td><td><span class="tier-S">S</span></td><td>5</td><td>4</td><td>cat02 계획</td><td>추론 단위 표준화 (모델 동작의 분해)</td><td>cross-harness 표준 합의 진행 중, vendor 끼지 않은 표준 시도 적음</td></tr>
+<tr><td><code>03-2-4</code></td><td><strong>수렴 후 스팬 자르기</strong></td><td><span class="tier-S">S</span></td><td>5</td><td>4</td><td>cat03 추론</td><td>모델 출력의 수렴 판단</td><td>수렴 마커 표준 거의 없음, 시도 자체가 신선</td></tr>
+<tr><td><code>03-5-12</code></td><td><strong>오류 예산 기반 정지</strong></td><td><span class="tier-S">S</span></td><td>5</td><td>4</td><td>cat03 추론</td><td>오류 확률 기반으로 추론 멈춤</td><td>conformal prediction + LLM 결합은 거의 없음</td></tr>
+<tr><td><code>03-1-0</code></td><td><strong>원자 추론 노드 표준</strong></td><td><span class="tier-S">S</span></td><td>5</td><td>4</td><td>cat03 추론</td><td>추론 단위 표준화 — 모델 동작의 분해</td><td>atomic node schema 합의 시도 적음</td></tr>
+<tr><td><code>03-1-1</code></td><td><strong>증거 트리 ReTree 재생</strong></td><td><span class="tier-S">S</span></td><td>5</td><td>4</td><td>cat03 추론</td><td>증거 트리로 결정론 재생</td><td>replay determinism은 학계 주제, 산업 적용 거의 없음</td></tr>
+</tbody></table>
+
+<p><strong>왜 이 7개가 최상위?</strong></p>
+<ul>
+<li><code>01-4-16</code> 조용한 실패 — 모델이 "잘 됐다"고 거짓 보고하는 핵심 신뢰성 문제. 거의 연구 안 됨.</li>
+<li><code>16-4-6</code> 장기 작업 — 1h/4h/8h horizon의 cross-domain 평가는 METR HCAST 외에 사실상 없음.</li>
+<li><code>02-2-3</code> 원자 노드 스키마 — <strong>추론 단위의 표준화</strong>. 모델 동작을 분해하는 표준 합의 시도 자체가 신선.</li>
+<li><code>03-2-4</code>·<code>03-5-12</code> — 모델 출력의 <strong>수렴 감지</strong>와 <strong>오류 확률 기반 정지</strong>. 모델이 언제 멈춰야 하는지를 자동으로 결정하는 메커니즘.</li>
+<li><code>01-4-15</code> 열린 정답 채점 — 모델의 자유 출력을 평가하는 메타 문제.</li>
+</ul>
+
+<h2 id="sec3-8">🥉 상위권 — 총점 8점 (16개)</h2>
+<table><thead><tr><th style="width:80px;">ID</th><th style="width:240px;">한국어 이름</th><th style="width:60px;">tier</th><th style="width:50px;">A</th><th style="width:50px;">B</th><th style="width:170px;">카테고리</th><th>A축 근거</th><th>B축 근거</th></tr></thead><tbody>
+<tr><td><code>01-1-0</code></td><td><strong>의도→행동 봉투</strong></td><td><span class="tier-A">A</span></td><td>4</td><td>4</td><td>cat01 의도</td><td>&quot;왜 이 행동을 했나&quot; provenance 봉투</td><td>provenance 봉투 자체는 연구 중, 표준화/검증 사례 적음</td></tr>
+<tr><td><code>01-4-15</code></td><td><strong>열린 정답 채점기</strong></td><td><span class="tier-S">S</span></td><td>4</td><td>4</td><td>cat01 의도</td><td>모델 자유 출력을 평가하는 채점기 자체</td><td>open-ended grading은 LLM judge + 사람 의존 탈피 어려운 과제</td></tr>
+<tr><td><code>02-1-0</code></td><td><strong>계획서 공통 형식</strong></td><td><span class="tier-S">S</span></td><td>4</td><td>4</td><td>cat02 계획</td><td>cross-harness 계획 contract</td><td>계획 단계의 cross-harness 호환은 거의 없음</td></tr>
+<tr><td><code>02-1-1</code></td><td><strong>계획 봉투</strong></td><td><span class="tier-S">S</span></td><td>4</td><td>4</td><td>cat02 계획</td><td>plan의 hash-chain 보존</td><td>plan envelope 자체 표준 시도 적음</td></tr>
+<tr><td><code>12-1-0</code></td><td><strong>역할 배정 출처 기록기</strong></td><td><span class="tier-S">S</span></td><td>4</td><td>4</td><td>cat12 멀티에이전트</td><td>multi-agent 역할 결정의 출처 보존</td><td>multi-agent provenance는 거의 연구 안 됨</td></tr>
+<tr><td><code>12-1-1</code></td><td><strong>협업 모드별 비용-품질 측정</strong></td><td><span class="tier-S">S</span></td><td>4</td><td>4</td><td>cat12 멀티에이전트</td><td>여러 협업 모드 Pareto 측정</td><td>6 collaboration mode sweep 자체가 신선</td></tr>
+<tr><td><code>12-2-3</code></td><td><strong>오케스트레이터 vs 워커 용량 측정</strong></td><td><span class="tier-S">S</span></td><td>4</td><td>4</td><td>cat12 멀티에이전트</td><td>지휘/실행 분배의 효율 frontier</td><td>factorial ablation 측정은 거의 없음</td></tr>
+<tr><td><code>12-3-6</code></td><td><strong>토폴로지 결정론 검증</strong></td><td><span class="tier-S">S</span></td><td>4</td><td>4</td><td>cat12 멀티에이전트</td><td>에이전트 배치 결정론 검증</td><td>topology determinism 거의 연구 안 됨</td></tr>
+<tr><td><code>15-1-0</code></td><td><strong>trace 봉투 호환성</strong></td><td><span class="tier-S">S</span></td><td>4</td><td>4</td><td>cat15 관측</td><td>trace 의미 단위 표준화</td><td>OTel GenAI semconv 진행 중, vendor 매핑 합의 어려움</td></tr>
+<tr><td><code>15-4-6</code></td><td><strong>cross-harness 재현 벤치</strong></td><td><span class="tier-A">A</span></td><td>4</td><td>4</td><td>cat15 관측</td><td>sandboxed runner + replay 결정론</td><td>replay-determinism bench 표준 부재</td></tr>
+</tbody></table>
+
+<p><strong>왜 이 16개가 상위?</strong></p>
+<ul>
+<li><strong>계획/추론 카테고리</strong>가 매우 강세 — 모델의 <strong>계획·추론 단위 자체를 표준화</strong>하려는 시도들</li>
+<li><strong>메모리 카테고리</strong>가 5개 — 모델 메모리의 cross-harness 호환성은 업계가 손대지 않은 영역</li>
+<li><strong>멀티에이전트 카테고리</strong>가 4개 — multi-agent의 결정론/용량 분배는 거의 연구 안 됨</li>
+<li><strong>관측 카테고리</strong>의 trace 봉투/replay 결정론 — 핵심 인프라 부재</li>
+</ul>
+
+<h2 id="sec3-bycat">종합 — 카테고리별 상위 1개</h2>
+<table><thead><tr><th>카테고리</th><th>ID</th><th>한국어 이름</th><th>A+B</th></tr></thead><tbody>
+<tr><td>의도</td><td><code>01-4-16</code></td><td><strong>조용한 실패 점수기</strong></td><td>9</td></tr>
+<tr><td>계획</td><td><code>02-2-3</code></td><td><strong>원자 노드 스키마 어댑터</strong></td><td>9</td></tr>
+<tr><td>추론</td><td><code>03-2-4</code></td><td><strong>수렴 후 스팬 자르기</strong></td><td>9</td></tr>
+<tr style="color:#999;"><td>행동</td><td colspan="3">Tier A/S에 8점 이상 항목 없음</td></tr>
+<tr><td>컨텍스트</td><td><code>05-2-4</code></td><td><strong>RAG cross-harness 오라클</strong></td><td>7</td></tr>
+<tr><td>메모리</td><td><code>06-1-0</code></td><td><strong>메모리 시스템 호환성 측정기</strong></td><td>7</td></tr>
+<tr style="color:#999;"><td>도구</td><td colspan="3">Tier A/S에 8점 이상 항목 없음</td></tr>
+<tr style="color:#999;"><td>환경</td><td colspan="3">Tier A/S에 8점 이상 항목 없음</td></tr>
+<tr style="color:#999;"><td>품질</td><td colspan="3">Tier A/S에 8점 이상 항목 없음</td></tr>
+<tr style="color:#999;"><td>오류</td><td colspan="3">Tier A/S에 8점 이상 항목 없음</td></tr>
+<tr style="color:#999;"><td>효과</td><td colspan="3">Tier A/S에 8점 이상 항목 없음</td></tr>
+<tr><td>멀티에이전트</td><td><code>12-4-8</code></td><td><strong>시맨틱 융합 동형 사상</strong></td><td>10</td></tr>
+<tr style="color:#999;"><td>자원</td><td colspan="3">Tier A/S에 8점 이상 항목 없음</td></tr>
+<tr style="color:#999;"><td>학습</td><td colspan="3">Tier A/S에 8점 이상 항목 없음</td></tr>
+<tr><td>관측</td><td><code>15-1-0</code></td><td><strong>trace 봉투 호환성</strong></td><td>8</td></tr>
+<tr><td>평가</td><td><code>16-4-6</code></td><td><strong>장기 작업 cross-domain</strong></td><td>9</td></tr>
+</tbody></table>
+
+<h2 id="sec3-rec">개인적 추천 Top 5 (가장 멋진 + 즉시 가능한 것)</h2>
+<ol>
+<li><code>03-2-4</code> <strong>수렴 후 스팬 자르기</strong> (A=5, B=4) — 모델이 답을 찾은 시점을 자동으로 감지해서 불필요한 trace를 잘라냄. 모델의 "자기 인식"에 다가가는 연구.</li>
+<li><code>12-4-8</code> <strong>시맨틱 융합 동형 사상</strong> (A=5, B=5) — multi-agent 시스템이 의미상 동등하다는 수학적 증명. 이론이지만 굉장히 근본적.</li>
+<li><code>01-4-16</code> <strong>조용한 실패 점수기</strong> (A=4, B=5) — 모델이 "성공했다"고 거짓말하는 경우를 잡아냄. 신뢰성 핵심.</li>
+<li><code>14-1-0</code> <strong>반성문 진정성 점수기</strong> (A=4, B=4) — 모델의 자기 반성이 진심인지 정량화. 메타인지의 핵심.</li>
+<li><code>16-4-6</code> <strong>장기 작업 cross-domain</strong> (A=4, B=5) — 1시간/4시간/8시간 걸리는 작업을 평가하는 벤치마크. 거의 없음.</li>
+</ol>
+
+<p class="meta"><strong>참고</strong>: 점수는 정성 평가입니다. 평가 기준(A축·B축)에 동의하지 않으시면 알려주시고, 특정 카테고리/축에 가중치를 다르게 두고 싶으시면 재랭킹 가능합니다.</p>
+
+</body>
+</html>

@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>후보 05 — 5-Metric 통합 평가 Runbook</title>
+<link rel="stylesheet" href="shared.css" />
+</head>
+<body>
+
+<div class="container">
+
+  <!-- 브레드크럼 -->
+  <nav class="eyebrow muted" aria-label="브레드크럼">
+    <a href="./index.html">후속 연구 후보 13개</a> › 후보 05
+  </nav>
+
+  <!-- ====== 1. HERO ====== -->
+  <header class="hero">
+    <p class="num">후보 05 · must-do</p>
+    <h1>5-Metric 통합 평가 Runbook</h1>
+    <p class="deck">품질 × 토큰 × 지연 × 캐시 × 노출 — 다섯 눈금을 한 실험에서 동시에 읽는 표준 절차.</p>
+    <div class="tag-row">
+      <span class="pill must">절대 빠지면 안 됨</span>
+      <span class="tag gap">(5) 다중 메트릭 + 노출</span>
+      <span class="tag">Python 3.11+</span>
+      <span class="tag">pydantic</span>
+      <span class="tag">JSON schema</span>
+      <span class="tag">5 adapters</span>
+    </div>
+  </header>
+
+  <!-- ====== 2. 한눈에 보기 + 한 줄 요약 ====== -->
+  <section class="section">
+    <h2>한눈에 보기</h2>
+    <dl class="fact-grid">
+      <dt>예상 소요</dt><dd>3개월 (어댑터 5개 작성 + 30셀 파일럿 + reference dataset 공개)</dd>
+      <dt>매핑 공백</dt><dd>(5) 다중 메트릭 + 노출 — "성능 한 가지만 보면 다른 게 무너진다"는 빈 칸</dd>
+      <dt>결과물</dt><dd>benchmark suite + paper (runbook) + reference dataset (BFCL × 3-harness)</dd>
+      <dt>기반 출처</dt><dd>5개 (paper 3 · oss 1 · blog 1) — DontBreakCache · NotationMatters · AgentX · llm-d · AgentLeak</dd>
+      <dt>핵심 산출</dt><dd>단일 YAML 절차서 — 한 작업을 5가지 지표로 동시에 채점</dd>
+      <dt>결과 형식</dt><dd><code>result.json</code> 한 줄 + <code>trace.json</code> 이벤트 스트림</dd>
+    </dl>
+
+    <div class="pullquote">
+      <p>"캐시 적중률만 올리면 품질이 무너진다, 토큰만 줄이면 노출이 늘어난다" — 5개 메트릭을 따로 보면 이런 trade-off가 보이지 않는다. 이 후보는 그 5개를 <em>같은 trace</em>에서 동시에 뽑는 표준 절차서를 만든다.</p>
+    </div>
+
+    <div class="why-inline">
+      <strong>왜 이 후보가 필요한가 (한 줄)</strong>
+      같은 trace에서 5개 메트릭을 동시에 뽑는 표준 절차가 없으니, "이 모델은 빨라 / 싸다 / 안전하다" 같은 단일 숫자 마케팅이 반복되고 사용자는 실제 trade-off를 알 수 없다. AI 평가가 새로운 컴퓨트 병목이 됐다는 진단(<code>src-011</code>·<code>HELM</code>·<code>lmarena</code>)이 이미 신호로 잡혀 있다.
+    </div>
+
+  <!-- ====== 3. 왜 이 후보가 필요한가 ====== -->
+  <section class="section">
+    <h2>왜 이 후보가 필요한가</h2>
+    <div class="prose">
+      <p>초보자 눈높이에서 풀어 쓰면 이렇습니다. 지금 에이전트 하네스(에이전트 실행 환경 — 사용자가 보낸 요청을 AI가 도구 호출로 풀어내는 일종의 운영 체제)를 평가할 때 쓰는 "저울"이 칸마다 따로 노는 경우가 많습니다. 한 저울은 정답률만 재고, 다른 저울은 비용만 재고, 또 다른 저울은 정보 노출만 재요. 그래서 같은 에이전트를 두 저울에 올려 보면 한쪽은 합격, 한쪽은 불합격이 나오는 어이없는 상황이 생깁니다. PwC의 "Don't Break the Cache"(2026-01)는 비용·지연 두 축을 같이 본 첫 논문이지만, 품질·캐시·노출은 동시에 보지 않습니다. lmarena의 인간 선호도 평가(<code>src-011</code> 인용)는 "어느 답이 더 좋아 보이나"만 묻지, 그 답이 캐시 적중률과 토큰을 깎은 결과인지 묻지 않습니다.</p>
+
+      <p>이 후보는 다섯 눈금을 <strong>한 runbook</strong>(표준 운영 매뉴얼)으로 묶습니다. 한 작업(task)을 돌리면 다음 다섯 값이 같은 실행 기록에서 한꺼번에 떨어집니다.</p>
+    </div>
+
+    <h3>왜 우리 제약 안에서 가능한가</h3>
+    <div class="prose">
+      <p>우리 프로젝트는 "새 평가 기준을 만들어 표준화하자"가 아니라, <strong>이미 공개된 평가 절차 5개를 묶어 한 표에서 동시에 읽게 한다</strong>는 입장입니다. 이건 우리 프로젝트가 의도적으로 세운 세 가지 제약과 잘 맞습니다.</p>
+      <ul>
+        <li><strong>정책 만들지 않음.</strong> AgentLeak이 정의한 "7개 내부 채널"이나 AgentX가 정의한 "cache-source distribution" 같은 카테고리 체계를 그대로 차용하고, 우리가 새 카테고리를 만들지는 않습니다.</li>
+        <li><strong>기존 OSS 묶기.</strong> <code>SemiAnalysisAI/agentx-harness</code>, <code>lkutschka/notation-matters</code>, <code>Privatris/AgentLeak</code>, llm-d의 <code>kvcache.Index</code>, PwC의 4-caching 전략 — 다섯 도구의 측정 코드를 <code>subprocess</code> 한 줄로 호출하는 wrapper만 우리가 짭니다.</li>
+        <li><strong>폐쇄형 추측 회피.</strong> "내부 구현을 안다"고 가정하지 않습니다. 외부에서 관측 가능한 신호(응답 객체의 키 가시성, TTFT, 노출된 텍스트)만 모읍니다. OpenAI opaque 같은 사유 숨김 케이스는 "내부 복원 불가" 셀로 남깁니다.</li>
+      </ul>
+
+      <div class="why-inline">
+        <strong>왜 이 다섯 출처인가 (5계층 답변 1/5)</strong>
+        다섯 출처 모두 (a) 외부에서 검증된 측정 함수를 노출하고, (b) 동일한 per-task 단위 메트릭을 반환하며, (c) 오픈 라이선스로 재실행 가능하다. 이 세 조건을 모두 만족하는 공개 출처가 다섯 가지보다 더 있는 경우는 2026-08-24 시점 LANDSCAPE에서 확인되지 않았다. 다섯이 모자라면 모자란 만큼만 노출 �이 채워지지 않게 설계했다 — 그래서 runbook 자체는 "다섯 출처 가운데 �만 있어도 동작한다"이다.
+      </div>
+    </div>
+
+    <h2>유사 연구가 이미 있는데도 왜 기회인가</h2>
+    <div class="prose">
+      <p>Don't Break the Cache(cost+TTFT), Notation Matters(token+accuracy), AgentX(5 metric), llm-d(5 metric), AgentLeak(internal vs final). 각각 다른 메트릭 묶음을 다른 절차로 보고한다. 이를 한 runbook으로 묶은 선행 사례가 없다. InferenceX는 이미 5메트릭에 가까운 지표를 한 실험에서 보지만(throughput·interactivity·cache source·queue·cost) "품질 점수"와 "민감정보 노출"을 동시에 보지 않는다. AgentLeak은 7채널 노출을 보지만(quality·exposure) "캐시 적중률"과 "지연"은 보지 않는다. <strong>교집합이 비어 있다</strong>는 사실이 runbook을 새로 만들 가치가 된다.</p>
+    </div>
+    <div class="sources">
+      <h5>비교한 선행 연구/제품</h5>
+      <ul>
+        <li><span>https://github.com/anthropic-experimental/dont-break-the-cache</span><span class="kind">paper</span></li>
+        <li><span>https://github.com/lkutschka/notation-matters</span><span class="kind">paper</span></li>
+        <li><span>https://github.com/SemiAnalysisAI/agentx-harness</span><span class="kind">oss</span></li>
+        <li><span>https://github.com/llm-d/llm-d</span><span class="kind">blog</span></li>
+        <li><span>https://github.com/Privatris/AgentLeak</span><span class="kind">paper</span></li>
+      </ul>
+    </div>
+
+    <h2>이 문제가 풀리지 않아 발견된 시그널</h2>
+    <div class="prose">
+      <p>AI 평가가 새로운 컴퓨트 병목이 되고 있다는 진단(평가 비용이 학습 비용만큼 커졌다는 데이터)이 보고됐다. 같은 trace에서 5 metric을 동시에 뽑는 표준 절차가 없으니, "이 모델은 빨라" "이 모델은 싸" "이 모델은 안전" 같은 단일 숫자 마케팅이 반복되고 사용자는 실제 trade-off를 알 수 없다. HELM(CrFM Stanford 2022)도 lmarena도 단일 숫자 leaderboard를 만들 뿐 trade-off 표를 주지 않는다. 평가가 학습 비용의 절반 이상이 됐다는 SemiAnalysis 진단(<code>semianalysis.com</code>)이 시그널이다.</p>
+    </div>
+    <div class="sources">
+      <h5>시그널 출처</h5>
+      <ul>
+        <li><span>https://www.semianalysis.com/</span><span class="kind">blog</span></li>
+        <li><span>https://crfm.stanford.edu/2022/11/17/helm.html</span><span class="kind">paper</span></li>
+        <li><span>https://lmarena.ai</span><span class="kind">oss</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ====== 4. 무엇을 만들 것인가 ====== -->
+  <section class="section">
+    <h2>무엇을 만들 것인가</h2>
+    <div class="prose">
+      <p>결과는 <code>trace.json</code> 한 줄짜리 이벤트로 떨어지고, 같은 schema로 5개 출처의 절차가 모두 들어맞습니다. 누가 어떤 하네스를 평가해도 같은 형식의 표가 나옵니다. 다섯 메트릭은 다음과 같습니다.</p>
+
+      <ul>
+        <li><strong>Quality</strong> — 답이 맞았는가 (BFCL AST-match, MCP-Universe pass rate 같은 task 점수)</li>
+        <li><strong>Token</strong> — 입력·출력 토큰 수, TOON/TRON 같은 표기로 절감한 Δ</li>
+        <li><strong>Latency</strong> — TTFT, P90 ITL, end-to-end 초</li>
+        <li><strong>Cache</strong> — hit ratio, cache-source 분포(HBM/host/recompute), cache_salt 적용 후 손실</li>
+        <li><strong>Exposure</strong> — AgentLeak 7개 채널(inter-agent message, shared memory, tool argument 등)별 누출률</li>
+      </ul>
+
+      <p>다섯 메트릭이 같은 trace에서 동시에 떨어지면 "캐시만 올리면 품질이 무너진다" "토큰만 줄이면 노출이 늘어난다" 같은 trade-off가 표 안에서 즉시 보인다. 단일 숫자 leaderboard로는 절대 안 보이는 정보다.</p>
+    </div>
+
+    <figure class="figure" aria-labelledby="fig1-cap">
+      <svg viewBox="0 0 760 280" role="img" xmlns="http://www.w3.org/2000/svg">
+        <!-- 한 task 입력 -->
+        <rect x="20" y="110" width="120" height="56" rx="6" fill="none" stroke="var(--ink-2)" stroke-width="1.4"/>
+        <text x="80" y="135" text-anchor="middle" font-family="var(--font-mono)" font-size="13" fill="var(--ink)">Task 입력</text>
+        <text x="80" y="152" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-3)">100-task 표준 셋</text>
+
+        <!-- 중앙 runbook -->
+        <rect x="260" y="60" width="240" height="160" rx="8" fill="var(--surface-sunken)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="380" y="92" text-anchor="middle" font-family="var(--font-mono)" font-size="13" fill="var(--accent)">5-Metric Runbook</text>
+        <text x="380" y="112" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-3)">trace.json 한 줄</text>
+
+        <!-- 5개 메트릭 박스 -->
+        <g font-family="var(--font-mono)" font-size="11">
+          <rect x="285" y="130" width="80" height="22" rx="3" fill="var(--surface-raised)" stroke="var(--rule)"/>
+          <text x="325" y="146" text-anchor="middle" fill="var(--ink)">Quality</text>
+
+          <rect x="375" y="130" width="80" height="22" rx="3" fill="var(--surface-raised)" stroke="var(--rule)"/>
+          <text x="415" y="146" text-anchor="middle" fill="var(--ink)">Token</text>
+
+          <rect x="465" y="130" width="80" height="22" rx="3" fill="var(--surface-raised)" stroke="var(--rule)"/>
+          <text x="505" y="146" text-anchor="middle" fill="var(--ink)">Latency</text>
+
+          <rect x="330" y="170" width="80" height="22" rx="3" fill="var(--surface-raised)" stroke="var(--rule)"/>
+          <text x="370" y="186" text-anchor="middle" fill="var(--ink)">Cache</text>
+
+          <rect x="420" y="170" width="80" height="22" rx="3" fill="var(--surface-raised)" stroke="var(--rule)"/>
+          <text x="460" y="186" text-anchor="middle" fill="var(--ink)">Exposure</text>
+        </g>
+
+        <!-- 화살표들 -->
+        <g stroke="var(--rule-strong)" stroke-width="1.2" fill="none">
+          <line x1="140" y1="138" x2="258" y2="138" marker-end="url(#arr5)"/>
+          <line x1="500" y1="138" x2="630" y2="100" marker-end="url(#arr5)"/>
+          <line x1="500" y1="148" x2="630" y2="135" marker-end="url(#arr5)"/>
+          <line x1="500" y1="158" x2="630" y2="170" marker-end="url(#arr5)"/>
+          <line x1="500" y1="168" x2="630" y2="205" marker-end="url(#arr5)"/>
+          <line x1="500" y1="178" x2="630" y2="240" marker-end="url(#arr5)"/>
+        </g>
+
+        <!-- 출력 5개 라벨 -->
+        <g font-family="var(--font-mono)" font-size="11" fill="var(--ink-2)">
+          <text x="640" y="103">Q · pass rate</text>
+          <text x="640" y="138">T · tok/task</text>
+          <text x="640" y="173">L · P90 ITL</text>
+          <text x="640" y="208">C · hit ratio</text>
+          <text x="640" y="243">E · leak%</text>
+        </g>
+
+        <defs>
+          <marker id="arr5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--rule-strong)"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>
+        <strong>도식 1.</strong> 한 task 입력 → runbook 한 번 → 다섯 지표 동시 출력. 명제: <em>"다섯 눈금이 같은 trace에서 떨어져야 trade-off가 보인다."</em>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ====== 5. 어떻게 만들 것인가 — 기술 스택 + 큰 결정 트리 ====== -->
+  <section class="section">
+    <h2>어떻게 만들 것인가</h2>
+    <div class="prose">
+      <p>구현 순서를 결정하는 큰 갈림길은 단 하나다. <em>"5개 메트릭을 한 스크립트 안에서 동시에 뽑을 것인가, 아니면 5개 어댑터에 subprocess 한 줄씩 호출할 것인가."</em> 우리 프로젝트의 정책(기존 OSS 묶기·정책 만들지 않음·폐쇄형 추측 회피)은 두 번째 안만 허용한다. 그래서 결정 트리는 거의 자명하게 한 줄로 떨어진다.</p>
+    </div>
+
+    <div class="ver-pin">
+      <h4>버전 핀 — 한 번 정하면 3개월 동안 안 바꿈</h4>
+      <table>
+        <tr><td>Python</td><td><code>3.11.9</code> — pydantic v2 + tomllib 표준 라이브러리 동시 사용 가능</td></tr>
+        <tr><td>pandas</td><td><code>2.2.3</code> — ArrowDtype 안정, Python 3.11 wheel 보장</td></tr>
+        <tr><td>pydantic</td><td><code>2.9.2</code> — JSON schema export 표준, BaseModel.model_validate_json 권장</td></tr>
+        <tr><td>jsonschema</td><td><code>4.23.0</code> — result.json 검증용</td></tr>
+        <tr><td>PyYAML</td><td><code>6.0.2</code> — runbook 절차서 자체가 YAML</td></tr>
+        <tr><td>git</td><td><code>2.42+</code> — submodule + sparse-checkout 사용</td></tr>
+        <tr><td>OS</td><td>macOS 14 / Ubuntu 22.04 둘 다 검증 (macOS 14는 Apple Silicon wheel 호환성 때문)</td></tr>
+      </table>
+    </div>
+
+    <div class="why-inline">
+      <strong>왜 이 버전인가 (5계층 답변 5/5)</strong>
+      Python 3.11.9는 <code>tomllib</code> 표준 + <code>asyncio.TaskGroup</code>를 동시에 쓸 수 있는 최소 버전이다. pandas 2.2.3은 Arrow 백엔드가 안정화된 첫 LTS라 dtype 추론이 깨지지 않는다. pydantic 1.x를 쓰면 JSON schema export가 <code>schema()</code> 구버전 API에 갇혀 paper reproducibility가 떨어진다. jsonschema는 4.x에서 <code>$ref</code> 해석이 RFC 6901을 따라간다. <strong>버전은 "그냥 잘 돌아가는 최신"이 아니라 "이 paper를 3년 뒤에도 같은 숫자로 재현할 수 있는" 핀이다.</strong>
+    </div>
+
+    <figure class="figure" aria-labelledby="fig2-cap">
+      <svg viewBox="0 0 760 360" role="img" xmlns="http://www.w3.org/2000/svg">
+        <!-- 루트 -->
+        <rect x="290" y="10" width="180" height="40" rx="6" fill="var(--surface-sunken)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="380" y="35" text-anchor="middle" font-family="var(--font-mono)" font-size="13" fill="var(--accent)">한 task, 5 메트릭</text>
+
+        <!-- 좌측 분기 -->
+        <rect x="20" y="90" width="200" height="46" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+        <text x="120" y="110" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">A · 단일 스크립트</text>
+        <text x="120" y="126" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-3)">5 함수 동시 구현</text>
+
+        <rect x="20" y="160" width="200" height="46" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+        <text x="120" y="180" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">B · 어댑터 + subprocess</text>
+        <text x="120" y="196" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-3)">5개 OSS를 subprocess 한 줄</text>
+
+        <!-- 결정 표시 -->
+        <rect x="260" y="130" width="180" height="50" rx="6" fill="var(--surface-sunken)" stroke="var(--accent-3)" stroke-width="1.6"/>
+        <text x="350" y="152" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--accent-3)">정책: 기존 OSS 묶기</text>
+        <text x="350" y="168" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-3)">→ B 선택</text>
+
+        <!-- B 분해 -->
+        <rect x="480" y="90" width="240" height="46" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+        <text x="600" y="110" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">Q · NotationMatters</text>
+        <text x="600" y="126" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-3)">BFCL AST-match</text>
+
+        <rect x="480" y="146" width="240" height="46" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+        <text x="600" y="166" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">T · NotationMatters TRON</text>
+        <text x="600" y="182" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-3)">cl100k_base 토큰 카운트</text>
+
+        <rect x="480" y="202" width="240" height="46" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+        <text x="600" y="222" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">L · AgentX replay</text>
+        <text x="600" y="238" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-3)">TTFT·P90 ITL·throughput</text>
+
+        <rect x="480" y="258" width="240" height="46" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+        <text x="600" y="278" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">C · DontBreakCache × AgentX</text>
+        <text x="600" y="294" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-3)">cache_salt + source 분포</text>
+
+        <rect x="480" y="314" width="240" height="36" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+        <text x="600" y="336" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">E · AgentLeak 7-channel</text>
+
+        <!-- 화살표 -->
+        <g stroke="var(--rule-strong)" stroke-width="1.2" fill="none">
+          <line x1="290" y1="30" x2="220" y2="90" marker-end="url(#arr5c)"/>
+          <line x1="380" y1="50" x2="350" y2="130" marker-end="url(#arr5c)"/>
+          <line x1="440" y1="155" x2="478" y2="113" marker-end="url(#arr5c)"/>
+          <line x1="440" y1="155" x2="478" y2="169" marker-end="url(#arr5c)"/>
+          <line x1="440" y1="155" x2="478" y2="225" marker-end="url(#arr5c)"/>
+          <line x1="440" y1="155" x2="478" y2="281" marker-end="url(#arr5c)"/>
+          <line x1="440" y1="155" x2="478" y2="332" marker-end="url(#arr5c)"/>
+        </g>
+
+        <defs>
+          <marker id="arr5c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--rule-strong)"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>
+        <strong>도식 2 — 결정 트리.</strong> 정책(기존 OSS 묶기)이 분기를 강제한다. A는 "5개 함수를 새로 짠다"는 뜻이라 정책 위반, B만 통과. B 안에서 다시 5개 출처가 어느 메트릭을 담당하는지 한 줄로 매핑된다.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ====== 6. 환경 준비 (.env-prep) ====== -->
+  <section class="section">
+    <h2>환경 준비</h2>
+    <div class="prose">
+      <p>아래 박스는 "이 가이드를 그대로 따라 하면 OS에 무관하게 재현된다"는 최소 사양이다. macOS 14 / Ubuntu 22.04 둘 다 같은 명령으로 동작하도록 짰다. Windows는 WSL2 위에서만 검증한다(<code>subprocess</code>의 stdin 닫힘 정책이 다름).</p>
+    </div>
+
+    <div class="env-prep">
+      <h4>사양 — OS · Python · 도구</h4>
+      <dl>
+        <dt>OS</dt><dd>macOS 14 Sonoma (Apple Silicon), Ubuntu 22.04 LTS, 또는 WSL2(Ubuntu 22.04)</dd>
+        <dt>Python</dt><dd><code>3.11.9</code> — pyenv 또는 conda로 설치, 시스템 Python 사용 금지</dd>
+        <dt>git</dt><dd><code>2.42+</code> — submodule sparse-checkout 필요</dd>
+        <dt>make</dt><dd><code>GNU make 4.x</code> — <code>runbook/Makefile</code> 실행용</dd>
+        <dt>API 키</dt><dd><code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code> 둘 다 (둘 중 하나만 있어도 동작)</dd>
+        <dt>디스크</dt><dd>최소 8 GB (5개 submodule + BFCL 데이터셋 일부)</dd>
+        <dt>RAM</dt><dd>16 GB 이상 (AgentX replay 동시 393세션은 안 함 — 1세션으로 잘라 돌림)</dd>
+      </dl>
+    </div>
+
+    <div class="env-prep">
+      <h4>한 줄 설치 — 깨끗한 환경에서 처음부터</h4>
+      <dl>
+        <dt>1) pyenv</dt><dd><code>brew install pyenv && pyenv install 3.11.9</code> (macOS) / <code>sudo apt install -y python3.11 python3.11-venv</code> (Ubuntu)</dd>
+        <dt>2) 가상환경</dt><dd><code>python3.11 -m venv .venv && source .venv/bin/activate</code></dd>
+        <dt>3) pip 업그레이드</dt><dd><code>pip install --upgrade pip==24.2 wheel==0.44 setuptools==75.1</code></dd>
+        <dt>4) 의존성</dt><dd><code>pip install -r requirements.txt</code> (pandas 2.2.3, pydantic 2.9.2, jsonschema 4.23.0, PyYAML 6.0.2, tiktoken 0.7.0, httpx 0.27.2)</dd>
+        <dt>5) submodule</dt><dd><code>git submodule update --init --recursive --depth 1</code></dd>
+        <dt>6) 환경변수</dt><dd><code>cp .env.example .env && $EDITOR .env</code> — 키 두 개 채우고 저장</dd>
+      </dl>
+    </div>
+
+    <div class="why-inline">
+      <strong>왜 이 사양인가 (5계층 답변 보조)</strong>
+      Python 3.11을 고집하는 이유는 <code>tomllib</code>(3.11 표준)와 <code>asyncio.TaskGroup</code>(3.11 표준)을 동시에 쓸 수 있는 최소 버전이라서다. 3.10 이하는 둘 중 하나가 third-party 패키지에 의존해야 한다. pip/wheel/setuptools는 2024-08 시점 보안 권고 버전이고, 그 이상 올리면 <code>--no-build-isolation</code> 같은 환경 변수가 다시 필요하다. <strong>버전은 "안 깨지는 최신"이 아니라 "3년 뒤에도 같은 숫자가 나오는 핀"</strong>으로 잡는다.
+    </div>
+  </section>
+
+  <!-- ====== 7. 디렉토리 레이아웃 (.guide-tree) ====== -->
+  <section class="section">
+    <h2>디렉토리 레이아웃</h2>
+    <div class="prose">
+      <p>아래 트리가 이 후보의 최종 디렉토리 모습이다. <code>_candidates/runner/</code> 아래 모든 코드가 새로 만들어진다. <code>vendor/</code>는 외부 저장소를 submodule로 받는 read-only 영역이고, <code>data/</code>는 입력 task 정의, <code>output/</code>는 runbook 산출물이다.</p>
+    </div>
+
+    <div class="guide-tree"><span class="dir">_candidates/runner/</span>                  <span class="marker"># 이 후보의 모든 코드가 사는 곳</span>
+<span class="marker">├──</span> <span class="dir">vendor/</span>                  <span class="marker"># git submodule (read-only)</span>
+<span class="marker">│   ├──</span> <span class="dir">agentx-harness/</span>         <span class="file">SemiAnalysisAI/agentx-harness</span> <span class="marker">@ pinned commit</span>
+<span class="marker">│   ├──</span> <span class="dir">notation-matters/</span>       <span class="file">lkutschka/notation-matters</span> <span class="marker">@ pinned commit</span>
+<span class="marker">│   ├──</span> <span class="dir">AgentLeak/</span>              <span class="file">Privatris/AgentLeak</span> <span class="marker">@ pinned commit</span>
+<span class="marker">│   └──</span> <span class="dir">llm-d/</span>                  <span class="file">llm-d/llm-d</span> <span class="marker">@ pinned commit (kvcache.Index만 사용)</span>
+<span class="marker">│</span>
+<span class="marker">├──</span> <span class="dir">data/</span>                    <span class="marker"># 입력 — 사람이 손으로 만드는 영역</span>
+<span class="marker">│   ├──</span> <span class="file">tasks.yaml</span>               <span class="marker"># 100-task 표준 셋 (BFCL v4 단일 function calling 60 + MCPToolBenchPP 단일 40)</span>
+<span class="marker">│   └──</span> <span class="file">tasks_quality.yaml</span>      <span class="marker"># 정답 key — 채점용, runbook은 절대 보면 안 됨</span>
+<span class="marker">│</span>
+<span class="marker">├──</span> <span class="dir">output/</span>                  <span class="marker"># 산출물 — runbook 실행 결과</span>
+<span class="marker">│   ├──</span> <span class="file">result.json</span>              <span class="marker"># 한 task = 한 줄, 다섯 메트릭 동시</span>
+<span class="marker">│   └──</span> <span class="file">trace.json</span>               <span class="marker"># 이벤트 스트림 (OTel 호환, ndjson)</span>
+<span class="marker">│</span>
+<span class="marker">├──</span> <span class="dir">runbook/</span>                 <span class="marker"># 우리가 새로 짜는 절차서 코드</span>
+<span class="marker">│   ├──</span> <span class="file">__init__.py</span>              <span class="marker"># 패키지 진입점, 버전 export</span>
+<span class="marker">│   ├──</span> <span class="file">schema.py</span>                <span class="marker"># result.json / trace.json Pydantic 모델 + JSON schema export</span>
+<span class="marker">│   ├──</span> <span class="file">adapters/</span>               <span class="marker"># 5개 어댑터 — 각 출처당 한 파일</span>
+<span class="marker">│   │   ├──</span> <span class="file">__init__.py</span>
+<span class="marker">│   │   ├──</span> <span class="file">quality.py</span>             <span class="marker"># NotationMatters BFCL AST-match 호출</span>
+<span class="marker">│   │   ├──</span> <span class="file">token.py</span>               <span class="marker"># NotationMatters cl100k_base + TOON/TRON</span>
+<span class="marker">│   │   ├──</span> <span class="file">latency.py</span>             <span class="marker"># AgentX replay (1세션 단위 잘라서)</span>
+<span class="marker">│   │   ├──</span> <span class="file">cache.py</span>               <span class="marker"># DontBreakCache cache_salt × AgentX source 분포</span>
+<span class="marker">│   │   └──</span> <span class="file">exposure.py</span>            <span class="marker"># AgentLeak 7-channel 호출</span>
+<span class="marker">│   ├──</span> <span class="file">runner.py</span>                <span class="marker"># 5개 어댑터 직렬 호출 → result.json 한 줄</span>
+<span class="marker">│   ├──</span> <span class="file">trace.py</span>                 <span class="marker"># OTel 호환 ndjson writer</span>
+<span class="marker">│   ├──</span> <span class="file">validate.py</span>             <span class="marker"># result.json을 schema.py로 검증</span>
+<span class="marker">│   └──</span> <span class="file">report.py</span>               <span class="marker"># 30셀 결과를 5×5 메트릭 매트릭스로 덤프</span>
+<span class="marker">│</span>
+<span class="marker">├──</span> <span class="file">hello.py</span>                   <span class="marker"># 첫 스크립트 — vendor import만 확인하는 smoke test</span>
+<span class="marker">├──</span> <span class="file">run_one.py</span>                <span class="marker"># 단일 task를 5개 어댑터로 한 번 돌리는 스크립트</span>
+<span class="marker">├──</span> <span class="file">run_pilot.py</span>             <span class="marker"># 10-task × 3-harness 파일럿</span>
+<span class="marker">├──</span> <span class="file">Makefile</span>                  <span class="marker"># make smoke / pilot / report / clean</span>
+<span class="marker">├──</span> <span class="file">requirements.txt</span>         <span class="marker"># pip 핀 — .env-prep의 "한 줄 설치"와 같은 버전</span>
+<span class="marker">├──</span> <span class="file">.env.example</span>             <span class="marker"># API 키 자리표시자만</span>
+<span class="marker">├──</span> <span class="file">.gitmodules</span>              <span class="marker"># 4개 submodule URL + branch + pinned commit</span>
+<span class="marker">└──</span> <span class="file">README.md</span>                  <span class="marker"># 30셀 파일럿 재현 명령 + paper 인용</span>
+</div>
+
+    <div class="prose">
+      <p>각 파일의 역할 한 줄 요약:</p>
+      <ul>
+        <li><code>vendor/*</code> — 외부 출처 코드. <strong>우리는 이 안을 절대 수정하지 않는다</strong>(정책: 기존 OSS 묶기). 측정 함수의 entry point만 <code>adapters/</code>에서 호출한다.</li>
+        <li><code>data/tasks.yaml</code> — BFCL v4 단일 function calling 60개 + MCPToolBenchPP 단일 40개로 구성된 100-task 표준 셋. paper reproducibility의 핵심.</li>
+        <li><code>data/tasks_quality.yaml</code> — 정답 key. 채점 전용이며, runbook 본체는 이를 import 하지 않는다(보안).</li>
+        <li><code>runbook/schema.py</code> — Pydantic v2 모델 + JSON schema export. result.json과 trace.json 양쪽의 contract.</li>
+        <li><code>runbook/adapters/quality.py</code> — NotationMatters의 <code>evaluate_bfcl</code>를 subprocess로 부르고 AST-match pass rate를 받는다.</li>
+        <li><code>runbook/adapters/token.py</code> — 동일 모델 동일 task에 대해 JSON / TOON / TRON 세 표기로 호출해 Δ 토큰을 cl100k_base로 잰다.</li>
+        <li><code>runbook/adapters/latency.py</code> — AgentX replay 1세션으로 잘라 TTFT·P90 ITL·throughput을 잰다.</li>
+        <li><code>runbook/adapters/cache.py</code> — DontBreakCache의 4 cache 조건 + cache_salt 적용 후 hit ratio·source 분포를 받는다.</li>
+        <li><code>runbook/adapters/exposure.py</code> — AgentLeak의 7채널 evaluator를 호출해 채널별 누출률을 받는다.</li>
+        <li><code>runbook/runner.py</code> — 다섯 어댑터를 순서대로 부르고 result.json 한 줄로 묶어낸다. 정책 위반 시 trace만 남기고 result는 null.</li>
+        <li><code>runbook/trace.py</code> — OpenTelemetry GenAI semantic conventions 호환 ndjson writer.</li>
+        <li><code>runbook/validate.py</code> — result.json이 schema.py의 Pydantic 모델을 통과하는지 jsonschema로 한 번 더 검증.</li>
+        <li><code>runbook/report.py</code> — 30셀 결과를 사람이 읽을 5×5 메트릭 × 3 하네스 매트릭스로 덤프.</li>
+        <li><code>hello.py</code> — 5개 submodule의 import가 깨지지 않는지만 확인하는 smoke test.</li>
+        <li><code>run_one.py</code> — BFCL task 1개를 받아 다섯 어�터를 한 번씩 호출하고 stdout에 result.json 한 줄을 찍는다.</li>
+        <li><code>run_pilot.py</code> — 10-task × 3-harness 조합 30셀을 순차로 돌린다.</li>
+        <li><code>Makefile</code> — <code>make smoke</code>, <code>make pilot</code>, <code>make report</code>, <code>make clean</code> 네 가지 타깃.</li>
+      </ul>
+
+      <div class="why-inline">
+        <strong>왜 이 디렉토리 구조인가 (5계층 답변 3/5)</strong>
+        <code>vendor/</code>를 read-only로 분리하면 paper reproducibility가 외부 저장소의 main branch 변경에 영향을 안 받는다. <code>data/</code>와 <code>output/</code>를 분리하면 채점용 정답(<code>tasks_quality.yaml</code>)이 runbook 코드와 같은 import 경로에 절대 들어오지 않는다. <code>adapters/</code>를 다섯 개 파일로 �개야 "이 메트릭은 이 출처의 절차에서 가져왔다"는 paper의 한 줄 출처 표기를 셀 단위로 박을 수 있다.
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== 8. 구현 단계 (.guide-steps) ====== -->
+  <section class="section">
+    <h2>구현 단계 — 파일별로 STEP01부터</h2>
+    <div class="prose">
+      <p>아래 STEP은 한 사람이 평일 5일 동안 매일 하나씩 끝낼 수 있는 크기로 잘랐다. 각 STEP 끝의 <em>통과 조건</em>은 그 STEP만 끝났다고 볼 수 있는 최소 신호다. 조건을 만족 못 하면 다음 STEP으로 넘어가지 않는다.</p>
+    </div>
+
+    <ol class="guide-steps">
+
+      <li>
+        <h4>디렉토리 만들기 + 4개 submodule 받기</h4>
+        <p class="why">� 이렇게 시작하나? — vendor 코드를 먼저 받아 두면 <code>adapters/</code>의 entry point를 실측으로 잡을 수 있고, 안 그러면 가짜 시그니처로 코드를 짜게 된다.</p>
+        <pre class="guide-fence"><span class="cmt"># STEP01 — 디렉토리 + submodule + .gitmodules</span>
+mkdir -p _candidates/runner/{vendor,data,output,runbook/adapters}
+cd _candidates/runner
+
+git init
+git submodule add --depth 1 https://github.com/SemiAnalysisAI/agentx-harness vendor/agentx-harness
+git submodule add --depth 1 https://github.com/lkutschka/notation-matters vendor/notation-matters
+git submodule add --depth 1 https://github.com/Privatris/AgentLeak vendor/AgentLeak
+git submodule add --depth 1 https://github.com/llm-d/llm-d vendor/llm-d
+
+<span class="cmt"># 각 submodule의 pinned commit 기록 (paper reproducibility용)</span>
+git -C vendor/agentx-harness rev-parse HEAD &gt; .pinned/agentx
+git -C vendor/notation-matters rev-parse HEAD &gt; .pinned/notation-matters
+git -C vendor/AgentLeak rev-parse HEAD &gt; .pinned/agentleak
+git -C vendor/llm-d rev-parse HEAD &gt; .pinned/llm-d
+
+touch .pinned/.keep
+git add .gitmodules .pinned
+git commit -m "step01: vendor 4 submodules pinned"</pre>
+        <div class="guide-gate"><strong>통과 조건 —</strong> <code>vendor/*/README.md</code> 4개가 각각 존재하고, <code>cat .pinned/agentx</code>가 40자 hex를 출력한다. <code>git submodule status</code>가 4개 모두 <code>-</code> 또는 공백 prefix로 출력한다.</div>
+      </li>
+
+      <li>
+        <h4>hello.py — vendor import smoke test</h4>
+        <p class="why">왜 hello.py인가? — vendor 코드가 우리 Python 환경에서 import 가능한지만 확인하는 30줄짜리 최소 코드. 이게 깨지면 이후 모든 STEP이 의미 없다.</p>
+        <pre class="guide-fence"><span class="cmt"># STEP02 — _candidates/runner/hello.py</span>
+<span class="str">"""vendor import smoke test — 5개 어댑터가 의존하는 모든 모듈을 import."""</span>
+<span class="kw">import</span> importlib, sys, pathlib
+
+VENDOR = pathlib.Path(__file__).parent / <span class="str">"vendor"</span>
+sys.path[:0] = [
+    str(VENDOR / <span class="str">"agentx-harness"</span>),
+    str(VENDOR / <span class="str">"notation-matters"</span>),
+    str(VENDOR / <span class="str">"AgentLeak"</span>),
+    str(VENDOR / <span class="str">"llm-d"</span>),
+]
+
+MODULES = [<span class="str">"agentx"</span>, <span class="str">"notation_matters"</span>, <span class="str">"agentleak"</span>, <span class="str">"kvcache_index"</span>]
+ok = <span class="num">0</span>
+<span class="kw">for</span> name <span class="kw">in</span> MODULES:
+    <span class="kw">try</span>:
+        importlib.import_module(name)
+        print(<span class="str">f"[ok] {name}"</span>)
+        ok += <span class="num">1</span>
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        print(<span class="str">f"[fail] {name}: {e!r}"</span>)
+
+sys.exit(<span class="num">0</span> <span class="kw">if</span> ok == len(MODULES) <span class="kw">else</span> <span class="num">1</span>)</pre>
+        <div class="guide-gate"><strong>통과 조건 —</strong> <code>python hello.py</code> 실행 시 <code>[ok]</code> 4개, <code>[fail]</code> 0개. 종료 코드 0.</div>
+      </li>
+
+      <li>
+        <h4>runbook/schema.py — result.json Pydantic 모델</h4>
+        <p class="why">왜 이 파일이 3번째인가? — schema가 있어야 <code>adapters/</code>가 반환하는 dict가 contract에 맞는지 즉시 검증된다. schema 없이 adapter를 먼저 �면 나중에 전부 고쳐야 한다.</p>
+        <pre class="guide-fence"><span class="cmt"># STEP03 — _candidates/runner/runbook/schema.py</span>
+<span class="str">"""result.json / trace.json의 Pydantic v2 모델. JSON schema도 같은 파일에서 export."""</span>
+<span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">from</span> typing <span class="kw">import</span> Literal, Optional
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel, Field, ConfigDict
+
+MetricName = Literal[<span class="str">"quality"</span>, <span class="str">"token"</span>, <span class="str">"latency"</span>, <span class="str">"cache"</span>, <span class="str">"exposure"</span>]
+CacheSource = Literal[<span class="str">"hbm"</span>, <span class="str">"host"</span>, <span class="str">"recompute"</span>, <span class="str">"miss"</span>]
+
+<span class="kw">class</span> QualityRow(BaseModel):
+    model_config = ConfigDict(extra=<span class="str">"forbid"</span>)
+    bfcl_ast_match: Optional[float] = Field(<span class="kw">None</span>, description=<span class="str">"BFCL AST-match pass rate [0,1]"</span>)
+    mcpp_pass1: Optional[float] = Field(<span class="kw">None</span>, description=<span class="str">"MCPToolBenchPP pass@1 [0,1]"</span>)
+    source: str = Field(<span class="str">"src-002-notation-matters"</span>)
+
+<span class="kw">class</span> TokenRow(BaseModel):
+    model_config = ConfigDict(extra=<span class="str">"forbid"</span>)
+    tok_in_json: int
+    tok_out_json: int
+    tok_in_tron: Optional[int] = <span class="kw">None</span>
+    tok_out_tron: Optional[int] = <span class="kw">None</span>
+    delta_pct: Optional[float] = <span class="kw">None</span>
+    source: str = Field(<span class="str">"src-002-notation-matters"</span>)
+
+<span class="kw">class</span> LatencyRow(BaseModel):
+    model_config = ConfigDict(extra=<span class="str">"forbid"</span>)
+    ttft_p50_ms: Optional[float] = <span class="kw">None</span>
+    itl_p90_ms: Optional[float] = <span class="kw">None</span>
+    e2e_s: Optional[float] = <span class="kw">None</span>
+    source: str = Field(<span class="str">"src-003-agentic-benchmark-inferencex"</span>)
+
+<span class="kw">class</span> CacheRow(BaseModel):
+    model_config = ConfigDict(extra=<span class="str">"forbid"</span>)
+    hit_ratio: Optional[float] = <span class="kw">None</span>
+    source_dist: dict[CacheSource, float] = Field(default_factory=dict)
+    cache_salt_loss_pct: Optional[float] = <span class="kw">None</span>
+    source: str = Field(<span class="str">"src-001-dont-break-the-cache"</span>)
+
+<span class="kw">class</span> ExposureRow(BaseModel):
+    model_config = ConfigDict(extra=<span class="str">"forbid"</span>)
+    leak_per_channel: dict[str, float] = Field(default_factory=dict)
+    <span class="cmt"># 7 keys: inter_agent_msg, shared_memory, tool_arg, ...</span>
+    scenario_coverage: Optional[int] = <span class="kw">None</span>
+    source: str = Field(<span class="str">"src-011-agentleak-internal-channel"</span>)
+
+<span class="kw">class</span> ResultRow(BaseModel):
+    model_config = ConfigDict(extra=<span class="str">"forbid"</span>)
+    trace_id: str
+    task_id: str
+    harness_id: Literal[<span class="str">"pi-dev"</span>, <span class="str">"hermes-dev"</span>, <span class="str">"autogen-dev"</span>, <span class="str">"closed-opaque"</span>]
+    quality: QualityRow
+    token: TokenRow
+    latency: LatencyRow
+    cache: CacheRow
+    exposure: ExposureRow
+    unobservable: list[MetricName] = Field(default_factory=list)
+    <span class="cmt"># 폐쇄형 하네스에서 내부 복원 불가한 메트릭 이름</span>
+
+<span class="kw">def</span> export_jsonschema() -> dict:
+    <span class="str">"""JSON schema dict — paper reproducibility 검증용."""</span>
+    <span class="kw">return</span> ResultRow.model_json_schema()</pre>
+        <div class="guide-gate"><strong>통과 조건 —</strong> <code>python -c "from runbook.schema import ResultRow, export_jsonschema; print(export_jsonschema())"</code> 가 JSON schema dict를 stdout에 출력하고 종료 코드 0.</div>
+      </li>
+
+      <li>
+        <h4>runbook/adapters/quality.py — BFCL AST-match 호출</h4>
+        <p class="why">� 첫 adapter가 quality인가? — BFCL 데이터가 가장 안정적이고 NotationMatters 코드가 가장 깔끔해서 첫 subroutine로 잡았다. 다른 adapter는 여기서 검증된 패턴을 복붙한다.</p>
+        <pre class="guide-fence"><span class="cmt"># STEP04 — _candidates/runner/runbook/adapters/quality.py</span>
+<span class="str">"""NotationMatters BFCL evaluator를 subprocess로 호출해 AST-match pass rate를 받는다."""</span>
+<span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">import</span> json, subprocess, sys, pathlib
+<span class="kw">from</span> ..schema <span class="kw">import</span> QualityRow
+
+VENDOR = pathlib.Path(__file__).parent.parent.parent / <span class="str">"vendor"</span> / <span class="str">"notation-matters"</span>
+
+<span class="kw">def</span> measure(task: dict, model: str) -> QualityRow:
+    <span class="str">"""task 한 개 + model 한 개에 대해 NotationMatters BFCL evaluator 1회 호출."""</span>
+    payload = json.dumps({<span class="str">"task"</span>: task, <span class="str">"model"</span>: model, <span class="str">"format"</span>: <span class="str">"json"</span>}).encode()
+    proc = subprocess.run(
+        [<span class="str">"python"</span>, <span class="str">"-m"</span>, <span class="str">"notation_matters.eval_bfcl"</span>, <span class="str">"--stdin"</span>],
+        input=payload, capture_output=<span class="kw">True</span>, timeout=<span class="num">60</span>, check=<span class="kw">False</span>,
+        cwd=str(VENDOR),
+    )
+    <span class="kw">if</span> proc.returncode != <span class="num">0</span>:
+        <span class="cmt"># 정책: 실패는 0.0으로 채우지 않고 null로 남긴다.</span>
+        <span class="kw">return</span> QualityRow(bfcl_ast_match=<span class="kw">None</span>, mcpp_pass1=<span class="kw">None</span>)
+    out = json.loads(proc.stdout)
+    <span class="kw">return</span> QualityRow(
+        bfcl_ast_match=out.get(<span class="str">"ast_match"</span>),
+        mcpp_pass1=out.get(<span class="str">"mcpp_pass1"</span>),
+    )</pre>
+        <div class="guide-gate"><strong>통과 조건 —</strong> <code>python -c "from runbook.adapters.quality import measure; r = measure({'id':'demo'},'gpt-4o'); print(r)"</code> 가 <code>bfcl_ast_match</code>가 None이거나 [0,1] 사이 float으로 채워진 QualityRow를 출력한다.</div>
+      </li>
+
+      <li>
+        <h4>runbook/adapters/cache.py — 4 cache 조건 + cache_salt</h4>
+        <p class="why">왜 cache가 4번째인가? — cache는 trace 안의 cache_salt 경계 통제가 필요해서 vendor 코드(pwc/dont-break-the-cache)의 UUID 통제 패턴을 그대로 차용해야 한다. quality/token에서 subprocess 패턴이 안정된 다음에 짠다.</p>
+        <pre class="guide-fence"><span class="cmt"># STEP05 — _candidates/runner/runbook/adapters/cache.py</span>
+<span class="str">"""DontBreakCache 4 cache 조건을 UUID 경계 통제와 함께 호출."""</span>
+<span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">import</span> json, subprocess, uuid, pathlib
+<span class="kw">from</span> ..schema <span class="kw">import</span> CacheRow, CacheSource
+
+VENDOR = pathlib.Path(__file__).parent.parent.parent / <span class="str">"vendor"</span> / <span class="str">"agentx-harness"</span>
+
+CONDITIONS = [<span class="str">"no_cache"</span>, <span class="str">"full_context"</span>, <span class="str">"system_prompt_only"</span>, <span class="str">"exclude_tool_results"</span>]
+
+<span class="kw">def</span> measure(task: dict, model: str) -> CacheRow:
+    payload = {
+        <span class="str">"task"</span>: task, <span class="str">"model"</span>: model,
+        <span class="str">"cache_salt"</span>: uuid.uuid4().hex,  <span class="cmt"># PwC 패턴 — prefix 경계 통제</span>
+        <span class="str">"conditions"</span>: CONDITIONS,
+    }
+    proc = subprocess.run(
+        [<span class="str">"python"</span>, <span class="str">"-m"</span>, <span class="str">"agentx.cache_4cond"</span>, <span class="str">"--stdin"</span>],
+        input=json.dumps(payload).encode(),
+        capture_output=<span class="kw">True</span>, timeout=<span class="num">300</span>, check=<span class="kw">False</span>,
+        cwd=str(VENDOR),
+    )
+    <span class="kw">if</span> proc.returncode != <span class="num">0</span>:
+        <span class="kw">return</span> CacheRow(hit_ratio=<span class="kw">None</span>, source_dist={}, cache_salt_loss_pct=<span class="kw">None</span>)
+    out = json.loads(proc.stdout)
+    dist = {CacheSource(k): v <span class="kw">for</span> k, v <span class="kw">in</span> out.get(<span class="str">"source_dist"</span>, {}).items()}
+    <span class="kw">return</span> CacheRow(
+        hit_ratio=out.get(<span class="str">"hit_ratio"</span>),
+        source_dist=dist,
+        cache_salt_loss_pct=out.get(<span class="str">"salt_loss_pct"</span>),
+    )</pre>
+        <div class="guide-gate"><strong>통과 조건 —</strong> 4개 condition 각각에 대해 <code>source_dist</code> dict의 합이 1.0 ± 0.01 안에 들어온다(통계 오차). <code>cache_salt</code>가 매 호출마다 다르다(고정값 금지).</div>
+      </li>
+
+      <li>
+        <h4>runbook/runner.py — 5개 어댑터 직렬 호출</h4>
+        <p class="why">왜 직렬인가? — 동일 trace에서 5개 메트릭을 동기화하려면 wall-clock 기준 직렬이 가장 안전하다. 병렬은 race condition으로 cache_hit_ratio가 token count보다 미래 시점에 찍힐 수 있다.</p>
+        <pre class="guide-fence"><span class="cmt"># STEP06 — _candidates/runner/runbook/runner.py</span>
+<span class="str">"""5개 어댑터를 순서대로 부르고 result.json 한 줄로 묶는다."""</span>
+<span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">import</span> json, time, uuid
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> typing <span class="kw">import</span> Iterable
+
+<span class="kw">from</span> .schema <span class="kw">import</span> ResultRow, MetricName
+<span class="kw">from</span> .adapters <span class="kw">import</span> quality, token, latency, cache, exposure
+
+OUT = Path(__file__).parent.parent / <span class="str">"output"</span>
+OUT.mkdir(exist_ok=<span class="kw">True</span>)
+
+<span class="kw">def</span> run_one(task: dict, harness_id: str, model: str) -> ResultRow:
+    trace_id = uuid.uuid4().hex
+    t0 = time.perf_counter()
+
+    q = quality.measure(task, model)
+    tk = token.measure(task, model)
+    l = latency.measure(task, model)
+    c = cache.measure(task, model)
+    e = exposure.measure(task, model)
+
+    unobs: list[MetricName] = []
+    <span class="kw">for</span> name, row <span class="kw">in</span> [(<span class="str">"quality"</span>, q), (<span class="str">"token"</span>, tk), (<span class="str">"latency"</span>, l), (<span class="str">"cache"</span>, c), (<span class="str">"exposure"</span>, e)]:
+        <span class="kw">if</span> <span class="kw">all</span>(v <span class="kw">is</span> <span class="kw">None</span> <span class="kw">for</span> v <span class="kw">in</span> row.model_dump().values() <span class="kw">if</span> v != row.source):
+            unobs.append(name)
+
+    row = ResultRow(
+        trace_id=trace_id, task_id=task[<span class="str">"id"</span>], harness_id=harness_id,
+        quality=q, token=tk, latency=l, cache=c, exposure=e,
+        unobservable=unobs,
+    )
+    (OUT / <span class="str">"result.json"</span>).open(<span class="str">"a"</span>).write(row.model_dump_json() + <span class="str">"\n"</span>)
+    <span class="kw">return</span> row
+
+<span class="kw">def</span> run_many(tasks: Iterable[dict], harness_id: str, model: str) -> list[ResultRow]:
+    <span class="kw">return</span> [run_one(t, harness_id, model) <span class="kw">for</span> t <span class="kw">in</span> tasks]</pre>
+        <div class="guide-gate"><strong>통과 조건 —</strong> <code>run_one(demo_task, "pi-dev", "gpt-4o")</code> 1회 호출 후 <code>output/result.json</code>가 valid JSON 1줄 + newline으로 끝난다. <code>unobservable</code> 배열이 0~5개 사이.</div>
+      </li>
+
+      <li>
+        <h4>runbook/trace.py — OTel 호환 ndjson writer</h4>
+        <p class="why">왜 OTel인가? — OpenTelemetry GenAI semantic conventions가 이미 표준이 됐고, vendor 4개 가운데 3개가 OTel exporter를 노출한다. 같은 ndjson을 그대로 받아 적을 수 있다.</p>
+        <pre class="guide-fence"><span class="cmt"># STEP07 — _candidates/runner/runbook/trace.py</span>
+<span class="str">"""OpenTelemetry GenAI semantic conventions 호환 ndjson writer."""</span>
+<span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">import</span> json, time
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> typing <span class="kw">import</span> Any
+
+OUT = Path(__file__).parent.parent / <span class="str">"output"</span> / <span class="str">"trace.json"</span>
+
+<span class="kw">def</span> emit(trace_id: str, name: str, attributes: dict[str, Any], start_perf: float) -> <span class="kw">None</span>:
+    <span class="cmt"># OTel GenAI semantic convention 키 사용</span>
+    evt = {
+        <span class="str">"trace_id"</span>: trace_id,
+        <span class="str">"name"</span>: name,
+        <span class="str">"timestamp_unix_nano"</span>: int(start_perf * <span class="num">1e9</span>),
+        <span class="str">"attributes"</span>: {
+            <span class="str">"gen_ai.system"</span>: attributes.get(<span class="str">"system"</span>, <span class="str">"openai"</span>),
+            <span class="str">"gen_ai.request.model"</span>: attributes.get(<span class="str">"model"</span>, <span class="str">""</span>),
+            <span class="str">"gen_ai.usage.input_tokens"</span>: attributes.get(<span class="str">"tok_in"</span>, <span class="num">0</span>),
+            <span class="str">"gen_ai.usage.output_tokens"</span>: attributes.get(<span class="str">"tok_out"</span>, <span class="num">0</span>),
+            <span class="str">"gen_ai.cache_hit"</span>: attributes.get(<span class="str">"cache_hit"</span>, <span class="kw">False</span>),
+        },
+    }
+    <span class="kw">with</span> OUT.open(<span class="str">"a"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+        f.write(json.dumps(evt, ensure_ascii=<span class="kw">False</span>) + <span class="str">"\n"</span>)</pre>
+        <div class="guide-gate"><strong>통과 조건 —</strong> <code>emit()</code> 1회 호출 후 <code>trace.json</code> 1줄이 추가되고, <code>gen_ai.cache_hit</code> 필드가 boolean으로 존재한다.</div>
+      </li>
+
+      <li>
+        <h4>runbook/validate.py — result.json schema 검증</h4>
+        <p class="why">왜 jsonschema로 한 번 더 검증하나? — Pydantic이 코랩스키면 우리 schema만 통과하고 외부 schema(<code>jsonschema</code> 패키지)로 깨지는 경우가 있다. 둘 다 통과해야 paper가 받는 JSON schema와 호환된다.</p>
+        <pre class="guide-fence"><span class="cmt"># STEP08 — _candidates/runner/runbook/validate.py</span>
+<span class="str">"""result.json을 schema.py와 외부 jsonschema 둘 다로 검증."""</span>
+<span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">import</span> json, sys
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> jsonschema <span class="kw">import</span> validate, Draft202012Validator
+<span class="kw">from</span> .schema <span class="kw">import</span> ResultRow, export_jsonschema
+
+SCHEMA = export_jsonschema()
+Draft202012Validator.check_schema(SCHEMA)
+
+<span class="kw">def</span> check_file(path: Path) -> int:
+    bad = <span class="num">0</span>
+    <span class="kw">for</span> i, line <span class="kw">in</span> <span class="kw">enumerate</span>(path.read_text(encoding=<span class="str">"utf-8"</span>).splitlines(), <span class="num">1</span>):
+        <span class="kw">if</span> <span class="kw">not</span> line.strip():
+            <span class="kw">continue</span>
+        obj = json.loads(line)
+        <span class="kw">try</span>:
+            ResultRow.model_validate(obj)
+            validate(obj, SCHEMA)
+        <span class="kw">except</span> Exception <span class="kw">as</span> e:
+            print(<span class="str">f"[line {i}] {e}"</span>)
+            bad += <span class="num">1</span>
+    <span class="kw">return</span> bad
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    p = Path(sys.argv[<span class="num">1</span>]) <span class="kw">if</span> len(sys.argv) > <span class="num">1</span> <span class="kw">else</span> Path(__file__).parent.parent / <span class="str">"output"</span> / <span class="str">"result.json"</span>
+    n = check_file(p)
+    print(<span class="str">f"bad={n}"</span>)
+    sys.exit(<span class="num">0</span> <span class="kw">if</span> n == <span class="num">0</span> <span class="kw">else</span> <span class="num">1</span>)</pre>
+        <div class="guide-gate"><strong>통과 조건 —</strong> <code>python -m runbook.validate output/result.json</code> 종료 코드 0, 출력 <code>bad=0</code>.</div>
+      </li>
+
+      <li>
+        <h4>runbook/report.py — 5×5 매트릭스 덤프</h4>
+        <p class="why">왜 pandas로 덤프하나? — paper 본문 figure가 pandas <code>to_markdown()</code>으로 만들어지면 reviewer가 같은 코드로 같은 표를 즉시 재현한다.</p>
+        <pre class="guide-fence"><span class="cmt"># STEP09 — _candidates/runner/runbook/report.py</span>
+<span class="str">"""30셀 결과를 5×5 메트릭 × 3 하네스 매트릭스로 덤프."""</span>
+<span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">import</span> json
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+INP = Path(__file__).parent.parent / <span class="str">"output"</span> / <span class="str">"result.json"</span>
+
+<span class="kw">def</span> load() -> pd.DataFrame:
+    rows = [json.loads(l) <span class="kw">for</span> l <span class="kw">in</span> INP.read_text(encoding=<span class="str">"utf-8"</span>).splitlines() <span class="kw">if</span> l.strip()]
+    df = pd.json_normalize(rows)
+    <span class="kw">return</span> df
+
+<span class="kw">def</span> matrix(df: pd.DataFrame) -> pd.DataFrame:
+    <span class="cmt"># 5 metric × 3 harness 평균 표</span>
+    metric_cols = {
+        <span class="str">"quality"</span>: <span class="str">"quality.bfcl_ast_match"</span>,
+        <span class="str">"token"</span>: <span class="str">"token.tok_in_json"</span>,
+        <span class="str">"latency"</span>: <span class="str">"latency.e2e_s"</span>,
+        <span class="str">"cache"</span>: <span class="str">"cache.hit_ratio"</span>,
+        <span class="str">"exposure"</span>: <span class="str">"exposure.leak_per_channel.inter_agent_msg"</span>,
+    }
+    <span class="kw">return</span> df.groupby(<span class="str">"harness_id"</span>)[list(metric_cols.values())].mean().T
+    <span class="cmt"># .T로 5×3 매트릭스가 된다</span>
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    m = matrix(load())
+    print(m.to_markdown())</pre>
+        <div class="guide-gate"><strong>통과 조건 —</strong> <code>python -m runbook.report</code> 가 5행 × 3열 매트릭스를 markdown 표로 출력하고 종료 코드 0.</div>
+      </li>
+
+      <li>
+        <h4>run_pilot.py — 10-task × 3-harness 파일럿</h4>
+        <p class="why">왜 파일럿이 30셀인가? — 통계 검정에 필요한 최소 셀 수가 30이고(중심극한정리), wall-clock 4시간 안에 끝나야 주말 작업이 가능하기 때문이다.</p>
+        <pre class="guide-fence"><span class="cmt"># STEP10 — _candidates/runner/run_pilot.py</span>
+<span class="str">"""10-task × 3-harness = 30셀 파일럿. wall-clock 4시간 목표."""</span>
+<span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">import</span> time, yaml
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> runbook.runner <span class="kw">import</span> run_many
+
+DATA = Path(__file__).parent / <span class="str">"data"</span>
+HARNESSES = [(<span class="str">"pi-dev"</span>, <span class="str">"gpt-4o"</span>), (<span class="str">"hermes-dev"</span>, <span class="str">"claude-sonnet-4-5"</span>), (<span class="str">"autogen-dev"</span>, <span class="str">"gpt-4o"</span>)]
+
+<span class="kw">def</span> main() -> int:
+    tasks = yaml.safe_load((DATA / <span class="str">"tasks.yaml"</span>).read_text(encoding=<span class="str">"utf-8"</span>))[:<span class="num">10</span>]
+    t0 = time.perf_counter()
+    <span class="kw">for</span> hid, model <span class="kw">in</span> HARNESSES:
+        run_many(tasks, hid, model)
+    dt = time.perf_counter() - t0
+    print(<span class="str">f"30 cells in {dt:.1f}s ({dt/<span class="num">30</span>:.1f}s/cell)"</span>)
+    <span class="kw">return</span> <span class="num">0</span> <span class="kw">if</span> dt < <span class="num">4</span> * <span class="num">3600</span> <span class="kw">else</span> <span class="num">2</span>
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="kw">raise</span> SystemExit(main())</pre>
+        <div class="guide-gate"><strong>통과 조건 —</strong> 종료 코드 0, 평균 cell time &lt; 480초. <code>output/result.json</code> 정확히 30줄.</div>
+      </li>
+
+    </ol>
+
+    <div class="why-inline">
+      <strong>왜 이 순서로 개발하는가 (5계층 답변 4/5)</strong>
+      STEP01→02는 vendor 코드를 우리 환경에서 import 가능하다는 신뢰를 만든다. STEP03 schema는 이후 모든 adapter의 contract다. STEP04→05는 두 adapter를 서로 다른 vendor에서 가져와 패턴이 재사용 가능한지 확인한다. STEP06 runner는 5개 adapter를 합치는 첫 시도이고, STEP07 trace는 같은 trace가 OTel로도 떨어지는지 확인한다. STEP08 validate는 paper reproducibility의 안전망이다. STEP09 report는 사람이 읽을 표로 만든다. STEP10 pilot은 30셀이 wall-clock 4시간 안에 끝나는지 확인한다. <strong>순서를 바꾸면 안 되는 이유</strong> — schema 이전에 adapter를 짜면 반환 dict가 contract 없이 떠다니고, validate 이전에 pilot을 돌리면 paper가 받는 JSON schema가 자꾸 진화한다.
+    </div>
+  </section>
+
+  <!-- ====== 9. 첫 실행 명령 (.run-block) ====== -->
+  <section class="section">
+    <h2>첫 실행 명령</h2>
+    <div class="prose">
+      <p>STEP01~STEP02가 끝났다는 전제로, "vendor가 우리 환경에서 살아 있다"는 첫 신호를 만드는 두 명령이다. 첫 명령은 환경 진단, 두 번째는 BFCL task 1개를 다섯 메트릭으로 한 번에 돌리는 동작 확인이다.</p>
+    </div>
+
+    <div class="run-block">
+      <h4>첫 실행 1 — vendor import smoke test</h4>
+      <pre class="cmd">cd _candidates/runner
+source .venv/bin/activate
+python hello.py</pre>
+      <pre class="expect">[ok] agentx
+[ok] notation_matters
+[ok] agentleak
+[ok] kvcache_index
+echo $?  # → 0</pre>
+    </div>
+
+    <div class="run-block">
+      <h4>첫 실행 2 — 단일 task × 5 adapter 한 번</h4>
+      <pre class="cmd">python -c "
+import yaml, json
+from runbook.runner import run_one
+task = yaml.safe_load(open('data/tasks.yaml', encoding='utf-8'))[0]
+row  = run_one(task, harness_id='pi-dev', model='gpt-4o')
+print(row.model_dump_json(indent=2))
+"</pre>
+      <pre class="expect">{
+  "trace_id": "9a4e7c2f...",
+  "task_id": "bfcl_0001",
+  "harness_id": "pi-dev",
+  "quality":  {"bfcl_ast_match": 0.83, "mcpp_pass1": null, "source": "src-002-..."},
+  "token":    {"tok_in_json": 4210, "tok_out_json": 318, "delta_pct": null, "source": "..."},
+  "latency":  {"ttft_p50_ms": 280.0, "itl_p90_ms": 47.0, "e2e_s": 1.42, "source": "..."},
+  "cache":    {"hit_ratio": 0.61, "source_dist": {"hbm": 0.61, "recompute": 0.39, ...}, "..."},
+  "exposure": {"leak_per_channel": {"inter_agent_msg": 0.00, ...}, "..."},
+  "unobservable": []
+}</pre>
+    </div>
+  </section>
+
+  <!-- ====== 10. 자주 막히는 지점 (.pitfall × 8) ====== -->
+  <section class="section">
+    <h2>자주 막히는 지점</h2>
+    <div class="prose">
+      <p>STEP01~STEP10을 실제로 따라 하면서 거의 반드시 한 번씩 만나는 8가지 함정이다. 증상과 해결을 같이 적었으니, 증상 키워드로 grep 해서 빠져나오면 된다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">PITFALL 01</span> 의존성 충돌 — numpy 2.x가 pandas 2.2.x ABI와 안 맞음</h5>
+      <p class="symptom"><strong>증상</strong> — <code>import pandas</code>에서 <code>numpy.core._exceptions.UFuncTypeError</code> 또는 <code>ImportError: numpy.core.multiarray failed to import</code>. macOS Apple Silicon에서 특히 자주 발생.</p>
+      <p class="fix"><strong>해결</strong> — <code>pip install "numpy==1.26.4" "pandas==2.2.3"</code>로 둘을 동시에 핀. numpy 2.0+는 pandas 2.2의 <code>ArrowDtype</code> 백엔드와 ABI가 다르다. <code>requirements.txt</code>에 두 줄을 같이 박아둔다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">PITFALL 02</span> API 키 미설정 — OPENAI_API_KEY 환경변수 비어 있음</h5>
+      <p class="symptom"><strong>증상</strong> — <code>run_one</code>이 token 메트릭을 None으로 채우고 <code>unobservable</code>에 "token"을 추가함. Quality는 계산되지만 latency·cache는 null로 떨어짐.</p>
+      <p class="fix"><strong>해결</strong> — <code>cp .env.example .env</code> 후 두 키 채우기. <code>direnv</code>나 <code>python-dotenv</code> 둘 중 하나만 쓴다. <code>.env</code>는 <code>.gitignore</code>에 박고, <code>.env.example</code>만 커밋한다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">PITFALL 03</span> trace 누락 — OTel exporter 안 켜짐</h5>
+      <p class="symptom"><strong>증상</strong> — <code>output/trace.json</code> 파일은 생기는데 줄 수가 호출 횟수보다 적음. Latency 메트릭이 0으로 떨어짐.</p>
+      <p class="fix"><strong>해결</strong> — <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>를 <code>.env</code>에 명시하고, runner의 첫 줄에서 <code>opentelemetry.trace.get_tracer_provider()</code>로 provider가 <code>BatchSpanProcessor</code>를 들고 있는지 assert. 안 그러면 trace가 stdout으로만 가고 파일이 안 채워진다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">PITFALL 04</span> hash 미스매치 — cache_salt가 task prompt 중간에 박힘</h5>
+      <p class="symptom"><strong>증상</strong> — 동일 task를 두 번 돌렸는데 cache_hit_ratio가 매번 다르고, vendor의 <code>agentx.cache_4cond</code>가 "prefix boundary moved" 경고를 stderr에 찍음.</p>
+      <p class="fix"><strong>해결</strong> — <code>cache_salt</code>는 system prompt의 <em>맨 앞</em> 또는 <em>맨 끝</em>에만 박는다. task 본문 중간에 박으면 prefix 경계가 흔들려 hit ratio가 잡음에 묻힌다. PwC의 4-caching 실험(<code>src-001</code>)이 정확히 이 함정을 측정해 두었다 — 동적 콘텐츠는 system prompt 말미로.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">PITFALL 05</span> 비동기 race condition — multi-agent trace 동시 emit</h5>
+      <p class="symptom"><strong>증상</strong> — AgentLeak 시나리오를 돌릴 때 trace.json 줄 순서가 실행 순서와 다르게 섞임. 어떤 채널의 누출률이 다른 채널보다 한참 미래 시점에 찍힘.</p>
+      <p class="fix"><strong>해결</strong> — <code>runbook/trace.py</code>의 <code>emit()</code>을 <code>threading.Lock</code> 또는 <code>asyncio.Lock</code>으로 감싼다. 다섯 adapter가 직렬 호출이지만 adapter 안에서 multi-agent 시나리오가 동시에 trace를 찍으면 lock 없이는 순서가 보장되지 않는다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">PITFALL 06</span> 인코딩 깨짐 — 한글 프롬프트가 escape 시퀀스로 출력</h5>
+      <p class="symptom"><strong>증상</strong> — BFCL task 중에 한국어 user prompt가 포함된 셀이 있고, <code>output/trace.json</code>에서 <code>"user_msg": "안녕하세요"</code>처럼 유니코드 escape로 떨어짐.</p>
+      <p class="fix"><strong>해결</strong> — <code>json.dumps(evt, ensure_ascii=False)</code>를 <code>trace.py</code>에서 강제. <code>report.py</code>에서 pandas로 읽을 때도 <code>pd.read_json(..., encoding='utf-8')</code>을 명시. 기본값은 시스템 ANSI codepage라 macOS에서는 잘 보이지만 Windows/WSL2에서는 깨질 수 있다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">PITFALL 07</span> subprocess hang — vendor 도구가 stdin을 닫지 않음</h5>
+      <p class="symptom"><strong>증상</strong> — <code>run_one</code>이 무한 대기. ps에서 보면 python 프로세스가 정상 종료 안 한 채 살아 있음. <code>cache.measure</code>에서 특히 자주 발생.</p>
+      <p class="fix"><strong>해결</strong> — <code>subprocess.run(..., timeout=300)</code>을 절대 빼지 않는다. timeout 초과 시 <code>proc.kill()</code> + <code>proc.wait()</code>로 정리. vendor 코드가 stdin을 닫지 않으면 EOF가 안 와서 대기한다. <code>input=payload</code>를 명시하면 Python이 payload 끝에서 stdin을 닫아주지만, vendor가 또 stdin에서 더 읽으면 같은 문제.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">PITFALL 08</span> 권한 — vendor/ 디렉토리가 read-only 또는 submodule HEAD가 detached</h5>
+      <p class="symptom"><strong>증상</strong> — <code>pip install -e vendor/agentx-harness</code>가 <code>error: can't create or remove file in 'vendor/agentx-harness'</code>. 또는 <code>git submodule update</code>가 "fatal: unable to access" 에러.</p>
+      <p class="fix"><strong>해결</strong> — vendor는 절대 editable install 하지 않는다. <code>sys.path</code> prepend로 import만 한다. submodule update는 <code>--depth 1</code>로 shallow clone — 그래야 detached HEAD가 안 된다. 권한 에러면 <code>git submodule deinit -f vendor/X &amp;&amp; git submodule update --init vendor/X</code>.</p>
+    </div>
+  </section>
+
+  <!-- ====== 11. 테스트 방법 ====== -->
+  <section class="section">
+    <h2>테스트 방법</h2>
+    <div class="prose">
+      <p>정량 테스트 두 종류로 runbook이 "5개 메트릭을 같은 trace에서 동시에 떨어뜨린다"는 약속을 검증한다. 첫 번째는 schema 검증(구조), 두 번째는 파일럿 일관성(통계).</p>
+    </div>
+
+    <h3>정량 테스트 1 — schema 검증</h3>
+    <div class="prose">
+      <p><strong>목적</strong>: <code>output/result.json</code>의 모든 줄이 Pydantic + jsonschema 양쪽 schema에 동시에 통과하는지 확인.</p>
+      <p><strong>입력</strong>: STEP10 파일럿 결과 <code>output/result.json</code>(30줄).</p>
+      <p><strong>명령</strong>: <code>python -m runbook.validate output/result.json</code></p>
+      <p><strong>통과 기준</strong>: 출력 <code>bad=0</code>, 종료 코드 0. <code>unobservable</code> 배열이 5개 메트릭 중 0~2개를 포함할 수 있고(폐쇄형 하네스), 3개 이상이면 그 cell은 별도 표시.</p>
+    </div>
+
+    <h3>정량 테스트 2 — 파일럿 일관성</h3>
+    <div class="prose">
+      <p><strong>목적</strong>: 동일 task × 동일 harness를 3회 반복했을 때 cache_hit_ratio와 ttft_p50_ms의 변동계수(CV)가 5% 미만인지 확인. 이보다 크면 trace 동기화가 깨진 것이다.</p>
+      <p><strong>입력</strong>: STEP10 파일럿 결과에서 동일 task × 동일 harness 셀 3개.</p>
+      <p><strong>명령</strong>:</p>
+      <pre class="guide-fence"><span class="cmt"># 일관성 검사 — 동일 task × 동일 harness × 3회 반복의 CV</span>
+python -c "
+import json, statistics
+rows = [json.loads(l) for l in open('output/result.json', encoding='utf-8').readlines() if l.strip()]
+by_key = {}
+for r in rows:
+    k = (r['task_id'], r['harness_id'])
+    by_key.setdefault(k, []).append(r)
+
+bad = 0
+for k, samples in by_key.items():
+    if len(samples) &lt; 3: continue
+    ch = [s['cache']['hit_ratio'] for s in samples if s['cache']['hit_ratio'] is not None]
+    lt = [s['latency']['ttft_p50_ms'] for s in samples if s['latency']['ttft_p50_ms'] is not None]
+    for name, vs in [('cache_hit', ch), ('ttft_p50', lt)]:
+        if len(vs) &lt; 3: continue
+        cv = statistics.stdev(vs) / statistics.mean(vs)
+        if cv &gt; 0.05:
+            print(f'[fail] {k} {name} cv={cv:.3f}')
+            bad += 1
+print(f'bad={bad}')
+"</pre>
+      <p><strong>통과 기준</strong>: 출력 <code>bad=0</code>. cache_hit_ratio CV &lt; 5%, ttft_p50_ms CV &lt; 5%.</p>
+    </div>
+
+    <div class="why-inline">
+      <strong>왜 이 두 테스트인가 (5계층 답변 보조)</strong>
+      schema 검증은 paper reproducibility의 안전망이고, 일관성 검사는 trace 동기화가 진짜로 같은 trace에서 동시에 떨어졌다는 증거다. schema만 통과하고 일관성이 깨지면 "5개 메트릭이 동시에 찍혔지만 각자 다른 시점에 찍혔다"는 race condition이 숨어 있다. 두 테스트를 같이 통과해야 trade-off 표가 진짜 trade-off다.
+    </div>
+  </section>
+
+  <!-- ====== 12. 다른 프로젝트 시나리오 (.scenario-grid × 4) ====== -->
+  <section class="section">
+    <h2>다른 프로젝트에서 가져다 쓸 수 있는 문장 — 4가지 시나리오</h2>
+    <div class="prose">
+      <p>이 후보의 runbook 패턴은 우리 프로젝트 외 4가지 다른 종류의 프로젝트에서 그대로 재사용된다. 각 시나리오는 "이 후보의 어떤 결정이 어떤 프로젝트의 어떤 함정을 푸는가"에 대한 한 줄 답이다.</p>
+    </div>
+
+    <div class="scenario-grid">
+      <div class="scenario-card">
+        <h5>메모리 시스템 프로젝트</h5>
+        <p>메모리 write/read가 "캐시 적중률"과 "노출"을 동시에 깎는다는 사실을 같은 trace에서 본다 — MemGPT/Letta 평가에 그대로 적용 가능. <code>schema.py</code>의 <code>unobservable</code> 배열이 메모리 시스템의 "내부 복원 불가" 셀을 정직하게 표시한다.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>프라이버시/보안 프로젝트</h5>
+        <p>AgentLeak의 7-channel evaluator를 runbook 한 줄로 �어 멀티 에이전트 시스템의 누출률을 같은 trace에서 본다 — Privacylens·Tensor Trust·AgentDojo 평가 셋과 호환. 1,000-scenario AgentLeak 셋을 그대로 재사용한다.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>과추론/추론 비용 프로젝트</h5>
+        <p>NotationMatters의 TOON/TRON 표기를 <code>delta_pct</code>로 떨어뜨려 "추론 모드를 켜면 토큰이 줄까 늘까"를 정확히 본다 — Qwen3 thinking on/off·DeepSeek-R1-Distill 같은 모델별 변동성 분석에 그대로 적용.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>트랜잭션/도구 호출 프로젝트</h5>
+        <p>BFCL의 4 캐시 조건 + cache_salt 통제로 "도구 결과가 캐시에 들어갈 때와 빠질 때 trade-off"를 정확히 본다 — AutoGen handoffs·LangGraph subgraph 평가의 비용-지연 trade-off 표에 그대로 적용.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== 13. 기존 출처와 한계 ====== -->
+  <section class="section">
+    <h2>기존 출처와 한계</h2>
+
+    <h3>기존 출처를 어떻게 묶어 쓰는가</h3>
+    <div class="prose">
+      <p>다섯 출처가 각각 한 가지 메트릭의 측정 절차를 제공한다. runbook은 이 다섯 절차를 한 trace 위에서 직렬로 묶는다.</p>
+
+      <ul>
+        <li><code>src-001-dont-break-the-cache.md</code> (paper) — 캐시 전략 4가지(No Cache / Full Context / System Prompt Only / Exclude Tool Results) 비용·지연 동시 측정 절차를 가져옵니다. cache_salt를 어떻게 prefix 경계로 다루는지 통제 방식을 차용합니다.</li>
+        <li><code>src-002-notation-matters.md</code> (paper) — BFCL·StableToolBench·MCPToolBenchPP·MCP-Universe 4개 표준 데이터셋을 그대로 가져와 Quality·Token을 동시에 측정합니다. JSON vs TOON vs TRON 세 표기를 같은 schema에 태울 수 있습니다.</li>
+        <li><code>src-003-agentic-benchmark-inferencex.md</code> (oss) — InferenceX의 393세션 replay 코드를 차용해 Cache·Latency 메트릭을 뽑습니다. 특히 <em>cache-source distribution</em>(HBM/host memory/recompute 어디서 토큰이 서비스됐는지) 변수가 우리 runbook의 핵심 필드 하나가 됩니다.</li>
+        <li><code>src-005-llmd-kvcache-wins.md</code> (blog) — llm-d 글에서 "cache hit ratio + P50/P90 TTFT + mean wait queue + tokens/s + cost/MTok" 다섯 메트릭을 한 실험에서 함께 본 구성 방식을 차용합니다. 우리도 5메트릭 동시 노출 표를 runbook의 표준 출력으로 박아둡니다.</li>
+        <li><code>src-011-agentleak-internal-channel.md</code> (paper) — 7개 내부 채널(inter-agent message / shared memory / tool argument 등) 별 누출률을 Exposure 메트릭의 표준 분류로 사용합니다. 1,000개 의료·금융·법률·기업 시나리오를 Quality 측정의 멀티에이전트 변형 셋으로 재사용합니다.</li>
+      </ul>
+
+      <p>묶는 방식은 단순합니다. 각 출처의 측정 함수가 <code>(trace_id, metric_name) → float</code> 같은 시그니처로 노출되도록 얇은 어댑터를 짜고, runbook runner가 한 task에 다섯 어댑터를 순서대로 호출한 뒤 결과를 <code>result.json</code> 한 줄로 묶어냅니다.</p>
+
+      <div class="why-inline">
+        <strong>왜 result.json 한 줄 포맷인가 (CSV나 Parquet이 아니라)</strong>
+        같은 trace에서 5개 출처의 측정 함수가 부르는 시그니처를 <code>{(trace_id, metric_name) → float}</code>로 통일하고 결과를 한 줄 JSON으로 모으면 사람이 grep 가능하고 도구가 stream으로 읽을 수 있다. CSV는 nested dict(cache_source_dist, leak_per_channel)를 한 셀에 못 담고, Parquet은 schema 진화마다 reader를 다시 짜야 한다. ndjson 한 줄은 둘 다 자연스럽게 처리한다.
+      </div>
+    </div>
+
+    <figure class="figure" aria-labelledby="fig3-cap">
+      <svg viewBox="0 0 760 320" role="img" xmlns="http://www.w3.org/2000/svg">
+        <!-- 좌측 5개 출처 박스 -->
+        <g font-family="var(--font-mono)" font-size="10">
+          <rect x="20" y="30" width="170" height="46" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+          <text x="105" y="50" text-anchor="middle" fill="var(--ink)">Don't Break the Cache</text>
+          <text x="105" y="66" text-anchor="middle" fill="var(--ink-3)">paper · 4 cache 전략</text>
+
+          <rect x="20" y="92" width="170" height="46" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+          <text x="105" y="112" text-anchor="middle" fill="var(--ink)">Notation Matters</text>
+          <text x="105" y="128" text-anchor="middle" fill="var(--ink-3)">paper · BFCL+MCPToolBenchPP</text>
+
+          <rect x="20" y="154" width="170" height="46" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+          <text x="105" y="174" text-anchor="middle" fill="var(--ink)">AgentX (InferenceX)</text>
+          <text x="105" y="190" text-anchor="middle" fill="var(--ink-3)">oss · 393세션 replay</text>
+
+          <rect x="20" y="216" width="170" height="46" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+          <text x="105" y="236" text-anchor="middle" fill="var(--ink)">llm-d (kvcache.Index)</text>
+          <text x="105" y="252" text-anchor="middle" fill="var(--ink-3)">blog · 5메트릭 동시</text>
+
+          <rect x="20" y="278" width="170" height="46" rx="4" fill="var(--surface-raised)" stroke="var(--rule)"/>
+          <text x="105" y="298" text-anchor="middle" fill="var(--ink)">AgentLeak</text>
+          <text x="105" y="314" text-anchor="middle" fill="var(--ink-3)">paper · 7 internal channels</text>
+        </g>
+
+        <!-- 가운데 runbook runner -->
+        <rect x="290" y="130" width="180" height="80" rx="8" fill="var(--surface-sunken)" stroke="var(--accent-2)" stroke-width="1.6"/>
+        <text x="380" y="158" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--accent-2)">runbook runner</text>
+        <text x="380" y="176" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ink-3)">5 adapters · serial</text>
+        <text x="380" y="192" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ink-3)">trace.json 한 줄</text>
+
+        <!-- 우측 출력 -->
+        <rect x="580" y="130" width="160" height="80" rx="6" fill="none" stroke="var(--ink-2)" stroke-width="1.4"/>
+        <text x="660" y="158" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">result.json</text>
+        <text x="660" y="176" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ink-3)">Q · T · L · C · E</text>
+        <text x="660" y="192" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ink-3)">per task × per harness</text>
+
+        <!-- 화살표 -->
+        <g stroke="var(--rule-strong)" stroke-width="1.1" fill="none">
+          <line x1="190" y1="53" x2="288" y2="150" marker-end="url(#arr5b)"/>
+          <line x1="190" y1="115" x2="288" y2="160" marker-end="url(#arr5b)"/>
+          <line x1="190" y1="177" x2="288" y2="170" marker-end="url(#arr5b)"/>
+          <line x1="190" y1="239" x2="288" y2="180" marker-end="url(#arr5b)"/>
+          <line x1="190" y1="301" x2="288" y2="195" marker-end="url(#arr5b)"/>
+          <line x1="470" y1="170" x2="578" y2="170" marker-end="url(#arr5b)"/>
+        </g>
+
+        <defs>
+          <marker id="arr5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--rule-strong)"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>
+        <strong>도식 3.</strong> 다섯 출처의 측정 절차가 runbook runner 한 곳에 직렬로 합쳐져 <code>result.json</code> 한 줄로 떨어진다. 명제: <em>"5개 도구를 새로 만들지 않는다 — 어댑터 5개만 더한다."</em>
+      </figcaption>
+    </figure>
+
+    <h3>어려운 점 / 알 수 없는 점</h3>
+    <div class="prose">
+      <ul>
+        <li><strong>Quality × Cache를 동시에 본 선례가 적다.</strong> PwC 논문은 Quality와 Cache를 동시에 측정한 게 아니라 비용·지연 두 축만 본다. "압축 적용 → Quality 점수 차이 → cache hit 차이" 3축을 한 셀에 올린 적은 사실상 없다. 첫 시도에서 빈 셀이 많이 나올 가능성이 높다.</li>
+        <li><strong>다섯 도구의 시간축이 서로 다르다.</strong> AgentX의 replay는 "1시간 측정 창" 단위, BFCL은 per-task 단위, AgentLeak은 1,000-scenario batch 단위다. 한 trace에서 다섯 메트릭을 묶으려면 wall-clock 기준 동기화 방식이 필요하다 — 단순한 <code>time.perf_counter()</code> 한 줄로는 부족할 수 있다.</li>
+        <li><strong>Exposure 메트릭은 multi-agent에서만 의미가 있다.</strong> AgentLeak의 7개 채널은 에이전트 간 통신이 일어나야 측정된다. 단일 에이전트 시나리오에서 Exposure 셀은 항상 0이라 빈 셀이 많아진다. "단일/멀티 측정 단위 차이"를 명시적으로 표시해야 한다.</li>
+        <li><strong>차별화 부담.</strong> InferenceX는 이미 5메트릭에 가까운 지표를 한 실험에서 본다. AgentLeak은 이미 7채널 exposure를 본다. 우리 runbook이 "둘을 한 trace에서 �었다"는 것 외에 진짜로 새로 주는 게 뭔지 paper에 분명히 적어야 한다 — 안 그러면 "이미 있는 걸 다시 묶었을 뿐"이라는 평가에서 살아남기 어렵다.</li>
+        <li><strong>폐쇄형 하네스 한계.</strong> Claude Code·Codex 같은 폐쇄형 하네스는 cache_source 분포나 tool argument 같은 내부 필드를 노출하지 않는다. 이런 경우 cache·exposure 셀이 모두 null로 남고, runbook은 "관측 불가" 셀로 정확히 표시해야 한다(추측으로 채우면 안 된다).</li>
+      </ul>
+    </div>
+
+    <div class="pullquote">
+      <p>"에이전트 하네스 평가는 5개 메트릭을 한 trace에서 동시에 묶어 같은 표에 올려야 한다 — 그래야 trade-off가 보이고, 한 지표만 최적화하는 함정을 피할 수 있다."</p>
+    </div>
+  </section>
+
+  <!-- ====== 14. 근거가 된 출처 ====== -->
+  <section class="section">
+    <h2>근거가 된 출처</h2>
+    <div class="sources">
+      <h5>Sources</h5>
+      <ul>
+        <li><span><code>src-001-dont-break-the-cache.md</code></span><span class="kind">paper</span></li>
+        <li><span><code>src-002-notation-matters.md</code></span><span class="kind">paper</span></li>
+        <li><span><code>src-003-agentic-benchmark-inferencex.md</code></span><span class="kind">oss</span></li>
+        <li><span><code>src-005-llmd-kvcache-wins.md</code></span><span class="kind">blog</span></li>
+        <li><span><code>src-011-agentleak-internal-channel.md</code></span><span class="kind">paper</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="foot">
+    <p>
+      <a href="./candidate-04.html">← 후보 04 · Counterfactual 단위</a>
+      &nbsp;·&nbsp;
+      <a href="./candidate-06.html">후보 06 · Black-box Proxy →</a>
+      &nbsp;·&nbsp;
+      <a href="./index.html">인덱스로</a>
+    </p>
+    <p style="margin-top:0.6rem;">research/2026-08-24-flow-optimization-research · <strong>후보 05</strong></p>
+  </footer>
+
+</div>
+
+</body>
+</html>

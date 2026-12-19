@@ -1,0 +1,167 @@
+{
+  "category": "11-효과",
+  "category_title_ko": "효과",
+  "category_title_en": "Effect / Side-effect Management",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "11", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 78,
+      "name": "Cross-Harness Effect Replay Bench",
+      "one_liner": "여러 하네스의 외부 효과를 같은 시험대로 비교",
+      "key_concepts": [
+        {"term": "side effect", "ko_explanation": "부수 효과. LLM이 도구를 호출해 외부 세계(이메일 발송, DB 변경, 결제 등)의 상태를 바꾸는 행위. 단순히 텍스트 답을 만드는 것과 대비되는 개념."},
+        {"term": "cross-harness", "ko_explanation": "여러 프레임워크 간. LangGraph·OpenHands·OpenAI Agents SDK처럼 서로 다른 에이전트 실행 환경을 가로지른다는 뜻."},
+        {"term": "false success", "ko_explanation": "거짓 성공. LLM이 '작업 완료'라고 답했지만 실제 외부 상태는 의도와 어긋난 경우."}
+      ],
+      "how_it_works": "1단계: 같은 사용자 의도·시나리오를 여러 하네스에 동일하게 입력한다. 2단계: 각 하네스의 도구 호출 기록과 외부 상태 변화를 수집한다. 3단계: (a) 같은 의도인데 다른 외부 결과가 나온 비율, (b) 거짓 성공 비율, (c) 거짓 실패 비율을 분리 측정한다. 4단계: 외부 상태 오라클이 진짜 외부 시스템과 동기화돼 결과를 채점한다. 결과는 하네스 간 '결과 보존 능력' 순위로 정리된다.",
+      "principle": "같은 레시피를 여러 셰프에게 맡겨 음식을 비교하는 시식회와 같다. 요리사가 달라도 재료·조리 기준을 통일하면 누가 더 일관되게 결과 내는지 비교할 수 있다. PAE 연구가 보여주듯 LLM이 '성공'이라 답한 것의 27~78%가 절차 위반을 숨기고 있어, 진짜 외부 상태로 다시 채점하는 외부 심판이 필수다. 이 시험대는 그 외부 심판을 표준화한다.",
+      "terminology": [
+        {"term": "external state oracle", "ko_explanation": "외부 상태 심판. 외부 시스템(DB, 이메일함, 결제 로그)에 직접 대조해 결과를 판단하는 참조 기준."},
+        {"term": "scenario equivalence", "ko_explanation": "시나리오 동등성. 서로 다른 하네스에서도 '같은 작업'을 어떻게 정의할지에 대한 연구 과제."},
+        {"term": "replay", "ko_explanation": "재실행. 같은 입력을 다시 흘려 결과를 재현하는 행위."}
+      ],
+      "tech_keywords": ["cross-harness benchmark", "false-success measurement", "external state oracle", "replay diff", "framework comparison"],
+      "related_projects": "cat11의 Semantic Effect Oracle가 정의한 intent-aware 검증 metric을 시나리오 표준화 레이어에 끌어다 쓰며, cat02의 Contract 보존 검증 harness와는 시나리오 동등성 문제를 함께 다룬다."
+    },
+    {
+      "rank": 2,
+      "cat": "11", "topic_n": 4, "idea_idx": 8, "tier": "A", "total": 76,
+      "name": "Confirmation Channel Security Analyzer",
+      "one_liner": "승인 알림이 해킹 입구가 되는 문제 차단",
+      "key_concepts": [
+        {"term": "confirmation channel", "ko_explanation": "확인 채널. 위험한 동작을 사용자가 승인할 때 메시지가 오가는 통로. 알림 창, 푸시, 결재 팝업 등이 대표적."},
+        {"term": "out-of-band (OOB)", "ko_explanation": "대역 외. LLM이 보는 텍스트 흐름과 분리된 별도 통신 채널. 본 대화가 아닌 다른 경로로 신호를 보내는 것."},
+        {"term": "prompt injection", "ko_explanation": "프롬프트 주입 공격. 사용자가 보는 텍스트 안에 악성 지시를 숨겨 LLM의 행동을 조종하는 기법."}
+      ],
+      "how_it_works": "1단계: Claude Code·LangGraph·Pi 같은 하네스의 confirmation UI를 분석한다. 2단계: confirmation 메시지가 LLM의 자연어 해석을 거치는지, 직렬화 구조인지 분류한다. 3단계: 사용자 의도와 분리된 채널, 도구 결과와 분리된 채널을 가진 직렬화 프로토콜을 설계한다. 4단계: ASPI 측정 방식(728개 시나리오)으로 새 프로토콜의 공격 표면을 측정해 기존 UI와 비교한다.",
+      "principle": "사용자가 '예, 결제합니다' 버튼을 누르기 직전, 그 메시지 자체가 조작당할 수 있다는 게 핵심 발견이다. ASPI는 o3의 공격 성공률을 1.8%에서 34%로 끌어올린 직접 원인이 'clarification 인터페이스의 채널 특성'이라는 점을 분리해냈다. 안전한 의사결정의 마지막 방어선을 자연어 해석에서 빼내, 정해진 직렬화 형식으로 보내면 LLM이 그걸 오독할 수 없다.",
+      "terminology": [
+        {"term": "channel separation", "ko_explanation": "채널 분리. 의도·결과의 통로를 LLM의 본 대화와 물리적으로 나누는 설계 원칙."},
+        {"term": "serialized confirmation protocol", "ko_explanation": "직렬화 확인 프로토콜. 자연어가 아닌 정해진 데이터 구조(JSON, 서명 등)로 승인 신호를 표현한 규약."},
+        {"term": "state-dependent attack", "ko_explanation": "상태 의존 공격. 에이전트가 '확인 요청 중' 상태로 바뀔 때만 성공률이 치솟는 공격 패턴."}
+      ],
+      "tech_keywords": ["out-of-band channel", "structured confirmation", "prompt injection surface", "channel-separated protocol", "ASPI mitigation"],
+      "related_projects": "cat10의 권한 가드 oracle이 정의한 위험 분류를 confirmation 메시지에 매핑하고, cat02의 Contract primitive는 의도↔실행 binding을 직렬화하는 채널 분리 구현 후보다."
+    },
+    {
+      "rank": 3,
+      "cat": "11", "topic_n": 2, "idea_idx": 3, "tier": "A", "total": 76,
+      "name": "LLM-Plan-Changed Compensation Audit",
+      "one_liner": "계획 변경으로 빚어진 외로운 효과를 자동 발견",
+      "key_concepts": [
+        {"term": "plan change", "ko_explanation": "계획 변경. 에이전트가 작업 도중에 'A로 가자'던 의도를 'B로 바꾸자'로 수정하는 사건."},
+        {"term": "staged effect", "ko_explanation": "대기 중인 외부 효과. 일단 예약은 했지만 아직 최종 실행 전 상태인 외부 호출."},
+        {"term": "orphan effect", "ko_explanation": "고아 효과. 원래 의도가 바뀌었는데도 외부에 그대로 남은 효과. 책임을 모르는 상태."}
+      ],
+      "how_it_works": "1단계: 실행 이벤트 로그에서 의도(intent)와 효과(effect)의 binding 메타데이터를 함께 기록하는 audit log schema를 정의한다. 2단계: LLM이 조용히 계획을 바꿔도 잡도록 re-plan 신호를 surface-level tool call 밖에서도 탐지한다. 3단계: 현재 외부 상태와 이전 단계의 예약 효과를 대조해 고아 효과를 자동으로 찾는다. 4단계: 발견된 고아 효과는 감사자나 사용자에게 제시해 책임 소재를 명확히 한다.",
+      "principle": "출장 취소했는데 호텔·비행기 예약은 그대로 남은 상황과 같다. 한 번의 의도 변경이 외부 세계에 흔적을 남기는데, 그 흔적이 누구 책임인지 추적할 audit log가 없다면 손실은 고아가 된다. 이벤트가 일어난 순서 그대로 기록하는 이벤트 소싱(event sourcing) 사고방식이 핵심이며, 모든 단계에서 의도와 효과의 binding이 보존돼야 나중에 reconciliation이 가능하다.",
+      "terminology": [
+        {"term": "audit log", "ko_explanation": "감사 로그. 누가 무엇을 언제 했는지 추적 가능한 형태로 남긴 기록."},
+        {"term": "event sourcing", "ko_explanation": "이벤트 소싱. 현재 상태 대신 상태를 바꾼 사건들의 순서를 기록으로 남기는 설계 방식."},
+        {"term": "reconciliation", "ko_explanation": "대조·조정. 기록과 실제 외부 상태를 비교해 차이를 찾는 작업."}
+      ],
+      "tech_keywords": ["intent-effect binding", "plan change detection", "orphan effect reconciliation", "audit log schema", "event-sourced lineage"],
+      "related_projects": "cat11의 Cross-Harness Effect Replay Bench의 audit schema를 입력으로 쓰고, cat11의 Semantic Compensation Library가 발견된 고아 효과를 자동으로 보상하는 액터가 된다."
+    },
+    {
+      "rank": 4,
+      "cat": "11", "topic_n": 1, "idea_idx": 0, "tier": "B", "total": 69,
+      "name": "Semantic Effect Oracle for Tool-Using Agents",
+      "one_liner": "에이전트 성공 보고가 진짜인지 검증하는 심판",
+      "key_concepts": [
+        {"term": "oracle", "ko_explanation": "오라클. 결과의 정답을 결정적으로 판단하는 참조 기준. 시험의 채점관과 같은 역할."},
+        {"term": "shadow state", "ko_explanation": "그림자 상태. 실제 외부에 적용하기 전 미리 가상으로 실행해 결과를 예측한 상태."},
+        {"term": "effect outbox", "ko_explanation": "외부 효과 대기함. 실행 전 외부 호출을 잠시 담아두는 메일함 같은 곳."}
+      ],
+      "how_it_works": "1단계: LLM이 도구를 호출하면 실제 외부 실행 전 shadow state에서 같은 효과를 가상 실행한다. 2단계: 실제 실행 결과와 shadow state 결과를 비교한다. 3단계: LLM self-report와 외부 상태의 차이 비율(divergence rate)을 정량화한다. 4단계: LangGraph·OpenHands 두 하네스에서 동일 oracle로 검증해 cross-harness로 비교한다.",
+      "principle": "학생이 '합격'이라 자평했을 때 채점표로 확인하는 시험관과 같다. LLM이 답을 만들어도 외부 세계가 정말 의도대로 바뀌었는지는 별개 문제다. BIRD Mini-Dev에서 CAIT Rate가 45.8~59.1%로 측정된 만큼 답이 맞는 것 같아도 흔적은 자주 잘못돼 있다. 그림자에서 미리 결과를 예측하고 effect outbox에 잠시 대기시켜 비교하는 패턴은 Cordon 프리프린트가 이론적으로 제안한 바 있으며, 이 프로젝트는 그걸 실제로 구현한다.",
+      "terminology": [
+        {"term": "intent-aware verification", "ko_explanation": "의도 인지 검증. 단순히 호출이 성공했는지가 아니라 사용자 의도가 충족됐는지까지 보는 검증."},
+        {"term": "divergence rate", "ko_explanation": "불일치 비율. LLM이 보고한 성공과 실제 외부 상태가 다른 빈도."},
+        {"term": "deterministic", "ko_explanation": "결정적. 같은 입력에 대해 항상 같은 결과가 나오는 성질."}
+      ],
+      "tech_keywords": ["intent-aware verification", "shadow state", "effect outbox", "deterministic oracle", "divergence rate"],
+      "related_projects": "cat11의 Cross-Harness Effect Replay Bench의 채점 심판으로 재사용되고, cat02의 Contract 보존 검증 harness가 정의한 '성공의 정의'를 이 oracle이 외부 상태로 다시 검증한다."
+    },
+    {
+      "rank": 5,
+      "cat": "11", "topic_n": 3, "idea_idx": 7, "tier": "B", "total": 67,
+      "name": "Phase-Boundary Consistency Verifier",
+      "one_liner": "메모리 압축 경계에서 정보 유출 확인 검사기",
+      "key_concepts": [
+        {"term": "compaction", "ko_explanation": "압축 정리. LLM 컨텍스트가 너무 길어질 때 오래된·덜 중요한 부분을 요약하거나 잘라내는 단계."},
+        {"term": "phase boundary", "ko_explanation": "단계 경계. 압축처럼 컨텍스트 상태가 바뀌는 경계 지점."},
+        {"term": "silent fail", "ko_explanation": "조용한 실패. 에러 신호 없이 잘못된 결과가 그냥 흘러가는 실패 모드."}
+      ],
+      "how_it_works": "1단계: 압축 직전의 tool result와 모델 컨텍스트 스냅샷을 저장한다. 2단계: 압축 직후 모델이 받는 컨텍스트를 다시 캡처한다. 3단계: (a) 경계 이전 행동이 변형 없이 등장하는 비율, (b) 경계 시점 외부 상태 스냅샷이 일관되게 매핑되는 비율을 측정한다. 4단계: SWE-bench 스타일 결정적 검증으로 silent fail을 자동 탐지한다.",
+      "principle": "책 챕터 사이에서 줄거리를 요약할 때 중요한 디테일이 빠졌는지 확인하는 검수자와 같다. 컨텍스트 압축은 필연적이지만, 그 경계를 잘못 넘기면 모델은 변형된 정보로 다음 단계를 진행한다. Trace Integrity Pass Rate가 39~40%로 측정된 사실은 답이 맞아도 흔적이 잘못된 경우가 절반이라는 뜻이며, 압축 경계는 그 흔적이 가장 자주 깨지는 지점이다.",
+      "terminology": [
+        {"term": "checkpoint", "ko_explanation": "검사점. 도중에 상태를 저장해두는 지점. 문제 생기면 거기로 돌아간다."},
+        {"term": "deterministic verifier", "ko_explanation": "결정적 검증기. 같은 입력에 항상 같은 판단을 내리는 검증 도구."},
+        {"term": "silent fail detection", "ko_explanation": "조용한 실패 탐지. 명시적 에러 없이 잘못된 결과가 흘러가는 것을 잡아내는 기법."}
+      ],
+      "tech_keywords": ["compaction boundary", "context consistency oracle", "phase checkpoint verification", "deterministic replay", "silent fail detection"],
+      "related_projects": "cat11의 Semantic Effect Oracle의 검증 primitive를 phase 경계에 특수화한 것이며, cat09의 context 압축 품질 연구가 측정한 압축률과 이 verifier가 측정한 무결성 비율을 결합한다."
+    },
+    {
+      "rank": 6,
+      "cat": "11", "topic_n": 1, "idea_idx": 2, "tier": "B", "total": 67,
+      "name": "Semantic Compensation Library for Cross-Domain Effects",
+      "one_liner": "도메인별 되돌리기 규칙을 통일 인터페이스로 묶기",
+      "key_concepts": [
+        {"term": "compensation", "ko_explanation": "보상. 이미 일어난 효과를 되돌리기 위한 별도 작업. 예: 결제 후 환불 요청."},
+        {"term": "cross-domain", "ko_explanation": "도메인 횡단. 결제·이메일·코드 버전 관리처럼 서로 다른 외부 시스템 영역을 가로지를 때."},
+        {"term": "semantic preservation", "ko_explanation": "의미 보존. 단순히 같은 API로 묶는 게 아니라 각 도메인의 고유한 '취소 의미'를 잃지 않는 것."}
+      ],
+      "how_it_works": "1단계: Stripe 환불, Git revert, Slack 메시지 삭제, 이메일 회수처럼 도메인별 되돌리기 API를 분석한다. 2단계: 모든 provider 호출을 하나의 unified semantic compensation interface로 감싼다. 3단계: '취소 가능 여부', '환불·회수·삭제 의미 차이'를 메타데이터로 보존한다. 4단계: 에이전트는 'cancel' 한마디로 도메인 안전하게 되돌릴 수 있다.",
+      "principle": "택배 반품 버튼이 쿠팡·이마트·해외 직구별로 다른 절차로 이어지는 것과 같다. 인터페이스만 통일하면 도메인별 미묘한 의미 차이(환불 ≠ 역이체, 회수 ≠ 삭제)를 잃는다. 항공권 환불이 항상 전액이 아닌 것처럼 보상은 원본의 정반대가 아닐 수 있다는 사실을 보존해야 한다. 마이크로소프트 보상 트랜잭션 패턴이 강조하듯 '역순일 필요는 없고, 멱등이어야 하고, 모호한 경우는 사람에게 멈춰 물어봐야 한다'는 규칙이 핵심이다.",
+      "terminology": [
+        {"term": "idempotent", "ko_explanation": "멱등성. 같은 연산을 여러 번 해도 결과가 같은 성질. 보상 트랜잭션이 실패해 재시도돼도 안전하다는 뜻."},
+        {"term": "compensating transaction", "ko_explanation": "보상 트랜잭션. 원래 작업을 취소하기 위한 별도 작업. 단순 롤백과 달리 의미 단위로 취소를 표현한다."},
+        {"term": "provider wrapper", "ko_explanation": "공급자 감싸개. 각 외부 서비스 API 위에 공통 인터페이스를 덧씌운 코드."}
+      ],
+      "tech_keywords": ["semantic compensation", "cross-domain wrapper", "Stripe refund API", "Git revert", "idempotent compensation"],
+      "related_projects": "cat11의 LLM-Plan-Changed Compensation Audit가 발견한 고아 효과를 자동으로 보상하는 액터가 되고, cat11의 Blast-Radius Containment이 일시 정지된 효과의 안전판을 이 라이브러리로 처리한다."
+    },
+    {
+      "rank": 7,
+      "cat": "11", "topic_n": 2, "idea_idx": 4, "tier": "B", "total": 67,
+      "name": "Blast-Radius Containment Pattern Library",
+      "one_liner": "연속 실패 시 위험 반경을 자동으로 좁히는 패턴",
+      "key_concepts": [
+        {"term": "blast radius", "ko_explanation": "폭발 반경. 사고가 났을 때 영향이 퍼지는 범위. 예: 결제 실패로 인해 N건의 이메일·결제가 잘못 나간 면적."},
+        {"term": "error budget", "ko_explanation": "오차 예산. 일정 시간 동안 허용되는 실패의 한도. 한도를 넘으면 자동으로 안전 모드로 전환."},
+        {"term": "progressive degradation", "ko_explanation": "점진적 퇴행. 시스템이 점점 더 제한된 모드로 들어가며 안전을 우선시하는 패턴."}
+      ],
+      "how_it_works": "1단계: 실행 이벤트와 실패 카운터를 실시간으로 집계한다. 2단계: 연속 실패 임계치(예: 3회 연속 타임아웃)에 도달하면 자동으로 격리한다. 3단계: error budget이 소진되면 사람 승인까지 자동 pause한다. 4단계: blast radius(이미 발송된 이메일 수, 이미 호출된 결제 금액 등)를 실시간 시각화한다. Cordon의 runtime containment boundary를 OSS 참조 구현으로 옮긴다.",
+      "principle": "비가 조금 오면 우산을 쓰고 흠뻑 젖기 시작하면 실내로 대피하듯 위험 단계가 올라갈수록 보호 범위를 좁히는 패턴이다. LangGraph 1.2는 timeout·retry primitive를 제공하지만 '연속 실패 시 노출 범위를 줄여라'라는 통합 패턴은 없다. OpenHands SDK v1이 system-attributable failure를 크게 줄였다는 사실은 blast radius 통제만 잘해도 운영 사고 상당 부분을 예방한다는 뜻이다.",
+      "terminology": [
+        {"term": "consecutive failure threshold", "ko_explanation": "연속 실패 임계치. 연속으로 몇 번 실패하면 격리 모드로 들어갈지 정한 값."},
+        {"term": "runtime containment", "ko_explanation": "런타임 격리. 실행 중에 사고 확산을 막는 경계 설정."},
+        {"term": "automatic isolation", "ko_explanation": "자동 격리. 사람 개입 없이 시스템이 스스로 위험 작업을 멈추는 것."}
+      ],
+      "tech_keywords": ["consecutive failure threshold", "error budget", "blast radius visualization", "runtime containment", "progressive degradation"],
+      "related_projects": "cat11의 Action-Commitment Idempotency Layer와 결합해 멈춘 효과의 중복을 방지하고, cat10의 위험 분류 oracle이 단계별 격리 깊이를 결정한다."
+    },
+    {
+      "rank": 8,
+      "cat": "11", "topic_n": 3, "idea_idx": 6, "tier": "B", "total": 63,
+      "name": "Action-Commitment Idempotency Layer",
+      "one_liner": "같은 의도가 두 번 실행돼도 외부 효과는 한 번만",
+      "key_concepts": [
+        {"term": "idempotency", "ko_explanation": "멱등성. 같은 연산을 여러 번 실행해도 결과가 한 번일 때와 같은 성질. 결제·이메일처럼 한 번만 일어나야 하는 작업의 기본 안전장치."},
+        {"term": "intent ID", "ko_explanation": "의도 식별자. 같은 사용자 의도를 표현하는 모든 호출에 동일하게 붙는 고유 표식."},
+        {"term": "deduplication", "ko_explanation": "중복 제거. 같은 키를 가진 요청을 자동으로 한 번으로 합치는 처리."}
+      ],
+      "how_it_works": "1단계: 모든 외부 효과 호출에 stable intent/effect ID를 부여한다. 2단계: 같은 ID가 다시 들어오면 (a) provider가 idempotency key를 지원하면 그걸로 자동 dedupe, (b) 지원하지 않으면 status API로 결과 대조, (c) 둘 다 안 되면 unknown outcome으로 보존한다. 3단계: LLM이 같은 의도를 두 번 표현하거나 병렬 스케줄에서 두 번 시도해도 외부에는 한 번만 적용된다.",
+      "principle": "은행 이체 버튼을 중복 클릭해도 한 번만 빠져나가게 하는 장치와 같다. Stripe처럼 일부 provider는 이미 자체 idempotency key를 제공하지만, 모든 도구를 가로지르는 통합 dedupe 레이어는 부재하다. PAE의 '거짓 성공' 27~78%와 결합하면 idempotency 부재는 거짓 성공이 실제 중복 효과로 이어지는 직접 통로다. 실패가 났을 때 결과를 'unknown outcome'으로 솔직히 보존하는 것이 자동 재시도로 인한 추가 사고를 막는다.",
+      "terminology": [
+        {"term": "idempotency key", "ko_explanation": "멱등 키. 외부 시스템에 같은 요청이 중복되지 않게 붙이는 고유 식별자."},
+        {"term": "status API reconciliation", "ko_explanation": "상태 API 대조. 외부 시스템의 현재 상태 API를 호출해 결과 일치를 확인하는 절차."},
+        {"term": "unknown outcome", "ko_explanation": "결과 미상. 성공도 실패도 아닌, 결과를 알 수 없는 상태. 자동 재시도보다 사람 확인이 안전하다."}
+      ],
+      "tech_keywords": ["idempotency key", "cross-tool dedup", "unknown outcome handling", "Stripe API pattern", "harness-agnostic layer"],
+      "related_projects": "cat11의 Blast-Radius Containment과 짝을 이뤄 멈춘 효과의 중복 발생을 차단하고, cat11의 Semantic Compensation Library가 idempotent 보상 동작의 기반을 제공한다."
+    }
+  ]
+}

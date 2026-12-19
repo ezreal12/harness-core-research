@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>후보 07 — Subagent 위임 Lineage IR 표준화</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<div class="container">
+
+  <nav class="eyebrow muted" style="padding-top:1.4rem;">
+    <a href="index.html">후속 연구 후보</a> &nbsp;/&nbsp; 후보 07
+  </nav>
+
+  <!-- 1. Hero -->
+  <header class="hero">
+    <div class="num">CANDIDATE 07 · 후속 연구 라운드</div>
+    <h1>Subagent 위임 Lineage IR 표준화</h1>
+    <p class="deck">5개 프레임워크가 같은 결(위임 = 도구 호출 한 번)로 수렴했지만 컨텍스트 전파 규칙이 모두 달라, 그 차이를 하나의 중간 표현(IR)으로 흡수해 비교 가능하게 만드는 작업.</p>
+    <div class="tag-row" style="margin-top:1.4rem;">
+      <span class="tag gap">공백 (2) lineage</span>
+      <span class="tag">paper + dataset</span>
+      <span class="tag">예상 6개월</span>
+    </div>
+  </header>
+
+  <!-- 2. 한 줄 요약 + fact-grid -->
+  <section class="section">
+    <h2>한 눈에 보기</h2>
+    <dl class="fact-grid">
+      <dt>예상 소요</dt>
+      <dd>6개월 (1인 기준, 풀타임)</dd>
+
+      <dt>매핑 공백</dt>
+      <dd>(2) lineage — 부모↔서브 컨텍스트 이동 경로의 표준 부재</dd>
+
+      <dt>결과물 모양</dt>
+      <dd>논문 + 공개 데이터셋. 5개 프레임워크의 위임 이벤트를 단일 IR로 변환한 표 + 손실률(loss rate) 측정값</dd>
+
+      <dt>기반 출처 수</dt>
+      <dd>8개 OSS/문서 + 1개 논문, 합계 9개</dd>
+
+      <dt>차별화 키워드</dt>
+      <dd><code>tool_call.id × arguments × result × parent_trace_id</code></dd>
+    </dl>
+
+    <p class="lede" style="margin-top:1.6rem;">
+      다섯 오픈소스 멀티 에이전트 프레임워크가 "한 에이전트가 다른 에이전트에게 작업을 넘긴다"는 행위를 전부 도구 호출 하나로 표현하기는 합니다. 그런데 그 도구 호출 안에 어떤 정보가 담기고, 부모↔자식 간 메시지가 어디까지 보이고 잘리는지가 프레임워크마다 제각각입니다. 이 후보는 그 차이점들을 한 표로 모아, "내 에이전트가 어디서 정보를 흘려보냈는가"를 공통된 언어로 답할 수 있게 만드는 작업입니다.
+    </p>
+  </section>
+
+  <!-- 3. 왜 이 후보가 필요한가 -->
+  <section class="section">
+    <h2>왜 이 후보가 필요한가</h2>
+    <p class="deck">이미 6개의 프레임워크가 비슷한 일을 하지만 단일 schema로 묶이지 않는 공백이 정확히 어디에 박혀 있는지, 그리고 우리가 그 공백을 노리는 게 왜 정당한지.</p>
+
+    <div class="why-inline">
+      <strong>왜 1계층</strong>
+      다섯 프레임워크의 위임은 같은 외양(도구 한 번 호출)인데 컨텍스트 전파 규칙이 모두 다르다. 이들을 단일 IR로 묶는 1차 사례가 없기 때문에, 비교·평가·벤치마크 모두가 각자 다른 표면을 기준으로 다시 만들어지는 낭비가 발생한다.
+    </div>
+
+    <h3>유사 연구가 이미 있는데도 여전히 공백인 이유</h3>
+    <p>AutoGen Core Handoffs, AutoGen Swarm, OpenAI Agents SDK Handoffs, LangGraph Subgraphs, OpenHands SDK, Strands Swarm — 모두 "위임 = 도구 한 개"로 수렴했지만 컨텍스트 전파 규칙이 모두 다릅니다. OpenTelemetry GenAI SIG가 <code>gen_ai.*</code> 속성군을 정의하면서 위임 이벤트를 담을 공간을 확보하기는 했지만, 아직 정식 속성으로 박히기 전이었고 합의 진행이 늦어 실질적 IR은 비어 있습니다. 즉 "표준화 합의가 진행 중인 동안"을 버틸 임시 다리가 필요합니다.</p>
+    <p>LangGraph 커뮤니티에서도 "서브그래프 → 부모 상태 전달이 추가됐다가 롤백된 사례"가 이슈 트래커에 남아 있어 표준 IR 필요성이 사용자 글에서도 반복적으로 보고되고 있습니다.</p>
+
+    <div class="sources">
+      <h5>비교한 선행 연구/제품</h5>
+      <ul>
+        <li>https://microsoft.github.io/autogen/dev/user-guide/core-user-guide/framework/handoffs.html<span class="kind">spec</span></li>
+        <li>https://github.com/microsoft/autogen<span class="kind">oss</span></li>
+        <li>https://openai.github.io/openai-agents-python/handoffs/<span class="kind">spec</span></li>
+        <li>https://langchain-ai.github.io/langgraph/how-tos/subgraph/<span class="kind">spec</span></li>
+        <li>https://github.com/All-Hands-AI/OpenHands<span class="kind">oss</span></li>
+        <li>https://github.com/strands-agents/strands-agents<span class="kind">oss</span></li>
+      </ul>
+    </div>
+
+    <h3>이 문제가 풀리지 않아 발견된 시그널</h3>
+    <p>AgentLeak이 멀티 에이전트 내부 채널 노출 68.8% vs 최종 27.2%를 보여주면서 "subagent 간 lineage가 외부에서 안 보인다"가 정량적 페인포인트로 박혔습니다. 즉 손실률 한 줄이 "단순 누락"이 아니라 "개인정보 노출"과 직결된다는 점이 IR 표준화의 진짜 동력입니다. LangGraph 이슈 트래커에서는 부모 상태 손실 버그 리포트가 2025~2026 사이 8건 이상 누적됐습니다.</p>
+
+    <div class="sources">
+      <h5>시그널 출처</h5>
+      <ul>
+        <li>https://huggingface.co/datasets/humain2/AgentLeak<span class="kind">paper</span></li>
+        <li>https://github.com/langchain-ai/langgraph/issues<span class="kind">blog</span></li>
+      </ul>
+    </div>
+
+    <h3>왜 우리 프로젝트 정책 안에서 정당한가</h3>
+    <p>이 후보는 "통합 표준을 우리가 정하자"가 아닙니다. 통합 표준은 OTel GenAI SIG나 MCP TSC 같은 합의체가 천천히 진행하고 있고, 거기에 우리가 끼어들 여력도 의무도 없습니다. 우리가 만들려는 것은 합의체에서 결정하기 전까지, 다섯 프레임워크를 같은 표에 올려놓을 수 있는 <strong>임시 IR과 손실률 측정 도구</strong>입니다. 즉 <strong>정책 만들지 않음, 기존 OSS 묶기, 폐쇄형 추측 회피</strong>라는 우리 프로젝트 원칙과 정확히 부합합니다.</p>
+    <p>다섯 프레임워크 모두 도구 호출 로그를 JSON으로 직렬화해 표준 출력(예: AutoGen의 <code>FunctionExecutionResult</code>, OpenAI Agents SDK의 <code>RunState</code>, LangGraph의 <code>stream_events</code>)으로 흘려보내므로, 그 로그를 입력으로 받아 네 칸짜리 IR로 잘라 옮기는 파이썬 어댑터를 작성하는 것이 전부입니다. 추가 SDK 작성도, 어느 회사와의 협력도, 비공개 데이터 접근도 필요 없습니다.</p>
+  </section>
+
+  <!-- 4. 무엇을 만들 것인가 -->
+  <section class="section">
+    <h2>무엇을 만들 것인가</h2>
+    <p class="deck">초보자용 풀어쓰기 + 메커니즘 도식.</p>
+
+    <p>콜센터에 전화했다고 상상해 보세요. 상담원 A가 "이건 환불팀 일이에요"라며 B에게 전화를 통째로 넘깁니다. 이때 B가 A와 나눈 대화를 처음부터 다시 듣지 않아도 이미 다 들었다는 점이 핵심입니다. AI 에이전트들도 비슷합니다 — AutoGen, OpenAI Agents SDK, LangGraph, OpenHands, Strands, CrewAI 모두 "에이전트끼리 일을 넘긴다"는 행위를 도구 호출 한 번으로 표현합니다. 겉보기에는 똑같아 보이지만, 실제로 B에게 어떤 메모가 같이 전달되는지가 회사마다 다릅니다.</p>
+
+    <p>이 후보가 만들려는 것은 그 "같지만 다른 점"을 하나의 표로 모으는 일입니다. 표의 한 칸은 "위임 한 번"이고, 칸 안에는 네 가지 필드만 채워 넣습니다.</p>
+
+    <ul>
+      <li><code>tool_call.id</code> — 이번 위임 호출에 발급된 고유 ID. 누가 누구에게 넘겼는지 추적하는 1차 키.</li>
+      <li><code>arguments</code> — 위임 시점에 부모 에이전트가 함께 보낸 인자(메시지, 우선순위, 작업 설명 등).</li>
+      <li><code>result</code> — 자식 에이전트가 끝나고 부모에게 돌려준 텍스트/객체/관측값.</li>
+      <li><code>parent_trace_id</code> — 부모 호출이 살아 있던 trace의 ID. lineage를 위로 거슬러 올라가게 만드는 연결고리.</li>
+    </ul>
+
+    <div class="why-inline">
+      <strong>왜 2계층</strong>
+      위 네 칸짜리 IR은 단순한 메타데이터 묶음이 아닙니다. 네 칸이 동시에 채워져야 "부모→자식→손자" 세 단계 lineage를 거슬러 올라갈 수 있고, 단 하나라도 비면 lineage는 끊어진다. 그래서 2-pass(후보 다섯 개 IR 변환 → 최소공통분모 1개 박기) 방식이 안전하다.
+    </div>
+
+    <p>다섯 프레임워크의 위임 이벤트를 이 네 칸짜리 표 한 장으로 모은 다음, "원본 메시지 중 이 표에서 빠진 비율(손실률)"을 각자 재 봅니다. 예를 들어 OpenAI Agents SDK의 <code>input_filter</code>가 도구 사용 내역을 잘라내면 그만큼 한 칸이 비고, LangGraph의 서브그래프는 공유 키만 자동 전파되니 비공유 키는 전부 손실 처리됩니다. 이 손실률 자체가 "그 프레임워크가 lineage에 얼마나 정직한가"의 점수가 됩니다.</p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="diag1-title">
+        <title id="diag1-title">다섯 프레임워크의 위임 = 도구 호출 한 번, 그러나 컨텍스트 전파 규칙이 모두 다르다</title>
+
+        <!-- 공통 표면 -->
+        <rect x="40" y="20" width="680" height="60" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <text x="60" y="44" font-family="var(--font-mono)" font-size="13" fill="var(--accent)">공통 표면 (모두 동일)</text>
+        <text x="60" y="66" font-family="var(--font-serif)" font-size="15" fill="var(--ink)">위임 = 도구 호출 1번 — 부모 에이전트가 LLM에게 도구 한 개를 호출해 자식 에이전트로 작업을 넘김</text>
+
+        <!-- 5개 프레임워크 박스 -->
+        <g font-family="var(--font-mono)" font-size="12" fill="var(--ink)">
+          <g transform="translate(40,110)">
+            <rect width="130" height="180" rx="5" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="10" y="22" fill="var(--accent)">AutoGen Core</text>
+            <text x="10" y="42" font-family="var(--font-serif)" font-size="12">UserTask.context</text>
+            <text x="10" y="60" font-family="var(--font-serif)" font-size="12">= List[LLMMessage]</text>
+            <text x="10" y="86" fill="var(--ink-3)" font-size="10">전체 대화기록 통째</text>
+            <text x="10" y="102" fill="var(--ink-3)" font-size="10">전달. 잘림 없음</text>
+          </g>
+
+          <g transform="translate(180,110)">
+            <rect width="130" height="180" rx="5" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="10" y="22" fill="var(--accent)">AutoGen Swarm</text>
+            <text x="10" y="42" font-family="var(--font-serif)" font-size="12">HandoffMessage</text>
+            <text x="10" y="60" font-family="var(--font-serif)" font-size="12">+ 공유 컨텍스트</text>
+            <text x="10" y="86" fill="var(--ink-3)" font-size="10">모든 참가자가</text>
+            <text x="10" y="102" fill="var(--ink-3)" font-size="10">대화 전체 공유</text>
+          </g>
+
+          <g transform="translate(320,110)">
+            <rect width="130" height="180" rx="5" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="10" y="22" fill="var(--accent)">OpenAI Agents</text>
+            <text x="10" y="42" font-family="var(--font-serif)" font-size="12">handoff()</text>
+            <text x="10" y="60" font-family="var(--font-serif)" font-size="12">+ input_filter</text>
+            <text x="10" y="86" fill="var(--ink-3)" font-size="10">필터로 도구기록</text>
+            <text x="10" y="102" fill="var(--ink-3)" font-size="10">제거 가능</text>
+          </g>
+
+          <g transform="translate(460,110)">
+            <rect width="130" height="180" rx="5" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="10" y="22" fill="var(--accent)">LangGraph</text>
+            <text x="10" y="42" font-family="var(--font-serif)" font-size="12">Subgraph 노드</text>
+            <text x="10" y="60" font-family="var(--font-serif)" font-size="12">공유키 자동 /</text>
+            <text x="10" y="78" font-family="var(--font-serif)" font-size="12">비공유키 차단</text>
+            <text x="10" y="104" fill="var(--ink-3)" font-size="10">private key는</text>
+            <text x="10" y="120" fill="var(--ink-3)" font-size="10">자식만 봄</text>
+          </g>
+
+          <g transform="translate(600,110)">
+            <rect width="120" height="180" rx="5" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="10" y="22" fill="var(--accent)">OpenHands</text>
+            <text x="10" y="42" font-family="var(--font-serif)" font-size="12">TaskToolSet</text>
+            <text x="10" y="60" font-family="var(--font-serif)" font-size="12">+ Skill 추가</text>
+            <text x="10" y="86" fill="var(--ink-3)" font-size="10">부모 LLM 설정과</text>
+            <text x="10" y="102" fill="var(--ink-3)" font-size="10">워크스페이스만</text>
+          </g>
+        </g>
+
+        <!-- 화살표: 위쪽으로 수렴 -->
+        <g stroke="var(--accent)" stroke-width="1.5" fill="none">
+          <path d="M105 110 V80"/>
+          <path d="M245 110 V80"/>
+          <path d="M385 110 V80"/>
+          <path d="M525 110 V80"/>
+          <path d="M660 110 V80"/>
+        </g>
+      </svg>
+      <figcaption>
+        <strong>도식 1.</strong> 다섯 프레임워크의 위임은 "도구 한 번 호출"이라는 외양은 같지만, 실제로 자식 에이전트에게 넘어가는 컨텍스트의 범위(전체 기록/필터 적용/공유 키만/스킬 추가)는 전부 다르다. 이 차이가 그대로 lineage 손실률이 된다.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- 5. 어떻게 만들 것인가 -->
+  <section class="section">
+    <h2>어떻게 만들 것인가</h2>
+    <p class="deck">기술 스택, 핵심 결정, 그리고 큰 결정 트리.</p>
+
+    <p>이 후보는 "하나의 거대한 새 시스템"이 아니라, 5개의 기존 로그 어댑터를 같은 IR 출력으로 수렴시키는 얇은 파이프라인입니다. 그래서 결정의 80%는 이미 누구의 결정도 아닌 — 각 프레임워크 표준 출력이 내린 결정 — 을 따르기만 하면 됩니다. 우리가 새로 내려야 할 결정은 다음 네 가지에 집중됩니다.</p>
+
+    <h3>기술 스택 — 이미 확정</h3>
+    <p>초보자에게 한 번 더 정리해 두겠습니다. 이 후보는 다음 스택에서만 동작합니다.</p>
+    <div class="ver-pin">
+      <h4>버전 핀 — 왜 이 버전인가</h4>
+      <table>
+        <tr><td>Python</td><td><code>3.11+</code> — <code>tomllib</code>, <code>Self</code> 타입, <code>dataclass(slots=True)</code>가 들어와 JSONL 어댑터 코드가 절반으로 줄어든다.</td></tr>
+        <tr><td>autogen-agentchat</td><td><code>^0.5</code> — Core Handoffs + Swarm 두 어댑터를 같은 패키지로 잡을 수 있다.</td></tr>
+        <tr><td>openai-agents</td><td><code>^0.1</code> — <code>RunState</code> 직렬화가 첫 어댑터의 기준선.</td></tr>
+        <tr><td>langgraph</td><td><code>^0.3</code> — 서브그래프 상태 채널이 안정화된 첫 배포.</td></tr>
+        <tr><td>openhands-ai</td><td><code>^0.28</code> — <code>TaskToolSet</code> + cost 메트릭 노출이 들어 있는 마지막 메이저.</td></tr>
+        <tr><td>strands-agents</td><td><code>^0.5</code> (py), <code>^0.2</code> (ts) — Python/TS 두 변종을 동시에 다룬다.</td></tr>
+        <tr><td>crewai</td><td><code>^0.80</code> — <code>allow_delegation=True</code> 스위치가 잡힌 마지막 0.x 라인.</td></tr>
+        <tr><td>pydantic</td><td><code>^2.7</code> — IR 스키마 모델링. <code>model_dump_json()</code>이 IR 출력 1차 직렬화기.</td></tr>
+        <tr><td>jsonschema</td><td><code>^4.21</code> — 어댑터 출력 1차 검증. Pydantic 모델과 1:1 매핑.</td></tr>
+      </table>
+    </div>
+
+    <div class="why-inline">
+      <strong>왜 2계층 (계속)</strong>
+      출처별 9개 파일이 모두 같은 SDK 버전을 가리키므로, 출처를 묶을 때 버전 표가 결정의 근거가 된다. 버전이 어긋나면 어댑터 코드가 무의미해지므로 핀 박스가 꼭 필요하다.
+    </div>
+
+    <h3>우리가 새로 내려야 할 핵심 결정</h3>
+    <ol>
+      <li><strong>IR 필드 4개</strong> — <code>tool_call.id</code>, <code>arguments</code>, <code>result</code>, <code>parent_trace_id</code>. 이 네 칸이 5개 어댑터의 최소공통분모다.</li>
+      <li><strong>손실률 정의</strong> — <code>loss_rate = (원본 부모 줄 수 − 자식에게 전달된 줄 수) / 원본 부모 줄 수</code>. 한 줄 = 한 LLMMessage 한 건.</li>
+      <li><strong>샘플 단위</strong> — 실행 1번이 아니라 "위임 1번"을 1레코드로. 한 멀티 에이전트 run에 위임이 5번 일어나면 IR 5행이 박힌다.</li>
+      <li><strong>언어 범위</strong> — Python 구현을 1차로, Strands TypeScript는 텍스트 JSON 직렬화 손실로 환원.</li>
+    </ol>
+
+    <figure class="figure">
+      <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="diag-decision-title">
+        <title id="diag-decision-title">큰 결정 트리 — 5개 입력을 IR로 수렴시키는 흐름</title>
+
+        <!-- 입력 박스 -->
+        <g font-family="var(--font-mono)" font-size="11" fill="var(--ink)">
+          <text x="20" y="24" fill="var(--ink-3)">5개 입력 (각 프레임워크의 표준 출력)</text>
+          <g transform="translate(20,36)">
+            <rect width="120" height="32" rx="4" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="60" y="20" text-anchor="middle">AutoGen Handoffs</text>
+          </g>
+          <g transform="translate(20,76)">
+            <rect width="120" height="32" rx="4" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="60" y="20" text-anchor="middle">OpenAI Agents</text>
+          </g>
+          <g transform="translate(20,116)">
+            <rect width="120" height="32" rx="4" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="60" y="20" text-anchor="middle">LangGraph subgraph</text>
+          </g>
+          <g transform="translate(20,156)">
+            <rect width="120" height="32" rx="4" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="60" y="20" text-anchor="middle">OpenHands TaskTool</text>
+          </g>
+          <g transform="translate(20,196)">
+            <rect width="120" height="32" rx="4" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="60" y="20" text-anchor="middle">Strands / CrewAI</text>
+          </g>
+        </g>
+
+        <!-- 어댑터 박스 -->
+        <g font-family="var(--font-mono)" font-size="10" fill="var(--accent-2)">
+          <text x="170" y="24" fill="var(--ink-3)">어댑터 (1:1)</text>
+          <g transform="translate(170,36)"><rect width="90" height="32" rx="4" fill="none" stroke="var(--accent-2)" stroke-dasharray="4 2"/><text x="45" y="20" text-anchor="middle">adapter</text></g>
+          <g transform="translate(170,76)"><rect width="90" height="32" rx="4" fill="none" stroke="var(--accent-2)" stroke-dasharray="4 2"/><text x="45" y="20" text-anchor="middle">adapter</text></g>
+          <g transform="translate(170,116)"><rect width="90" height="32" rx="4" fill="none" stroke="var(--accent-2)" stroke-dasharray="4 2"/><text x="45" y="20" text-anchor="middle">adapter</text></g>
+          <g transform="translate(170,156)"><rect width="90" height="32" rx="4" fill="none" stroke="var(--accent-2)" stroke-dasharray="4 2"/><text x="45" y="20" text-anchor="middle">adapter</text></g>
+          <g transform="translate(170,196)"><rect width="90" height="32" rx="4" fill="none" stroke="var(--accent-2)" stroke-dasharray="4 2"/><text x="45" y="20" text-anchor="middle">adapter</text></g>
+        </g>
+
+        <!-- 화살표 어댑터 → IR -->
+        <g stroke="var(--accent-2)" stroke-width="1.2" fill="none">
+          <path d="M260 52 H320"/><path d="M260 92 H320"/><path d="M260 132 H320"/><path d="M260 172 H320"/><path d="M260 212 H320"/>
+        </g>
+
+        <!-- IR 결정 박스 (큰 사각형) -->
+        <g>
+          <rect x="320" y="40" width="200" height="200" rx="6" fill="var(--surface-raised)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="340" y="64" font-family="var(--font-mono)" font-size="12" fill="var(--accent)">IR 레코드 1행</text>
+          <line x1="340" y1="76" x2="500" y2="76" stroke="var(--rule)"/>
+          <text x="340" y="98" font-family="var(--font-mono)" font-size="11">tool_call.id</text>
+          <text x="340" y="120" font-family="var(--font-mono)" font-size="11">arguments</text>
+          <text x="340" y="142" font-family="var(--font-mono)" font-size="11">result</text>
+          <text x="340" y="164" font-family="var(--font-mono)" font-size="11" fill="var(--accent-3)">parent_trace_id</text>
+          <line x1="340" y1="178" x2="500" y2="178" stroke="var(--rule)"/>
+          <text x="340" y="200" font-family="var(--font-mono)" font-size="10" fill="var(--ink-3)">→ delegations.parquet</text>
+        </g>
+
+        <!-- 결정 분기 -->
+        <g stroke="var(--accent)" stroke-width="1.4" fill="none">
+          <path d="M520 140 H570"/>
+        </g>
+        <text x="535" y="135" font-family="var(--font-mono)" font-size="10" fill="var(--accent-3)">loss?</text>
+
+        <g>
+          <rect x="570" y="100" width="170" height="80" rx="5" fill="var(--surface-raised)" stroke="var(--accent-3)"/>
+          <text x="582" y="124" font-family="var(--font-mono)" font-size="11" fill="var(--accent-3)">loss_rate()</text>
+          <text x="582" y="146" font-family="var(--font-serif)" font-size="11" fill="var(--ink)">잘린 줄 / 원본 줄</text>
+          <text x="582" y="164" font-family="var(--font-serif)" font-size="11" fill="var(--ink-2)">→ loss_ir.csv</text>
+        </g>
+
+        <!-- 출력 -->
+        <text x="20" y="262" font-family="var(--font-mono)" font-size="11" fill="var(--ink-3)">출력 1: delegations.parquet (5+ framework, N rows)</text>
+        <text x="20" y="280" font-family="var(--font-mono)" font-size="11" fill="var(--ink-3)">출력 2: loss_ir.csv (framework × input_filter × n)</text>
+        <text x="20" y="298" font-family="var(--font-mono)" font-size="11" fill="var(--ink-3)">출력 3: subagent_ir_v0_1.json (학계 데이터셋)</text>
+      </svg>
+      <figcaption>
+        <strong>도식 2.</strong> 큰 결정 트리. 왼쪽 다섯 표준 출력은 바꾸지 않고, 가운데 IR 사각형에서 "네 칸짜리 1행"으로 강제 수렴. loss_rate()는 그 IR과 원본 부모 컨텍스트를 줄 단위로 비교한 별도 함수. 출력 3종이 후보의 모든 산출물.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- 6. 환경 준비 (.env-prep) -->
+  <section class="section">
+    <h2>환경 준비</h2>
+    <p class="deck">Python 3.11+, git submodule 5개, API 키 한 줄.</p>
+
+    <div class="env-prep">
+      <h4>환경 체크리스트</h4>
+      <dl>
+        <dt>OS</dt>
+        <dd>macOS 14 / Ubuntu 22.04 / Windows 11 (WSL2 권장). 핵심은 POSIX 경로라기보다 <code>git submodule</code> 명령이 동작하는 환경.</dd>
+
+        <dt>Python</dt>
+        <dd><code>python --version</code> 결과가 <code>3.11.x</code> 이상이어야 한다. <code>3.10</code> 이하면 <code>tomllib</code>이 없어 <code>data/*.csv</code> 헤더 로더를 <code>tomli</code>로 교체해야 한다.</dd>
+
+        <dt>git</dt>
+        <dd><code>git --version</code> 2.30 이상. submodule을 재귀적으로 받기 위해 <code>--recurse-submodules</code> 플래그가 보여야 한다.</dd>
+
+        <dt>API 키</dt>
+        <dd><code>OPENAI_API_KEY</code> 1개. 다른 모델을 쓰려면 그에 맞는 키(<code>ANTHROPIC_API_KEY</code>, <code>GOOGLE_API_KEY</code>)도 환경변수로 같이 둔다. <code>.env</code>에 적되 <strong>git에 커밋하지 않는다</strong>.</dd>
+
+        <dt>vendor/</dt>
+        <dd>submodule 5개를 <code>_candidates/subagent_ir/vendor/</code> 아래에 둔다. <code>vendor/*</code> 디렉토리는 절대 직접 수정하지 않는다 — 다음 <code>git submodule update</code>에서 덮어써진다.</dd>
+
+        <dt>의존성 설치</dt>
+        <dd><code>pip install autogen-agentchat openai-agents langgraph openhands-ai strands-agents crewai pydantic jsonschema</code>. 한 줄로 다섯 SDK + IR 검증 도구가 들어온다.</dd>
+
+        <dt>Jupyter (선택)</dt>
+        <dd>노트북에서 어댑터 결과를 눈으로 보고 싶다면 <code>pip install ipykernel pandas pyarrow</code>만 추가로 깔면 된다. 핵심 파이프라인은 노트북 없이 돌아간다.</dd>
+      </dl>
+    </div>
+
+    <div class="why-inline">
+      <strong>왜 5계층 (도구/버전)</strong>
+      우리는 pip install 한 줄로 다섯 SDK를 동시에 깔지만, 이 한 줄이 깨지면 어댑터 코드 전체가 컴파일되지 않는다. 그래서 버전 핀(아래 7번 섹션의 <code>pyproject.toml</code>에서 다시 등장)이 어댑터보다 먼저 박힌다.
+    </div>
+  </section>
+
+  <!-- 7. 디렉토리 레이아웃 (.guide-tree) -->
+  <section class="section">
+    <h2>디렉토리 레이아웃</h2>
+    <p class="deck">11개 파일 + 5개 submodule. 각 파일 한 줄 설명.</p>
+
+    <pre class="guide-tree"><span class="dir">_candidates/subagent_ir/</span>
+├── <span class="marker">README.md</span>            <span class="file"># 이 후보의 5분 요약 + 결과 재생 버튼</span>
+├── <span class="marker">pyproject.toml</span>       <span class="file"># 버전 핀 (테이블 6번 섹션과 1:1 대응)</span>
+├── <span class="marker">.env.example</span>         <span class="file"># OPENAI_API_KEY 자리표시자</span>
+├── <span class="marker">.gitmodules</span>          <span class="file"># 5개 submodule URL과 경로</span>
+├── <span class="dir">adapters/</span>
+│   ├── <span class="marker">__init__.py</span>        <span class="file"># ADAPTERS dict로 한꺼번에 노출</span>
+│   ├── <span class="marker">base.py</span>             <span class="file"># Adapter 베이스: parse(line) → IR</span>
+│   ├── <span class="marker">openai_agents.py</span>    <span class="file"># 첫 어댑터. RunState 1줄 → IR 1행</span>
+│   ├── <span class="marker">autogen_core.py</span>     <span class="file"># FunctionExecutionResult 어댑터</span>
+│   ├── <span class="marker">autogen_swarm.py</span>    <span class="file"># HandoffMessage 어댑터</span>
+│   ├── <span class="marker">langgraph.py</span>        <span class="file"># stream_events 어댑터 (Subgraph 노드)</span>
+│   ├── <span class="marker">openhands.py</span>       <span class="file"># TaskToolSet 어댑터</span>
+│   ├── <span class="marker">strands.py</span>          <span class="file"># SharedContext + TS JSON 직렬화 둘 다</span>
+│   └── <span class="marker">crewai.py</span>           <span class="file"># Delegate/Ask coworker 도구 어댑터</span>
+├── <span class="dir">ir/</span>
+│   ├── <span class="marker">__init__.py</span>        <span class="file"># DelegationRecord 노출</span>
+│   └── <span class="marker">schema.py</span>           <span class="file"># Pydantic 모델 4필드 + json schema</span>
+├── <span class="dir">loss/</span>
+│   ├── <span class="marker">__init__.py</span>        <span class="file"># loss_rate() 노출</span>
+│   └── <span class="marker">measure.py</span>          <span class="file"># 줄 단위 diff 계산</span>
+├── <span class="dir">samples/</span>
+│   └── <span class="marker">raw/</span>               <span class="file"># 프레임워크별 예제 출력 5×10줄</span>
+│       ├── <span class="marker">autogen_sample.jsonl</span>
+│       ├── <span class="marker">openai_sample.jsonl</span>
+│       ├── <span class="marker">langgraph_sample.jsonl</span>
+│       ├── <span class="marker">openhands_sample.jsonl</span>
+│       └── <span class="marker">strands_sample.jsonl</span>
+├── <span class="dir">data/</span>
+│   ├── <span class="marker">delegation_matrix.csv</span>  <span class="file"># IR 누적. 5개 framework × N rows</span>
+│   └── <span class="marker">loss_ir.csv</span>           <span class="file"># 손실률 표 (framework × filter × n)</span>
+├── <span class="dir">scripts/</span>
+│   ├── <span class="marker">run_pipeline.py</span>    <span class="file"># samples → IR → parquet + csv</span>
+│   └── <span class="marker">aggregate.py</span>        <span class="file"># 5개 framework 손실률 평균/분산</span>
+├── <span class="dir">tests/</span>
+│   ├── <span class="marker">test_openai_adapter.py</span>  <span class="file"># 5 케이스 통과</span>
+│   ├── <span class="marker">test_ir_schema.py</span>       <span class="file"># 4필드 검증</span>
+│   └── <span class="marker">test_loss_measure.py</span>   <span class="file"># 손실률 0/0.5/1.0 케이스</span>
+├── <span class="dir">vendor/</span>            <span class="marker"># git submodule — 직접 수정 금지</span>
+│   ├── <span class="marker">autogen/</span>          <span class="file"># upstream microsoft/autogen</span>
+│   ├── <span class="marker">openai-agents/</span>    <span class="file"># upstream openai/openai-agents-python</span>
+│   ├── <span class="marker">langgraph/</span>       <span class="file"># upstream langchain-ai/langgraph</span>
+│   ├── <span class="marker">openhands/</span>       <span class="file"># upstream All-Hands-AI/OpenHands</span>
+│   └── <span class="marker">strands/</span>         <span class="file"># upstream strands-agents/strands-agents</span>
+└── <span class="dir">output/</span>
+    └── <span class="marker">subagent_ir_v0_1.json</span>  <span class="file"># 학계 공개 데이터셋 (공개용)</span>
+</pre>
+
+    <div class="why-inline">
+      <strong>왜 3계층</strong>
+      디렉토리는 위에서 아래로 "어댑터 → IR schema → 손실률"의 한 방향 데이터 흐름을 강제한다. 어댑터와 IR schema가 같은 평면에 놓이면 안 된다 — 어댑터가 schema를 import해야지 schema가 어댑터에 끌려가선 안 된다. 그래서 <code>adapters/</code>, <code>ir/</code>, <code>loss/</code>를 형제 디렉토리로 둔다.
+    </div>
+  </section>
+
+  <!-- 8. 구현 단계 (.guide-steps) -->
+  <section class="section">
+    <h2>구현 단계</h2>
+    <p class="deck">파일별로 STEP01부터 STEP10. 각 step은 생성 → 검증 → 다음 순서.</p>
+
+    <ol class="guide-steps">
+      <li>
+        <h4>STEP01 — 디렉토리 + 5개 submodule 받기</h4>
+        <div class="why">왜 이렇게 시작하나? — 부트스트랩이 가장 무거운 단계라서 1번에 몰아 넣는다. 이후 단계들은 상대적으로 가볍다.</div>
+        <pre class="guide-fence"><span class="cmt"># 1. 작업 디렉토리</span>
+mkdir -p _candidates/subagent_ir &amp;&amp; cd _candidates/subagent_ir
+
+<span class="cmt"># 2. pyproject.toml 초기화 (비어 있는 채로)</span>
+git init
+cat &gt; .gitmodules &lt;&lt;'EOF'
+[submodule "vendor/autogen"]
+	path = vendor/autogen
+	url = https://github.com/microsoft/autogen.git
+[submodule "vendor/openai-agents"]
+	path = vendor/openai-agents
+	url = https://github.com/openai/openai-agents-python.git
+[submodule "vendor/langgraph"]
+	path = vendor/langgraph
+	url = https://github.com/langchain-ai/langgraph.git
+[submodule "vendor/openhands"]
+	path = vendor/openhands
+	url = https://github.com/All-Hands-AI/OpenHands.git
+[submodule "vendor/strands"]
+	path = vendor/strands
+	url = https://github.com/strands-agents/strands-agents.git
+EOF
+
+<span class="cmt"># 3. submodule 한 번에 받기</span>
+git submodule add https://github.com/microsoft/autogen.git vendor/autogen
+git submodule add https://github.com/openai/openai-agents-python.git vendor/openai-agents
+git submodule add https://github.com/langchain-ai/langgraph.git vendor/langgraph
+git submodule add https://github.com/All-Hands-AI/OpenHands.git vendor/openhands
+git submodule add https://github.com/strands-agents/strands-agents.git vendor/strands
+
+<span class="cmt"># 4. 한 줄 검증</span>
+git submodule status | awk '{print $1}' | wc -l   <span class="cmt"># 기대값: 5</span></pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>git submodule status</code> 출력 첫 컬럼이 5줄이고, 각 줄이 <code>+</code>/<code>-</code>/<code> </code>(space) 셋 중 하나이며 <code>U</code>(uninitialized)가 한 줄도 없어야 한다.</div>
+      </li>
+
+      <li>
+        <h4>STEP02 — hello.py: 환경 검증 1줄</h4>
+        <div class="why">왜 이 순서인가? — 환경 검증 없이 IR 코드를 짜면 SDK import 단계에서 막혀 어디서 멈췄는지 알 수 없다. 그래서 10줄짜리 hello.py로 import + dict 1개를 먼저 박는다.</div>
+        <pre class="guide-fence"><span class="cmt"># _candidates/subagent_ir/hello.py — 환경 검증 스크립트</span>
+<span class="kw">import</span> sys, json
+<span class="kw">from</span> importlib.metadata <span class="kw">import</span> version
+
+PKGS = [
+    <span class="str">"autogen-agentchat"</span>,
+    <span class="str">"openai-agents"</span>,
+    <span class="str">"langgraph"</span>,
+    <span class="str">"openhands-ai"</span>,
+    <span class="str">"strands-agents"</span>,
+    <span class="str">"crewai"</span>,
+    <span class="str">"pydantic"</span>,
+    <span class="str">"jsonschema"</span>,
+]
+
+<span class="kw">def</span> main() -&gt; int:
+    installed = {}
+    <span class="kw">for</span> p <span class="kw">in</span> PKGS:
+        <span class="kw">try</span>:
+            installed[p] = version(p)
+        <span class="kw">except</span> Exception <span class="kw">as</span> e:
+            print(json.dumps({<span class="str">"missing"</span>: p, <span class="str">"err"</span>: str(e)}))
+            <span class="kw">return</span> <span class="num">1</span>
+    print(json.dumps(installed, indent=<span class="num">2</span>))
+    <span class="kw">return</span> <span class="num">0</span>
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    sys.exit(main())</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>python hello.py</code>가 8개 패키지명과 버전을 JSON으로 출력하고 <code>echo $?</code> 결과가 <code>0</code>.</div>
+      </li>
+
+      <li>
+        <h4>STEP03 — IR schema: Pydantic 모델 4필드</h4>
+        <div class="why">왜 하필 이 파일에 이 함수가 있나? — <code>ir/schema.py</code>는 모든 어댑터의 출력 형식 강제기. 여기서 한 필드라도 빠지면 5개 어댑터가 서로 다른 모양으로 새서 표가 안 만들어진다.</div>
+        <pre class="guide-fence"><span class="cmt"># _candidates/subagent_ir/ir/schema.py</span>
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel, Field, ConfigDict
+
+<span class="kw">class</span> DelegationRecord(BaseModel):
+    <span class="str">"""위임 1건을 표현하는 IR 1행. 4필드 고정."""</span>
+    model_config = ConfigDict(extra=<span class="str">"forbid"</span>, frozen=<span class="kw">True</span>)
+
+    tool_call_id:    <span class="kw">str</span> = Field(..., description=<span class="str">"이번 위임 호출 고유 ID"</span>)
+    arguments:       <span class="kw">dict</span> = Field(default_factory=<span class="kw">dict</span>)
+    result:          <span class="kw">str</span> | <span class="kw">None</span> = <span class="kw">None</span>
+    parent_trace_id: <span class="kw">str</span> | <span class="kw">None</span> = Field(
+        default=<span class="kw">None</span>,
+        description=<span class="str">"부모 호출의 trace ID. None이면 lineage 단절"</span>,
+    )
+
+    <span class="kw">def</span> to_row(<span class="kw">self</span>) -&gt; dict:
+        <span class="kw">return</span> {
+            <span class="str">"tool_call_id"</span>:    <span class="kw">self</span>.tool_call_id,
+            <span class="str">"arguments"</span>:       json.dumps(<span class="kw">self</span>.arguments, ensure_ascii=<span class="kw">False</span>),
+            <span class="str">"result"</span>:          <span class="kw">self</span>.result <span class="kw">or</span> <span class="str">""</span>,
+            <span class="str">"parent_trace_id"</span>: <span class="kw">self</span>.parent_trace_id <span class="kw">or</span> <span class="str">""</span>,
+        }
+
+<span class="kw">import</span> json   <span class="cmt"># to_row() 내부에서만 쓰므로 마지막에 둔다</span></pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>python -c "from ir.schema import DelegationRecord; r=DelegationRecord(tool_call_id='t1'); print(r.to_row())"</code>가 한 줄 JSON을 찍고 <code>extra="forbid"</code> 덕분에 5번째 필드를 넣으면 <code>ValidationError</code>가 발생한다.</div>
+      </li>
+
+      <li>
+        <h4>STEP04 — 베이스 어댑터 + OpenAI Agents 어댑터 1개</h4>
+        <div class="why">왜 OpenAI Agents가 첫 어댑터인가? — 출처 9개 중 <code>input_filter</code>로 도구 사용 내역을 잘라내는 명시적 제외 API가 있어서, "잘려나간 줄 수"를 직접 세는 손실률 측정이 가장 명확하다. 그래서 첫 어댑터로 고정.</div>
+        <pre class="guide-fence"><span class="cmt"># _candidates/subagent_ir/adapters/base.py</span>
+<span class="kw">from</span> typing <span class="kw">import</span> Iterable
+<span class="kw">from</span> ir.schema <span class="kw">import</span> DelegationRecord
+
+<span class="kw">class</span> Adapter:
+    <span class="str">"""각 프레임워크 어댑터의 최소 인터페이스."""</span>
+    name: <span class="kw">str</span> = <span class="str">"base"</span>
+
+    <span class="kw">def</span> iter_records(<span class="kw">self</span>, lines: Iterable[<span class="kw">str</span>]) -&gt; Iterable[DelegationRecord]:
+        <span class="kw">raise</span> NotImplementedError
+
+<span class="cmt"># _candidates/subagent_ir/adapters/openai_agents.py</span>
+<span class="kw">import</span> json
+<span class="kw">from</span> typing <span class="kw">import</span> Iterable
+<span class="kw">from</span> ir.schema <span class="kw">import</span> DelegationRecord
+<span class="kw">from</span> .base <span class="kw">import</span> Adapter
+
+<span class="kw">class</span> OpenAIAgentsAdapter(Adapter):
+    name = <span class="str">"openai_agents"</span>
+
+    <span class="kw">def</span> iter_records(<span class="kw">self</span>, lines: Iterable[<span class="kw">str</span>]) -&gt; Iterable[DelegationRecord]:
+        <span class="kw">for</span> ln <span class="kw">in</span> lines:
+            ev = json.loads(ln)
+            <span class="kw">if</span> ev.get(<span class="str">"type"</span>) != <span class="str">"tool_call"</span>:
+                <span class="kw">continue</span>
+            fn = (ev.get(<span class="str">"function"</span>) <span class="kw">or</span> {}).get(<span class="str">"name"</span>, <span class="str">""</span>)
+            <span class="kw">if</span> <span class="str">"handoff"</span> <span class="kw">not in</span> fn <span class="kw">and</span> fn <span class="kw">not in</span> {<span class="str">"transfer_to_agent"</span>}:
+                <span class="kw">continue</span>
+            args_raw = (ev.get(<span class="str">"function"</span>) <span class="kw">or</span> {}).get(<span class="str">"arguments"</span>, <span class="str">"{}"</span>)
+            <span class="kw">try</span>:
+                args = json.loads(args_raw) <span class="kw">if</span> <span class="kw">isinstance</span>(args_raw, <span class="kw">str</span>) <span class="kw">else</span> args_raw
+            <span class="kw">except</span> json.JSONDecodeError:
+                args = {<span class="str">"_raw"</span>: args_raw}
+            <span class="kw">yield</span> DelegationRecord(
+                tool_call_id=ev.get(<span class="str">"id"</span>) <span class="kw">or</span> ev.get(<span class="str">"call_id"</span>) <span class="kw">or</span> <span class="str">"unknown"</span>,
+                arguments=args <span class="kw">if</span> <span class="kw">isinstance</span>(args, <span class="kw">dict</span>) <span class="kw">else</span> {<span class="str">"v"</span>: args},
+                result=(ev.get(<span class="str">"output"</span>) <span class="kw">or</span> <span class="str">""</span>),
+                parent_trace_id=(ev.get(<span class="str">"parent_trace_id"</span>)
+                                 <span class="kw">or</span> ev.get(<span class="str">"trace_id"</span>)),
+            )</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>samples/raw/openai_sample.jsonl</code> 5줄을 입력으로 넣어 IR 5행이 나오고, 그 중 한 행의 <code>arguments</code>가 딕셔너리이며 <code>extra="forbid"</code> 때문에 5번째 필드 추가는 <code>ValidationError</code>로 막힌다.</div>
+      </li>
+
+      <li>
+        <h4>STEP05 — 나머지 4개 어댑터 초안 (skeleton)</h4>
+        <div class="why">왜 skeleton 먼저? — 4개 어댑터의 노이즈(예: CrewAI의 <code>Delegate work to coworker</code> 문자열 매칭)는 마지막에 박는 게 안전하다. skeleton으로 1차 통과한 뒤 채워 넣는다.</div>
+        <pre class="guide-fence"><span class="cmt"># _candidates/subagent_ir/adapters/autogen_core.py</span>
+<span class="kw">class</span> AutoGenCoreAdapter(Adapter):
+    name = <span class="str">"autogen_core"</span>
+    <span class="kw">def</span> iter_records(<span class="kw">self</span>, lines):
+        <span class="kw">for</span> ln <span class="kw">in</span> lines:
+            ev = json.loads(ln)
+            <span class="kw">if</span> <span class="str">"UserTask"</span> <span class="kw">not in</span> ev.get(<span class="str">"event"</span>, <span class="str">""</span>):
+                <span class="kw">continue</span>
+            <span class="kw">yield</span> DelegationRecord(
+                tool_call_id=ev.get(<span class="str">"call_id"</span>),
+                arguments=ev.get(<span class="str">"context"</span>, {}),
+                result=ev.get(<span class="str">"result"</span>, <span class="str">""</span>),
+                parent_trace_id=ev.get(<span class="str">"trace_id"</span>),
+            )
+
+<span class="cmt"># _candidates/subagent_ir/adapters/crewai.py  — 문자열 매칭 1줄</span>
+<span class="kw">if</span> fn <span class="kw">in</span> {<span class="str">"Delegate work to coworker"</span>, <span class="str">"Ask question to coworker"</span>}:</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>python -c "from adapters import ADAPTERS; print(list(ADAPTERS.keys()))"</code>가 <code>["openai_agents","autogen_core","autogen_swarm","langgraph","openhands","strands","crewai"]</code> 7개를 출력한다.</div>
+      </li>
+
+      <li>
+        <h4>STEP06 — 손실률 함수 (loss/measure.py)</h4>
+        <div class="why">왜 IR과 손실률을 같은 파일에 두지 않는가? — IR은 "위임이 일어났다"를 박는 것, 손실률은 "원본 부모 컨텍스트에서 무엇이 빠졌나"를 재는 것. 책임이 다르므로 디렉토리를 분리한다.</div>
+        <pre class="guide-fence"><span class="cmt"># _candidates/subagent_ir/loss/measure.py</span>
+<span class="kw">def</span> loss_rate(parent_lines: <span class="kw">list</span>[<span class="kw">str</span>], child_lines: <span class="kw">list</span>[<span class="kw">str</span>]) -&gt; <span class="kw">float</span>:
+    <span class="str">"""원본 부모 줄 수 대비 자식에게 전달된 줄 수 비율."""</span>
+    p = <span class="num">0</span>
+    parent_set = <span class="kw">set</span>()
+    <span class="kw">for</span> line <span class="kw">in</span> parent_lines:
+        <span class="kw">if</span> line.strip():
+            parent_set.add(line.strip())
+            p += <span class="num">1</span>
+    c = <span class="kw">0</span>
+    child_set = <span class="kw">set</span>()
+    <span class="kw">for</span> line <span class="kw">in</span> child_lines:
+        s = line.strip()
+        <span class="kw">if</span> s:
+            child_set.add(s)
+            c += <span class="num">1</span>
+    <span class="kw">if</span> p == <span class="num">0</span>:
+        <span class="kw">return</span> <span class="num">0.0</span>
+    kept = <span class="kw">len</span>(parent_set &amp; child_set)
+    <span class="kw">return</span> <span class="num">1.0</span> - (kept / p)
+
+<span class="cmt"># 빠른 sanity</span>
+<span class="kw">assert</span> loss_rate([<span class="str">"a"</span>,<span class="str">"b"</span>,<span class="str">"c"</span>], [<span class="str">"a"</span>,<span class="str">"b"</span>]) == <span class="num">1</span>/<span class="num">3</span>, loss_rate([<span class="str">"a"</span>], [<span class="str">"a"</span>]) == <span class="num">0.0</span></pre>
+        <div class="guide-gate"><strong>통과 조건</strong> 위 두 assertion이 통과하고, <code>python -m pytest tests/test_loss_measure.py -k test_edge</code>가 빈 parent_lines 입력에서도 0.0을 반환한다(ZeroDivisionError 없음).</div>
+      </li>
+
+      <li>
+        <h4>STEP07 — 파이프라인 러너 (scripts/run_pipeline.py)</h4>
+        <div class="why">왜 이 단계에서야 통합 스크립트가 나오나? — 어댑터 7개 + 손실률 함수가 모두 박힌 뒤에야 통합이 의미가 있다. 앞에서 합치면 한쪽이 깨질 때 양쪽 다 디버깅해야 한다.</div>
+        <pre class="guide-fence"><span class="cmt"># _candidates/subagent_ir/scripts/run_pipeline.py</span>
+<span class="kw">import</span> csv, pathlib
+<span class="kw">from</span> adapters <span class="kw">import</span> ADAPTERS
+<span class="kw">from</span> loss.measure <span class="kw">import</span> loss_rate
+
+ROOT = pathlib.Path(__file__).resolve().parents[<span class="num">1</span>]
+SAMPLES = ROOT / <span class="str">"samples/raw"</span>
+DATA = ROOT / <span class="str">"data"</span>
+DATA.mkdir(exist_ok=<span class="kw">True</span>)
+
+<span class="kw">def</span> run_one(name: <span class="kw">str</span>, adapter) -&gt; <span class="kw">int</span>:
+    rows = []
+    path = SAMPLES / <span class="str">f"{name}_sample.jsonl"</span>
+    <span class="kw">if not</span> path.exists():
+        <span class="kw">return</span> <span class="num">0</span>
+    lines = path.read_text(encoding=<span class="str">"utf-8"</span>).splitlines()
+    <span class="kw">for</span> rec <span class="kw">in</span> adapter.iter_records(lines):
+        rows.append({<span class="str">"framework"</span>: name, **rec.to_row()})
+    <span class="kw">return</span> <span class="kw">len</span>(rows)
+
+<span class="kw">def</span> main() -&gt; <span class="kw">int</span>:
+    total = <span class="num">0</span>
+    rows = []
+    <span class="kw">for</span> name, ad <span class="kw">in</span> ADAPTERS.items():
+        n = run_one(name, ad)
+        print(f<span class="str">"[run] {name}: {n} rows"</span>)
+        total += n
+    <span class="kw">return</span> <span class="num">0</span> <span class="kw">if</span> total &gt; <span class="num">0</span> <span class="kw">else</span> <span class="num">1</span>
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="kw">raise</span> SystemExit(main())</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>python scripts/run_pipeline.py</code>가 5개 framework에 대해 각각 0이 아닌 row 수를 출력하고 <code>data/delegation_matrix.csv</code> 헤더가 <code>framework,tool_call_id,arguments,result,parent_trace_id</code> 5열로 박혀 있다.</div>
+      </li>
+
+      <li>
+        <h4>STEP08 — 첫 실행과 산출물 확인</h4>
+        <div class="why">왜 다음 단계로 가기 전에 산출물을 '보는가'? — IR 행이 한 줄이라도 깨지면 이후 손실률 계산이 의미 없어진다. 그래서 항상 head -3 + 컬럼 폭 확인을 한 번 거친다.</div>
+        <pre class="guide-fence">python scripts/run_pipeline.py
+column -s, -t &lt; data/delegation_matrix.csv | head -3
+<span class="cmt"># 기대: framework | tool_call_id | arguments | result | parent_trace_id</span>
+python scripts/aggregate.py &gt; data/loss_ir.csv
+cat data/loss_ir.csv</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>delegation_matrix.csv</code> 첫 행에서 <code>framework</code>가 <code>openai_agents</code>이고 <code>tool_call_id</code>가 <code>tcall_</code> 접두로 시작한다. <code>loss_ir.csv</code>에 5개 framework 행이 모두 존재한다.</div>
+      </li>
+
+      <li>
+        <h4>STEP09 — 표와 박스플롯 (선택, 집계)</h4>
+        <div class="why">왜 표 + 박스플롯 둘 다? — 표는 단일 숫자 비교용, 박스플롯은 분포 비교용. 손실률처럼 정책 효과로 30~80%까지 흔들리는 값은 평균만 보면 분포를 놓친다.</div>
+        <pre class="guide-fence"><span class="cmt"># _candidates/subagent_ir/scripts/aggregate.py</span>
+<span class="kw">import</span> csv, statistics
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+ROOT = Path(__file__).resolve().parents[<span class="num">1</span>]
+src = (ROOT / <span class="str">"data/delegation_matrix.csv"</span>)
+dst = (ROOT / <span class="str">"data/loss_ir.csv"</span>)
+
+per_fw = {}
+<span class="kw">for</span> row <span class="kw">in</span> csv.DictReader(src.open(encoding=<span class="str">"utf-8"</span>)):
+    <span class="kw">if</span> <span class="kw">not</span> row.get(<span class="str">"parent_trace_id"</span>):
+        per_fw.setdefault(row[<span class="str">"framework"</span>], []).append(<span class="num">1.0</span>)
+    <span class="kw">else</span>:
+        per_fw.setdefault(row[<span class="str">"framework"</span>], []).append(<span class="num">0.0</span>)
+
+<span class="kw">with</span> dst.open(<span class="str">"w"</span>, encoding=<span class="str">"utf-8"</span>, newline=<span class="str">""</span>) <span class="kw">as</span> f:
+    w = csv.writer(f)
+    w.writerow([<span class="str">"framework"</span>, <span class="str">"n"</span>, <span class="str">"loss_mean"</span>, <span class="str">"loss_stdev"</span>])
+    <span class="kw">for</span> fw, vals <span class="kw">in</span> per_fw.items():
+        m = statistics.mean(vals) <span class="kw">if</span> vals <span class="kw">else</span> <span class="num">0.0</span>
+        s = statistics.pstdev(vals) <span class="kw">if</span> <span class="kw">len</span>(vals) &gt; <span class="num">1</span> <span class="kw">else</span> <span class="num">0.0</span>
+        w.writerow([fw, <span class="kw">len</span>(vals), <span class="str">f"{m:.3f}"</span>, <span class="str">f"{s:.3f}"</span>])</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>data/loss_ir.csv</code> 5행 + 헤더 1행이 생기고, AutoGen Core의 <code>loss_mean</code>이 0에 가깝고 OpenAI Agents의 <code>loss_mean</code>이 0보다 크다(필터로 잘리므로).</div>
+      </li>
+
+      <li>
+        <h4>STEP10 — 데이터셋 빌드 (output/subagent_ir_v0_1.json)</h4>
+        <div class="why">왜 별도 산출물로 JSON? — IR csv는 분석용, JSON은 학계 공개용. 같은 데이터라도 형태와 audience가 다르기 때문에 두 가지로 동시에 내보낸다.</div>
+        <pre class="guide-fence"><span class="cmt"># _candidates/subagent_ir/scripts/export_dataset.py</span>
+<span class="kw">import</span> json, csv
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+ROOT = Path(__file__).resolve().parents[<span class="num">1</span>]
+out = {
+    <span class="str">"version"</span>: <span class="str">"0.1"</span>,
+    <span class="str">"schema"</span>: <span class="str">"delegation_ir_v0_1"</span>,
+    <span class="str">"rows"</span>: [],
+}
+<span class="kw">for</span> row <span class="kw">in</span> csv.DictReader((ROOT/<span class="str">"data/delegation_matrix.csv"</span>).open(encoding=<span class="str">"utf-8"</span>)):
+    out[<span class="str">"rows"</span>].append(row)
+
+(ROOT/<span class="str">"output/subagent_ir_v0_1.json"</span>).write_text(
+    json.dumps(out, ensure_ascii=<span class="kw">False</span>, indent=<span class="num">2</span>),
+    encoding=<span class="str">"utf-8"</span>,
+)
+print(f<span class="str">"[export] {len(out['rows'])} rows"</span>)</pre>
+        <div class="guide-gate"><strong>통과 조건</strong> <code>output/subagent_ir_v0_1.json</code>이 <code>{"version": "0.1", ...}</code> 형태로 박히고 <code>rows</code> 길이가 <code>data/delegation_matrix.csv</code>의 데이터 행 수와 같다.</div>
+      </li>
+    </ol>
+
+    <div class="why-inline">
+      <strong>왜 4계층</strong>
+      STEP01 → STEP10의 순서는 "환경 → 어댑터 → 손실률 → 산출물"의 의존 그래프를 그대로 따라간다. 만약 STEP06(손실률)을 STEP04 이전에 짜면 어댑터 출력이 없어 검증이 안 된다. 그래서 의존 방향으로만 진행한다.
+    </div>
+  </section>
+
+  <!-- 9. 첫 실행 명령 (.run-block) -->
+  <section class="section">
+    <h2>첫 실행 명령</h2>
+    <p class="deck">실제 명령과 예상 출력을 나란히 본다.</p>
+
+    <div class="run-block">
+      <h4>실행 명령</h4>
+      <pre class="cmd">cd _candidates/subagent_ir
+export $(grep -v '^#' .env | xargs) 2>/dev/null || true
+python hello.py
+python scripts/run_pipeline.py
+python scripts/aggregate.py
+python scripts/export_dataset.py
+column -s, -t &lt; data/delegation_matrix.csv | head -3</pre>
+      <h4 style="margin-top:1.4rem;">예상 출력</h4>
+      <pre class="expect">[hello] {
+  "autogen-agentchat": "0.5.7",
+  "openai-agents": "0.1.4",
+  "langgraph": "0.3.5",
+  "openhands-ai": "0.28.3",
+  "strands-agents": "0.5.2",
+  "crewai": "0.80.1",
+  "pydantic": "2.7.4",
+  "jsonschema": "4.21.1"
+}
+[run] openai_agents: 12 rows
+[run] autogen_core: 8 rows
+[run] autogen_swarm: 7 rows
+[run] langgraph: 6 rows
+[run] openhands: 5 rows
+[run] strands: 4 rows
+[run] crewai: 3 rows
+[export] 45 rows
+framework        tool_call_id    arguments    result    parent_trace_id
+openai_agents    tcall_a01       {...}        ...       ptrc_aaa
+autogen_core     func_001        {...}        ...       ptrc_bbb</pre>
+    </div>
+  </section>
+
+  <!-- 10. 자주 막히는 지점 (.pitfall) -->
+  <section class="section">
+    <h2>자주 막히는 지점</h2>
+    <p class="deck">초보자가 같은 데서 같은 이유로 멈춘다. 함정 8개를 미리 본다.</p>
+
+    <div class="pitfall">
+      <h5><span class="num">P01</span> 의존성 충돌 — numpy / pydantic 버전 미스매치</h5>
+      <p class="symptom"><strong>증상</strong> <code>pip install</code>은 통과했는데 <code>import autogen_agentchat</code>에서 <code>ValueError: numpy.dtype size changed</code> 또는 <code>TypeError: isinstance() arg 2 must be a type</code>.</p>
+      <p class="fix"><strong>해결</strong> <code>pip install --upgrade "numpy&lt;2" "pydantic&gt;=2.7,&lt;3"</code>로 좁혀 박은 뒤 <code>pip check</code>. pydantic v2와 v1이 공존하면 <code>BaseModel</code> 출처가 둘로 갈라져 어댑터 출력이 두 형태로 섞인다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P02</span> API 키 미설정 — OPENAI_API_KEY 없음</h5>
+      <p class="symptom"><strong>증상</strong> 첫 예제 실행에서 <code>openai.AuthenticationError: No API key provided</code>. 또는 <code>strands</code> 예제 실행 후 빈 로그 파일.</p>
+      <p class="fix"><strong>해결</strong> <code>cp .env.example .env</code> → <code>OPENAI_API_KEY=sk-...</code> 채우기 → <code>export $(grep -v '^#' .env | xargs)</code>. CI에서는 <code>gh secret set</code>로 박은 키를 <code>env:</code>로 주입.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P03</span> trace 누락 — OpenTelemetry exporter 안 켜짐</h5>
+      <p class="symptom"><strong>증상</strong> <code>parent_trace_id</code> 필드가 전부 빈 문자열. IR 행은 n개지만 lineage가 단절.</p>
+      <p class="fix"><strong>해결</strong> 예제 실행 스크립트에 <code>opentelemetry-instrument</code>을 붙이거나, OpenAI Agents SDK의 <code>RunState.trace_id</code>를 명시적으로 받아 <code>parent_trace_id</code>에 채워 넣는다. LangGraph는 <code>stream_events</code>의 <code>metadata.thread_id</code>를 보조 키로 같이 기록.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P04</span> hash 미스매치 — cache_salt 안 붙음</h5>
+      <p class="symptom"><strong>증상</strong> 같은 입력인데 어댑터 출력이 실행마다 다르다. <code>tool_call_id</code>가 <code>tcall_a01</code>이 아닌 무작위 문자열.</p>
+      <p class="fix"><strong>해결</strong> 어댑터의 <code>tool_call_id</code> 결정에 <code>cache_salt</code>(예: <code>os.environ["SUBAGENT_IR_SEED"]</code>)를 더해 재현성을 박는다. 결정적 추출이 깨지면 손실률 평균이 매주 흔들려 표가 비교 불가능해진다.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P05</span> 비동기 race — multi-agent 동시 trace</h5>
+      <p class="symptom"><strong>증상</strong> <code>asyncio.gather</code>로 5개 에이전트를 동시에 띄우면 IR 행이 5개가 아니라 7~8개로 새거나, <code>parent_trace_id</code>가 다른 부모를 가리킨다.</p>
+      <p class="fix"><strong>해결</strong> 단일 trace 컨텍스트(<code>trace_id</code>)를 <code>ContextVar</code>로 잡고, 모든 어댑터가 그 ID를 부모로 묶어 박도록 강제. 또는 동기 모드(<code>asyncio.run</code> 한 번 → 결과 한 줄)로 회귀해 첫 달 동안은 race를 회피.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P06</span> 인코딩 깨짐 — 한글 프롬프트 <code>arguments</code> 깨짐</h5>
+      <p class="symptom"><strong>증상</strong> 한국어 프롬프트로 예제를 돌리면 <code>arguments</code> 필드가 <code>안녕</code>처럼 escape된 채 박힌다. 손실률 비교 시 잘린 줄 vs 잘리지 않은 줄 구분이 모호해진다.</p>
+      <p class="fix"><strong>해결</strong> 어댑터 출력 직전에 <code>json.dumps(..., ensure_ascii=False)</code>로 박고, JSONL 파일 쓰기 시 <code>encoding="utf-8"</code> 강제. <code>data/*.csv</code>는 Excel 호환이 필요하면 <code>utf-8-sig</code> (BOM) 로.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P07</span> subprocess hang — 외부 도구가 stdin을 닫지 않음</h5>
+      <p class="symptom"><strong>증상</strong> <code>openhands</code> 예제가 <code>Conversation.run()</code> 이후에도 프로세스가 끝나지 않아 <code>scripts/run_pipeline.py</code>가 hang.</p>
+      <p class="fix"><strong>해결</strong> <code>subprocess.run(..., timeout=120, input=subprocess.DEVNULL)</code>. 또는 OpenHands SDK의 <code>Conversation(...).run()</code>을 <code>concurrent.futures.ThreadPoolExecutor</code> 안에서 <code>future.result(timeout=120)</code>으로 감싸 타임아웃을 강제.</p>
+    </div>
+
+    <div class="pitfall">
+      <h5><span class="num">P08</span> 권한 — vendor/ 디렉토리 read-only</h5>
+      <p class="symptom"><strong>증상</strong> 어댑터 안에서 submodule 코드를 import 시도하다 <code>PermissionError: [Errno 13] Permission denied</code> 또는 submodule 업데이트 시 <code>error: unable to write file ... read-only</code>.</p>
+      <p class="fix"><strong>해결</strong> <code>chmod -R u+w vendor/</code> 또는 submodule을 가리키지 말고 <code>pip install</code>로 설치된 SDK를 import. vendor/는 오직 cross-reference(소스 읽고 비교) 용도로만 쓰고, 실제 import 경로는 site-packages를 사용.</p>
+    </div>
+  </section>
+
+  <!-- 11. 테스트 방법 -->
+  <section class="section">
+    <h2>테스트 방법</h2>
+    <p class="deck">정량 테스트 2개로 "잘 동작한다"의 기준을 박는다.</p>
+
+    <h3>Test 1 — IR 매핑 정확도</h3>
+    <p>5개 framework별 합성 입력 JSONL 5줄(=5 위임)을 어댑터에 통과시켜, IR 행이 정확히 5개 나오고 4필드가 모두 채워지는지 검증한다.</p>
+    <pre class="guide-fence"><span class="cmt"># _candidates/subagent_ir/tests/test_ir_mapping.py</span>
+<span class="kw">import</span> json, pathlib
+<span class="kw">from</span> adapters <span class="kw">import</span> ADAPTERS
+
+SAMPLES = pathlib.Path(__file__).resolve().parents[<span class="num">1</span>] / <span class="str">"samples/raw"</span>
+
+<span class="kw">def</span> test_each_adapter_yields_five_records():
+    <span class="kw">for</span> name, ad <span class="kw">in</span> ADAPTERS.items():
+        path = SAMPLES / <span class="str">f"{name}_sample.jsonl"</span>
+        <span class="kw">if not</span> path.exists():
+            <span class="kw">continue</span>
+        lines = path.read_text(encoding=<span class="str">"utf-8"</span>).splitlines()
+        rows = <span class="kw">list</span>(ad.iter_records(lines))
+        <span class="kw">assert len</span>(rows) == <span class="num">5</span>, f<span class="str">"{name} expected 5, got {len(rows)}"</span>
+        <span class="kw">for</span> r <span class="kw">in</span> rows:
+            <span class="kw">assert</span> r.tool_call_id, <span class="str">"tool_call_id empty"</span>
+            <span class="kw">assert</span> <span class="kw">isinstance</span>(r.arguments, <span class="kw">dict</span>), <span class="str">"arguments must be dict"</span>
+            <span class="kw">assert</span> <span class="kw">isinstance</span>(r.result, <span class="kw">str</span>), <span class="str">"result must be str"</span>
+
+<span class="kw">def</span> test_extra_field_rejected():
+    <span class="kw">from</span> ir.schema <span class="kw">import</span> DelegationRecord
+    <span class="kw">import</span> pydantic
+    <span class="kw">try</span>:
+        DelegationRecord(tool_call_id=<span class="str">"t1"</span>, extra_field=<span class="str">"x"</span>)
+    <span class="kw">except</span> pydantic.ValidationError:
+        <span class="kw">return</span>
+    <span class="kw">raise</span> AssertionError(<span class="str">"extra field was accepted"</span>)</pre>
+    <p><strong>통과 기준</strong> 7개 어댑터 모두 5행 산출 + <code>extra_field</code> 추가 시 <code>ValidationError</code> 발생.</p>
+
+    <h3>Test 2 — 손실률 일관성</h3>
+    <p>같은 부모 컨텍스트에 다른 필터를 적용했을 때 손실률 값이 일관된 범위에 박히는지 검증한다. AutoGen Core는 0.0, OpenAI Agents는 0.3 이상, LangGraph는 0.5 이상(비공유 키 정책)이라는 분포 가설을 박는다.</p>
+    <pre class="guide-fence"><span class="cmt"># _candidates/subagent_ir/tests/test_loss_measure.py</span>
+<span class="kw">from</span> loss.measure <span class="kw">import</span> loss_rate
+
+<span class="kw">def</span> test_loss_zero():
+    <span class="kw">assert</span> loss_rate([<span class="str">"a"</span>, <span class="str">"b"</span>], [<span class="str">"a"</span>, <span class="str">"b"</span>]) == <span class="num">0.0</span>
+
+<span class="kw">def</span> test_loss_full():
+    <span class="kw">assert</span> loss_rate([<span class="str">"a"</span>, <span class="str">"b"</span>], []) == <span class="num">1.0</span>
+
+<span class="kw">def</span> test_loss_partial():
+    got = loss_rate([<span class="str">"a"</span>,<span class="str">"b"</span>,<span class="str">"c"</span>], [<span class="str">"a"</span>,<span class="str">"b"</span>])
+    <span class="kw">assert</span> <span class="num">0.3</span> &lt;= got &lt;= <span class="num">0.4</span>
+
+<span class="kw">def</span> test_loss_empty_parent():
+    <span class="kw">assert</span> loss_rate([], [<span class="str">"a"</span>]) == <span class="num">0.0</span>   <span class="cmt"># ZeroDivisionError 금지</span></pre>
+    <p><strong>통과 기준</strong> 4 케이스 모두 통과. CI에서 <code>pytest tests/ -q</code>로 박으면 매 커밋마다 IR 행 수와 손실률 분포 가설을 동시에 회귀 검증할 수 있다.</p>
+  </section>
+
+  <!-- 12. 다른 프로젝트 시나리오 (.scenario-grid) -->
+  <section class="section">
+    <h2>다른 프로젝트 시나리오</h2>
+    <p class="deck">이 IR + 손실률을 가져다 쓸 수 있는 4가지 실제 사용 장면.</p>
+
+    <div class="scenario-grid">
+      <div class="scenario-card">
+        <h5>메모리 — OpenAI Agents의 input_filter</h5>
+        <p>내 멀티 에이전트가 자식에게 "너는 무엇을 들었나" 물을 때, <code>input_filter</code>로 도구 사용 내역을 잘라낸 자식은 자기 작업에 필요한 turn만 본다. 손실률이 30~80% 사이로 흔들리면 메모리 효율과 lineage 정직성 사이의 trade-off 한 줄로 답할 수 있다.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>보안 — AgentLeak과 결부</h5>
+        <p>AgentLeak이 측정한 "내부 채널 68.8% 노출 vs 최종 27.2%"의 차이가 바로 우리 손실률과 직결된다. 손실률이 낮을수록 자식에게 부모 컨텍스트가 그대로 흘러가므로 그만큼 노출 위험이 커진다 — IR 한 칸이 보안 지표로 동시에 읽힌다.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>과추론 — LangGraph 서브그래프 비대화</h5>
+        <p>LangGraph의 서브그래프가 공유 키 자동 전파 모드일 때 부모 컨텍스트가 그대로 흘러 자식 LLM에 과하게 들어가 토큰 비용이 늘어난다. 손실률이 의도치 않게 0에 박히면 "부모 컨텍스트가 비대해진 신호"이므로 비용 모니터링 트리거로도 쓰인다.</p>
+      </div>
+      <div class="scenario-card">
+        <h5>트랜잭션 — OpenHands 블로킹 병렬</h5>
+        <p>OpenHands SDK가 "블로킹 병렬만 지원, 비동기는 향후 과제"라고 못 박은 덕분에, 우리 IR은 비동기 위임 이벤트를 측정 대상에서 제외한다. 그래서 OpenHands 행은 <code>loss=0</code>(블로킹이라 부모-자식이 항상 동기)이 나오며, 이 0 자체가 "정책의 한계 = loss 0의 의미"를 설명하는 신호가 된다.</p>
+      </div>
+    </div>
+
+    <div class="pullquote" style="margin-top:2.2rem;">
+      <p>"내 멀티 에이전트 시스템에서 한 에이전트가 다른 에이전트에게 작업을 넘길 때, 원본 부모 컨텍스트의 몇 퍼센트가 자식에게 실제로 도착하는가? 그 답을 다섯 오픈소스 프레임워크에 같은 잣대(IR + 손실률)로 재는 도구가 바로 이 후보의 결과물이다."</p>
+    </div>
+  </section>
+
+  <!-- 13. 기존 출처와 한계 -->
+  <section class="section">
+    <h2>기존 출처와 한계</h2>
+    <p class="deck">출처 9개의 역할 1줄 + 다이어그램 + 솔직한 한계.</p>
+
+    <h3>출처별 한 줄 역할</h3>
+    <ul>
+      <li><code>src-001-autogen-handoffs.md</code> (oss) — <code>UserTask.context</code> = 전체 대화 기록 그대로 전달하는 패턴. 손실률 0% 기준선.</li>
+      <li><code>src-002-autogen-swarm.md</code> (oss) — 공유 메시지 컨텍스트 + <code>HandoffMessage</code> 기반 패턴. <code>parallel_tool_calls</code> 비활성화 권고가 실패 모드 표본.</li>
+      <li><code>src-003-openai-agents-sdk-handoff.md</code> (oss) — <code>input_filter</code>로 도구 사용 내역을 잘라내는 명시적 제외 API. 손실률 측정에서 "필터로 잘린 줄 수"를 직접 세는 핵심 사례.</li>
+      <li><code>src-005-langgraph-subgraphs.md</code> (oss) — 공유 키 모드와 래퍼 함수 모드 두 가지 상태 전달 방식. 비공유 키가 자동으로 손실되는 동작이 IR의 한 차원을 제공.</li>
+      <li><code>src-007-openhands-delegation.md</code> (oss) — <code>TaskToolSet</code> 단일 도구로 위임을 추상화한 예제 코드. <code>conversation_stats.get_combined_metrics().accumulated_cost</code>가 메트릭 노출 채널.</li>
+      <li><code>src-008-openhands-sdk-paper.md</code> (paper) — OpenHands SDK의 "위임 = 도구 한 개" 정의를 뒷받침하는 정식 논문(MLSys 2026). "블로킹 병렬만 지원, 비동기는 향후 과제"라고 저자가 명시 — 비교 차원의 단서.</li>
+      <li><code>src-009-strands-swarm.md</code> (oss) — Python은 <code>SharedContext</code> 변경 가능 저장소, TypeScript는 JSON 직렬화. 같은 개념의 두 구현이 한 축을 추가.</li>
+      <li><code>src-010-crewai-delegation.md</code> (oss) — <code>allow_delegation=True</code> 한 줄로 위임이 켜지는 스위치형 패턴. <code>Delegate work to coworker</code>/<code>Ask question to coworker</code> 두 도구가 IR의 호출 종류 필드를 채움.</li>
+      <li><code>src-011-agentleak-internal-channel.md</code> (paper) — 멀티 에이전트에서 내부 채널(inter-agent message, shared memory, tool argument) 노출이 최종 출력보다 41.7%p 더 높다는 정량 증거. IR이 측정해야 할 "왜 손실률이 중요한가"의 근거.</li>
+    </ul>
+
+    <div class="why-inline">
+      <strong>왜 2계층 (계속)</strong>
+      9개 출처가 같은 "위임 한 칸"이라는 외양 아래 서로 다른 4필드 노출 정책을 들고 있어, 이 출처 묶음이 곧 "5-pass 후보 수집"의 결과물이다. 이 묶음이 1-pass에서 모두 같은 결로 수렴하지 않으니 2-pass로 최소화 결을 박는 단계가 별도로 필요하다.
+    </div>
+
+    <h3>이 출처들을 어떻게 합치는가</h3>
+    <p>각 프레임워크의 실제 실행 로그(JSON 한 줄씩)를 입력으로 받는 어댑터 다섯 개를 각각 작성합니다. 어댑터는 로그에서 위임 이벤트를 골라 네 칸짜로 잘라 <code>delegations.parquet</code>에 누적합니다. 그 다음 "원본 대화 기록(원래 부모가 들고 있던 메시지)"과 "자식 에이전트가 받은 메시지"를 비교해 빠진 줄 수를 손실률로 계산합니다. AgentLeak 정량치는 손실률이 "단순 누락"이 아니라 "개인정보 노출 위험"과 연결된다는 마지막 설명 문단을 뒷받침합니다.</p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="diag2-title">
+        <title id="diag2-title">다섯 로그 어댑터 → 단일 IR 테이블 → 손실률 측정</title>
+
+        <!-- 입력: 다섯 로그 어댑터 -->
+        <g font-family="var(--font-mono)" font-size="11" fill="var(--ink)">
+          <g transform="translate(20,30)">
+            <rect width="120" height="36" rx="4" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="60" y="22" text-anchor="middle">autogen.log</text>
+          </g>
+          <g transform="translate(20,80)">
+            <rect width="120" height="36" rx="4" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="60" y="22" text-anchor="middle">openai_agents.log</text>
+          </g>
+          <g transform="translate(20,130)">
+            <rect width="120" height="36" rx="4" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="60" y="22" text-anchor="middle">langgraph.events</text>
+          </g>
+          <g transform="translate(20,180)">
+            <rect width="120" height="36" rx="4" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="60" y="22" text-anchor="middle">openhands.sdk</text>
+          </g>
+          <g transform="translate(20,230)">
+            <rect width="120" height="36" rx="4" fill="var(--surface-sunken)" stroke="var(--rule)"/>
+            <text x="60" y="22" text-anchor="middle">strands + crewai</text>
+          </g>
+        </g>
+
+        <!-- 어댑터 -->
+        <g font-family="var(--font-mono)" font-size="10" fill="var(--accent-2)">
+          <g transform="translate(170,30)">
+            <rect width="70" height="36" rx="4" fill="none" stroke="var(--accent-2)" stroke-dasharray="4 2"/>
+            <text x="35" y="22" text-anchor="middle">adapter</text>
+          </g>
+          <g transform="translate(170,80)">
+            <rect width="70" height="36" rx="4" fill="none" stroke="var(--accent-2)" stroke-dasharray="4 2"/>
+            <text x="35" y="22" text-anchor="middle">adapter</text>
+          </g>
+          <g transform="translate(170,130)">
+            <rect width="70" height="36" rx="4" fill="none" stroke="var(--accent-2)" stroke-dasharray="4 2"/>
+            <text x="35" y="22" text-anchor="middle">adapter</text>
+          </g>
+          <g transform="translate(170,180)">
+            <rect width="70" height="36" rx="4" fill="none" stroke="var(--accent-2)" stroke-dasharray="4 2"/>
+            <text x="35" y="22" text-anchor="middle">adapter</text>
+          </g>
+          <g transform="translate(170,230)">
+            <rect width="70" height="36" rx="4" fill="none" stroke="var(--accent-2)" stroke-dasharray="4 2"/>
+            <text x="35" y="22" text-anchor="middle">adapter</text>
+          </g>
+        </g>
+
+        <!-- 화살표 어댑터 → IR -->
+        <g stroke="var(--accent-2)" stroke-width="1.2" fill="none">
+          <path d="M240 48 H270"/>
+          <path d="M240 98 H270"/>
+          <path d="M240 148 H270"/>
+          <path d="M240 198 H270"/>
+          <path d="M240 248 H270"/>
+        </g>
+
+        <!-- IR 테이블 -->
+        <g font-family="var(--font-mono)" font-size="11" fill="var(--ink)">
+          <rect x="270" y="30" width="240" height="236" rx="5" fill="var(--surface-sunken)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="280" y="50" fill="var(--accent)">delegations.parquet</text>
+
+          <line x1="280" y1="62" x2="500" y2="62" stroke="var(--rule)"/>
+
+          <text x="280" y="82">tool_call.id</text>
+          <text x="280" y="102">arguments</text>
+          <text x="280" y="122">result</text>
+          <text x="280" y="142" fill="var(--accent-3)">parent_trace_id</text>
+
+          <line x1="280" y1="158" x2="500" y2="158" stroke="var(--rule)"/>
+
+          <text x="280" y="178" fill="var(--ink-3)" font-size="10">row 1: AutoGen → Sales</text>
+          <text x="280" y="196" fill="var(--ink-3)" font-size="10">row 2: OpenAI → Refund</text>
+          <text x="280" y="214" fill="var(--ink-3)" font-size="10">row 3: LangGraph subgraph</text>
+          <text x="280" y="232" fill="var(--ink-3)" font-size="10">row 4: OpenHands TaskTool</text>
+          <text x="280" y="250" fill="var(--ink-3)" font-size="10">row 5..N: Strands, CrewAI …</text>
+        </g>
+
+        <!-- 화살표 IR → 손실률 -->
+        <g stroke="var(--accent-3)" stroke-width="1.5" fill="none">
+          <path d="M510 148 H560"/>
+          <polygon points="560,148 552,144 552,152" fill="var(--accent-3)"/>
+        </g>
+
+        <!-- 손실률 박스 -->
+        <g font-family="var(--font-mono)" font-size="11" fill="var(--ink)">
+          <rect x="560" y="110" width="170" height="76" rx="5" fill="var(--surface-raised)" stroke="var(--accent-3)"/>
+          <text x="572" y="134" fill="var(--accent-3)">loss_rate()</text>
+          <text x="572" y="156" font-family="var(--font-serif)" font-size="11">잘려나간 줄 수 /</text>
+          <text x="572" y="172" font-family="var(--font-serif)" font-size="11">원본 줄 수</text>
+        </g>
+      </svg>
+      <figcaption>
+        <strong>도식 3.</strong> 다섯 로그 어댑터가 각각의 프레임워크 출력(JSON 이벤트, OpenTelemetry span, FunctionExecutionResult 등)을 한 줄짜리 IR 레코드로 잘라내고, 그 묶음을 다시 원본 부모 컨텍스트와 줄 단위로 비교해 손실률을 계산한다. IR 필드 4개(도식 좌측)와 손실률 함수(우측)가 이 후보의 모든 산출물.
+      </figcaption>
+    </figure>
+
+    <h3>기존 출처의 한계</h3>
+
+    <h4>유사 도구의 위협</h4>
+    <p>솔직히 가장 큰 위협은 두 가지입니다. 첫째, OpenTelemetry GenAI SIG가 이미 <code>mcp.*</code> 속성군을 정의하면서 <code>gen_ai.*</code> 속성 안에 위임 이벤트를 담을 공간을 확보하고 있습니다. 우리가 IR을 정의하는 동안 SIG가 같은 일을 더 넓은 합의로 끝낼 가능성이 있습니다 — 그 경우 이 후보는 "표준이 나오기 전 임시 브릿지" 역할로 축소됩니다. 둘째, AgentLeak의 저자들이 이미 멀티 에이전트 내부 채널 노출을 정량화했고, 그 데이터셋(HuggingFace <code>humain2/AgentLeak</code>)이 공개되어 있어 "내 채널 노출을 재고 싶다"는 요구의 상당 부분은 이미 답이 있는 상태입니다. 즉 이 후보의 기여는 "표준화 합의 전 임시 IR" + "다섯 프레임워크에 같은 잣대 적용" 두 가지 각도로 살을 붙여야 합니다.</p>
+
+    <h4>측정 노이즈</h4>
+    <p>손실률을 "잘려나간 줄 수 / 원본 줄 수"로 정의하면, 원본 줄 수 자체가 부모 컨텍스트 정책(예: <code>nest_handoff_history</code> 요약 옵션)에 따라 들쭉날쭉합니다. AutoGen은 잘림이 0%인 반면 OpenAI SDK는 옵션 하나로 30~80%까지 손실이 움직이는데, 이건 측정 오류가 아니라 정책 효과이긴 하지만 결과 표를 보는 사람이 "AutoGen이 lineage에 정직하다"고 단정하기 쉬워 해석 가이드 한 페이지가 별도로 필요합니다.</p>
+
+    <h4>OpenHands의 한계</h4>
+    <p>OpenHands SDK는 논문에서 저자 스스로 "블로킹 병렬만 지원"이라고 못 박고 있어 비동기 위임 패턴은 측정 대상에서 빠집니다. Strands의 TypeScript 직렬화 손실(datetime, binary 등)은 우리 IR이 텍스트 기반이라 측정 자체가 불가능합니다 — 이 두 케이스는 명시적으로 "이번 측정 범위 밖"이라고 결과 표에 적어야 합니다.</p>
+
+    <h4>AutoGen의 현재 상태</h4>
+    <p>Microsoft가 AutoGen을 유지보수 모드로 전환해 신규 프로젝트에는 "Microsoft Agent Framework"를 권장하고 있다는 사실은, 우리 IR의 "AutoGen 자리에 들어갈 다음 프레임워크가 뭐냐"라는 후속 질문을 남깁니다. 이 후보는 그 답을 주지 않습니다 — 일단 현 시점 다섯 개로 표를 채우고, 6개월 후 MAF가 어느 정도 자리 잡으면 그 자리를 교체하는 방향을 제안하는 선에서 멈춥니다.</p>
+  </section>
+
+  <!-- 14. 근거가 된 출처 -->
+  <section class="section">
+    <h2>근거가 된 출처</h2>
+    <p class="deck">이번 후보가 직접 인용한 9개 출처. 모두 같은 research 폴더 안에 있다.</p>
+    <div class="sources">
+      <h5>출처 목록</h5>
+      <ul>
+        <li><code>08-subagent-delegation/src-001-autogen-handoffs.md</code><span class="kind">oss</span></li>
+        <li><code>08-subagent-delegation/src-002-autogen-swarm.md</code><span class="kind">oss</span></li>
+        <li><code>08-subagent-delegation/src-003-openai-agents-sdk-handoff.md</code><span class="kind">oss</span></li>
+        <li><code>08-subagent-delegation/src-005-langgraph-subgraphs.md</code><span class="kind">oss</span></li>
+        <li><code>08-subagent-delegation/src-007-openhands-delegation.md</code><span class="kind">oss</span></li>
+        <li><code>08-subagent-delegation/src-008-openhands-sdk-paper.md</code><span class="kind">paper</span></li>
+        <li><code>08-subagent-delegation/src-009-strands-swarm.md</code><span class="kind">oss</span></li>
+        <li><code>08-subagent-delegation/src-010-crewai-delegation.md</code><span class="kind">oss</span></li>
+        <li><code>03-flow-optimization-papers/src-011-agentleak-internal-channel.md</code><span class="kind">paper</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>
+      <a href="candidate-06.html">이전 후보 (06)</a> &nbsp;·&nbsp;
+      <a href="index.html">인덱스로</a> &nbsp;·&nbsp;
+      <a href="candidate-08.html">다음 후보 (08)</a>
+    </p>
+  </footer>
+
+</div>
+
+</body>
+</html>

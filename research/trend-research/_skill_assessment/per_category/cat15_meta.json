@@ -1,0 +1,161 @@
+{
+  "category": "15",
+  "category_title_ko": "관측",
+  "category_title_en": "Observability / Trace Envelope",
+  "project_count": 6,
+  "category_archetype": "다중 LLM 하네스(LangSmith·Phoenix·Helicone·Langfuse 등)에서 동일 trajectory를 동시 ingest하여 trace envelope·bottleneck·회귀·재현성을 oracle로 비교 검증하는 cross-harness 메타-관측 레이어.",
+  "common_patterns": [
+    "cross-harness ingest oracle: 동일 trajectory를 N개 하네스에 동시 ingest하고 결과·필드·판정을 비교",
+    "envelope/standard 매핑: vendor별 trace schema를 OpenTelemetry GenAI semantic convention 63 attribute key로 정규화",
+    "judge consistency / Cohen's kappa: LLM-as-judge 및 cross-judge 일치도를 통계적으로 측정",
+    "deterministic detector + regime classifier: 룰 기반 waste 패턴 카탈로그 + EXPLORER/WARMING_UP/GRIND/LOOP 4-regime 분류",
+    "conformance corpus + replay: 106 sandboxed offline task, conformance case, held-out cross-validation으로 oracle 안정화",
+    "MTTR·lock-in 강도 정량화: cross-tool migration cost 3-5 engineering days를 숫자로 환산해 vendor 협상력 제공"
+  ],
+  "shared_interface_proposal": {
+    "interface_name": "CrossHarnessTraceOracle",
+    "purpose": "동일 trajectory에 대해 N개 하네스의 trace envelope, bottleneck, accuracy regression, root cause, replay 결과를 표준 envelope(OTel GenAI semantic convention + outcome.verdict + regime)으로 수집·정규화하고, 하네스 간 일치도 점수와 회귀 경보를 산출하는 공통 oracle 인터페이스.",
+    "inputs": [
+      "trajectory: 에이전트 실행 단계 로그 (tool call, sub-agent dispatch, LLM call span)",
+      "harness_list: 동시에 ingest할 하네스 목록 (예: LangSmith, Phoenix, Helicone, Langfuse)",
+      "task_suite: 동일 입력 묶음 (Harness-Bench 106 sandboxed offline tasks 등)",
+      "judge_model: cross-judge 일치도 측정용 judge LLM",
+      "policy_config: regression threshold (예: 3%), conformance weight, regime trigger"
+    ],
+    "outputs": [
+      "envelope_compatibility_matrix: 필드별 호환성 매트릭스 + 종합 호환 점수 (63 attribute key 기준)",
+      "bottleneck_span_consensus: 하네스별 latency p95·cost 병목 span 일치도 점수",
+      "accuracy_regression_alerts: 하네스·judge 모델별 회귀 감지 결과 + Cohen's kappa",
+      "root_cause_verdict: HARNESS/TRAINING/PRODUCT/BOTH/CLEAN 5-class 라벨 + 신뢰도",
+      "regime_classification: EXPLORER/WARMING_UP/GRIND/LOOP 4-regime + 후속 행동 추천",
+      "replay_consistency_score: 동일 task × N 하네스 replay 결과 일치율",
+      "waste_pattern_catalog: detector별 발생 빈도 + 절감 가능액 + alert",
+      "determinism_envelope: 결정론 구간 vs 비결정론 구간 분리 (sampling temperature, parallel ordering)"
+    ],
+    "events": [
+      "trajectory-ingested",
+      "envelope-mapped",
+      "compatibility-scored",
+      "bottleneck-extracted",
+      "span-consensus-reported",
+      "regression-detected",
+      "judge-disagreement-flagged",
+      "root-cause-labeled",
+      "regime-classified",
+      "replay-recorded",
+      "replay-divergence-flagged",
+      "waste-detected",
+      "alert-triggered",
+      "savings-estimated"
+    ],
+    "example_skills": [
+      "skill/envelope-compatibility-scorer",
+      "skill/bottleneck-consensus-meter",
+      "skill/accuracy-regression-detector",
+      "skill/root-cause-verdict-judge",
+      "skill/regime-classifier",
+      "skill/replay-divergence-detector",
+      "skill/waste-pattern-catalog",
+      "skill/determinism-envelope-meter"
+    ]
+  },
+  "skill_potential_count": 4,
+  "harness_potential_count": 1,
+  "standard_potential_count": 1,
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "15", "topic_n": 3, "idea_idx": 4, "tier": "S", "total": 91,
+      "name": "Cross-harness accuracy regression detector",
+      "artifact_type": "skill",
+      "skill_portability": 5,
+      "hub_integration_effort": 5,
+      "depends_on": ["15-1-0"],
+      "enables": ["15-3-5", "cat01-corrupt-success-scorer", "cat02-cross-harness-portability"],
+      "manifest_template": "{name, version, inputs: [task_suite, harness_list, judge_model], outputs: [regression_alerts, cohens_kappa, cross_judge_matrix], threshold: 0.03, statistic: 'bootstrap_ci', judges: ['claude-sonnet-4.6','gpt-5.2','deepseek-v3.2','grok-4.1-fast'], oracle_basis: 'AgentCompass+Harness-Bench+XiaonaFaithBench'}",
+      "one_line_summary": "동일 task suite × N 하네스 × 복수 judge 모델의 회귀 감지 결과를 교차 검증해 단일 하네스·단일 judge 편향을 제거하는 plug-in oracle."
+    },
+    {
+      "rank": 2,
+      "cat": "15", "topic_n": 3, "idea_idx": 5, "tier": "S", "total": 86,
+      "name": "Root cause envelope",
+      "artifact_type": "protocol",
+      "skill_portability": 4,
+      "hub_integration_effort": 4,
+      "depends_on": ["15-1-0"],
+      "enables": ["15-3-4", "cat14-postmortem", "cat01-corrupt-success-scorer"],
+      "manifest_template": "{name, version, schema: 'RootCauseEnvelope v1', fields: [outcome.verdict, regime, tcr, esr, sci, zt_similarity, confidence], classes: ['HARNESS','TRAINING','PRODUCT','BOTH','CLEAN'], judge_template: 'Gemini-2.5-Flash-4pt', held_out_validation: 'required', cross_harness_adapters: ['ClaudeCode','Codex','Antigravity','LangGraph']}",
+      "one_line_summary": "trajectory envelope에 5-class root cause verdict + 4-regime classifier를 표준 필드로 부착해 MTTR을 단축하고 후속 fix effort를 정확히 산정하는 봉투 프로토콜."
+    },
+    {
+      "rank": 3,
+      "cat": "15", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 85,
+      "name": "Cross-harness trace envelope 호환성",
+      "artifact_type": "standard",
+      "skill_portability": 4,
+      "hub_integration_effort": 5,
+      "depends_on": [],
+      "enables": ["15-3-4", "15-3-5", "15-4-6", "cat02-cross-harness-portability"],
+      "manifest_template": "{name, version, schema: 'TraceEnvelope v1 / OTel-GenAI-semconv', fields: 63, conformance_corpus: 'OpenTrajectory-24cases + held-out-14cases', capture_adapters: ['ClaudeCode','Codex','Antigravity','LangGraph'], ingest_targets: ['LangSmith','Phoenix','Helicone','Langfuse'], scoring: 'field_by_field_compatibility_matrix'}",
+      "one_line_summary": "OpenTelemetry GenAI semantic convention 63 attribute key를 기준으로 vendor별 trace envelope을 정규화해 동일 trajectory의 cross-harness 비교·이행·감사를 가능하게 하는 표준."
+    },
+    {
+      "rank": 4,
+      "cat": "15", "topic_n": 4, "idea_idx": 6, "tier": "A", "total": 76,
+      "name": "Cross-harness reproducibility benchmark",
+      "artifact_type": "standard",
+      "skill_portability": 3,
+      "hub_integration_effort": 4,
+      "depends_on": ["15-1-0"],
+      "enables": ["15-3-5", "cat14-postmortem", "cat02-cross-harness-portability"],
+      "manifest_template": "{name, version, inputs: [task_manifest, harness_list], outputs: [replay_consistency_score, lock_in_strength_days, determinism_envelope], sandbox: 'Harness-Bench-106-tasks', trace_context: 'W3C-traceparent-tracestate', oracle_basis: 'AgentCompass-PreparedTask+RunResult'}",
+      "one_line_summary": "동일 sandboxed task × N 하네스 replay 일치율과 lock-in 강도(엔지니어 며칠)를 정량화해 procurement·audit·A/B 비교를 가능하게 하는 재현성 벤치마크."
+    },
+    {
+      "rank": 5,
+      "cat": "15", "topic_n": 2, "idea_idx": 3, "tier": "A", "total": 74,
+      "name": "Waste pattern catalog",
+      "artifact_type": "skill",
+      "skill_portability": 4,
+      "hub_integration_effort": 4,
+      "depends_on": ["15-1-0"],
+      "enables": ["15-2-2", "cat03-cost-optimizer", "cat14-postmortem"],
+      "manifest_template": "{name, version, inputs: [trace_log], outputs: [waste_findings, savings_estimate, alert], detectors: ['retry_loop','empty_return','model_overkill','context_bloat','agent_loop','handoff_loop','error_cascade','token_bloat','latency_spike','cross_turn_memory','tool_dependency','output_format','plan_execution','span_consistency','redundant_reread'], regime_alert: 'P(failure|LOOP)=0.887'}",
+      "one_line_summary": "결정론적 detector 15종 + 4-regime classifier로 토큰·latency·cost 낭비를 자동 catalog·alert·절감 추정까지 수행해 운영 비용의 5-15%를 직접 회수하는 plug-in skill."
+    },
+    {
+      "rank": 6,
+      "cat": "15", "topic_n": 2, "idea_idx": 2, "tier": "B", "total": 68,
+      "name": "Cross-harness bottleneck detection oracle",
+      "artifact_type": "skill",
+      "skill_portability": 3,
+      "hub_integration_effort": 4,
+      "depends_on": ["15-1-0", "15-2-3"],
+      "enables": ["15-2-3", "cat03-cost-optimizer"],
+      "manifest_template": "{name, version, inputs: [trajectory, harness_list], outputs: [bottleneck_span_consensus, divergence_report], span_taxonomy: ['chain','llm','tool','retriever','parser','OpenInference-span','OTel-export'], flame_graph: 'Phoenix-native', consensus_metric: 'p95_alignment_score'}",
+      "one_line_summary": "동일 trajectory의 하네스별 latency·cost 보고에서 병목 span을 추출·비교해 multi-vendor 환경에서 잘못된 최적화 결정을 방지하는 합의 oracle."
+    }
+  ],
+  "inter_project_dependencies": [
+    {"from": "15-1-0", "to": "15-3-4", "why": "trace envelope 표준화가 되어야 root cause 라벨도 같은 형식으로 옮길 수 있어 verdict oracle이 의미를 가짐"},
+    {"from": "15-1-0", "to": "15-3-5", "why": "envelope이 같아야 정확도 점수가 cross-harness로 비교 가능, regression detector의 입력이 됨"},
+    {"from": "15-1-0", "to": "15-4-6", "why": "envelope 표준화가 replay 결과 일치율 측정의 필수 전제"},
+    {"from": "15-1-0", "to": "15-2-2", "why": "envelope에 OTel span이 표준화돼야 bottleneck span 위치 비교가 가능"},
+    {"from": "15-1-0", "to": "15-2-3", "why": "envelope 표준화가 waste detector의 cross-harness 합의 측정 기반"},
+    {"from": "15-2-3", "to": "15-2-2", "why": "waste 패턴이 잡힌 위치가 bottleneck인 경우가 많아 같은 trace를 두 시각으로 분석"},
+    {"from": "15-3-4", "to": "15-3-5", "why": "root cause verdict가 회귀 감지의 원인 라벨로 활용되어 paired oracle 구성"},
+    {"from": "15-4-6", "to": "15-3-5", "why": "replay 일치성이 cross-harness 정확도 회귀의 baseline 비교를 가능하게 함"}
+  ],
+  "cross_category_links": [
+    {"from": "15-1-0", "to": "cat02-cross-harness-portability", "why": "trace envelope 표준화가 cross-harness guideline portability의 관측 기반"},
+    {"from": "15-3-5", "to": "cat01-corrupt-success-scorer", "why": "회귀 감지 oracle이 corrupt-success 절차 위반 점수와 결합해 거짓 성공 식별"},
+    {"from": "15-3-5", "to": "cat02-cross-harness-portability", "why": "regression detector의 cross-harness·cross-judge 보강이 portability 평가 신뢰도 향상"},
+    {"from": "15-3-4", "to": "cat14-postmortem", "why": "root cause verdict가 postmortem failure library의 인덱스로 활용"},
+    {"from": "15-3-4", "to": "cat01-corrupt-success-scorer", "why": "PRODUCT/HARNESS verdict가 procedural integrity 축의 거짓 성공 분류를 보강"},
+    {"from": "15-2-3", "to": "cat03-cost-optimizer", "why": "waste catalog의 결정론적 detector가 비용 최적화의 출발점"},
+    {"from": "15-2-3", "to": "cat14-postmortem", "why": "regime 분류(LOOP, P(failure)=88.7%)가 postmortem 사고 사례 입력"},
+    {"from": "15-4-6", "to": "cat14-postmortem", "why": "재현 가능한 실패 사례 라이브러리의 reproducibility benchmark 기반"},
+    {"from": "15-4-6", "to": "cat02-cross-harness-portability", "why": "replay 일치성이 harness-independent capability 분리의 실증 도구"},
+    {"from": "15-2-2", "to": "cat03-cost-optimizer", "why": "bottleneck oracle의 p95 정합도가 비용 최적화 결정의 신뢰성 보강"}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "flowprobe-recipes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Task recipes (JSONL). Synthetic benchmarks (sb-1..sb-3) and real-workflow tasks (rw-1). Loader + JSON Schema for step validation. Data + tooling only — no build output.",
+  "main": "./src/loader.ts",
+  "types": "./src/loader.ts",
+  "exports": {
+    ".": "./src/loader.ts",
+    "./schema": "./recipe_schema.json"
+  },
+  "scripts": {
+    "typecheck": "node scripts/typecheck.mjs",
+    "test": "node --test --experimental-strip-types --experimental-detect-module tests/*.test.ts",
+    "verify": "node scripts/typecheck.mjs && node --test --experimental-strip-types --experimental-detect-module tests/*.test.ts",
+    "loader-cli": "node --experimental-strip-types --experimental-detect-module src/loader-cli.ts"
+  }
+}

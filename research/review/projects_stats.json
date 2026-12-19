@@ -1,0 +1,44 @@
+{
+  "stats": {
+    "A": 4,
+    "B": 164,
+    "C": 0,
+    "D": 171,
+    "X": 0
+  },
+  "examplesByGrade": {
+    "A": [
+      "한 줄 설명: 턴 t에서 하네스가 실제로 보유한 유효 의도 집합과 사용자 참값 의도 집합의 divergence를 시계열로 측정하고, 드리프트가 임계치를 넘을 때 재확인(re-grounding) 지점을 자동 제안하는 계측 프레임워크를 만든다.RATIONALE: VitaBench는 cross-scenario 30% 성공이라는 결과만 보고하고 의도가 어느 턴에서 어긋나기 시작했는지는 분해하지 않으며, METR의 time-horizon 증가 추세는 이",
+      "한 줄 설명: 요구사항 항목별 T/I/F 점수를 하네스 실행 게이트의 입력으로 써서, indeterminacy가 임계치를 넘는 항목에 의존하는 행동은 차단하거나 out-of-band 승인으로 승격시키는 정책 계층을 만든다.RATIONALE: Ibrahim (2026)은 불확실성을 측정했지만 그 점수를 실행 권한 결정에 연결하는 계층은 제안하지 않아, 24.7%의 재량 영역과 진짜 결여 정보가 동일하게 취급된 채 실행된다 [s11].OSS_EXI",
+      "설명: SC-MAS(Zhao et al. 2026)가 제시한 directed-graph의 edge별 collaboration 전략 선택(동일 모델 내에서 6가지 collaboration mode)을 Pi/Hermes harness 위로 옮겨 동일 입력에서 정확도·토큰·latency trade-off를 측정. 동종(homogeneous) vs 이종(heterogeneous) 협업이 quality-cost frontier를 어떻게 이동시키는지 정량",
+      "설명: Sun et al. (ACL Findings 2026) TopoDIM과 Rodriguez (2026) pressure field는 둘 다 명시적 메시지 패싱 없이 topology로 통신을 압축. 본 연구는 (a) 두 방법을 같은 harness에서 비교, (b) topology 결정이 harness-agnostic하게 결정론적인지(같은 입력에서 같은 topology), (c) topology 구조가 trace envelope에 signed"
+    ],
+    "B": [
+      "이 주제의 2025-2026 트렌드는 카테고리 01 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.",
+      "한 줄 설명: 사용자 원문 의도를 조각(intent unit) 단위로 라벨링하고, 그 조각이 요약·메모리·sub-agent·도구 왕복을 거친 뒤에도 어떤 행동을 유발했는지 역추적 가능한 서명된 provenance 봉투 스키마와 검증기를 만든다.RATIONALE: IN3·URS·TANGLE은 의도를 입력 측에서만 정제하고 그 의도가 실행 경로에서 어떻게 변형·소실되는지는 어떤 하네스도 기록하지 않아, \"왜 이 행동을 했는가\"를 원 사용자 의도로 ",
+      "이 주제의 2025-2026 트렌드는 카테고리 01 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.",
+      "한 줄 설명: 동일 요구사항 집합에 대해 기능 사양 충족률과 비기능(보안·개인정보·권한) 요구 누락률을 쌍으로 측정해, 정제가 진행될수록 두 지표가 벌어지는지 좁혀지는지를 하네스별로 추적한다.RATIONALE: SDD Benchmark(Security)는 보안 누락을 드러냈지만 정제 단계별 격차 추이를 보지 않으므로, \"정제를 더 하면 안전해지는가\"라는 실무 질문에 답이 없다 [s18].OSS_EXISTS: no — Spec Kit·ReqBra",
+      "이 주제의 2025-2026 트렌드는 카테고리 01 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.",
+      "한 줄 설명: Courchaine et al. (2026) 의 Metacognitive State Vector PoC 를 여러 task family(code, web, data analysis, multimodal) 에서 동일하게 작동하도록 일반화하고, MSV 자체를 평가하는 cross-task benchmark 를 만든다.OSS_EXISTS: no — Courchaine PoC 는 단일 시스템 가정. cross-task MSV 벤치마크 부재.",
+      "한 줄 설명: Marozzo &amp; Liò (2026) 의 sycophancy 와 DiscoverLLM [s25] 의 \"사용자 의도 형성\" 을 사용자 행동 변화 측면에서 구분 측정.OSS_EXISTS: no — DiscoverLLM 은 side-by-side 두 행동 비교 평가 메트릭 없음.COMMERCIAL_ONLY: no.RATIONALE: \"agent 가 사용자 의도 형성을 돕는다 (Discover)\" vs \"사용자 가설을 그대로 따른",
+      "이 주제의 2025-2026 트렌드는 카테고리 01 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.",
+      "한 줄 설명: OSWorld·TheAgentCompany 가 deterministic oracle 을 전제 vs 인간 평가가 필요한 open-ended (디자인·전략·연구) 작업에서의 완료를 측정할 수 있는 novel metric.OSS_EXISTS: no — SWE-bench / MLE-bench / OSWorld 는 모두 deterministic oracle 가정. METR 의 holistic scoring [s35] 은 내부 실험만.COM",
+      "한 줄 설명: PAE [s34] 가 보고한 corrupt-success 범주(절차 위반·상호작용 정합성 위반) 를 정량 분류하는 classifier 를 만들고 Inspect AI [s31] 의 scorer 로 통합.OSS_EXISTS: no — PAE 는 4축 conceptual framework 만, 정량 classifier + scorer 통합 부재.COMMERCIAL_ONLY: no.RATIONALE: 본 harness 의 trace in"
+    ],
+    "C": [],
+    "D": [
+      "DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.",
+      "Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.",
+      "DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.",
+      "Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.",
+      "DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.",
+      "Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.",
+      "DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.",
+      "Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.",
+      "DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.",
+      "Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬."
+    ],
+    "X": []
+  },
+  "total": 339
+}

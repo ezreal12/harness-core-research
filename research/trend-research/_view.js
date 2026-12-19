@@ -1,0 +1,11 @@
+const fs = require('fs');
+const text = fs.readFileSync('<REPO_ROOT>/research/llm-agent-efficiency-accuracy-mindmap-ranking.html', 'utf8');
+const idx1 = text.indexOf('site-header');
+const idx2 = text.indexOf('</header>') + '</header>'.length;
+console.log('=== HEADER + TIER SUMMARY ===');
+console.log(text.slice(idx1 - 30, idx2));
+console.log();
+const idx3 = text.indexOf('id="glossary"');
+const idx4 = idx3 + 2500;
+console.log('=== GLOSSARY FIRST 2500 chars ===');
+console.log(text.slice(idx3, idx4));

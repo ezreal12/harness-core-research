@@ -1,0 +1,98 @@
+[
+  {
+    "cat": "10",
+    "idea_idx": 0,
+    "name": "Failure Mode Severity Quantifier",
+    "rationale_extended": "MAST(Cemri et al., 2025, arXiv:2503.13657, v3 2025-10-26)는 14개 multi-agent failure mode를 3개 카테고리(specification/inter-agent misalignment/task verification)로 분류한 정성적 taxonomy만 제시하고 LLM-as-a-Judge 파이프라인을 공개했으나 severity 정량화(impact, recoverability, blast radius 등)는 비어 있음. 본 연구는 (a) MAST 14 mode × Inverse Scaling Prize(McKenzie et al., 2023, arXiv:2306.09479)에서 분류된 inverse-scaling 4개 cause(strong prior/unwanted imitation/distractor task/spurious few-shot)를 결합해 severity score를 정의하고, (b) MAST 1600+ trace를 점수화해 harness-agnostic baseline을 만들며, (c) Pi/Hermes 양쪽 harness에서 동일 trajectory에 대한 severity 점수의 cross-harness 일치율을 측정한다. LLM-as-a-Judge 검증은 MAST가 Cohen's Kappa 0.88로 인간 annotation과 일치함을 입증한 방법을 그대로 사용한다.",
+    "source_links": [
+      {"title": "Why Do Multi-Agent LLM Systems Fail? (MAST) — arXiv:2503.13657", "url": "https://arxiv.org/abs/2503.13657"},
+      {"title": "MAST official project page (UC Berkeley Sky Lab)", "url": "https://sky.cs.berkeley.edu/project/mast/"},
+      {"title": "Inverse Scaling: When Bigger Isn't Better — arXiv:2306.09479", "url": "https://arxiv.org/abs/2306.09479"},
+      {"title": "MAST dataset and LLM-annotator (GitHub repo, 414 stars)", "url": "https://github.com/multi-agent-systems-failure-taxonomy/MAST"}
+    ]
+  },
+  {
+    "cat": "10",
+    "idea_idx": 1,
+    "name": "Cross-harness failure classifier consistency oracle",
+    "rationale_extended": "MAST taxonomy(Cemri et al., 2025)는 7개 MAS framework의 trace를 한 사람이 annotate했지만, 동일한 trajectory가 LangGraph/OpenAI Agents SDK/DSPy 위에서 실행될 때의 failure classification 일치율은 측정되지 않았다. 본 연구는 (a) MAST가 Cohen's Kappa 0.88로 검증한 annotation 절차를 classifier oracle로 3개 harness(LangGraph fault-tolerance docs, OpenAI Agents SDK function calling, DSPy declare-optimize paradigm)에 동일하게 적용하고, (b) 동일 input에 대해 harness 간 동일 FC 분류 결과 일치율 metric을 정의하며, (c) Pi/Hermes에서 MAST의 LLM-as-a-Judge pipeline을 그대로 호출해 결정성을 비교한다. LangGraph의 RetryPolicy/TimeoutPolicy/ErrorHandler 메커니즘은 cross-harness 비교의 참조점이다.",
+    "source_links": [
+      {"title": "Why Do Multi-Agent LLM Systems Fail? (MAST) — arXiv:2503.13657", "url": "https://arxiv.org/abs/2503.13657"},
+      {"title": "LangGraph Fault Tolerance docs (RetryPolicy, TimeoutPolicy, error_handler)", "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"},
+      {"title": "OpenAI Agents SDK — Tools & Function Calling (official docs)", "url": "https://developers.openai.com/api/docs/guides/function-calling"},
+      {"title": "DSPy GitHub repo — stanfordnlp/dspy (37.7k stars)", "url": "https://github.com/stanfordnlp/dspy"}
+    ]
+  },
+  {
+    "cat": "10",
+    "idea_idx": 2,
+    "name": "Failure-cause-aware retry policy",
+    "rationale_extended": "MAST 14 failure mode(Cemri et al., 2025)는 FC1 specification / FC2 inter-agent misalignment / FC3 task verification로 분류되지만, mode별 최적 retry 전략(transient retry vs strategy swap vs abort with compensation) 매핑은 정의되어 있지 않다. LangGraph의 RetryPolicy는 exception type 기반으로만 분기하고(default_retry_on은 9개 core exception과 NodeTimeoutError를 retryable로 분류, max_attempts/backoff_factor/jitter 파라미터 제공), failure mode의 의미적 차이는 알지 못한다. 본 연구는 MAST mode를 retry-on 트리거로 매핑해 cause-aware RetryPolicy를 도입하고, Pi/Hermes 양쪽에서 retry 후 success rate와 token overhead를 측정한다.",
+    "source_links": [
+      {"title": "Why Do Multi-Agent LLM Systems Fail? (MAST) — arXiv:2503.13657", "url": "https://arxiv.org/abs/2503.13657"},
+      {"title": "LangGraph Fault Tolerance — RetryPolicy parameters and default_retry_on", "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"},
+      {"title": "LangGraph RetryPolicy source (libs/langgraph/langgraph/types.py)", "url": "https://github.com/langchain-ai/langgraph/blob/main/libs/langgraph/langgraph/types.py"},
+      {"title": "LangGraph repo (40.9k stars)", "url": "https://github.com/langchain-ai/langgraph"}
+    ]
+  },
+  {
+    "cat": "10",
+    "idea_idx": 3,
+    "name": "Compensation library",
+    "rationale_extended": "Garcia-Molina & Salem의 Sagas(1987, ACM SIGMOD)는 long-lived transaction을 local transaction의 sequence로 분해하고 failure 시 compensating transaction을 의미적으로 undo하는 패턴을 정립했다. Microsoft의 Compensating Transaction pattern(Azure Architecture Center, 2026-04-20 갱신)은 이를 cloud workflow로 옮겨 orchestrator가 forward/compensation step metadata를 Cosmos DB에 기록하고 Service Bus dead-letter로 실패를 surface하며, 각 compensation step은 idempotent여야 한다고 명시한다. LangGraph error_handler와 Command goto는 graph-level compensation 흐름을 노출하지만 cross-domain semantic compensation library(파일/HTTP/shell/message/payment 도메인별 의미 보존 undo)는 OSS로 부재하다. 본 연구는 위 3개 reference를 통합해 cross-harness compensation library를 정의한다.",
+    "source_links": [
+      {"title": "Sagas — Garcia-Molina & Salem 1987 (ACM SIGMOD, DOI 10.1145/38713.38742)", "url": "https://doi.org/10.1145/38713.38742"},
+      {"title": "Compensating Transaction Pattern — Microsoft Azure Architecture Center", "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction"},
+      {"title": "LangGraph Fault Tolerance — error_handler & Saga pattern example", "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"},
+      {"title": "Saga distributed transactions pattern — Microsoft Azure Architecture Center", "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/saga/saga"}
+    ]
+  },
+  {
+    "cat": "10",
+    "idea_idx": 4,
+    "name": "Dead-letter queue with retry envelope",
+    "rationale_extended": "Microsoft의 Compensating Transaction pattern 문서가 명시적으로 'If repeated retries still fail, Service Bus moves the message to a dead-letter queue and preserves failure details'라고 기술하고, LangGraph는 fault-tolerance docs에서 retries → error_handler → graceful shutdown의 3단 메커니즘을 정의한다(GraphDrained는 superstep 사이에서 cooperative drain을 수행해 체크포인트를 저장). 본 연구는 (a) 모든 비복구(non-recoverable) 이벤트를 envelope(correlation ID, retry chain, original intent)을 부착해 DLQ로 보내고, (b) DLQ message에 mode-aware classifier(MAST FC1/FC2/FC3) 결과를 첨부하며, (c) DLQ consumer가 replay 결정 provenance를 Pi/Hermes에서 동일하게 보존하는지 cross-harness 측정한다. 표준 OSS DLQ는 Microsoft Service Bus 외에는 미존재.",
+    "source_links": [
+      {"title": "Compensating Transaction Pattern (DLQ + Service Bus + retry semantics) — Microsoft Azure", "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction"},
+      {"title": "LangGraph Fault Tolerance — retries, graceful shutdown (GraphDrained), error_handler", "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"},
+      {"title": "LangGraph Persistence — Checkpointers & fault-tolerant execution", "url": "https://docs.langchain.com/oss/python/langgraph/persistence"},
+      {"title": "Why Do Multi-Agent LLM Systems Fail? (MAST) — for failure-mode classification in DLQ — arXiv:2503.13657", "url": "https://arxiv.org/abs/2503.13657"}
+    ]
+  },
+  {
+    "cat": "10",
+    "idea_idx": 5,
+    "name": "Audit trail for irreversible actions",
+    "rationale_extended": "Microsoft Compensating Transaction pattern은 'correlation IDs와 original/compensation 양쪽을 correlate·audit end-to-end'할 것을 명시 요구하고, LangGraph error_handler는 NodeError에 (state, error: NodeError, config: RunnableConfig) signature로 (thread_id, node, exception, attempt number, first_attempt_time)을 구조화해 checkpoint에 영속화한다. OpenHands Software Agent SDK는 conversation lifecycle event log를 typed actions/observations로 직렬화한다. 본 연구는 위 3개 harness의 audit surface를 통합해 (a) irreversible action 결정 시 signed envelope(correlation ID + actor authority + step metadata)을 audit trail에 부착하고, (b) Pi/Hermes에서 동일 action의 audit envelope 결정 일치율을 측정한다.",
+    "source_links": [
+      {"title": "Compensating Transaction Pattern (audit + correlation IDs) — Microsoft Azure", "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction"},
+      {"title": "LangGraph Fault Tolerance — NodeError, error_handler, RunnableConfig signature", "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"},
+      {"title": "OpenHands Software Agent SDK (GitHub, 1.05k stars) — typed actions/observations event log", "url": "https://github.com/OpenHands/software-agent-sdk"},
+      {"title": "OpenHands official docs — SDK & event log", "url": "https://docs.openhands.dev/sdk"}
+    ]
+  },
+  {
+    "cat": "10",
+    "idea_idx": 6,
+    "name": "Effect verification oracle cross-harness",
+    "rationale_extended": "LangGraph fault-tolerance docs는 error_handler + Command goto로 graph-level effect commit/compensation을 노출하고, OpenAI Agents SDK docs는 function calling의 strict mode, tool_choice, parallel tool call, programmatic tool calling을 통해 외부 효과 호출을 제어한다. OpenHands Software Agent SDK는 typed actions/observations 위에 sandbox workspace에서 외부 효과를 실행하고 Conversation lifecycle event를 영속화한다. 본 연구는 3개 harness의 외부 effect commit semantic을 동일 oracle(commit decision 일치율, side-effect ordering, partial failure semantics)로 비교 측정하며, OpenAI Agents SDK의 guardrail(needs_approval, inputGuardrails, outputGuardrails)을 cross-harness reference oracle로 사용한다.",
+    "source_links": [
+      {"title": "LangGraph Fault Tolerance — error_handler & Command route (effect commit verification)", "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"},
+      {"title": "OpenAI Agents SDK — Tools & Function Calling (strict mode, guardrails, programmatic tool calling)", "url": "https://developers.openai.com/api/docs/guides/function-calling"},
+      {"title": "OpenHands Software Agent SDK — tools/workspace/actions/observations", "url": "https://github.com/OpenHands/software-agent-sdk"},
+      {"title": "OpenAI Agents SDK — Agents guide (guardrails, handoffs, tracing)", "url": "https://developers.openai.com/api/docs/guides/agents"}
+    ]
+  },
+  {
+    "cat": "10",
+    "idea_idx": 7,
+    "name": "Cross-harness effect replay bench",
+    "rationale_extended": "LangGraph persistence docs는 'Replay re-executes steps from a prior checkpoint — invoke the graph with a prior checkpoint_id to re-run nodes after that checkpoint'로 정의된 replay API를 제공하고, checkpoint가 thread-scoped state snapshot과 task-level pending writes를 보존해 deterministic replay를 가능케 한다. OpenAI Agents SDK docs는 trace dashboard(model calls, tools, guardrails, handoffs across runs)와 resumable approval flow를 노출하고, OpenHands SDK는 conversation event log + SDK/Agent Server + TypeScript client의 contract를 통한 deterministic replay를 지원한다. 본 연구는 (a) 동일 시나리오를 3 harness에 동일 effect sequence로 주입하고, (b) replay 시 동일 commit decision 비율과 false-success/false-failure 분포를 측정한다.",
+    "source_links": [
+      {"title": "LangGraph Persistence — Replay (invoke with prior checkpoint_id) and pending writes", "url": "https://docs.langchain.com/oss/python/langgraph/persistence"},
+      {"title": "OpenAI Agents SDK — Agents guide (Traces dashboard, resumable runs, sessions)", "url": "https://developers.openai.com/api/docs/guides/agents"},
+      {"title": "OpenHands Software Agent SDK — conversations, events, REST/WebSocket API", "url": "https://github.com/OpenHands/software-agent-sdk"},
+      {"title": "OpenHands Software Agent SDK docs — SDK package overview", "url": "https://docs.openhands.dev/sdk/arch/sdk"}
+    ]
+  }
+]

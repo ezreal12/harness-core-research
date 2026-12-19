@@ -1,0 +1,235 @@
+{
+  "category": "02-계획",
+  "category_title_ko": "계획",
+  "category_title_en": "Planning / Cross-harness Contract",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "02", "topic_n": 2, "idea_idx": 3, "tier": "S", "total": 91,
+      "name": "Cross-harness atomic node schema 표준화",
+      "one_liner": "모든 하네스가 공유하는 최소 작업 단위 규격",
+      "key_concepts": [
+        {"term": "atomic node (원자 노드)", "ko_explanation": "더 이상 쪼갤 수 없는 최소 작업 단위. 레고 블록처럼 큰 구조를 조합하는 기본 부품입니다."},
+        {"term": "harness-agnostic schema (하네스 중립 규격)", "ko_explanation": "특정 프레임워크에 종속되지 않는 공통 설계도. USB-C처럼 어떤 기기도 같은 포맷을 받습니다."},
+        {"term": "deterministic primitive (결정론적 원시 동작)", "ko_explanation": "같은 입력에 항상 같은 출력을 내는 비확률적 함수입니다."}
+      ],
+      "how_it_works": "1단계: Pi, Hermes, LangGraph, DSPy의 작업 단위를 4개 필드(node_id, schema_ref, deterministic_primitive, llm_intent_translation) JSON Schema로 정의합니다. 2단계: 각 하네스의 노드를 공통 규격으로 바꾸는 양방향 어댑터를 작성합니다. 3단계: GraphFlow의 wGraph와 SGA-MCTS의 State-Goal-Action 원자가 위 4개 필드에 매핑되는지 확인합니다. 4단계: 동일 작업을 여러 하네스에 넣어 출력 노드 그래프가 의미적으로 같은지 비교하는 결정성 검증 스위트를 실행합니다. 5단계: 표준 노드는 하네스 간 이동해도 의미가 보존됨을 실증합니다.",
+      "principle": "GraphFlow(ICML 2026)와 SGA-MCTS(ACL Findings 2026)가 같은 시기에 원자 노드를 제안한 것은 노드 단위 추상화가 올바른 효율화 단위라는 신호입니다. GraphFlow는 KV 메모리를 4분의 1로 줄이고 정확도를 약 5퍼센트포인트 높였고, SGA-MCTS는 8B 모델에서 절대 정확도를 14퍼센트포인트 끌어올렸습니다. 표준화는 이 효율 이득을 하네스 간에 전파하는 결합 요소입니다.",
+      "terminology": [
+        {"term": "schema (스키마)", "ko_explanation": "데이터 구조의 설계도. 어떤 필드가 있어야 하는지 정의합니다."},
+        {"term": "adapter (어댑터)", "ko_explanation": "두 시스템 사이에서 형식을 변환해 연결하는 변환기입니다."}
+      ],
+      "tech_keywords": ["JSON Schema", "atomic node", "adapter", "deterministic primitive", "workflow DAG"],
+      "related_projects": "cat02의 Probability isolation enforcement와 결정론적 primitive 경계 공유 / cat02의 Contract 보존 검증 harness와 위반 경계 정의 공유"
+    },
+    {
+      "rank": 2,
+      "cat": "02", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 91,
+      "name": "Cross-harness guideline portability bench",
+      "one_liner": "같은 작업에 하네스별 가이드 품질 비교 시험",
+      "key_concepts": [
+        {"term": "guideline (가이드라인)", "ko_explanation": "LLM 에이전트에게 주는 작업 지시문. 신입사원 매뉴얼과 같습니다."},
+        {"term": "portability (이식성)", "ko_explanation": "한 시스템에서 만든 것을 다른 시스템에서도 거의 그대로 쓸 수 있는 성질입니다."},
+        {"term": "benchmark (벤치마크)", "ko_explanation": "여러 후보를 같은 조건으로 시험해 점수를 매기는 표준 평가 세트입니다."}
+      ],
+      "how_it_works": "1단계: 코드 생성, 문서 요약, 도구 사용 등 대표 작업 50~100개로 평가 묶음을 구성합니다. 2단계: DSPy, LangGraph, OpenAI Agents SDK 등 하네스 각각에 동일 작업을 넣고 각자의 가이드라인 최적화기로 자동 가이드를 생성하게 합니다. 3단계: 생성된 가이드를 같은 작업에 실행해 성공률, 비용, 품질 점수를 측정합니다. 4단계: AFlow의 +5.7%, PromptAgent의 +6~9% 같은 검증 수치를 baseline으로 삼아 하네스 간 차이를 정량화합니다. 5단계: 어느 하네스가 어떤 작업에 강한지, 이식 시 손실이 얼마나 나는지 표로 공개합니다.",
+      "principle": "개별 하네스의 최적화는 빠르게 발전했지만(DSPy MIPROv2, AFlow, GEPA), 하네스 간 비교 기준이 없어 어떤 도구가 더 좋은지에 대한 답이 공급자 마케팅에 의존해 왔습니다. AFlow는 작은 모델로 GPT-4o 비용의 4.55%로 비슷한 성능을 냈고, PromptAgent는 GPT-3.5에서 APE 대비 +9.1%를 기록했습니다. 이 수치들은 같은 목표라도 하네스 선택이 결과와 비용을 크게 바꾼다는 사실을 보여줍니다.",
+      "terminology": [
+        {"term": "MCTS (몬테카를로 트리 탐색)", "ko_explanation": "선택지를 트리로 펼치고 무작위 시뮬레이션으로 가장 좋은 길을 찾는 탐색 알고리즘입니다."},
+        {"term": "optimizer (옵티마이저)", "ko_explanation": "평가 점수를 자동으로 올리도록 설정값이나 문구를 조정하는 도구입니다."}
+      ],
+      "tech_keywords": ["benchmark suite", "DSPy", "LangGraph", "OpenAI Agents SDK", "guideline evaluation"],
+      "related_projects": "cat02의 User-correctable guideline editor와 결합해 최적화와 사용자 편집 통합 평가 가능 / cat03의 지표 비교와 cross-harness 품질 기준선 공유"
+    },
+    {
+      "rank": 3,
+      "cat": "02", "topic_n": 3, "idea_idx": 6, "tier": "S", "total": 89,
+      "name": "Contract 보존 검증 harness",
+      "one_liner": "자원 한도 초과를 자동으로 잡아내는 시험 장치",
+      "key_concepts": [
+        {"term": "resource contract (자원 계약)", "ko_explanation": "에이전트에게 미리 정해준 자원 한도 묶음. 토큰 1,000개, 시간 30초 같은 약속입니다."},
+        {"term": "conservation law (보존 법칙)", "ko_explanation": "하위 에이전트에게 위임한 예산이 부모의 한도를 넘지 않는다는 규칙입니다."},
+        {"term": "violation boundary (위반 경계)", "ko_explanation": "계약이 깨지기 직전의 입력 조건. 어디까지 안전하고 어디부터 위험한지의 경계선입니다."}
+      ],
+      "how_it_works": "1단계: 작업마다 자원 계약서(입출력 형식, 토큰 한도, 시간, 성공 기준)를 한 장의 명세로 작성합니다. 2단계: Pi와 Hermes 양쪽의 에이전트 루프 시작점에 어댑터를 끼워 매 단계마다 잔여 토큰과 시간을 측정합니다. 3단계: 한도에 가까워지면 경고를, 초과하면 즉시 중단하고 위반 보고서를 남깁니다. 4단계: 50개 멀티 에이전트 시나리오에서 보존 법칙이 깨지는 입력 경계를 찾는 회귀 테스트 묶음을 만듭니다. 5단계: 검증된 위반 패턴을 카탈로그로 공개해 다른 하네스도 같은 시험을 돌릴 수 있게 합니다.",
+      "principle": "Ye & Tan(arXiv:2601.08815)은 계약을 적용하면 반복 작업에서 토큰이 평균 90% 줄고 변동성이 525분의 1로 떨어진다고 측정했습니다(p=0.0007). 50번의 멀티 에이전트 위임 시험에서 0건의 보존 위반이 나온 것은 명시적 계약이 에이전트 루프의 안전을 결정론적으로 만든다는 증거입니다. Khan의 별도 연구가 63건의 예산 초과 사고를 독립적으로 정리한 것도 같은 결을 지지합니다.",
+      "terminology": [
+        {"term": "harness (하네스)", "ko_explanation": "LLM 호출을 감싸는 운영 껍데기. 프롬프트 조립, 도구 연결, 메모리 관리를 맡는 프레임워크입니다."},
+        {"term": "budget overrun (예산 초과)", "ko_explanation": "정한 자원 한도를 결과가 넘어버리는 사고입니다."}
+      ],
+      "tech_keywords": ["resource contract", "conservation law", "budget enforcement", "multi-agent safety", "violation boundary"],
+      "related_projects": "cat02의 Probability isolation enforcement와 결정론적 경계에서 위반 동시 감지 / cat15의 Cross-harness trace envelope와 위반 이벤트 공유"
+    },
+    {
+      "rank": 4,
+      "cat": "02", "topic_n": 4, "idea_idx": 10, "tier": "S", "total": 89,
+      "name": "Persona/payoff 명시 채널",
+      "one_liner": "캐릭터와 보상을 독립된 두 통로로 분리",
+      "key_concepts": [
+        {"term": "persona (페르소나)", "ko_explanation": "에이전트에게 부여하는 정체성과 성격 정보. '너는 친절한 선생님이다' 같은 문장입니다."},
+        {"term": "payoff (보상)", "ko_explanation": "어떤 행동을 선택해야 점수를 받는지에 대한 규칙. 게임의 점수판과 같습니다."},
+        {"term": "orthogonal channel (직교 채널)", "ko_explanation": "서로 영향을 주지 않고 독립적으로 바꿀 수 있는 통로. TV 음량과 채널처럼 독립입니다."}
+      ],
+      "how_it_works": "1단계: 멀티 에이전트 입력을 두 개의 분리된 채널(persona 채널과 payoff 채널)로 받는 API 표면을 정의합니다. 2단계: 각 채널에 타입을 걸어 persona는 문자열 속성 묶음, payoff는 구조화된 보상 함수로만 받게 합니다. 3단계: Pi와 Hermes의 AGENTS.md 같은 리소스 적재 지점에서 두 채널을 따로 읽어 합치는 어댑터를 붙입니다. 4단계: 페르소나만 바꿨을 때와 보상만 바꿨을 때 시스템 균형이 독립적으로 변하는지 테스트합니다. 5단계: 두 입력의 변경이 서로 간섭하지 않음을 보장하는 직교성 검증 도구를 공개합니다.",
+      "principle": "Manoranjan & Gaikwad(FAccT 2026)는 4개 LLM 패밀리 × 53개 시나리오에서 페르소나의 존재 여부만으로 시스템 균형 선택이 최대 90퍼센트포인트까지 달라진다는 것을 보였습니다. 같은 이진 설계 선택이 Nash 균형 도달률을 0%에서 65~90%로 끌어올린 경우도 있습니다. 페르소나와 보상이 뒤섞여 있을 때 페르소나 수정이 의도치 않게 보상 체계를 흔드는 것이 문제입니다.",
+      "terminology": [
+        {"term": "Nash equilibrium (내쉬 균형)", "ko_explanation": "어떤 참여자도 혼자서 전략을 바꾸면 손해 보는 게임의 안정 상태입니다."},
+        {"term": "governance (거버넌스)", "ko_explanation": "시스템이 규칙과 책임 체계 아래에서 안전하게 운영되도록 관리하는 일입니다."}
+      ],
+      "tech_keywords": ["persona channel", "payoff structure", "orthogonal API", "multi-agent governance", "typed input"],
+      "related_projects": "cat02의 Hire/fire trace provenance와 페르소나·보상 결정의 감사 추적 통합 / cat11의 페르소나 거버넌스 메트릭과 거버넌스 측면 연계"
+    },
+    {
+      "rank": 5,
+      "cat": "02", "topic_n": 5, "idea_idx": 12, "tier": "A", "total": 83,
+      "name": "cross-candidate judge interaction 보존 cache 정책",
+      "one_liner": "심판 단계 캐시 재사용 안전 규칙",
+      "key_concepts": [
+        {"term": "KV cache (키-값 캐시)", "ko_explanation": "LLM이 이전 토큰을 처리하며 저장해둔 계산 결과. 책의 미리 읽어둔 메모와 같습니다."},
+        {"term": "judge consistency rate (심판 일관성 점수)", "ko_explanation": "같은 심판이 비슷한 입력들에 대해 같은 결정을 내리는 비율입니다."},
+        {"term": "dense prefill (완전 재기록)", "ko_explanation": "이전 메모를 버리고 처음부터 다시 계산하는 방식입니다."}
+      ],
+      "how_it_works": "1단계: LLM 심판이 여러 후보 답안을 비교할 때 단순 KV 캐시 재사용이 심판 일관성을 떨어뜨리는지 측정합니다. Liang et al.(arXiv:2601.08343) 결과에 따르면 naive 재사용은 심판 일관성을 100%에서 66%로 떨어뜨립니다. 2단계: JCR이 임계값(예: 0.7) 아래로 위험하면 자동으로 dense prefill을 강제하는 안전 게이트를 심판 단계 앞에 끼웁니다. 3단계: 게이트의 활성화 여부와 JCR 점수를 trace envelope에 속성으로 부착합니다. 4단계: DG-JKR 같은 비학습식 게이팅 기법으로 naive 재사용 대비 심판 일관성을 약 8퍼센트포인트 회복시킵니다. 5단계: INV-15 안전 규약(위험 시 dense prefill 강제)을 자동 검사합니다.",
+      "principle": "KV 캐시는 비용 절감의 핵심이지만 judge 단계에서는 후보들 사이의 비교 정보가 필요합니다. naive 재사용은 후보 간 비교 정보를 무시해 채점자가 다른 학생 답안지를 흘깃 보며 점수 매리는 오류를 만듭니다. 4개 후보를 비교할 때 cross-candidate 어텐션을 마스킹하면 심판이 무작위 수준으로 추락한다는 ablation 실험이 이를 확인합니다. 따라서 비교가 결정적인 단계에는 완전 재계산을 강제하는 이진 정책이 필요합니다.",
+      "terminology": [
+        {"term": "attention mask (어텐션 마스크)", "ko_explanation": "LLM이 어떤 토큰끼리 서로 참조할 수 있는지 제한하는 필터입니다."},
+        {"term": "safety invariant (안전 불변식)", "ko_explanation": "시스템이 어떤 상태에서도 반드시 지켜야 하는 조건. 위반하면 즉시 차단됩니다."}
+      ],
+      "tech_keywords": ["KV cache reuse", "JCR metric", "dense prefill", "judge pipeline", "safety invariant"],
+      "related_projects": "cat02의 Contract 보존 검증 harness와 위반 자동 차단 정책 공유 / cat15의 Cross-harness trace envelope와 JCR 속성 envelope 공유"
+    },
+    {
+      "rank": 6,
+      "cat": "02", "topic_n": 2, "idea_idx": 4, "tier": "A", "total": 82,
+      "name": "Probability isolation enforcement",
+      "one_liner": "확률성을 특정 지점에만 가두는 경계 강제",
+      "key_concepts": [
+        {"term": "probability isolation (확률 격리)", "ko_explanation": "LLM의 무작위성을 허용된 영역(의도 번역, 의미 고정, 최종 서술)에만 가두고 나머지 구조는 결정론적으로 두는 설계 원칙입니다."},
+        {"term": "deterministic primitive (결정론적 원시 동작)", "ko_explanation": "같은 입력에 항상 같은 출력을 내는 비확률적 함수. 계산기와 같습니다."},
+        {"term": "enforcement layer (강제 계층)", "ko_explanation": "규칙 위반을 자동으로 검사하고 막는 미들웨어입니다."}
+      ],
+      "how_it_works": "1단계: 워크플로우의 동작을 결정론적 primitive(노드 연결, 순서, 인과)와 비결정론적 LLM 호출로 분류하는 타입 시스템을 정의합니다. 2단계: Pi와 Hermes 같은 하네스의 컨텍스트 적재 지점에 경계 검사기를 끼워, 결정론적 영역에 LLM 호출이 새들어오면 즉시 차단합니다. 3단계: GxP-Agent의 임상 시험 사례처럼 같은 입력이 항상 같은 구조로 처리되는지 회귀 시험을 돌립니다. 4단계: 위반 사례는 trace envelope에 격리 위반 보고서로 기록합니다. 5단계: 의도 번역, 의미 고정, 최종 서술만 LLM을 허용하는 화이트리스트로 권한을 좁힙니다.",
+      "principle": "LLM은 본질적으로 확률적이라 매번 조금씩 다른 출력을 냅니다. GxP-Agent는 임상 시험 데이터에서 단일 시도 LLM의 구조 일치율이 0%였는데, DAG 토폴로지로 결정론적 primitive만 쓰게 강제하니 49개 변수를 모두 정확히 채웠습니다(100%). Fisher 정확 검정 p=0.011로 비-DAG 구조와 유의미한 차이가 확인된 것은 격리가 우연이 아닌 설계 효과임을 보여줍니다.",
+      "terminology": [
+        {"term": "intent translation (의도 번역)", "ko_explanation": "사람의 막연한 요청을 LLM이 명확한 목표로 바꾸는 단계입니다."},
+        {"term": "whitelist (화이트리스트)", "ko_explanation": "허용된 대상만 통과시키는 허용 목록입니다."}
+      ],
+      "tech_keywords": ["deterministic primitive", "probability boundary", "typed schema", "enforcement layer", "GxP compliance"],
+      "related_projects": "cat02의 Cross-harness atomic node schema와 deterministic_primitive 필드 공유 / cat02의 Contract 보존 검증 harness와 결정론성·계약성 동시 검증"
+    },
+    {
+      "rank": 7,
+      "cat": "02", "topic_n": 4, "idea_idx": 9, "tier": "A", "total": 79,
+      "name": "Hire/fire trace provenance",
+      "one_liner": "하위 에이전트 고용·해고 결정을 기록하기",
+      "key_concepts": [
+        {"term": "sub-agent lifecycle (하위 에이전트 생명주기)", "ko_explanation": "에이전트가 만들어져 일을 하다가 없어지기까지의 전 과정. 프로젝트 팀원이 투입되고 퇴장하는 것과 같습니다."},
+        {"term": "provenance (출처 추적)", "ko_explanation": "데이터나 결정이 어디서 왔고 누구에 의해 만들어졌는지를 기록해두는 일입니다."},
+        {"term": "capability gap (능력 격차)", "ko_explanation": "현재 에이전트 풀에 없는 전문성이 필요한 상태. 그 능력을 채우려고 새 에이전트를 고용합니다."}
+      ],
+      "how_it_works": "1단계: Adaptive Orchestration이 제안한 동적 고용·해고 이벤트를 표준 trace envelope 스키마로 정의합니다(누가, 언제, 어떤 능력 격차 때문에, 후보 중 누구를 골랐는지). 2단계: Pi의 TypeScript 확장 시스템과 Hermes의 Python 스킬 루프 양쪽에 이벤트 캡처 어댑터를 붙입니다. 3단계: AutoGen, MetaGPT 같은 다른 하네스의 역할 풀 API에도 동일한 이벤트를 발행하는 어댑터를 추가합니다. 4단계: 같은 입력에 대해 여러 하네스가 같은 고용·해고 결정을 내리는지 비교하는 replay corpus를 만듭니다. 5단계: 페르소나·보상 선택이 결정에 미치는 영향(최대 90퍼센트포인트)을 감사 가능한 형태로 기록합니다.",
+      "principle": "Adaptive Orchestration(arXiv:2601.09742)은 동적 고용·해고가 시스템 효율을 높인다는 proof-of-concept를 보여줬지만, 왜 그 에이전트를 그 시점에 골랐는지 기록하지 않았습니다. Manoranjan & Gaikwad(FAccT 2026)의 90퍼센트포인트 균형 변화 증거는 페르소나·보상 선택이 거버넌스에 직결된다는 점을 강조합니다. 결정 provenance는 거버넌스 시스템의 안전 전제 조건입니다.",
+      "terminology": [
+        {"term": "replay corpus (리플레이 말뭉치)", "ko_explanation": "같은 결정을 여러 시스템에서 재현해 비교할 수 있도록 입출력을 저장한 시험 데이터 묶음입니다."},
+        {"term": "DMoE (동적 전문가 혼합)", "ko_explanation": "필요할 때 전문가를 골라 쓰는 배분 방식. 환자에 맞는 의사를 호출하는 것과 같습니다."}
+      ],
+      "tech_keywords": ["sub-agent lifecycle", "decision envelope", "replay corpus", "multi-agent governance", "capability gap"],
+      "related_projects": "cat02의 Persona/payoff 명시 채널과 페르소나·보상 결정까지 같은 envelope에 기록 / cat02의 Decision provenance envelope와 결정 기록 envelope 형식 공유"
+    },
+    {
+      "rank": 8,
+      "cat": "02", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 70,
+      "name": "User-correctable guideline editor",
+      "one_liner": "자동 생성 가이드를 한 줄 단위로 고치는 도구",
+      "key_concepts": [
+        {"term": "MCTS (몬테카를로 트리 탐색)", "ko_explanation": "선택지를 트리로 펼치고 무작위 시뮬레이션으로 가장 좋은 길을 찾는 탐색 알고리즘입니다."},
+        {"term": "human-in-the-loop (사람 개입 루프)", "ko_explanation": "자동 시스템의 결과를 사람이 직접 확인하고 고치는 단계가 포함된 작동 방식입니다."},
+        {"term": "edit pattern (편집 패턴)", "ko_explanation": "사용자가 자주 고치는 곳의 규칙성. 자동 번역기 사용자가 단어 선택을 반복 고치는 패턴과 같습니다."}
+      ],
+      "how_it_works": "1단계: MCTS 기반 옵티마이저(PromptAgent, AFlow, GEPA 등)가 만든 가이드라인을 라인 단위로 보여주는 편집기 UI를 만듭니다. 2단계: 사용자가 고친 라인은 이력 저장소에 쌓이고 같은 줄을 반복 고치는 패턴을 통계적으로 찾습니다. 3단계: 편집 패턴은 다음 옵티마이저 실행 시 제약 조건으로 주입되어 같은 실수를 반복하지 않게 합니다. 4단계: AFlow의 코드 표현 워크플로우 위에 라인 편집기를 자연스럽게 얹을 수 있어 4~8개월 안에 구현 가능합니다. 5단계: 자동 옵티마이저의 구조적 통찰과 사용자의 도메인 지식을 결합해 성능을 더 끌어올립니다.",
+      "principle": "현재 최강의 옵티마이저들도 자동 생성 단계에서 멈추고, 사람이 한 줄을 고치려면 처음부터 다시 돌려야 합니다. 인간과 자동 시스템의 협업은 자동기의 일관성과 인간의 도메인 직관을 결합하기 때문에 편집 단계의 부재는 구조적 손실입니다. 사용자가 자주 고치는 패턴을 학습해 옵티마이저에 피드백하면 시스템은 시간이 지날수록 사용자 맞춤으로 진화합니다.",
+      "terminology": [
+        {"term": "line editor (라인 편집기)", "ko_explanation": "텍스트를 한 줄씩 골라 수정할 수 있는 편집기. 변경 이력 추적이 가능합니다."},
+        {"term": "feedback loop (피드백 루프)", "ko_explanation": "출력이 다시 입력으로 돌아가 시스템을 개선하는 순환 구조입니다."}
+      ],
+      "tech_keywords": ["line editor", "MCTS workflow", "edit pattern learning", "human-in-the-loop", "prompt correction"],
+      "related_projects": "cat02의 Cross-harness guideline portability bench와 함께 편집 후 가이드의 이식성 측정 / cat03의 지표와 함께 사용자 만족도 평가"
+    },
+    {
+      "rank": 9,
+      "cat": "02", "topic_n": 3, "idea_idx": 7, "tier": "A", "total": 70,
+      "name": "Decision provenance envelope",
+      "one_liner": "결정과 뒷받침 근거를 한 봉투에 담기",
+      "key_concepts": [
+        {"term": "support graph (뒷받침 그래프)", "ko_explanation": "그 결정에 어떤 정보가 영향을 줬는지를 노드와 선으로 표현한 의존 관계도. 판결문의 참고 판례 목록과 같습니다."},
+        {"term": "rationale (근거)", "ko_explanation": "결정을 내린 이유를 글로 적은 설명입니다."},
+        {"term": "signed envelope (서명 봉투)", "ko_explanation": "내용을 변조할 수 없도록 디지털 서명을 단 데이터 꾸러미입니다."}
+      ],
+      "how_it_works": "1단계: LLM 결정을 envelope 한 장에 담아 표준 필드(decision_id, rationale, support_graph link, timestamp)로 표현하는 스키마를 정의합니다. 2단계: HyperAgent, SkillZip, Grade 같은 기존 의존 그래프 표현을 support_graph link로 직렬화합니다. 3단계: HMAC-SHA256 또는 Ed25519 디지털 서명 모듈을 붙여 envelope 변조를 탐지합니다. 4단계: Pi, Hermes, LangGraph, OpenAI Agents SDK용 어댑터로 각 하네스의 결정을 envelope 형태로 변환합니다. 5단계: SkillZip의 의존성 보존율 99.2% 같은 그래프 압축 결과와 함께 결정 재현 정확도를 평가합니다.",
+      "principle": "규제 산업(금융, 의료, 법률)에서는 LLM이 왜 그런 결정을 내렸는지 설명할 수 있어야 합니다. provenex-core 같은 기존 OSS가 서명된 receipt 봉투를 제공하지만 결정의 의도(rationale)와 뒷받침 그래프(support graph)를 typed schema link로 묶는 통합 envelope는 아직 없습니다. 결정과 근거가 따로 노는 시스템은 사고 후 왜 그렇게 했는가에 답할 수 없습니다.",
+      "terminology": [
+        {"term": "provenance envelope (출처 봉투)", "ko_explanation": "데이터나 결정의 출처와 변조 방지 서명을 함께 담은 표준 컨테이너입니다."},
+        {"term": "HMAC / Ed25519", "ko_explanation": "메시지가 변조되지 않았음을 증명하는 두 가지 디지털 서명 방식입니다."}
+      ],
+      "tech_keywords": ["provenance envelope", "support graph", "decision rationale", "signed receipt", "dependency link"],
+      "related_projects": "cat02의 Hire/fire trace provenance와 sub-agent 결정 기록 공유 / cat15의 Cross-harness trace envelope와 envelope 형식 표준 공유"
+    },
+    {
+      "rank": 10,
+      "cat": "02", "topic_n": 5, "idea_idx": 14, "tier": "A", "total": 70,
+      "name": "Convergence-marker trace envelope",
+      "one_liner": "답이 수렴한 순간을 봉투에 기록하기",
+      "key_concepts": [
+        {"term": "convergence (수렴)", "ko_explanation": "여러 번의 시도가 같은 답에 가까워지는 현상. 주식 가격이 안정값에 다가가는 것과 같습니다."},
+        {"term": "overthinking (과도한 사고)", "ko_explanation": "이미 답을 찾았는데도 LLM이 계속 다듬으려 해 비용만 늘어나는 현상입니다."},
+        {"term": "consensus protocol (합의 규약)", "ko_explanation": "여러 참여자가 같은 결론에 도달하도록 정해진 절차입니다."}
+      ],
+      "how_it_works": "1단계: 여러 LLM 답안이나 시도가 같은 결론으로 모이는 시점을 자동으로 감지하는 알고리즘을 정의합니다. 2단계: 수렴이 감지되면 trace envelope에 convergence marker(Agreement, Acknowledgement 등 카테고리별)를 부착합니다. 3단계: Agent Forest의 다수결이나 Aegean 합의 프로토콜(1.2~20배 지연 감소)을 envelope와 통합합니다. 4단계: Pi의 TypeScript 이벤트 루프와 Hermes의 Python 루프 양쪽에 동일한 수렴 marker를 발행하는 어댑터를 붙입니다. 5단계: 정량 인류학(arXiv:2608.22566)에서 입증된 27.78%에서 40.28% 정확도 향상을 envelope 표준으로 일반화합니다.",
+      "principle": "여러 시도가 같은 답으로 수렴하는 순간을 자동으로 찍어두면 그 이후의 추가 시도는 과도한 사고로 분류해 비용을 아낄 수 있습니다. Agent Forest는 통신 없이 다수결만으로 성능을 끌어올렸고, Aegean은 확률적 에이전트 합의에서 1.2~20배 지연을 줄였습니다. 정량 인류학 연구는 수렴 marker를 체계화해 다중 에이전트 토론의 정확도를 27.78%에서 40.28%로 끌어올렸습니다.",
+      "terminology": [
+        {"term": "ensemble (앙상블)", "ko_explanation": "여러 모델이나 시도의 결과를 모아 더 나은 답을 내는 기법입니다."},
+        {"term": "stochastic agent (확률적 에이전트)", "ko_explanation": "출력이 매번 약간 달라지는 비결정론적 AI 행위자입니다."}
+      ],
+      "tech_keywords": ["convergence marker", "trace envelope", "voting ensemble", "overthinking metric", "consistency metric"],
+      "related_projects": "cat02의 Decision provenance envelope와 envelope 속성 통합 / cat05의 일관성 메트릭과 cross-task 일관성 평가 공유"
+    },
+    {
+      "rank": 11,
+      "cat": "02", "topic_n": 4, "idea_idx": 11, "tier": "A", "total": 70,
+      "name": "Topology 변형 결정론성 측정",
+      "one_liner": "같은 입력에서 같은 토폴로지 나오는지 측정",
+      "key_concepts": [
+        {"term": "topology (토폴로지)", "ko_explanation": "에이전트들이 어떻게 배치되고 연결되어 있는지를 보여주는 구조도. 회사 조직도와 같습니다."},
+        {"term": "determinism (결정론)", "ko_explanation": "같은 입력을 주면 항상 같은 결과가 나오는 성질입니다."},
+        {"term": "structural equivalence (구조 동등성)", "ko_explanation": "두 그래프가 노드 수, 연결 관계, 순서까지 의미상 같다는 것입니다."}
+      ],
+      "how_it_works": "1단계: TopoDIM(ACL Findings 2026)과 Pressure Field(arXiv:2601.08129)에서 입증된 두 토폴로지 생성법을 cross-harness 비교 기준으로 정합니다. 2단계: 동일한 작업 입력 묶음을 Pi의 TypeScript 확장 시스템과 Hermes의 Python 스킬 루프에 각각 넣어 토폴로지를 캡처합니다. 3단계: 양쪽 토폴로지를 그래프 동형성 알고리즘으로 비교해 노드, 간선, 순서 일치율을 계산합니다. 4단계: TopoDIM의 46.41% 토큰 절감과 Pressure Field의 48.5% 해결률을 cross-harness 환경에서 재현 가능한지 측정합니다. 5단계: 결정론적 재현이 되는 토폴로지 패턴과 하네스 의존적인 패턴을 카탈로그로 정리합니다.",
+      "principle": "TopoDIM은 평가, 토론, 생성을 one-shot 토폴로지로 통합해 토큰을 46.41% 줄이고 정확도를 1.5% 높였습니다. Pressure Field는 공유 인공물 위 압력 구배만으로 48.5%의 어려운 스케줄링 문제를 풀어 hierarchical 제어 대비 30배 이상 개선을 보였습니다. cross-harness 결정론성 측정은 어떤 토폴로지가 하네스와 무관하게 보편적인지를 구분해 연구 결과의 일반화 가능성을 검증하는 원리입니다.",
+      "terminology": [
+        {"term": "graph isomorphism (그래프 동형)", "ko_explanation": "두 그래프가 노드 이름만 다르고 구조는 같은지를 판별하는 수학적 개념입니다."},
+        {"term": "stigmergy (스티그머지)", "ko_explanation": "환경에 남긴 흔적을 통해 개체들이 간접적으로 소통하는 방식. 개미가 페로몬으로 길을 찾는 것과 같습니다."}
+      ],
+      "tech_keywords": ["topology determinism", "cross-harness measurement", "TopoDIM", "Pressure Field", "structural equivalence"],
+      "related_projects": "cat02의 Cross-harness atomic node schema와 노드 단위 비교 기준 공유 / cat12의 MAS 벤치마크와 cross-harness 측정 통합"
+    },
+    {
+      "rank": 12,
+      "cat": "02", "topic_n": 5, "idea_idx": 13, "tier": "B", "total": 68,
+      "name": "Local-rule 기반 global safety harness-agnostic schema",
+      "one_liner": "각자 규칙 검증으로 전체 안전을 보장하는 스키마",
+      "key_concepts": [
+        {"term": "bisimulation theorem (행동 동등성 정리)", "ko_explanation": "두 시스템이 외부에서 보이는 행동이 구분 불가능하면 내부 구조도 안전성 면에서 동등하다는 수학적 명제입니다."},
+        {"term": "local rule (지역 규칙)", "ko_explanation": "각 에이전트가 자기 행동에 대해서만 점검하는 작은 규칙입니다."},
+        {"term": "global audit envelope (전역 감사 봉투)", "ko_explanation": "각 에이전트의 검증 결과를 모아 전체 시스템의 안전 상태를 기록한 표준 봉투입니다."}
+      ],
+      "how_it_works": "1단계: Semantic Fusion(Zaichyk, ACM TAAS 2026)이 증명한 정리(local validation이 global safety를 보장)를 Pi와 Hermes의 typed context/event schema로 옮깁니다. 2단계: 각 에이전트가 자기 행동에 대해 local rule을 통과할 때마다 global audit envelope에 자동으로 entry를 발행합니다. 3단계: SAR_MAS_sim의 theorem_validator로 bisimulation 점수 1.0이 유지되는지 확인합니다. 4단계: 250 에이전트, 11,325 업데이트 규모의 시뮬레이션에서 local rule이 깨졌을 때 global envelope이 즉시 감지하는지 시험합니다. 5단계: 분산 환경에서 새 에이전트가 추가될 때도 정리가 깨지지 않는지 회귀 테스트를 돌립니다.",
+      "principle": "중앙 관리자 없이 수백 개 에이전트가 돌아가는 시스템에서 어떻게 안전을 보장할지는 어려운 문제입니다. Zaichyk은 각 에이전트가 자기 규칙만 잘 지키면 전체 시스템이 안전하다는 정리를 증명했고, 250 에이전트 시뮬레이션에서 11,325번의 업데이트가 모두 검증을 통과했습니다. 이 정리의 가치는 작은 노력으로 큰 안전을 보장하는 경제성에 있습니다.",
+      "terminology": [
+        {"term": "bisimulation (행동 동등성)", "ko_explanation": "두 시스템이 외부 자극에 같은 반응을 보이는지를 비교하는 수학적 동등성 개념입니다."},
+        {"term": "decentralized safety (분산 안전)", "ko_explanation": "중앙 통제 없이 각자가 자기 안전을 책임지는 방식입니다."}
+      ],
+      "tech_keywords": ["bisimulation theorem", "local validation", "global audit envelope", "decentralized safety", "typed event schema"],
+      "related_projects": "cat02의 Decision provenance envelope와 envelope 형식 공유 / cat02의 Contract 보존 검증 harness와 local rule 자동 검증 결합"
+    }
+  ]
+}

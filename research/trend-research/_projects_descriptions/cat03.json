@@ -1,0 +1,107 @@
+{
+  "category": "03-추론",
+  "category_title_ko": "추론",
+  "category_title_en": "Reasoning / Iteration",
+  "projects": [
+    {
+      "rank": 1, "cat": "03", "topic_n": 4, "idea_idx": 9, "tier": "S", "total": 88,
+      "name": "Iteration 구조의 구조·비용 frontier",
+      "one_liner": "반복 패턴별 정확도-비용 곡선 측정",
+      "what_is_this": "LLM이 어려운 문제를 풀 때 여러 번 시도하거나 트리 구조로 가지를 뻗거나 스스로 검토합니다. 이 프로젝트는 Tree of Thoughts, Self-Consistency, O1 복제 학습 같은 반복 구조들을 같은 작업 묶음에 일괄 적용해 정답 품질 대비 비용이 얼마나 차이 나는지 frontier로 그립니다. 같은 요리를 만들 때 여러 조리법 중 어느 것이 가성비 좋은지 벤치마크하는 것과 비슷합니다.",
+      "what_to_build": "입력은 동일한 평가 문제 묶음(수학, 코딩, 검색 QA)과 여러 harness(Pi, Hermes 등). 패턴을 모은 adapter와, 매 단계마다 (iteration_pattern, quality, cost, latency)를 붙이는 trace envelope를 만듭니다. 출력은 패턴별 정확도-비용 곡선과 개선 재현성 리포트입니다.",
+      "why_it_matters": "운영팀은 비용을 어디까지 줄여도 품질이 유지되는지 알아야 예산을 짤 수 있습니다. ToT는 Game of 24에서 4%→74%, Self-Consistency는 GSM8K +17.9pp를 보였습니다. frontier가 harness에 따라 같은 모양이면 개선 재현 게이트가 가능해집니다.",
+      "tech_keywords": ["Tree of Thoughts", "Self-Consistency", "O1 replication", "iteration pattern", "cost-quality frontier"],
+      "oss_competition": "Tree of Thoughts 공식 구현(princeton-nlp/tree-of-thought-llm, 6.1k stars)이 가장 가깝지만, 여러 반복 패턴을 같은 envelope으로 묶어 cross-harness 비교하는 OSS는 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 2, "cat": "03", "topic_n": 2, "idea_idx": 4, "tier": "S", "total": 88,
+      "name": "Answer-convergence marker typed trace envelope",
+      "one_liner": "답 수렴 시점을 trace에 자동 기록",
+      "what_is_this": "LLM이 길게 추론할 때 정답에 도달한 뒤에도 같은 답을 반복하며 토큰을 낭비합니다. Answer Convergence(EMNLP 2025)는 모델이 평균 추론의 약 60% 지점에서 최종 답에 수렴함을 측정했습니다. 이 프로젝트는 그 신호를 typed envelope 표준 속성으로 부착해 다른 harness에서도 '언제 답이 굳혔는가'를 같은 방식으로 기록·재생합니다. 시험지에서 같은 답을 두 번 적는 학생에게 '거기까지만 작성해도 된다'고 알려주는 것과 비슷합니다.",
+      "what_to_build": "입력은 LLM의 단계별 토큰 스트림과 외부 judge의 일관성 점수. k_consistent, convergence_step, stop_decision 속성 schema와 매 span마다 부착하는 envelope 어댑터를 만듭니다. 출력은 후반부 중복 span 자르는 필터와 NQ(NaturalQuestions) 토큰 40~48% 절감 재현 리포트입니다.",
+      "why_it_matters": "긴 추론 트레이스 저장·재생 시 후반부 토큰이 비용과 공간을 잡아먹습니다. envelope 표준이 박히면 같은 LLM이 다른 harness에서도 같은 비율로 절감해 비용 예측이 쉬워지고, '왜 이 단계가 기록됐는가'를 컴플라이언스 팀에 사후 설명할 수 있습니다.",
+      "tech_keywords": ["answer convergence", "early stopping", "consistency probe", "trace envelope", "OpenTelemetry GenAI"],
+      "oss_competition": "Answer Convergence 공식 저장소(github.com/launchnlp/reasoning_earlystop)가 기반 구현이지만, typed envelope으로 wrapping해 harness-agnostic하게 만드는 OSS는 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 3, "cat": "03", "topic_n": 1, "idea_idx": 1, "tier": "S", "total": 88,
+      "name": "Tree-of-evidence node(ReTree 패턴) harness replay",
+      "one_liner": "출처가 따라붙는 트리 노드로 검색 에이전트 재현",
+      "what_is_this": "ReAct 같은 검색 에이전트는 문서를 읽고 답을 적고 틀리면 되돌아가는 과정을 거칩니다. ReTree(2026-08)는 이 과정을 '트리 노드 + 출처 링크 + 짧은 요약 + 수정 이력'으로 저장합니다. 이 프로젝트는 그 패턴을 Pi·Hermes에서도 그대로 재생해 출처를 잃지 않으면서 정확도와 컨텍스트가 어떻게 달라지는지 측정합니다. 백과사전 항목마다 출처를 포스트잇으로 붙여두는 것과 비슷합니다.",
+      "what_to_build": "입력은 QA·검색 벤치마크의 질문 묶음과 ReTree 알고리즘 사양. bounded_summary, evidence_links, revision_history 메타데이터를 노드마다 붙이는 envelope schema와 Full-Trajectory ReAct 대비 step별 컨텍스트와 judge 정확도를 비교하는 replay 도구를 만듭니다.",
+      "why_it_matters": "장기 검색(legal research, multi-hop QA)에서 중간 출처를 잃으면 에이전트가 오답을 정답으로 착각합니다. ReTree는 ReAct 대비 judge accuracy +13.9pp, per-step context 약 1.5배 축소를 보였습니다. envelope이 harness-agnostic으로 동작하면 어느 harness를 써도 같은 출처 추적 품질을 보장해 audit과 디버깅이 쉬워집니다.",
+      "tech_keywords": ["ReTree", "tree-of-evidence", "source linking", "harness replay", "long-horizon agent"],
+      "oss_competition": "ReAct·Self-Refine 알고리즘은 존재하지만 ReTree 자체는 2026년 9월 기준 공식 코드 저장소가 없어 이 프로젝트가 사실상 최초의 cross-harness envelope 구현 기회가 됩니다."
+    },
+    {
+      "rank": 4, "cat": "03", "topic_n": 5, "idea_idx": 13, "tier": "S", "total": 88,
+      "name": "Task-dependent stop envelope (CCoT + Answer Convergence 결합)",
+      "one_liner": "작업 종류별 중단 전략을 한 envelope에서 선택",
+      "what_is_this": "모든 추론 작업에 같은 중단 규칙을 적용하면 낭비가 생깁니다. 객관식 MCQA는 '간결하게 답해라(CCoT)' 한 줄 추가로 GPT-3.5·4 응답을 48.7% 줄이지만, 수학에 같은 프롬프트를 주면 GPT-3.5에서 -27.69% 정확도 손실이 발생합니다. 이 프로젝트는 작업 종류를 자동 감지해 CCoT, Answer Convergence, Sleep-time, REFRAIN 중 가장 알맞은 것을 골라 적용하고 그 선택을 typed envelope에 기록합니다. 가게마다 다른 주문 처리 매뉴얼을 손님 유형에 맞춰 꺼내는 점원과 비슷합니다.",
+      "what_to_build": "입력은 작업 분류 신호(도메인, 길이, 난이도)와 후보 전략들의 API. 작업별 정책 룰셋, stop decision 통합 라우터, signed attribute로 기록하는 어댑터를 만듭니다. 출력은 MCQA 22.67% per-token 절감, 수학 REFRAIN 20~55% 절감, 장기 컨텍스트 Sleep-time 5배 절감을 같은 trace에서 보여주는 통합 리포트입니다.",
+      "why_it_matters": "단일 전략으로는 모든 작업의 품질-비용 균형을 잡기 어렵습니다. CCoT가 일부 작업에서 품질을 망가뜨리는 사례가 명확해 작업별 분기가 필수이며, envelope에 선택 사유까지 박혀 있으면 비용 최적화와 설명 가능성을 동시에 잡습니다.",
+      "tech_keywords": ["CCoT", "Answer Convergence", "Sleep-time compute", "REFRAIN", "task routing"],
+      "oss_competition": "CCoT·Answer Convergence·Sleep-time Compute 공식 저장소는 각각 존재하지만, 작업별 자동 라우팅과 그 결정을 단일 envelope에 signed로 묶는 통합 구현은 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 5, "cat": "03", "topic_n": 1, "idea_idx": 0, "tier": "S", "total": 88,
+      "name": "Typed atomic reasoning node × harness-agnostic trace envelope",
+      "one_liner": "추론 한 걸음을 4필드 표준 단위로 정의",
+      "what_is_this": "LLM 추론을 '원자 노드' 최소 단위로 나누면, 각 노드의 operation, dependency, context_base, prefix_residual 4필드를 적을 수 있습니다. GraphFlow(ICML 2026)는 이 4필드 wGraph로 5개 벤치마크 평균 +4.95pp, KV cache 메모리 4배 절감을 보였습니다. 이 프로젝트는 그 스키마를 harness-agnostic envelope으로 표준화해 Pi·Hermes 어느 곳에서 돌아도 같은 audit 단위로 추론을 재생합니다. 레고 블록에 같은 규격 홈을 박아두면 어떤 세트와도 조립되는 것과 비슷합니다.",
+      "what_to_build": "입력은 LLM forward pass와 입출력. 4필드 typed schema와 GraphFlow·SGA-MCTS·SAT-Graph 결과를 받아 envelope에 attach하는 어댑터를 만듭니다. 출력은 cross-harness 동일 atomic node graph 결정성 측정 리포트와 frozen open-weights 모델이 GPT-5와 동등한 정확도에 도달하는지 비교 데이터입니다.",
+      "why_it_matters": "현재 harness마다 기록 단위가 달라 audit이 사실상 불가능합니다. 4필드 표준이 박히면 frozen open-weights 모델이 GPT-5와 동등한 점수에 도달한 사례처럼 모델 교체 품질 개선도 동일 envelope으로 측정·비교할 수 있습니다. KV cache 4배 절감은 같은 인프라에서 4배 많은 동시 요청 처리로 이어집니다.",
+      "tech_keywords": ["atomic reasoning node", "wGraph schema", "GraphFlow", "KV cache reduction", "harness-agnostic envelope"],
+      "oss_competition": "GraphFlow·SGA-MCTS는 코드 저장소가 미공개, SAT-Graph API는 OpenAPI 명세만 존재합니다. 4필드 typed schema를 구현한 cross-harness envelope은 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 6, "cat": "03", "topic_n": 3, "idea_idx": 6, "tier": "A", "total": 82,
+      "name": "REFRAIN-style bandit stop의 harness-agnostic envelope",
+      "one_liner": "학습 없이 도박꾼 알고리즘으로 추론 중단",
+      "what_is_this": "REFRAIN(ACL 2026)은 별도 학습 없이 SW-UCB bandit 컨트롤러로 추론을 언제 멈출지 결정합니다. GSM8K·MATH-500·CSQA·GPQA-Diamond 4개 벤치마크에서 토큰을 20~55% 절감하면서 정확도를 유지하거나 약간 올립니다. 이 프로젝트는 REFRAIN의 결정 과정을 harness-agnostic envelope으로 감싸 (stopping_threshold, bandit_arm, ucb_score) 속성을 매 span마다 기록하고 Pi·Hermes 어디서든 같은 효과를 재현합니다. 자동 온도조절기를 어떤 보일러에 붙여도 같은 효율로 동작하게 표준 규격을 만드는 것과 비슷합니다.",
+      "what_to_build": "입력은 LLM 추론 단계별 출력의 일관성 점수와 bandit arm 후보 5개(threshold 0.60~0.80). REFRAIN 알고리즘과 결정을 typed attribute로 부착하는 envelope 어댑터, cross-harness 재현 corpus를 만듭니다. 출력은 REFRAIN baseline과 envelope 부착 후 토큰 절감률·정확도 차이 audit 리포트입니다.",
+      "why_it_matters": "추론 모델은 같은 문제에도 토큰을 2~10배까지 다르게 쓰는데 결정 근거가 블랙박스라 비용 예측이 어렵습니다. REFRAIN envelope이 표준화되면 '이번 호출이 왜 여기서 멈췄는가'를 컴플라이언스 관점에서 설명할 수 있고, 모델 재학습 없이 비용만 20~55% 줄여 즉시 운영 가치가 큽니다.",
+      "tech_keywords": ["REFRAIN", "SW-UCB bandit", "early stopping", "training-free", "stopping threshold"],
+      "oss_competition": "REFRAIN은 ACL 2026 채택에도 불구하고 2026년 9월 기준 공개 GitHub 저장소가 없어 이 프로젝트가 최초의 harness-agnostic envelope 구현 기회가 됩니다."
+    },
+    {
+      "rank": 7, "cat": "03", "topic_n": 5, "idea_idx": 12, "tier": "A", "total": 82,
+      "name": "MiCP + REFRAIN의 cross-harness conformal stop 결합",
+      "one_liner": "통계 보장 + 자원 효율을 동시에 잡는 중단",
+      "what_is_this": "MiCP(Multi-turn Conformal Prediction, 2026-04)는 매 turn마다 정해진 오류 예산을 분배해 coverage를 1−α로 보장하며 조기 종료합니다. REFRAIN은 bandit으로 토큰을 20~55% 절감합니다. 이 프로젝트는 둘을 한 envelope 안에서 결합해 매 span에 (conformal_score, UCB_arm, iteration_count, coverage_budget) 4속성을 signed로 부착합니다. 보험 보장(coverage)과 가성비(자원)를 동시에 따지는 자동 항해 시스템과 비슷합니다.",
+      "what_to_build": "입력은 multi-turn QA 코퍼스와 MiCP·REFRAIN 알고리즘 사양. turn별 오류 예산 α_t를 Σα_t ≤ α로 관리하는 conformal 할당자, REFRAIN bandit arm 선택 로직, 두 결정이 동시에 기록되는 단일 envelope 스키마를 만듭니다. 출력은 (coverage, tokens, turns) 3축 Pareto frontier와 harness 비교 리포트입니다.",
+      "why_it_matters": "금융·의료처럼 오답 비용이 큰 영역에서는 '보장된 정확도 범위 안에서만 답하라'를 코드 수준으로 강제해야 합니다. MiCP의 formal coverage guarantee와 REFRAIN의 실증적 효율을 합치면 컴플라이언스 요건과 비용 절감을 한 트레이스로 동시에 입증할 수 있어 고위험 도메일수록 가치가 큽니다.",
+      "tech_keywords": ["MiCP", "conformal prediction", "REFRAIN", "multi-turn stop", "coverage guarantee"],
+      "oss_competition": "MiCP와 REFRAIN 둘 다 2026년 9월 기준 공식 코드 저장소가 없어, 두 방법을 결합한 cross-harness envelope은 직접 비교할 OSS 부재 상태입니다."
+    },
+    {
+      "rank": 8, "cat": "03", "topic_n": 4, "idea_idx": 10, "tier": "A", "total": 82,
+      "name": "System 1/2 routing entropy를 harness 단위로 보존",
+      "one_liner": "빠른 직관 vs 신중한 사고의 라우팅 점수 기록",
+      "what_is_this": "인지과학의 System 1(빠르고 직관적)과 System 2(느리고 신중함) 사고를 LLM에 적용할 때, 매번 어떤 사고를 골랐는지 결정 근거를 기록하지 않으면 비용 분석이 불가능합니다. Ziabari et al.(COLM 2026)은 32-token 짧은 prefix probe로 entropy와 variance를 측정해 reliability score R_i = 0.4·H_i + 0.6·σ_i²로 라우팅합니다. 이 프로젝트는 그 score와 선택된 adapter를 envelope에 부착해 harness 어디서나 같은 방식으로 audit합니다. 응급실 트리아지(triage)와 비슷합니다.",
+      "what_to_build": "입력은 짧은 prefix prompt에 대한 LLM 출력 분포. entropy와 variance를 계산하는 라우터, System 1·2 adapter를 고르는 정책, (reliability_score_S1, reliability_score_S2, H_mean, σ², adapter_chosen) 5속성을 span에 부착하는 envelope 어댑터를 만듭니다. 출력은 Llama-3-8B 13개 벤치마크 중 12개 개선 재현 결과와 라우팅 결정 안정성 harness 간 비교 리포트입니다.",
+      "why_it_matters": "동적 추론은 비용 효율이 좋지만 어떤 작업에 어느 사고가 선택됐는지가 블랙박스면 운영팀이 신뢰하기 어렵습니다. entropy 점수를 envelope에 박아두면 '이번 호출은 안정적이고 자신감 있어 cheap System 1을 썼다' 또는 '불안정해 expensive System 2를 골랐다'를 사후 설명할 수 있어 비용 정산과 디버깅이 쉬워집니다.",
+      "tech_keywords": ["System 1/System 2", "entropy routing", "reliability score", "DPO/SimPO", "dynamic reasoning"],
+      "oss_competition": "Ziabari et al. 공식 저장소와 독립 재현 저장소가 둘 다 존재하지만, 그 결정 점수를 harness-agnostic trace envelope으로 표준화한 OSS는 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 9, "cat": "03", "topic_n": 2, "idea_idx": 3, "tier": "B", "total": 65,
+      "name": "ReJump 트레이싱의 cross-harness envelope 보존",
+      "one_liner": "추론 트리 점프 패턴을 harness 공통 span에 기록",
+      "what_is_this": "ReJump(arXiv 2512.00831, ICML 2026 채택)는 LLM의 chain-of-thought 단계를 트리로 보고, 인접 단계는 단순 계산, 멀리 떨어진 이동은 backtrack(되돌리기)이나 verification(검증)으로 분류합니다. exploration, exploitation, overthinking, forgetting, verification 다섯 가지 추론 스타일 지표를 정의했습니다. 이 프로젝트는 그 다섯 지표를 OpenTelemetry GenAI semantic convention의 span attribute로 부착해, 어떤 harness에서 추론을 돌려도 'overthinking 비율'이나 'forgetting 횟수'를 같은 형식으로 비교·재생합니다. 시계 영상 되감기·빨리감기 버튼 위치를 표준화해 다른 재생기에서도 같은 분석을 가능하게 하는 것과 비슷합니다.",
+      "what_to_build": "입력은 LLM의 단계별 CoT 텍스트와 단계 간 의미적 거리. 인접/비인접 점프 분류 알고리즘, 5개 지표 계산 메트릭 모듈, OTel GenAI span attribute 어댑터를 만듭니다. 출력은 5개 지표 harness 간 비교 표와 'overthinking 많은 프롬프트 유형' 시각화 대시보드입니다.",
+      "why_it_matters": "'왜 이 모델이 같은 문제에 3배 길게 쓰는가'를 정량적으로 답하려면 단계 간 이동 패턴을 수치화해야 합니다. ReJump 지표가 envelope 표준으로 박히면 모델 A와 B의 추론 스타일 차이를 토큰 수 비교보다 정밀하게 진단할 수 있어 모델 교체 시 비용 정당화가 쉬워집니다.",
+      "tech_keywords": ["ReJump", "tree-jump metrics", "overthinking detection", "OpenTelemetry GenAI", "CoT tracing"],
+      "oss_competition": "ReJump 공식 저장소(github.com/UW-Madison-Lee-Lab/ReJump, 20 stars)와 OTel GenAI semantic conventions 저장소가 기반 구현으로 존재하지만, 둘을 결합해 cross-harness envelope을 만드는 작업은 2026년 9월 기준 없습니다."
+    },
+    {
+      "rank": 10, "cat": "03", "topic_n": 3, "idea_idx": 7, "tier": "B", "total": 59,
+      "name": "Inverse Scaling failure mode catalog의 harness replay",
+      "one_liner": "길게 생각할수록 나빠지는 5가지 실패 패턴 표시",
+      "what_is_this": "보통 LLM은 추론을 길게 할수록 정확해지지만, Gema et al.(TMLR 12/2025 Featured)은 일부 작업에서 그 반대, 즉 추론이 길어질수록 정확도가 떨어지는 inverse scaling(역 스케일링)을 실증했습니다. distraction(산만), overfit framing, spurious correlation, focus loss, self-preservation 다섯 가지 failure mode로 분류했습니다. 이 프로젝트는 그 5가지 모드를 typed trace envelope에 catalog화하고, harness 어디서든 그 모드가 감지되면 depth-aware 경고를 trace에 부착합니다. 자동차 계기판에 '엔진 과열' 경고등을 표준화해 어떤 차종에서도 같은 의미로 뜨게 하는 것과 비슷합니다.",
+      "what_to_build": "입력은 LLM 추론 단계별 메타데이터(길이, 주제 일관성 점수, 입력 entropy)와 5개 failure mode 정의. (failure_mode, distractor_index, frame_score, focus_decay_rate, self_preservation_score) 5속성 envelope 스키마, 감지 임계값 룰셋, depth-aware 사전 경보 발생기를 만듭니다. 출력은 harness에서 같은 추론 replay 시 모드가 일관되게 감지되는지 확인 리포트와 '추론 길이 증가 → 정확도 하락' 사전 차단 가드레일 prototype입니다.",
+      "why_it_matters": "'더 오래 생각하면 더 정확하다'는 가정이 모든 작업에서 성립하지 않는다는 것은 운영 위험입니다. 5가지 실패 모드가 envelope에 표준으로 박혀 있으면 운영팀은 추론 길이를 무작정 늘리는 대신 depth-aware 경고가 뜨는 지점에서 작업을 중단하거나 다른 전략으로 전환할 수 있어 고위험 도메일수록 가치가 큽니다.",
+      "tech_keywords": ["inverse scaling", "failure mode catalog", "depth-aware warning", "test-time compute", "safety guardrail"],
+      "oss_competition": "Inverse Scaling in TTC 논문(TMLR Featured, 78 페이지)과 Stop Overthinking Survey(TMLR 2025) 둘 다 paper-only로 코드 저장소가 없어, 5개 failure mode를 typed envelope으로 harness-agnostic replay하는 OSS는 2026년 9월 기준 직접 비교할 구현이 없습니다."
+    }
+  ]
+}

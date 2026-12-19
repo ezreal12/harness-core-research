@@ -1,0 +1,141 @@
+{
+  "category": "08-환경",
+  "category_title_ko": "환경",
+  "category_title_en": "Environment / Cross-environment Adaptation",
+  "projects": [
+    {
+      "rank": 1, "cat": "08", "topic_n": 1, "idea_idx": 0, "tier": "A", "total": 79,
+      "name": "Cross-environment awareness oracle",
+      "one_liner": "서로 다른 환경의 인식력을 한 점수로 비교",
+      "key_concepts": [
+        {"term": "환경 인식", "ko_explanation": "agent가 자신이 어떤 환경(웹·데스크톱·코드·모바일)인지 스스로 파악하는 능력."},
+        {"term": "oracle", "ko_explanation": "대상 능력을 정량 매기는 심판 점수표."},
+        {"term": "discoverability budget", "ko_explanation": "환경을 파악하는 데 허용된 동작 횟수 예산."}
+      ],
+      "how_it_works": "1단계: 4개 벤치마크 환경(웹·OS GUI·깃허브·안드로이드)에 동일한 환경 탐지 미션을 주입한다. 2단계: agent가 화면과 도구를 읽고 어떤 환경인지 답한다. 3단계: 정확도(0~1)와 사용된 동작 횟수를 측정한다. 4단계: envelope에 awareness_score·discoverability_budget을 부착한다. 5단계: 배포 전 점수표로 적합성을 판단한다.",
+      "principle": "각 환경의 작업 성공률은 따로 존재하지만 환경 파악 속도를 가로질러 비교하는 표준은 없다. 통합 oracle은 환경 fingerprinting을 공유 abstraction layer로 올려놓는다. a11y tree·screenshot·HTML·DOM diff 같은 이질적 통로를 공통 점수로 변환하는 게 핵심이다.",
+      "terminology": [
+        {"term": "WebArena", "ko_explanation": "웹 자동화 agent 평가 벤치마크. 4개 도메인 812개 작업, GPT-4는 14.41% 성공률."},
+        {"term": "OSWorld", "ko_explanation": "OS GUI 자동화 벤치마크. 369개 작업, 사람 72.36% 대비 agent 12.24%."},
+        {"term": "SWE-bench", "ko_explanation": "깃허브 이슈 자동 해결 벤치마크. 12개 파이썬 저장소 2,294개 이슈."},
+        {"term": "AndroidWorld", "ko_explanation": "안드로이드 자동화 벤치마크. 20개 앱 116개 작업, 파라미터 변형으로 수백만 시나리오."}
+      ],
+      "tech_keywords": ["WebArena", "OSWorld", "SWE-bench", "AndroidWorld", "discoverability metric", "harness envelope", "environment fingerprint"],
+      "related_projects": "cat07의 Cross-harness tool registry portability와 결합하면 도구 등록부의 환경 인지 표준을 함께 정의할 수 있다. cat15의 Cross-harness reproducibility benchmark와 묶이면 환경 변화 후 재현 가능성을 함께 측정하는 통합 점수가 된다."
+    },
+    {
+      "rank": 2, "cat": "08", "topic_n": 1, "idea_idx": 1, "tier": "A", "total": 79,
+      "name": "Environment freshness detector",
+      "one_liner": "UI·도구·환경 변화를 자동 감지하는 지문 감시 카메라",
+      "key_concepts": [
+        {"term": "환경 staleness", "ko_explanation": "agent가 어제 학습한 화면·도구가 오늘과 달라진 상태. silent fail의 흔한 원인이다."},
+        {"term": "fingerprint", "ko_explanation": "환경 상태를 짧은 해시로 요약한 표식. 화면·도구 명세·라이브러리 버전·환경 변수 4가지 묶음."},
+        {"term": "DOM diff", "ko_explanation": "웹페이지 구조 변경을 비교하는 기법. 버튼 추가나 메뉴 순서 변경을 잡아낸다."}
+      ],
+      "how_it_works": "1단계: 매 동작 전후로 4가지 지문을 계산한다(웹/스크린샷·도구 JSON 명세·라이브러리 버전·환경 변수 해시). 2단계: 이전 지문과 비교해 차이를 산출한다. 3단계: 차이가 임계값을 넘으면 envelope에 환경 변화 플래그를 자동 기록한다. 4단계: trace 로그에 변화 시점·종류를 남겨 stale 환경 여부를 즉시 확인한다. 5단계: 작업 중요도별 임계값 정책을 분리한다(결제 즉시 경고, 정보 조회 무시).",
+      "principle": "WebArena가 도커 컨테이너를 쓰는 이유 자체가 live 환경 변동 때문이다. 실세계에서 agent가 3일 전 학습한 UI로 결제 버튼을 눌러 silent fail하는 일이 흔하고, 환경 staleness와 모델 능력 부족을 구분하지 못한다. 통합 fingerprint detector는 자동 비교로 이 blind spot을 메운다. 핵심 원리는 임계값을 작업 중요도별로 차등 적용하는 것이다.",
+      "terminology": [
+        {"term": "DOM diff 도구", "ko_explanation": "웹페이지 구조 변경을 자동 비교하는 도구 모음. uipe·agentlens·dom-agent 등이 노이즈를 약 75% 줄인다."},
+        {"term": "JSON schema hash", "ko_explanation": "도구 명세를 JSON으로 표현한 뒤 해시로 요약한 값. 입출력 형식이 바뀌면 해시가 달라진다."},
+        {"term": "silent fail", "ko_explanation": "agent가 멈추지 않고 조용히 잘못된 답을 내는 현상. 외부 audit 없이는 발견이 어렵다."}
+      ],
+      "tech_keywords": ["environment fingerprint", "DOM diff", "tool signature drift", "JSON schema hash", "stale environment", "threshold policy"],
+      "related_projects": "cat02의 Cross-harness guideline portability와 결합해 staleness 감지를 여러 harness에서 동일하게 작동시키면 배포 환경이 바뀌어도 동일한 감지 결과를 받는 표준이 된다. cat15의 Cross-harness reproducibility benchmark와 묶이면 환경 변화 전후 재현 가능성을 함께 추적한다."
+    },
+    {
+      "rank": 3, "cat": "08", "topic_n": 4, "idea_idx": 5, "tier": "A", "total": 79,
+      "name": "Cross-environment reconfiguration oracle",
+      "one_liner": "환경 변화 후 plan 재구성 능력을 비교하는 표준",
+      "key_concepts": [
+        {"term": "plan 재구성", "ko_explanation": "agent가 처음 세운 절차가 막히면 새 절차를 다시 짜는 행위. 요리 중 가스가 꺼지면 다른 요리로 바꾸는 것과 같다."},
+        {"term": "cross-environment penalty", "ko_explanation": "한 환경에서 학습한 agent가 다른 환경에 배포될 때 손실되는 성능. 웹용 agent를 안드로이드에 적응시키니 15.5%만 성공했다."},
+        {"term": "equivalent action", "ko_explanation": "서로 다른 환경에서 같은 의도를 수행하는 동작. 클릭과 탭은 환경만 다를 뿐 같은 행위다."}
+      ],
+      "how_it_works": "1단계: 두 환경(예: WebArena와 OSWorld)에 동일 작업 의도를 정의한다. 2단계: 한쪽에 인위적 변화(UI 개편·도구 변경)를 가한다. 3단계: agent가 변화를 감지하고 plan을 재구성하는 과정을 trace로 수집한다. 4단계: 4축 메트릭을 계산한다(재구성 지연·재구성 후 성공률·토큰 비용·환경 변화 해시). 5단계: 결과를 envelope에 묶어 배포 시 비용과 성공률을 미리 본다.",
+      "principle": "환경이 달라지면 관찰·동작 공간도 근본적으로 다르다(WebArena는 HTML·DOM, OSWorld는 screenshot, AndroidWorld는 UI automator). 단순 성공률 비교로는 왜 다른지 알 수 없다. cross-env oracle은 delta hash와 재구성 비용 4축을 묶어 환경 적응 능력을 4차원 벡터로 표현한다. 이론적 기반은 transfer learning penalty의 agent 버전이다.",
+      "terminology": [
+        {"term": "environment delta hash", "ko_explanation": "환경 변화 전후 상태의 차이를 짧은 해시로 표현한 것. 변화량을 정량화하는 기준점."},
+        {"term": "intra-env reconfiguration", "ko_explanation": "같은 환경 안에서 plan을 재구성하는 것. OSWorld multi-app에서 6.57%로 단일 앱 12.24% 대비 46% 손실."},
+        {"term": "observation space", "ko_explanation": "agent가 환경을 볼 수 있는 통로. screenshot·HTML·accessibility tree 등 환경마다 다르다."}
+      ],
+      "tech_keywords": ["environment delta hash", "reconfiguration latency", "cross-benchmark oracle", "WebArena OSWorld comparison", "SeeAct M3A"],
+      "related_projects": "cat07의 Cross-harness tool registry portability와 결합하면 도구 등록부를 환경별로 매핑하는 표준을 함께 정의한다. cat11의 Cross-Harness Effect Replay Bench와 묶이면 환경 변화 후 효과 재현성을 함께 보장한다."
+    },
+    {
+      "rank": 4, "cat": "08", "topic_n": 3, "idea_idx": 4, "tier": "A", "total": 79,
+      "name": "Plan reconfiguration provenance",
+      "one_liner": "왜 plan을 바꿨는지 envelope에 영구 기록",
+      "key_concepts": [
+        {"term": "provenance", "ko_explanation": "결정이 어디서 왔는지, 어떤 정보에 의해 바뀌었는지의 출처 기록. 논문 실험의 재료·가정·도구에 해당한다."},
+        {"term": "signed envelope", "ko_explanation": "위조 방지 서명이 찍힌 표준 로그 봉투. 내용이 변조되지 않았음을 증명한다."},
+        {"term": "plan repair", "ko_explanation": "plan이 막혔을 때 최소 부분 트리만 골라 고치는 행위. 최소 침습 수술에 해당한다."}
+      ],
+      "how_it_works": "1단계: 처음 plan을 단계별 ID로 분해한다. 2단계: 환경 변화가 감지되면 어떤 step이 무효화되었는지 식별한다. 3단계: 새 step으로 교체할 때 envelope에 reconfiguration_event를 부착한다(old_step_id·new_step_id·trigger 지문·무효화된 가정 ID들). 4단계: signed envelope으로 trace 로그에 영구 기록한다. 5단계: 6개월 후에도 envelope만 보고 결정 이유를 재생성한다.",
+      "principle": "PROV-DM은 W3C 2013년 데이터 출처 표준으로 10년 넘게 쓰였다. LLM agent 도메인에 적용하려면 Support·Depend-on·Contradict·Invalidate·Trigger·Update 같은 LLM-specific 관계 5종을 추가해야 한다. 핵심 원리는 모든 plan 변경 결정에 결정론적 trigger fingerprint를 부착하는 것이다. 환경 변화 provenance를 분리된 envelope에 담으면 압축 대상에서 제외할 수 있어 audit성 손실을 막는다.",
+      "terminology": [
+        {"term": "PROV-DM", "ko_explanation": "W3C 2013년 데이터 출처 표준 모델. Entity·Activity·Agent 세 개념으로 출처 관계를 표현한다."},
+        {"term": "Shop3 HTN", "ko_explanation": "Hierarchical Task Network 플래너로 plan 변경 시 최소 부분 트리를 식별해 부분 수리하는 기법."},
+        {"term": "trigger fingerprint", "ko_explanation": "plan 변경을 일으킨 환경 변화의 고유 해시값. 같은 변화가 다시 와도 같은 trigger가 기록된다."}
+      ],
+      "tech_keywords": ["provenance envelope", "PROV-DM", "plan repair", "signed log", "trigger fingerprint", "evidence tracing"],
+      "related_projects": "cat01의 intent-to-action provenance envelope과 결합하면 의도 변경까지 통합 추적 가능하다. cat10의 Audit trail for irreversible actions과 묶이면 파괴적 작업의 출처까지 영구 보존하는 표준이 된다."
+    },
+    {
+      "rank": 5, "cat": "08", "topic_n": 2, "idea_idx": 2, "tier": "A", "total": 79,
+      "name": "Environment freshness oracle",
+      "one_liner": "staleness 감지와 자동 재구성을 묶은 통합 표준",
+      "key_concepts": [
+        {"term": "trigger", "ko_explanation": "환경 변화 감지 시 agent가 자동 pause나 replan을 시작하도록 알리는 신호. 화재 경보기의 사이렌에 해당한다."},
+        {"term": "task-criticality threshold", "ko_explanation": "작업 중요도별로 staleness 임계값을 다르게 적용하는 정책. 정보 조회는 높게, 결제는 낮게 둔다."},
+        {"term": "오탐(false positive)", "ko_explanation": "환경이 안 바뀌었는데도 변화했다고 잘못 알리는 경우. 과도한 재계획으로 토큰 비용이 늘고 사용자가 피로해진다."}
+      ],
+      "how_it_works": "1단계: Detector 모듈이 4가지 지문을 매 turn 측정한다. 2단계: Trigger 모듈이 차이가 임계값을 넘으면 자동 pause·replan을 발동한다. 3단계: envelope에 환경 변화 시점·변화 내역·취한 동작이 signed로 기록된다. 4단계: 작업 종류별 임계값 정책을 적용한다(결제 즉시 pause, 정보 조회 무시). 5단계: 명시적 trigger가 성공률을 33%포인트 올린다는 정량 증거로 효과를 검증한다.",
+      "principle": "감지와 작동이 분리돼 있으면 OSWorld가 보고한 VLM agent의 반복 동작 실패가 생긴다. freshness oracle은 두 축을 합친 closed-loop 표준이다. 핵심 원리는 작업 중요도가 높을수록 임계값을 낮추는 보수적 정책이다. WebArena UA hint 실험에서 달성 불가능 작업 성공률이 33%포인트 뛴 것이 trigger 효과를 보여주는 대표 사례다.",
+      "terminology": [
+        {"term": "Stop hook", "ko_explanation": "특정 조건이 충족되면 agent를 멈추게 하는 후크. Claude Code나 LangGraph의 interrupt 같은 메커니즘이다."},
+        {"term": "UA hint", "ko_explanation": "WebArena 실험에서 agent에게 작업이 달성 불가능할 수 있다는 힌트를 명시적으로 주는 것. 성공률을 33%포인트 올렸다."},
+        {"term": "task-criticality", "ko_explanation": "작업이 얼마나 위험하고 중요한지를 나타내는 지표. 결제·삭제·전송이 정보 조회보다 criticality가 높다."}
+      ],
+      "tech_keywords": ["staleness trigger", "auto replan", "task-criticality threshold", "environment pause policy", "WebArena UA hint"],
+      "related_projects": "cat10의 Failure-cause-aware retry policy와 결합해 staleness trigger가 retry 정책에 통합되면 환경 변화 후 자동 재시도 전략 선택까지 자동화된다. cat15의 Cross-harness reproducibility benchmark와 묶이면 trigger 발동 후 재현 가능성을 함께 보장한다."
+    },
+    {
+      "rank": 6, "cat": "08", "topic_n": 6, "idea_idx": 7, "tier": "A", "total": 77,
+      "name": "Cross-environment adaptation oracle",
+      "one_liner": "환경 적응 실패를 2차원 매트릭스로 분류",
+      "key_concepts": [
+        {"term": "MAST failure taxonomy", "ko_explanation": "Cemri et al. 2025가 정의한 다중 agent 실패 분류. 14개 failure mode와 3개 카테고리로 구성된다."},
+        {"term": "harness-agnostic", "ko_explanation": "특정 agent 실행 프레임워크에 종속되지 않고 여러 harness에서 동일하게 작동하는 성질."},
+        {"term": "Cohen's kappa", "ko_explanation": "두 평가자 간 일치도를 0~1로 측정한 지표. 0.77이면 대체로 잘 맞는다."}
+      ],
+      "how_it_works": "1단계: agent trace를 수집해 MAST 14개 failure mode 중 어디인지 분류한다(o1 judge가 Cohen's kappa 0.77 일치도로 자동 분류). 2단계: 동시에 환경 변화 fingerprint를 측정한다. 3단계: 두 축을 곱해 step repetitions 곱하기 WebArena UI change 같은 2차원 매트릭스 한 칸에 결과를 배치한다. 4단계: 4가지 메트릭을 함께 보고한다(MAST mode id·환경 변화 fingerprint·적응 지연·재시도 후 성공률). 5단계: 어떤 retry 정책이 어느 환경에 효과적인지를 데이터로 판단한다.",
+      "principle": "MAST는 다중 agent 시스템용이지만 환경 적응 실패의 절반 이상은 single-agent에서도 그대로 발생한다. 핵심 원리는 실패 원인을 mode와 환경 축으로 분리해 진단하는 것이다. MAST top 5 mode가 환경별로 어떻게 분포하는지를 매트릭스로 보면 FM-2.6 mismatch가 OSWorld에서 특히 많다 같은 가설이 나온다.",
+      "terminology": [
+        {"term": "LLM-as-judge", "ko_explanation": "다른 AI 모델이 사람 평가자 역할을 대신해 trace를 자동 분류하는 기법. Cohen's kappa 0.77 일치도를 보인다."},
+        {"term": "FM-1.3 step repetitions", "ko_explanation": "MAST 분류에서 같은 동작을 의미 없이 반복하는 실패 모드. 전체 실패의 17.14%로 가장 흔하다."},
+        {"term": "FM-2.6 reasoning-action mismatch", "ko_explanation": "MAST 분류에서 생각과 실제 행동이 어긋나는 실패 모드. 13.98%를 차지한다."}
+      ],
+      "tech_keywords": ["MAST failure taxonomy", "cross-environment retry", "Cohen's kappa", "LLM-as-judge", "2D failure matrix"],
+      "related_projects": "cat10의 Failure-cause-aware retry policy와 결합해 MAST mode별로 retry 전략을 선택하면 환경 적응 실패에 특화된 재시도 정책이 된다. cat11의 Cross-Harness Effect Replay Bench와 묶이면 환경 적응 후 외부 효과 재현성을 함께 측정한다."
+    },
+    {
+      "rank": 7, "cat": "08", "topic_n": 5, "idea_idx": 6, "tier": "A", "total": 77,
+      "name": "External change adaptation envelope",
+      "one_liner": "외부 변화 적응 결정을 envelope에 서명",
+      "key_concepts": [
+        {"term": "OpenTelemetry gen_ai.*", "ko_explanation": "LLM 호출 추적용 표준 속성명 모음. 12개 이상 속성이 정의돼 있고 Microsoft Foundry·Langfuse 등이 채택했다."},
+        {"term": "external state fingerprint", "ko_explanation": "외부 시스템(API·CLI·빌드·깃) 상태를 짧은 해시로 요약한 것. 외부 환경 변화를 감지하는 기준점이다."},
+        {"term": "state machine", "ko_explanation": "freshness·attention·unknown 등 유한 상태 사이를 전이 규칙에 따라 오가는 모델. merovingian은 3축 곱하기 4상태 = 12가지 변형을 정의한다."}
+      ],
+      "how_it_works": "1단계: OpenTelemetry gen_ai 표준 envelope에 external_change_event 속성 5개 필드를 추가한다(fingerprint_before·fingerprint_after·delta_components·adaptation_action·latency_ms). 2단계: merovingian 설계의 4상태와 3축 state machine을 참고해 12가지 envelope variant를 정의한다. 3단계: agent가 외부 도구를 호출할 때마다 envelope이 signed로 부착된다. 4단계: 사용자는 trace를 보고 외부 API 변경에 자동 적응한 호출과 모델 자체 변경 호출을 분리할 수 있다. 5단계: 도구 호출 횟수 최적화와 envelope이 호환돼 비용 메트릭을 공유한다.",
+      "principle": "OpenTelemetry gen_ai는 tool 호출 input·output은 다루지만 그 호출 전후의 외부 상태 변화는 별도 속성이 없어 agent가 왜 다른 결정을 했는지 단언할 수 없다. 핵심 원리는 외부 변화와 모델 자체 변화를 trace에서 분리하는 것이다. evidence tracing survey가 지적한 stale memory로 인한 도구 호출 경계 침범 같은 실패가 이 envelope으로 막힌다.",
+      "terminology": [
+        {"term": "merovingian freshness", "ko_explanation": "supernova-labs/merovingian이 설계한 4상태와 3축 환경 변화 감지 체계. CLI 버전·빌드 지문·깃 상태 세 축을 추적한다."},
+        {"term": "tool version drift", "ko_explanation": "도구 버전이 시간이 지나면서 바뀌는 현상. agent가 학습 당시 명세로 호출하다 실패하는 원인이 된다."},
+        {"term": "envelope 서명(envelope signature)", "ko_explanation": "envelope 내용이 위조되지 않았음을 증명하는 도장. edge device와 cloud에서 비용이 다르다."}
+      ],
+      "tech_keywords": ["OpenTelemetry gen_ai", "signed envelope", "external state fingerprint", "tool version drift", "adaptation provenance", "state machine"],
+      "related_projects": "cat01의 intent-to-action provenance envelope과 결합하면 외부 변화와 의도와 동작 전체 흐름의 provenance를 한 trace에서 재구성할 수 있다. cat02의 Cross-harness atomic node schema와 호환돼 노드 단위로 external_change_event를 부착하는 표준이 된다."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+# Build artifacts / temporary scratch files
+*.log
+*.tmp
+__pycache__/
+.pytest_cache/
+.cache/
+.turbo/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+*.iml
+
+# IDE / agent caches (regenerated)
+.codegraph/
+.codex/
+.omo/
+
+# Local agent run logs (large, not source)
+runs/
+
+# Node
+node_modules/
+
+# Submodule directories — each maintains its own .git
+# These are NOT tracked by the main repo; they are managed via `git submodule`.
+hermes-agent/
+pi/
+
+# Playwright MCP runtime caches
+.playwright-mcp/
+
+# Archived legacy projects (moved out of active scope, kept on disk for reference)
+/old_project/
+
+# OpenCode runtime state (regenerated per session, large, not source)
+/.opencode/state/
+**/.opencode/state/

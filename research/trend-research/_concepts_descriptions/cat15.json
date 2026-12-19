@@ -1,0 +1,157 @@
+{
+  "category": "15-관측",
+  "category_title_ko": "관측",
+  "category_title_en": "Observability / Trace Envelope",
+  "projects": [
+    {
+      "rank": 1,
+      "cat": "15",
+      "topic_n": 3,
+      "idea_idx": 4,
+      "tier": "S",
+      "total": 91,
+      "name": "Cross-harness accuracy regression detector",
+      "one_liner": "하네스마다 정확도 하락 신호가 일치하는지 비교",
+      "key_concepts": [
+        {"term": "회귀(regression)", "ko_explanation": "이전에는 맞던 문제가 새 버전에서 틀리는 현상. 앱 업데이트 후 갑자기 기능이 깨지는 것과 비슷하다. LLM 영역에서는 모델·프롬프트·하네스를 바꿨을 때 점수가 떨어지는 것을 뜻한다."},
+        {"term": "하네스(harness)", "ko_explanation": "LLM 에이전트를 감싸고 실행하는 운영 환경. 자동차로 치면 운전 시스템(핸들·페달·계기판)에 해당한다. LangSmith·Phoenix·Helicone 같은 관측 도구도 넓은 의미의 하네스다."},
+        {"term": "oracle", "ko_explanation": "정답을 알려주는 기준 도구. 여러 하네스가 내린 판정 중 어느 것이 진짜 정답인지를 가려 주는 심판 역할을 한다."},
+        {"term": "Cohen's κ(카파)", "ko_explanation": "두 평가자가 얼마나 일치하는지 0~1 사이로 표현한 지표. 1에 가까울수록 두 평가자가 같은 답을 내렸다는 뜻이다."}
+      ],
+      "how_it_works": "1단계: 동일한 테스트 질문 묶음과 동일한 프롬프트를 N개 하네스에 동시에 넣는다. 2단계: 각 하네스에서 정확도 점수와 회귀(예: 3% 이상 하락) 경보를 수집한다. 3단계: 하네스별 회귀 판정 결과를 비교하고, 일치도와 불일치 사례를 리포트로 만든다. 4단계: 평가자(judge) 모델까지 바꿔가며 같은 측정을 반복해 단일 모델 의존 위험을 함께 점검한다.",
+      "principle": "핵심 원리는 '측정의 측정'이다. 회귀를 감지하는 도구 자체가 틀릴 수 있으므로, 여러 도구를 동시에 돌려 교차 확인(cross-validation)한다. 통계학의 일치도 지표(Cohen's κ, 부트스트랩 신뢰구간)를 활용해 우연이 아닌 실제 불일치만 잡아낸다. Judge 모델을 바꿔가며 반복 측정하면 평가 시스템의 robustness(견고함)까지 같이 검증할 수 있다.",
+      "terminology": [
+        {"term": "LLM-as-judge", "ko_explanation": "LLM을 평가자로 사용해 다른 LLM의 출력을 채점하는 기법. 사람이 매번 채점하지 않아도 되어 자동화에 필수지만, judge 모델 자체의 편향이 결과에 들어간다."},
+        {"term": "A/B 테스트", "ko_explanation": "두 버전을 동시 사용자 집단에게 보여주고 결과를 비교하는 실험. 회귀 검출에서 '이전 버전(A)'과 '새 버전(B)'을 같은 입력으로 비교한다."},
+        {"term": "benchmark", "ko_explanation": "정해진 입력 묶음으로 성능을 측정하는 시험지. 모든 하네스에 동일한 시험지를 줘야 공정 비교가 된다."}
+      ],
+      "tech_keywords": ["accuracy regression", "cross-harness benchmark", "LLM-as-judge", "Cohen's kappa", "agent evaluation", "bootstrapping CI"],
+      "related_projects": "cat15의 Cross-harness trace envelope 호환성과 연결되어, trace 형식이 같아야만 정확도 회귀 비교가 의미를 가진다. cat02의 Cross-harness guideline portability bench와도 시너지가 있는데, 두 영역 모두 'harness-independent capability'(하네스에 의존하지 않는 능력)을 분리하려는 목표를 공유한다."
+    },
+    {
+      "rank": 2,
+      "cat": "15",
+      "topic_n": 3,
+      "idea_idx": 5,
+      "tier": "S",
+      "total": 86,
+      "name": "Root cause envelope",
+      "one_liner": "정확도 변화의 원인을 4-class 라벨로 봉투에 부착",
+      "key_concepts": [
+        {"term": "root cause(근본 원인)", "ko_explanation": "증상 뒤에 숨은 진짜 원인. 자동차가 시동이 안 걸릴 때 '배터리 방전'이 원인이라면, 배터리만 갈면 된다. LLM에서는 모델 문제·하네스 문제·프롬프트 문제·환경 문제 등으로 나눈다."},
+        {"term": "envelope(봉투)", "ko_explanation": "데이터를 표준 형태로 감싸는 포장. 택배 상자처럼, 내용물 종류와 상관없이 같은 규격으로 보내면 받는 사람이 쉽게 처리한다."},
+        {"term": "trajectory", "ko_explanation": "에이전트가 한 번 작업을 끝낼 때까지 거친 단계별 기록. 항공기의 블랙박스 로그처럼, 언제 어떤 도구를 호출하고 어떤 응답을 받았는지 시간순으로 남는다."},
+        {"term": "provenance", "ko_explanation": "데이터의 출처와 변경 이력. 채소가 어디서 왔는지 표시된 라벨과 비슷하다. '이 결과가 왜 이렇게 됐는지' 추적 가능하게 만든다."}
+      ],
+      "how_it_works": "1단계: 에이전트가 작업을 마치면 trajectory가 기록된다. 2단계: 별도의 판정 judge(예: LLM 심사자)가 trajectory를 읽고 원인을 HARNESS/TRAINING/PRODUCT/BOTH/CLEAN 5개 중 하나로 라벨한다. 4단계: regime 분류(EXPLORER·WARMING_UP·GRIND·LOOP 같은 진행 상태)를 보강 신호로 더해 다음 행동 추천까지 함께 적는다. 5단계: 이 라벨이 trajectory envelope에 표준 필드로 저장되어 사후 분석에서 바로 사용된다.",
+      "principle": "원인 분류는 '소송의 판결문'과 비슷하다. 같은 사건이라도 어느 법정에서 누가 판단하느냐에 따라 결론이 달라진다. 따라서 라벨러의 일관성을 held-out(보류) 검증으로 확인하고, 가능한 한 결정론적(같은 입력에 같은 답)이고자 한다. 분류 체계가 단순할수록(4~5-class) 사람과 LLM judge 모두 안정적으로 답할 수 있어 의료 진단이나 TTA 분류처럼 실전 활용도가 높아진다.",
+      "terminology": [
+        {"term": "judge 모델", "ko_explanation": "다른 AI의 결과를 평가하는 역할의 LLM. 원인을 판결하는 '재판관' 역할이다."},
+        {"term": "in-sample / held-out", "ko_explanation": "in-sample은 학습에 쓴 데이터, held-out은 일부러 빼둔 시험 데이터. held-out 성능이 더 중요하며, 모델의 진짜 실력을 가늠한다."},
+        {"term": "결정론적(deterministic)", "ko_explanation": "같은 입력을 주면 항상 같은 출력이 나온다는 성질. 비결정론적이면 같은 판사를 써도 다른 답이 나올 수 있다."}
+      ],
+      "tech_keywords": ["root cause analysis", "provenance envelope", "LLM judge", "regime classification", "outcome verdict", "4-class taxonomy"],
+      "related_projects": "cat15의 Cross-harness trace envelope 호환성과 짝(pair)을 이룬다. envelope 표준화가 되어야 root cause 라벨도 같은 형식으로 옮길 수 있다. cat14의 실행 가능한 postmortem과도 연결되는데, postmortem의 '재현 가능한 실패 모음집'에 이 root cause 라벨이 인덱스로 붙으면 사후 분석이 훨씬 빨라진다."
+    },
+    {
+      "rank": 3,
+      "cat": "15",
+      "topic_n": 1,
+      "idea_idx": 0,
+      "tier": "S",
+      "total": 85,
+      "name": "Cross-harness trace envelope 호환성",
+      "one_liner": "서로 다른 trace 형식을 표준 봉투로 비교 가능하게",
+      "key_concepts": [
+        {"term": "trace(추적 기록)", "ko_explanation": "에이전트가 어떤 요청을 보내고 어떤 응답을 받았는지 시간순으로 남긴 로그. 병원 차트 기록처럼, 무슨 일이 있었는지 따라가며 읽을 수 있다."},
+        {"term": "trace envelope(추적 봉투)", "ko_explanation": "trace를 표준화된 형식으로 감싸는 포장. 우편 봉투가 주소·봉인·규격이 표준인 것처럼, trace 봉투도 필드 이름과 위치가 표준이다."},
+        {"term": "ingest", "ko_explanation": "데이터를 시스템으로 받아들여 저장하는 행위. 여러 하네스에 같은 trace를 동시에 '먹이기(ingest)' 해서 비교할 수 있다."},
+        {"term": "schema(스키마)", "ko_explanation": "데이터의 구조와 필드 이름 정의. 엑셀 표의 열 제목과 같다. 다른 시스템끼리는 스키마가 달라서 바로 비교가 안 되는 경우가 많다."}
+      ],
+      "how_it_works": "1단계: 동일 trajectory를 LangSmith·Phoenix·Helicone·Langfuse 같은 여러 하네스에 동시에 ingest한다. 2단계: 각 하네스가 만든 trace envelope를 표준(OpenTelemetry GenAI semantic convention) 기준으로 매핑한다. 3단계: 필드별 호환성 매트릭스(어떤 필드가 어디에 저장됐는지 표)를 만든다. 4단계: 종합 호환 점수(예: 63개 표준 attribute 중 몇 퍼센트가 일치하는지)를 산출해 비교한다.",
+      "principle": "분산 시스템에서는 '서로 다른 로그를 한 표준으로 합칠 수 있는가'가 핵심 안전 속성이다. OpenTelemetry 같은 업계 표준이 발전하면 모든 도구가 같은 attribute 이름(예: gen_ai.request.model)을 쓰게 되고, vendor lock-in(특정 공급자에 종속되는 현상)이 사라진다. 이 프로젝트의 oracle이 있으면 '어떤 하네스로 옮겨도 같은 데이터를 잃지 않는다'를 숫자로 보장할 수 있어, 다중 벤더 환경에서 평균 복구 시간(MTTR)을 줄이고 협상력을 얻는다.",
+      "terminology": [
+        {"term": "OpenTelemetry(OTel)", "ko_explanation": "분산 시스템의 로그·메트릭·추적을 표준화한 오픈소스 규격. 2025-2026년에 LLM용 GenAI semantic convention이 추가되어, 여러 관측 도구가 같은 필드명을 쓰기 시작했다."},
+        {"term": "vendor lock-in(공급자 종속)", "ko_explanation": "특정 회사 도구에 너무 깊이 의존해 다른 도구로 옮기기 어려운 상태. 공급자를 바꿀 때 데이터·코드를 모두 다시 만들어야 한다."},
+        {"term": "semantic convention(의미 규약)", "ko_explanation": "같은 의미를 같은 attribute 이름으로 쓰자는 약속. '모델 이름'을 한 곳은 model_name, 다른 곳은 model이라고 쓰면 매핑이 깨진다."}
+      ],
+      "tech_keywords": ["trace envelope", "OpenTelemetry GenAI", "OTLP", "vendor-neutral trajectory", "schema mapping", "conformance corpus"],
+      "related_projects": "cat15의 Root cause envelope와 짝을 이루며, envelope가 표준화돼야 root cause 라벨도 같은 형식으로 옮겨진다. cat02의 Cross-harness guideline portability bench도 같은 'harness-independent' 철학을 공유한다."
+    },
+    {
+      "rank": 4,
+      "cat": "15",
+      "topic_n": 4,
+      "idea_idx": 6,
+      "tier": "A",
+      "total": 76,
+      "name": "Cross-harness reproducibility benchmark",
+      "one_liner": "같은 작업을 다른 하네스에서 재생해도 결과가 같은지 측정",
+      "key_concepts": [
+        {"term": "reproducibility(재현성)", "ko_explanation": "같은 조건에서 같은 실험을 다시 해도 같은 결과가 나오는 성질. 과학 실험의 기본 덕목이다. LLM에서는 같은 prompt·같은 model·같은 입력으로 다시 돌렸을 때 trajectory가 일치하는지를 본다."},
+        {"term": "replay(재생)", "ko_explanation": "기록해 둔 실행을 그대로 다시 돌려보는 것. 축구 경기를 비디오로 다시 보는 것과 비슷하다. 결정론적이면 같은 결과가 나와야 한다."},
+        {"term": "sandbox", "ko_explanation": "외부와 격리된 테스트 환경. 모래상자처럼 안에서 무슨 짓을 해도 바깥에 영향을 주지 않아, 깨끗한 조건에서 비교 실험을 할 수 있다."},
+        {"term": "deterministic(결정론적)", "ko_explanation": "같은 입력을 주면 항상 같은 답이 나오는 성질. LLM은 temperature 같은 설정에 따라 같은 입력에도 다른 답이 나올 수 있어 비결정론적이다."}
+      ],
+      "how_it_works": "1단계: 표준 작업 묶음(예: Harness-Bench의 106 sandboxed offline tasks)을 준비한다. 2단계: 각 하네스에 동일 작업을 실행·기록(replay)한다. 3단계: 하네스별 trajectory 차이를 산출해 일치율 점수를 만든다. 4단계: W3C Trace Context 표준의 traceparent·tracestate 헤더로 여러 하네스의 trace를 stitch(연결)할 수 있는지 평가한다. 5단계: cross-tool 이주 비용(엔지니어 며칠짜리 작업)을 정량화해 lock-in 강도를 숫자로 보여준다.",
+      "principle": "재현성은 과학의 기본이지만, LLM은 sampling temperature, 병렬 호출 순서, 시간 의존 캐시 때문에 결정론적이지 않다. 따라서 '완전히 같은 결과'를 요구하는 대신, '어느 부분이 결정적이고 어느 부분이 흔들리는지' 분리해 controllability envelope(통제 가능 영역)을 정의한다. replay 표준 schema가 정착되면 vendor lock-in 강도가 숫자로 표시되어 procurement(구매) 협상력이 생기고, 규제 기관의 cross-platform audit(감사) 요구에도 답할 수 있다.",
+      "terminology": [
+        {"term": "W3C Trace Context", "ko_explanation": "웹 표준 기구(W3C)가 정한 분산 추적 연결 규격. traceparent·tracestate 헤더로 여러 서비스가 같은 작업을 한 묶음으로 묶을 수 있다."},
+        {"term": "audit trail(감사 기록)", "ko_explanation": "누가 언제 무엇을 했는지 따라갈 수 있는 기록. 회계 장부처럼 사후에 검증할 때 쓴다."},
+        {"term": "MTTR(평균 복구 시간)", "ko_explanation": "고장이 났을 때 평균적으로 얼마나 빨리 고치는지를 나타내는 지표. 짧을수록 운영이 안정적이다."}
+      ],
+      "tech_keywords": ["replay benchmark", "sandboxed tasks", "deterministic replay", "W3C trace context", "audit trail", "controllability envelope"],
+      "related_projects": "cat15의 Cross-harness trace envelope 호환성과 직접 연결된다. envelope가 같아야 trajectory를 의미 있게 replay할 수 있다. cat14의 실행 가능한 postmortem은 이 reproducibility benchmark 위에서 실패 사례 라이브러리를 만든다."
+    },
+    {
+      "rank": 5,
+      "cat": "15",
+      "topic_n": 2,
+      "idea_idx": 3,
+      "tier": "A",
+      "total": 74,
+      "name": "Waste pattern catalog",
+      "one_liner": "토큰·시간·돈 낭비 패턴을 자동 분류한 카탈로그",
+      "key_concepts": [
+        {"term": "waste pattern(낭비 패턴)", "ko_explanation": "에이전트가 쓸데없이 시간·토큰·돈을 쓰는 반복적 실수 패턴. 같은 실수가 반복되면 패턴으로 분류해 한 번에 막을 수 있다."},
+        {"term": "retry loop(재시도 반복)", "ko_explanation": "실패한 작업을 끝없이 다시 시도하는 현상. 자물쇠 비밀번호를 계속 틀리는 것처럼, 같은 시도를 반복해 자원을 낭비한다."},
+        {"term": "context bloat(컨텍스트 비대화)", "ko_explanation": "LLM에 보내는 컨텍스트가 불필요하게 커지는 현상. 짐을 계속 챙기다 보면 가방이 터지듯, 컨텍스트가 커지면 비용과 지연이 늘어난다."},
+        {"term": "token", "ko_explanation": "LLM이 처리하는 텍스트의 최소 단위. 영단어 기준 1단어 ≈ 1.3 token. LLM 사용료는 토큰 수로 계산한다."}
+      ],
+      "how_it_works": "1단계: trace 로그를 입력으로 받는다. 2단계: retry loop, context bloat, tool fanout, model overkill, latency spike 같은 결정론적 패턴 detector 15종 이상을 동시에 돌린다. 3단계: 패턴별로 발생 빈도·비용 절감 가능액을 카탈로그에 누적한다. 4단계: 알림(예: LOOP regime 감지 시 실패 확률 88.7%)을 보내 작업자에게 개입 시점을 알려준다. 5단계: 사후 분석으로 'fix가 진짜 통했는지' 회귀를 검증한다.",
+      "principle": "자동화 시스템의 낭비는 패턴이 있다. 같은 retry loop가 매일 같은 자리에 나타난다면 한 번 패턴으로 등록해두면 같은 분석을 매번 사람이 할 필요가 없다. 결정론적 detector는 룰 기반이라 동일 입력에 동일 판정을 보장하므로 비용이 들지 않고 대량 trace에 적용 가능하다. 운영 비용의 5~15%가 이런 패턴 기반 낭비라는 추정(연 170만 달러 / 10K runs/day)이 있어 ROI가 매우 직접적이다.",
+      "terminology": [
+        {"term": "deterministic detector", "ko_explanation": "룰 기반으로 항상 같은 결과를 내는 자동 감지기. LLM을 호출하지 않아 빠르고 비용이 0에 가깝다."},
+        {"term": "fanout", "ko_explanation": "한 번에 너무 많은 하위 작업을 동시에 일으키는 현상. 새장 안에 새를 한꺼번에 너무 많이 넣으면 혼란스러운 것과 비슷하다."},
+        {"term": "regime(체제)", "ko_explanation": "현재 시스템이 어떤 진행 상태에 있는지 분류한 것. EXPLORER(탐색)·WARMING_UP(준비)·GRIND(작업)·LOOP(무한 반복) 4단계로 나뉜다."}
+      ],
+      "tech_keywords": ["cost optimization", "retry loop detector", "context bloat", "trace pattern catalog", "token waste", "latency spike"],
+      "related_projects": "cat15의 Cross-harness bottleneck detection oracle과 직접 연결된다. 낭비 패턴이 잡힌 위치가 곧 병목 지점인 경우가 많아, 두 프로젝트가 같은 trace를 서로 다른 시각으로 본다. cat03의 비용 최적화 영역과도 시너지가 있는데, 패턴 기반 catalog가 비용 절감의 출발점이 된다."
+    },
+    {
+      "rank": 6,
+      "cat": "15",
+      "topic_n": 2,
+      "idea_idx": 2,
+      "tier": "B",
+      "total": 68,
+      "name": "Cross-harness bottleneck detection oracle",
+      "one_liner": "같은 trace의 병목 진단이 하네스마다 같은지 비교",
+      "key_concepts": [
+        {"term": "bottleneck(병목)", "ko_explanation": "시스템 전체 속도를 가로막는 가장 느린 구간. 고속도로 톨게이트처럼, 한 곳이 막히면 뒤가 다 밀린다."},
+        {"term": "latency(지연 시간)", "ko_explanation": "요청을 보내고 응답을 받을 때까지 걸리는 시간. ms(밀리초) 단위로 잰다. latency p95는 상위 5% 느린 경우의 지연을 뜻한다."},
+        {"term": "span(구간)", "ko_explanation": "trace 안에서 측정 가능한 하나의 작업 단위. 'LLM 호출 span', '도구 호출 span'처럼 작업별로 시간을 잰다."},
+        {"term": "p95", "ko_explanation": "전체 측정값 중 95%가 이 값 안에 들어온다는 경계선. 평균은 한 번의 느린 호출이 묻히지만, p95는 느린 호출을 잘 보여준다."}
+      ],
+      "how_it_works": "1단계: 동일 trajectory를 LangSmith·Phoenix·Helicone·Langfuse 등 여러 하네스에 동시에 ingest한다. 2단계: 각 하네스의 latency·cost 보고에서 병목 span(어느 단계가 느린지)을 추출한다. 3단계: 하네스별로 '어느 span이 가장 느린가'를 비교하고 일치율 점수를 만든다. 4단계: 불일치 시 '왜 다른지' 원인 리포트(LangSmith의 chain 노드 vs Phoenix의 OpenInference span vs Langfuse의 OTel export)를 자동 생성한다. 5단계: OpenTelemetry GenAI semantic convention의 63개 attribute key 안정성을 기준으로 매핑한다.",
+      "principle": "관측 도구가 다르면 같은 시스템도 다르게 보인다. LangSmith는 chain·llm·tool·retriever·parser 단위로 시간을 나누는 반면, Phoenix는 OpenInference span, Langfuse는 OTel export 방식이라 측정 기준 자체가 다르다. 따라서 '병목이 어디인가'에 대한 답도 하네스마다 달라질 수 있어 잘못된 최적화 결정을 내릴 위험이 있다. 표준 semantic convention이 안정화돼야 비로소 하네스 간 병목 비교가 가능해지며, 그 시점에 cross-vendor p95 비교가 의미를 가진다.",
+      "terminology": [
+        {"term": "flame graph(불꽃 그래프)", "ko_explanation": "trace 안에서 어떤 작업이 얼마나 시간을 쓰는지 시각화한 그래프. 이름처럼 위로 치솟는 불꽃 모양으로, 가장 긴 가닥이 병목이다."},
+        {"term": "OTel export", "ko_explanation": "OpenTelemetry 형식으로 데이터를 밖으로 보내는 행위. 표준 우편으로 발송하는 것에 해당한다."},
+        {"term": "sub-agent dispatch", "ko_explanation": "메인 에이전트가 하위 에이전트에게 작업을 넘기는 행위. 매니저가 부하 직원에게 일을 맡기는 것과 비슷하다."}
+      ],
+      "tech_keywords": ["latency bottleneck", "flame graph", "OTel span", "p95 latency", "bottleneck oracle", "cross-vendor comparison"],
+      "related_projects": "cat15의 Waste pattern catalog와 직접 연결된다. 낭비 패턴이 잡힌 위치가 곧 병목인 경우가 많아 같은 trace를 두 시각으로 본다. cat15의 Cross-harness trace envelope 호환성이 선행돼야 bottleneck 위치도 비교 가능해진다."
+    }
+  ]
+}

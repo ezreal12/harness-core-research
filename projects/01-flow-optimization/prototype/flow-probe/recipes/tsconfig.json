@@ -1,0 +1,4 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "include": ["src/**/*", "tests/**/*", "loader.ts", "loader-cli.ts", "recipe_schema.json"]
+}

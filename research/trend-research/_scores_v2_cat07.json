@@ -1,0 +1,93 @@
+[
+  {
+    "cat": "07",
+    "topic_n": 1,
+    "idea_idx": 0,
+    "idea_name": "Cross harness tool registry portability",
+    "RV": 3,
+    "UI": 5,
+    "F": 5,
+    "E": 4,
+    "total": 80,
+    "tier": "A",
+    "score_reason": "RV=3: MCP partial OSS gap confirmed by audit; ToolRegistry/agent-harness/NEO/toolwire/dakshjain all live alternatives; harness-agnostic equality oracle absent but active concurrent work. UI=5: 60-80% code reduction + 3.1x throughput (arXiv:2507.10593v3) satisfy success+cost dual quantification. F=5: 5+ live OSS reference implementations across OpenAI/Anthropic/LangChain/Gemini/Vercel. E=4: 1 primary citation (arXiv:2507.10593v3) + many Q spans (60-80%, 3.1x, 4.5x, 7,200, 976, 9, 16) -> (C=1,Q>=2). Total = (0.45*3 + 0.30*5 + 0.15*5 + 0.10*4) * 20 = 80 -> A."
+  },
+  {
+    "cat": "07",
+    "topic_n": 1,
+    "idea_idx": 1,
+    "idea_name": "Tool schema evolution detector",
+    "RV": 2,
+    "UI": 3,
+    "F": 5,
+    "E": 4,
+    "total": 59,
+    "tier": "B",
+    "score_reason": "RV=2: OSS audit finds 6 live alternatives (mcp-drift, toolpact, ToolSuture, toolprobe, toolcontract, LangSight) -> raw detection solved; only envelope integration gap remains (limited novelty). UI=3: Mechanism described (severity classification, semantic drift, frozen-agent recovery) with vendor-reported numbers (3/3 verified, 0 bytes, 16/16 checks) but NO arXiv primary citation -> score >=4 requires benchmark citation. F=5: 6 cross-harness OSS reference implementations covering Claude/Cursor/VS Code/Windsurf/Zed. E=4: 0 primary citations in DefinitionClean + Q>=2 (13, 5, 40%, 3/3, 0 bytes, 16/16, 5/5, 10+) -> (C=0,Q>=2). Total = (0.45*2 + 0.30*3 + 0.15*5 + 0.10*4) * 20 = 59 -> B."
+  },
+  {
+    "cat": "07",
+    "topic_n": 2,
+    "idea_idx": 3,
+    "idea_name": "Tool selection cost-benefit oracle",
+    "RV": 3,
+    "UI": 5,
+    "F": 4,
+    "E": 5,
+    "total": 79,
+    "tier": "A",
+    "score_reason": "RV=3: 3 arXiv primary citations (2605.00737 Wu, 2605.09252 Sun WHEN2TOOL, 2605.00136 Zhang) + BATS; partial OSS gap (oracle implementations exist, envelope integration absent). UI=5: Dual-dimension quantification - success_rate (90%->59% chain decay, 65-78% at 20-tool, 38% parameter mismatch) + cost ($0.94-$5.80 per task GPT-5.5) with arXiv citations. F=4: WHEN2TOOL github code + To Call or Not to Call github + BATS - reference implementations available. E=5: 3+ primary citations + Q>=2 (48%, 1.7%, 6%, 20-56%, 65-78%, 90%, 59%, 38%, 24%, 18%, 12%, 5%, $0.94-$5.80, 2-5x) -> (C>=3,Q>=1). Total = (0.45*3 + 0.30*5 + 0.15*4 + 0.10*5) * 20 = 79 -> A."
+  },
+  {
+    "cat": "07",
+    "topic_n": 2,
+    "idea_idx": 4,
+    "idea_name": "Cross-harness tool argument consistency oracle",
+    "RV": 3,
+    "UI": 4,
+    "F": 4,
+    "E": 4,
+    "total": 71,
+    "tier": "A",
+    "score_reason": "RV=3: BFCL canonical oracle + harness-benchmark (4 harnesses x 3 providers x 10 tasks) + arXiv:2608.06370 'Bitter Lesson' verified; partial gap (BFCL oracle exists, cross-harness equality oracle absent). UI=4: Mechanism + partial quantification (BFCL scores 82/80/79/78/68%, 5-10pp multi-turn gap, 90%->59% chain, 38% parameter mismatch, 5-15pp cross-harness variance, +10.6% GPT-5.6 programmatic) but only success_rate dimension quantified (no cost) -> not score 5. F=4: harness-benchmark 4x3 matrix + tau-Bench + tool-eval-bench reference impls. E=4: 1 primary citation (arXiv:2608.06370) + Q>=2 -> (C=1,Q>=2). Total = (0.45*3 + 0.30*4 + 0.15*4 + 0.10*4) * 20 = 71 -> A."
+  },
+  {
+    "cat": "07",
+    "topic_n": 3,
+    "idea_idx": 6,
+    "idea_name": "Tool result parsing standard",
+    "RV": 3,
+    "UI": 5,
+    "F": 4,
+    "E": 5,
+    "total": 79,
+    "tier": "A",
+    "score_reason": "RV=3: ParseBench arXiv:2604.08538v3 + ExtractBench arXiv:2602.12247 + PDFbench verified; partial gap (parsing benchmarks standardized, envelope typed parsing attribute absent). UI=5: Dual-dimension - success_rate (84.88% top, 0% frontier on 369-field schema, 95% legal vs 40-60% academic, 75% text vs 13% tree) + cost/latency (0.05s local vs 0.43s hybrid, 53.93s/page marker) with arXiv citations. F=4: ParseBench 14 methods + ExtractBench 12 models + opendataloader-pdf + PDFbench 17 parsers - multiple reference impls. E=5: 2 primary citations (2604.08538v3, 2602.12247) + Q>=2 (84.88%, 71.89%, 71.0%, 67.8%, 90%, 0%, 6.9%, 5.5%, 0.05s, 0.43s, 0.90, 0.86, 0.83, 53.93s, 0.82, 0.57, 0.29, 800+, 17+, 7, 88%, 95%, 40-60%, 75%, 13%, 33-42%) -> (C=2,Q>=2). Total = (0.45*3 + 0.30*5 + 0.15*4 + 0.10*5) * 20 = 79 -> A."
+  },
+  {
+    "cat": "07",
+    "topic_n": 4,
+    "idea_idx": 8,
+    "idea_name": "Tool call budget allocator",
+    "RV": 3,
+    "UI": 3,
+    "F": 4,
+    "E": 4,
+    "total": 65,
+    "tier": "B",
+    "score_reason": "RV=3: Multiple OSS (Forja, agent-budget-py, Go-Micro Guardrails, BATS, agentpatternscatalog); hard cap is solved, dynamic complexity-based allocation is the gap (BATS touches it but no standard). UI=3: Mechanism described + vendor-reported numbers (Forja defaults $100/200/5/5/3.6e6/9e4, Go-Micro LoopLimit 3, BATS browse budgets) but no arXiv primary citation -> vendor config values not quantification; Zylos '24%+ improvement' explicitly peer-review unverified. F=4: 5+ OSS reference implementations (Forja/agent-budget-py/Go-Micro/BATS/agentpatternscatalog) cross-harness. E=4: 0 primary citations in DefinitionClean + Q>=2 ($100, 200, 5, 5, 3.6e6, 9e4, 8, 45, $1.00, 10, 100, 3, 24%+) -> (C=0,Q>=2). Total = (0.45*3 + 0.30*3 + 0.15*4 + 0.10*4) * 20 = 65 -> B."
+  },
+  {
+    "cat": "07",
+    "topic_n": 5,
+    "idea_idx": 10,
+    "idea_name": "Failure-aware retry policy",
+    "RV": 3,
+    "UI": 4,
+    "F": 4,
+    "E": 4,
+    "total": 71,
+    "tier": "A",
+    "score_reason": "RV=3: MAST arXiv:2503.13657v2 (NeurIPS 2025 Datasets & Benchmarks) + AdaMAST 2026 + LangGraph RetryPolicy + OpenAI Agents SDK; partial gap (MAST taxonomy + dataset open, mode->retry-strategy mapping standard absent). UI=4: Mechanism described + partial quantification with arXiv primary citation (14 modes, 1600+ traces, 7 frameworks, kappa=0.88 IAA, 17.14% FM-1.3, 13.98% FM-2.6, 11.65% FM-2.2); Zylos 24% vendor claim is supplementary; only success_rate dimension with peer review. F=4: MAST open dataset + LangGraph RetryPolicy + Go-Micro LoopLimit + OpenAI Agents SDK + AdaMAST - cross-harness coverage. E=4: 1 primary citation (arXiv:2503.13657v2) + Q>=2 (14, 3, 1600+, 7, 0.88, 0.77, 41.77%, 36.94%, 21.30%, 17.14%, 13.98%, 11.65%, 10.98%, 9.82%, 7.82%, 6.82%, 6.66%, 7.15%, 24%+) -> (C=1,Q>=2). Total = (0.45*3 + 0.30*4 + 0.15*4 + 0.10*4) * 20 = 71 -> A."
+  }
+]

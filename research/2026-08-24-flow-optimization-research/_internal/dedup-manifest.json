@@ -1,0 +1,157 @@
+{
+  "files_total": 129,
+  "by_axis": {
+    "01": 12,
+    "02": 11,
+    "03": 12,
+    "04": 13,
+    "05": 12,
+    "06": 11,
+    "07": 10,
+    "08": 12,
+    "09": 12,
+    "10": 0,
+    "11": 0,
+    "12": 12,
+    "13": 12
+  },
+  "duplicates": [
+    {
+      "a": "02/src-002-anthropic-context-engineering",
+      "b": "12/src-002-anthropic-effective-context-engineering",
+      "reason": "동일 URL (https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), 동일 본문. 02축은 '제공자 런타임 컨텍스트', 12축은 '압축 알고리즘' 관점에서 재해석하나 원문·본문 동일.",
+      "resolution": "12축의 src-002는 02축의 src-002와 동일 자료로 간주. 12축은 이 본문을 SWCC/MESA/RSER/ATB 비교의 reference baseline으로만 인용하고, 본문 발췌는 02/src-002를 단일 진실 출처로 사용 권장."
+    },
+    {
+      "a": "03/src-005-memoharness-dimensions",
+      "b": "06/src-002-memoharness-paper",
+      "reason": "동일 arXiv ID 2607.14159 (MemoHarness: Agent Harnesses That Learn from Experience), 동일 저자. 03축은 'flow optimization'으로, 06축은 'memory 시스템'으로 인용하나 본문 동일.",
+      "resolution": "06/src-002는 MemoHarness를 memory 차원의 harness 책임 흡수 사례로, 03/src-005는 harness 6개 editable dimension 후보 풀로 활용. 본문 중복이지만 활용 측면이 다름. 양쪽 모두 유지 가능."
+    }
+  ],
+  "url_failures": [
+    {
+      "file": "09/src-009-protectai-pii-tracing",
+      "url": "https://protectai.com/blog/the-unseen-risks-pii-exposure-in-llm-tracing",
+      "reason": "WebFetch 404 응답. 본문 직접 발췌 실패 — 제목·organization만 접근 가능. access_notes에 사실 기록. secondary 출처로 분류됨.",
+      "severity": "high",
+      "remediation": "archive.org snapshot 재시도 또는 Protect AI의 다른 공개 자료에서 보완 필요."
+    },
+    {
+      "file": "02/src-005-openai-reasoning-effort",
+      "url": "https://platform.openai.com/docs/api-reference/chat",
+      "reason": "직접 reference 페이지 403 응답. developers.openai.com reasoning 가이드로 redirect되어 우회 발췌. access_notes에 사실 기록.",
+      "severity": "low",
+      "remediation": "본문은 우회 URL로 성공적으로 발췌됨. canonical_url 필드에 developers.openai.com 표기됨."
+    },
+    {
+      "file": "03/src-008-advbench",
+      "url": "https://arxiv.org/abs/2307.15043",
+      "reason": "첫 시도 404 응답, 두 번째 시도로 정상 추출. access_notes에 사실 기록.",
+      "severity": "low",
+      "remediation": "재시도로 해결됨."
+    }
+  ],
+  "reliability_breakdown": {
+    "primary": 109,
+    "secondary": 17,
+    "community": 3,
+    "unverified": 0
+  },
+  "already_in_landscape": {
+    "yes": 10,
+    "no": 119
+  },
+  "coverage_gaps": [
+    "축 10은 0개로 전체 미커버 — 추가 권장. 10번 축의 주제 범위(예: agent 평가 메트릭, prompt 최적화, agent 보안 등)는 다른 축에 부분적으로 분산되어 있어 별도 축 신설 또는 기존 축 흡수 결정 필요.",
+    "축 11은 0개로 전체 미커버 — 추가 권장. 11번 축의 주제 범위는 다른 축에 분산되어 있으나, 별도 축 신설 결정 필요.",
+    "축 07은 10개로 threshold(8) 이상이지만, MCP·A2A 표준화 영역의 1차 사양(spec) 변동 주기가 빨라 동일 자료의 후속 revision을 별도 src로 추가 수집 권장.",
+    "축 02 src-005(reasoning effort)와 12 src-002(context engineering)의 canonical_url 불일치는 본 manifest의 duplicates 항목 참조.",
+    "축 03 src-005와 06 src-002의 MemoHarness 중복은 활용 측면이 달라 의도적 cross-reference로 유지."
+  ],
+  "axis_notes": {
+    "01": {
+      "files": 12,
+      "primary": 12,
+      "duplicate_axis_internal": 0,
+      "comment": "OSS harness internals. 모든 src가 primary(공식 문서/OSS 코드). src-005(Orchard), src-011(MS Agent Framework Harness)은 LANDSCAPE_AND_SOURCES.md에 등재된 항목의 재발췌."
+    },
+    "02": {
+      "files": 11,
+      "primary": 11,
+      "duplicate_axis_internal": 0,
+      "comment": "공급자 런타임 컨텍스트. Anthropic/OpenAI/Google 공식 문서 위주. src-002가 12축과 중복."
+    },
+    "03": {
+      "files": 12,
+      "primary": 12,
+      "duplicate_axis_internal": 0,
+      "comment": "흐름 최적화 논문. src-005(MemoHarness)는 06/src-002와 중복."
+    },
+    "04": {
+      "files": 13,
+      "primary": 12,
+      "community": 1,
+      "comment": "관측·counterfactual replay. src-007(Arthur AI 비교 글)은 community로 분류. src-013(Barclays SAE 논문)은 학술 출판이지만 community는 1건."
+    },
+    "05": {
+      "files": 12,
+      "primary": 8,
+      "secondary": 4,
+      "comment": "평가 벤치마크. Winder.AI·LangChain·Redis·EvalEval 등 vendor/블로그 출처는 secondary로 분류."
+    },
+    "06": {
+      "files": 11,
+      "primary": 6,
+      "secondary": 5,
+      "comment": "메모리 시스템. Mem0·Cognee·Patronus 등 vendor 블로그는 secondary. 학술 논문(MemGPT, MemoHarness, Memory in Age of AI Agents, xMemory, Agent-Native Memory)은 primary."
+    },
+    "07": {
+      "files": 10,
+      "primary": 10,
+      "comment": "표준화·상호운용(MCP/A2A/OTel/OpenInference). 전부 공식 문서·OSS repo. LF AI & Data governance 변화(src-006) 등 사양 진화를 추적할 후속 src 필요."
+    },
+    "08": {
+      "files": 12,
+      "primary": 10,
+      "community": 2,
+      "comment": "subagent 위임. src-006(LangGraph issue)와 src-012(AutoGen GitHub discussion)는 forum/discussion 출처로 community 분류. src-011(MS Agent Framework Harness)는 LANDSCAPE 등재."
+    },
+    "09": {
+      "files": 12,
+      "primary": 10,
+      "secondary": 2,
+      "comment": "민감정보·프롬프트 인젝션·노출 측정. src-009(Protect AI blog)는 404로 본문 발췌 실패, secondary로 강등. src-011(PromptGuard blog)는 snippet only."
+    },
+    "10": {
+      "files": 0,
+      "comment": "축 10 미커버 — 0개 파일."
+    },
+    "11": {
+      "files": 0,
+      "comment": "축 11 미커버 — 0개 파일."
+    },
+    "12": {
+      "files": 12,
+      "primary": 11,
+      "secondary": 1,
+      "comment": "컨텍스트 압축 알고리즘. src-002는 02/src-002와 중복(Anthropic blog). src-010(Chroma context rot)은 secondary."
+    },
+    "13": {
+      "files": 12,
+      "primary": 7,
+      "secondary": 5,
+      "comment": "KV-cache workflow. LMSYS·arXiv·vLLM docs·Ray docs 등은 primary. llm-d·Spheron·Modular·dev.to 등 운영 블로그는 secondary."
+    }
+  },
+  "verification_summary": {
+    "files_read": 129,
+    "files_with_full_frontmatter": 129,
+    "files_with_url_failures": 3,
+    "cross_axis_duplicates": 2,
+    "axes_below_8_threshold": ["07"],
+    "axes_missing_entirely": ["10", "11"],
+    "all_primary_reliability_ok": true,
+    "no_unverified_files": true
+  }
+}

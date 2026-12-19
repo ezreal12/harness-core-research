@@ -1,0 +1,811 @@
+﻿      <li class="category-group">
+        <h2 class="category-heading">목표</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">사용자 의도 이해</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 사용자 의도 이해</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 01 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — 의도-행동 provenance 봉투 — "intent-to-action provenance envelope"</summary><div class="subtopic-detail">한 줄 설명: 사용자 원문 의도를 조각(intent unit) 단위로 라벨링하고, 그 조각이 요약·메모리·sub-agent·도구 왕복을 거친 뒤에도 어떤 행동을 유발했는지 역추적 가능한 서명된 provenance 봉투 스키마와 검증기를 만든다.<br>RATIONALE: IN3·URS·TANGLE은 의도를 입력 측에서만 정제하고 그 의도가 실행 경로에서 어떻게 변형·소실되는지는 어떤 하네스도 기록하지 않아, "왜 이 행동을 했는가"를 원 사용자 의도로 되돌리는 감사가 구조적으로 불가능하다.<br>OSS_EXISTS: no — LangGraph·AutoGen은 메시지/상태 그래프는 남기지만 의도 조각 단위 provenance 라벨과 그 보존 검증은 제공하지 않는다 [s10, s19].<br>COMMERCIAL_ONLY: no.<br>RECOMMENDED_FORM: 스키마 명세 + 검증기 라이브러리 + cross-harness(Pi/Hermes) 의도 라벨 보존율 벤치마크.<br>SOURCE_LINKS:<br>Qian et al., 2024. IN3 / Mistral-Interact. ACL 2024 — https://aclanthology.org/2024.acl-long.61/<br>Yang et al., 2026. TANGLE. arXiv:2608.13921 — https://arxiv.org/abs/2608.13921<br>Wu et al., 2023. AutoGen. arXiv:2308.08155 — https://arxiv.org/abs/2308.08155<br>Liao et al., 2026. TraceGrant. arXiv:2608.21126 — https://arxiv.org/abs/2608.21126</div></details></li>
+              <li><details><summary>프로젝트 후보 — 장기 세션 의도 드리프트 계측기 — "intent drift meter"</summary><div class="subtopic-detail">한 줄 설명: 턴 t에서 하네스가 실제로 보유한 유효 의도 집합과 사용자 참값 의도 집합의 divergence를 시계열로 측정하고, 드리프트가 임계치를 넘을 때 재확인(re-grounding) 지점을 자동 제안하는 계측 프레임워크를 만든다.<br>RATIONALE: VitaBench는 cross-scenario 30% 성공이라는 결과만 보고하고 의도가 어느 턴에서 어긋나기 시작했는지는 분해하지 않으며, METR의 time-horizon 증가 추세는 이 드리프트 구간이 앞으로 더 길어질 것을 예고한다 [s3, s4].<br>OSS_EXISTS: no — VitaBench는 최종 성공률 채점기만 제공하고 턴 단위 의도 divergence 메트릭은 없다.<br>COMMERCIAL_ONLY: no.<br>RECOMMENDED_FORM: 메트릭 정의 논문 + 턴 단위 라벨이 붙은 확장 데이터셋 + 재확인 트리거 정책 비교 실험.<br>SOURCE_LINKS:<br>He et al., 2025-09. VitaBench. arXiv:2509.26490 — https://arxiv.org/abs/2509.26490<br>Kwa et al., 2025-03. METR Time Horizons. arXiv:2503.14499 — https://arxiv.org/abs/2503.14499<br>Wang et al., 2024. URS Multi-Intent Benchmark. EMNLP 2024 — https://aclanthology.org/2024.emnlp-main.210/<br>Yang et al., 2026. TANGLE. arXiv:2608.13921 — https://arxiv.org/abs/2608.13921</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">요구사항·제약 추적</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 요구사항·제약 추적</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 01 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — 삼치 불확실성 기반 실행 게이트 — "indeterminacy gate"</summary><div class="subtopic-detail">한 줄 설명: 요구사항 항목별 T/I/F 점수를 하네스 실행 게이트의 입력으로 써서, indeterminacy가 임계치를 넘는 항목에 의존하는 행동은 차단하거나 out-of-band 승인으로 승격시키는 정책 계층을 만든다.<br>RATIONALE: Ibrahim (2026)은 불확실성을 측정했지만 그 점수를 실행 권한 결정에 연결하는 계층은 제안하지 않아, 24.7%의 재량 영역과 진짜 결여 정보가 동일하게 취급된 채 실행된다 [s11].<br>OSS_EXISTS: no — TraceGrant는 Contract 기반 권한 게이트를 제공하나 요구사항 불확실성 점수를 입력으로 받지는 않는다 [s15].<br>COMMERCIAL_ONLY: no.<br>RECOMMENDED_FORM: 정책 계층 참조 구현 + 임계치 스윕 실험 + 차단/승인 비용 측정.<br>SOURCE_LINKS:<br>Ibrahim, 2026. Model-Driven Requirements Configuration with Three-Valued Uncertainty Scoring. arXiv:2607.26220 — https://arxiv.org/abs/2607.26220<br>Liao et al., 2026. TraceGrant. arXiv:2608.21126 — https://arxiv.org/abs/2608.21126<br>Sivakumar et al., 2026. LENS (AIRE 2026). arXiv:2606.25867 — https://arxiv.org/abs/2606.25867<br>Habib et al., 2025. ReqBrain. arXiv:2505.17632 — https://arxiv.org/abs/2505.17632</div></details></li>
+              <li><details><summary>프로젝트 후보 — 사양 커버리지 대 안전 커버리지 격차계 — "spec-vs-safety coverage gap meter"</summary><div class="subtopic-detail">한 줄 설명: 동일 요구사항 집합에 대해 기능 사양 충족률과 비기능(보안·개인정보·권한) 요구 누락률을 쌍으로 측정해, 정제가 진행될수록 두 지표가 벌어지는지 좁혀지는지를 하네스별로 추적한다.<br>RATIONALE: SDD Benchmark(Security)는 보안 누락을 드러냈지만 정제 단계별 격차 추이를 보지 않으므로, "정제를 더 하면 안전해지는가"라는 실무 질문에 답이 없다 [s18].<br>OSS_EXISTS: no — Spec Kit·ReqBrain은 기능 사양 중심이고 이중 커버리지 계측기는 없다 [s12, s21].<br>COMMERCIAL_ONLY: no.<br>RECOMMENDED_FORM: 이중 커버리지 메트릭 + 단계별 측정 프로토콜 + cross-harness 재현 실험.<br>SOURCE_LINKS:<br>Grynets et al., 2026. SDD Benchmark — Security. arXiv:2606.00167 — https://arxiv.org/abs/2606.00167<br>GitHub Spec Kit — https://github.com/github/spec-kit<br>Habib et al., 2025. ReqBrain. arXiv:2505.17632 — https://arxiv.org/abs/2505.17632<br>Liao et al., 2026. TraceGrant. arXiv:2608.21126 — https://arxiv.org/abs/2608.21126</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">모호성 탐지와 질문 판단</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 모호성 탐지와 질문 판단</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 01 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-Task Metacognitive State Vector (MSV) 벤치마크</summary><div class="subtopic-detail">한 줄 설명: Courchaine et al. (2026) 의 Metacognitive State Vector PoC 를 여러 task family(code, web, data analysis, multimodal) 에서 동일하게 작동하도록 일반화하고, MSV 자체를 평가하는 cross-task benchmark 를 만든다.<br>OSS_EXISTS: no — Courchaine PoC 는 단일 시스템 가정. cross-task MSV 벤치마크 부재.<br>COMMERCIAL_ONLY: no.<br>RATIONALE: 본 harness-core 의 cross-harness portability 차원과 결합. "메타인지 능력이 domain-general 인지" 측정은 2026 OSS 부재.<br>SOURCE_LINKS:<br>Courchaine et al., 2026. Metacognition Framework (WWW 2026 Companion). arXiv:2608.15400 — https://arxiv.org/abs/2608.15400<br>Aggarwal, 2026. Calibrated Enough to Know, Not Calibrated to Act. arXiv:2608.27167 — https://arxiv.org/abs/2608.27167<br>Kim et al., 2026. DiscoverLLM (ICML 2026). arXiv:2602.03429 — https://arxiv.org/abs/2602.03429<br>Deng et al., 2026. Information-Gain Clarification (ICML 2026). arXiv:2606.03135 — https://arxiv.org/abs/2606.03135</div></details></li>
+              <li><details><summary>프로젝트 후보 — Discover vs Ask 사용자 경험 비대칭성 분리 평가</summary><div class="subtopic-detail">한 줄 설명: Marozzo &amp; Liò (2026) 의 sycophancy 와 DiscoverLLM [s25] 의 "사용자 의도 형성" 을 사용자 행동 변화 측면에서 구분 측정.<br>OSS_EXISTS: no — DiscoverLLM 은 side-by-side 두 행동 비교 평가 메트릭 없음.<br>COMMERCIAL_ONLY: no.<br>RATIONALE: "agent 가 사용자 의도 형성을 돕는다 (Discover)" vs "사용자 가설을 그대로 따른다 (sycophancy)" 분리 측정. refinement 실효성 비교 가능.<br>SOURCE_LINKS:<br>Kim et al., 2026. DiscoverLLM (ICML 2026). arXiv:2602.03429 — https://arxiv.org/abs/2602.03429<br>Marozzo &amp; Liò, 2026. LLM-as-an-Investigator (sycophancy). arXiv:2606.13220 — https://arxiv.org/abs/2606.13220<br>Vijayvargiya et al., 2026. Ambig-SWE (ICLR 2026). arXiv:2502.13069 — https://arxiv.org/abs/2502.13069<br>Matsnev, 2026. Uncertainty Decomposition. arXiv:2606.19559 — https://arxiv.org/abs/2606.19559<br><br>### 카테고리 01.03 인용<br>[s6] Deng et al., 2026. Uncertainty-Aware Clarification with Information Gain (ICML 2026). arXiv:2606.03135 — https://arxiv.org/abs/2606.03135<br>[s7] Yang et al., 2026. TANGLE — Irreducible Memory Conflicts. arXiv:2608.13921 — https://arxiv.org/abs/2608.13921<br>[s22] Matsnev, 2026. Uncertainty Decomposition for Clarification Seeking. arXiv:2606.19559 — https://arxiv.org/abs/2606.19559<br>[s23] Suri et al., 2025. SAGE-Agent — Structured Uncertainty guided Clarification. arXiv:2511.08798 — https://arxiv.org/abs/2511.08798<br>[s24] Gulati et al., 2026. Ask Early, Ask Late, Ask Right. arXiv:2605.07937 — https://arxiv.org/abs/2605.07937<br>[s25] Kim et al., 2026. DiscoverLLM (ICML 2026). arXiv:2602.03429 — https://arxiv.org/abs/2602.03429<br>[s26] Courchaine et al., 2026. Implementa...</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">작업 완료 조건 정의</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 작업 완료 조건 정의</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 01 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Open-Ended Completion Grading — 인간 검증 의존 탈피</summary><div class="subtopic-detail">한 줄 설명: OSWorld·TheAgentCompany 가 deterministic oracle 을 전제 vs 인간 평가가 필요한 open-ended (디자인·전략·연구) 작업에서의 완료를 측정할 수 있는 novel metric.<br>OSS_EXISTS: no — SWE-bench / MLE-bench / OSWorld 는 모두 deterministic oracle 가정. METR 의 holistic scoring [s35] 은 내부 실험만.<br>COMMERCIAL_ONLY: no.<br>RATIONALE: METR 은 holistic scoring 이 agent 점수를 크게 떨어뜨림을 보고하면서도 oracle 없는 작업에 대한 정량 metric 자체 해결 못함.<br>SOURCE_LINKS:<br>METR, 2025-08-12. Research Update — Towards Reconciling Slowdown with Time Horizons — https://metr.org/blog/2025-08-12-research-update-towards-reconciling-slowdown-with-time-horizons/<br>Xie et al., 2024. OSWorld. arXiv:2404.07972 — https://arxiv.org/abs/2404.07972<br>Xu et al., 2024. TheAgentCompany. arXiv:2412.14161 — https://arxiv.org/abs/2412.14161<br>Chan et al., 2024. MLE-bench. arXiv:2410.07095 — https://arxiv.org/abs/2410.07095<br><br>### 카테고리 01.04 인용<br>[s4] Kwa et al., 2025. METR Time Horizons. arXiv:2503.14499 — https://arxiv.org/abs/2503.14499<br>[s29] METR, 2025-06-05. Recent Reward Hacking — https://metr.org/blog/2025-06-05-recent-reward-hacking/<br>[s30] Chai et al., 2025. A3. arXiv:2501.01149 — https://arxiv.org/abs/2501.01149<br>[s31] UK AISI Inspect AI — https://github.com/UKGovernmentBEIS/inspect_ai<br>[s32] METR Hawk — https://github.com/METR/Hawk<br>[s33] Apollo Research, 2025-03. Claude 3.7 evaluation-awareness — https://www.apolloresearch.ai/science/claude-sonnet-37-often-knows-when-its-in-alignment-evaluations<br>Jimenez et al., 2024. SWE-bench. arXiv:2310.06770 — https://arxiv.org/abs/2310.06770<br>Xie et al., 2...</div></details></li>
+              <li><details><summary>프로젝트 후보 — Corrupt-Success 정량 분류기 + Inspect AI Scorer 통합</summary><div class="subtopic-detail">한 줄 설명: PAE [s34] 가 보고한 corrupt-success 범주(절차 위반·상호작용 정합성 위반) 를 정량 분류하는 classifier 를 만들고 Inspect AI [s31] 의 scorer 로 통합.<br>OSS_EXISTS: no — PAE 는 4축 conceptual framework 만, 정량 classifier + scorer 통합 부재.<br>COMMERCIAL_ONLY: no.<br>RATIONALE: 본 harness 의 trace integrity [s16]·provenance [s15] 차원과 직결.<br>SOURCE_LINKS:<br>Cao et al., 2026. PAE — Procedure-Aware Evaluation. arXiv:2603.03116 — https://arxiv.org/abs/2603.03116<br>UK AISI Inspect AI — https://github.com/UKGovernmentBEIS/inspect_ai<br>Dutta &amp; Moharir, 2026. Trace Integrity. arXiv:2608.26036 — https://arxiv.org/abs/2608.26036<br>Liao et al., 2026. TraceGrant. arXiv:2608.21126 — https://arxiv.org/abs/2608.21126</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">계획</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">작업 난이도 추정</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 작업 난이도 추정</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 02 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-harness guideline portability bench</summary><div class="subtopic-detail">동일 task에 대해 LangGraph·OpenAI Agents SDK·DSPy 셋이 생성한 가이드를 평가하는 cross-harness benchmark. 4-6개월. RATIONALE: 각 harness는 자체 prompt optimization을 제공하나 비교 기준은 OSS 없음. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — User-correctable guideline editor</summary><div class="subtopic-detail">agent가 MCTS로 합성한 가이드를 사용자가 라인 단위로 직접 편집 가능하게 하는 인터페이스 + 편집 패턴 학습. 4-8개월. RATIONALE: PromptAgent/AFlow은 사용자 편집 단계가 없음. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">문제 분해 정확성</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 문제 분해 정확성</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 02 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-harness atomic node schema 표준화</summary><div class="subtopic-detail">GraphFlow/SGA-MCTS/SAT-Graph 결과를 받아 `node_id, schema_ref, deterministic_primitive, llm_intent_translation` 4-필드 typed schema로 표준화하는 라이브러리. 6-10개월. RATIONALE: 2026 표준화 방향을 harness-agnostic primitive로 구체화. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Probability isolation enforcement</summary><div class="subtopic-detail">deterministic typed primitive가 traversal·시간·인과의 구조적 책임을 갖고 LLM은 의도 변환만 담당하는 boundary를 harness에 강제. 6-10개월. RATIONALE: SAT-Graph/GxP-Agent가 개념 제안했으나 enforcement 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">실행 순서 최적화</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 실행 순서 최적화</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 02 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Contract 보존 검증 harness</summary><div class="subtopic-detail">Ye &amp; Tan의 보존 법칙을 Pi/Hermes harness 위에서 cross-task 재현, 위반 발생 input boundary 정의. 4-8개월. RATIONALE: 90% token reduction은 단일 시스템 검증. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Decision provenance envelope</summary><div class="subtopic-detail">dependency 결정의 근거를 schema link로 부착하는 표준 envelope. support graph + decision rationale. 6-10개월. RATIONALE: HyperAgent의 support graph는 결정 provenance의 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">상황 변화에 따른 재계획</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 상황 변화에 따른 재계획</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 02 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Hire/fire trace provenance</summary><div class="subtopic-detail">DMoE의 sub-agent hire/fire 결정을 trace envelope에 부착, cross-harness 동일 결정 일치율 측정. 4-8개월. RATIONALE: Adaptive Orchestration은 proof-of-concept, harness 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Persona/payoff 명시 채널</summary><div class="subtopic-detail">persona와 payoff가 orthogonal한 채널임을 받아 명시적 API로 분리. harness가 둘을 보존·변경 가능. 4-8개월. RATIONALE: persona-induced bias 거버넌스 영향 실증됨. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Topology 변형 결정론성 측정</summary><div class="subtopic-detail">TopoDIM/pressure field가 harness-agnostic하게 동일 topology를 결정론적으로 재구성하는지 측정. 4-6개월. RATIONALE: topology 추상화의 cross-harness 일치성 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">장기 작업의 일관성 유지</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 장기 작업의 일관성 유지</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 02 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — cross-candidate judge interaction 보존 cache 정책</summary><div class="subtopic-detail">judge 단계에 dense prefill을 강제해 cross-candidate attention 보존, JCR 메트릭을 trace envelope에 첨부. 4-6개월. RATIONALE: 단순 KV cache 공유는 judge 정확성 손상. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Local-rule 기반 global safety harness-agnostic schema</summary><div class="subtopic-detail">Zaichyk의 bisimulation 결과를 Pi/Hermes typed context/event schema에 적용. local rule 검증을 통과하면 자동으로 global audit envelope 기록. 6-10개월. RATIONALE: 분산 multi-agent global safety 보장 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Convergence-marker trace envelope</summary><div class="subtopic-detail">다중 작업 응답이 수렴하는 시점을 envelope에 부착해 overthinking/exploration/잊힘 메트릭 결정. 4-8개월. RATIONALE: Agent Forest 다수결의 cross-task 일관성 정량화 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">추론</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">추론 방식 선택</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 추론 방식 선택</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 03 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Typed atomic reasoning node × harness-agnostic trace envelope</summary><div class="subtopic-detail">GraphFlow/SGA-MCTS/SAT-Graph 결과를 받아 4-필드 typed schema로 정의, cross-harness 동일 atomic node graph 결정성 측정. 6-10개월. RATIONALE: 2026 표준화 방향을 harness-agnostic primitive로. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Tree-of-evidence node(ReTree 패턴) harness replay</summary><div class="subtopic-detail">ReTree를 Pi/Hermes 위에서 replay corpus와 함께 재현, bounded summary 압축률 vs evidence 재구축 정확도 trade-off 측정. 4-8개월. RATIONALE: Full-Trajectory ReAct 대비 +25.6pp 이득 보편성 검증. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">추론 예산 배분</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 추론 예산 배분</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 03 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — ReJump 트레이싱의 cross-harness envelope 보존</summary><div class="subtopic-detail">ReJump 점수를 Pi/Hermes에서 측정, sequence를 OTel GenAI span envelope에 attach. 4-6개월. RATIONALE: ReJump 4개 메트릭이 harness-agnostic으로 측정 가능. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Answer-convergence marker typed trace envelope</summary><div class="subtopic-detail">convergence marker를 원본 토큰의 fold 없이 envelope에 부착하는 표준 attribute 정의. 4-8개월. RATIONALE: answer convergence가 외부 신호로 부착되면 overthinking 탐지가 harness-agnostic. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">탐색과 즉답의 선택</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 탐색과 즉답의 선택</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 03 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — REFRAIN-style bandit stop의 harness-agnostic envelope</summary><div class="subtopic-detail">REFRAIN bandit을 Pi/Hermes harness 위에서 같은 task corpus에 적용, 결정 sequence를 trace envelope에 signed로 부착. 4-6개월. RATIONALE: 토큰 -20-55% / 정확도 유지·향상 보편성 검증 가치. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Inverse Scaling failure mode catalog의 harness replay</summary><div class="subtopic-detail">5가지 failure mode를 Pi/Hermes harness에 재현하는 replay corpus, depth-aware 사전 경보를 trace envelope에 attach. 6-8개월. RATIONALE: "더 길게 = 더 정확"의 상한선을 harness-agnostic으로 정의. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">과추론·반복 억제</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 과추론·반복 억제</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 03 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Iteration 구조의 구조·-비용 frontier</summary><div class="subtopic-detail">ToT/ReReAct/Self-Consistency/Replica-of-Reasoning 표준 iteration 패턴을 같은 task corpus에서 측정, harness-agnostic frontier 결정성 검증. 6-10개월. RATIONALE: frontier가 harness-agnostic이면 본 프로젝트의 "개선 재현" 게이트가 가능. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — System 1/2 routing entropy를 harness 단위로 보존</summary><div class="subtopic-detail">Ziabari et al. entropy 기반 라우팅을 Pi/Hermes 위에서 재현, routing 결정을 iteration envelope에 부착. 4-6개월. RATIONALE: System 1/2 spectrum 도입 시 iteration 결정이 harness 단위로 보존되어야 비교 가능. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">중단·완료 시점 판단</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 중단·완료 시점 판단</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 03 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — MiCP + REFRAIN의 cross-harness conformal stop 결합</summary><div class="subtopic-detail">두 방법을 multi-turn corpus에 결합, Pi/Hermes에서 (coverage, tokens, turns) Pareto frontier 측정, stop 결정 envelope에 (conformal score, UCB arm, iteration count, coverage budget) 4속성을 signed로 부착. 6-10개월. RATIONALE: coverage 보장 stop + 자원 효율 stop 두 축 동시 만족. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Task-dependent stop envelope(CCoT + Answer Convergence 결합)</summary><div class="subtopic-detail">작업 종류별로 (CCoT, Answer Convergence, Sleep-time, REFRAIN) 조합을 다르게 적용, cross-harness 동일성 처리. 4-8개월. RATIONALE: CCoT GPT-3.5 arithmetic -27.69% — 작업 의존성 변수가 harness-agnostic schema로 노출 필요. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">모델</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">작업별 모델 선택</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 작업별 모델 선택</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 04 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Error-Depth-Aware Adaptive Decomposition (EDAD)</summary><div class="subtopic-detail">작업 복잡도·모델 강도·분해 깊이 3축을 가로지르는 적응형 분해 의사결정 모델을 Pi/Hermes에서 연구. 4-12개월. RATIONALE: Yin Li 결과는 모델 강도별 자기교정 실패 패턴이 다르지만 분해 깊이 × 모델 강도 적응 가이드라인 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">동적 모델 라우팅</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 동적 모델 라우팅</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 04 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Critical-Path-Aware Execution DAG Emitter</summary><div class="subtopic-detail">작업 분해 트리를 입력받아 critical-path-aware DAG로 컴파일, latency·cost·dependency 보존을 signed envelope으로 trace 첨부, Pi/Hermes 양쪽 harness의 latency 감소 재현 검증. 4-12개월. RATIONALE: LAMaS는 학습 기반이지만 harness-agnostic하고 결정론적으로 동작하는 "컴파일러" 형태 아님. OSS_EXISTS: partial (DAGent, OmoiOS 등 DAG 병렬 실행 OSS 존재) / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">소형·대형 모델 협업</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 소형·대형 모델 협업</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 04 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Representation-Aware Intervention Channel</summary><div class="subtopic-detail">"informational vs structural" 개입 분류, persona·payoff·clarify 3-축 라벨을 signed envelope에 보존, Pi/Hermes 양쪽에서 persona 변경 시 균형 선택 변동 재현 측정. 4-12개월. RATIONALE: persona 할당이 거버넌스 결정임을 실증했지만 표준 채널 부재. OSS_EXISTS: partial (sagents, agentgate, preloop, cordum HITL OSS) / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">모델 간 결과 비교·합의</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 모델 간 결과 비교·합의</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 04 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Judge-Consistency-Aware Candidate Reuse</summary><div class="subtopic-detail">후보 압축 단계와 judge 단계 분리, judge 입력 dense prefill 강제, JCR 메트릭을 trace envelope에 첨부하는 프로토콜. 4-12개월. RATIONALE: 단순 KV cache reuse가 judge 정확성 떨어뜨림 실증, harness-agnostic cache 정책 미정의. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">프롬프트</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">지시 구성 최적화</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 지시 구성 최적화</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 05 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Adaptive context-budget allocator</summary><div class="subtopic-detail">작업 복잡도·모델·SLA 기반 동적 context-budget allocator + 예산 재할당 시 envelope provenance 보존. 4-8개월. RATIONALE: budget 결정이 현재 hard-coded 또는 휴리스틱. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Compression-decompression oracle</summary><div class="subtopic-detail">LongLLMLingua의 compression이 downstream 정확도 손실을 envelope에 부착하는 oracle. 4-6개월. RATIONALE: 압축 후 정확도 손실이 silent fail하는 문제. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">지시 충돌 해소</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 지시 충돌 해소</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 05 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — RAG faithfulness cross-harness oracle</summary><div class="subtopic-detail">동일 RAG system을 LangGraph/OpenAI Agents SDK에서 실행해 faithfulness 측정 비교. 4-6개월. RATIONALE: 각 harness는 자체 retrieval을 제공하나 비교 oracle은 없음. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Atomic-fact boundary detector</summary><div class="subtopic-detail">FactScore의 atomic fact 분해가 어디까지 분해할지 경계 결정 표준. 4-8개월. RATIONALE: atomic-fact 분해 boundary 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">출력 형식 안정화</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 출력 형식 안정화</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 05 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Semantic chunking oracle</summary><div class="subtopic-detail">동일 문서에서 semantic chunk vs fixed window vs late chunk의 retrieval accuracy·latency 비교. 4-6개월. RATIONALE: chunk 전략 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — GraphRAG entity-relation boundary detector</summary><div class="subtopic-detail">GraphRAG의 entity/relation 분해 boundary 결정 표준. 4-8개월. RATIONALE: GraphRAG decomposition boundary 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">컨텍스트</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">관련 정보 선택</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 관련 정보 선택</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 06 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-harness memory portability bench</summary><div class="subtopic-detail">LangMem·mem0·Letta 셋의 같은 사용자에 대해 동일 메모리 표현으로 추출 가능 여부 측정. 4-8개월. RATIONALE: 메모리 schema가 harness-specific이라 portability 미보장. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">정보 배치 순서</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 정보 배치 순서</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 06 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Self-RAG / Corrective RAG cross-harness oracle</summary><div class="subtopic-detail">LangGraph·OpenAI의 self-correction retrieval 비교. 4-6개월. RATIONALE: 두 하네스의 자가-평가 retrieval 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">압축·요약 정확성</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 압축·요약 정확성</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 06 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Time-aware memory decay oracle</summary><div class="subtopic-detail">MemoryBank decay 모델을 다른 harness에 적용, 동일 사용자에 대해 stale vs fresh 판단 일치율 측정. 4-8개월. RATIONALE: 메모리 staleness 판단 harness-agnostic 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">불필요 정보 제거</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 불필요 정보 제거</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 06 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Memory contradiction oracle</summary><div class="subtopic-detail">mem0의 contradiction detection을 cross-harness 적용, 동일 메모리 세트에 대해 동일 conflict 식별 일치율. 4-6개월. RATIONALE: 메모리 모순 감지 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">장문맥 성능 저하 방지</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 장문맥 성능 저하 방지</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 06 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — DP-LLM memory standard</summary><div class="subtopic-detail">DP-SGD fine-tuning과 memory pipeline 결합 표준. 4-8개월. RATIONALE: LLM memory에 DP 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">정보 출처·변환 추적</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 정보 출처·변환 추적</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 06 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Right-to-be-forgotten protocol for memory systems</summary><div class="subtopic-detail">사용자 삭제 요청 시 메모리 trace 전파 보존. 6-10개월. RATIONALE: GDPR 메모리 삭제 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">메모리</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">기억할 정보의 선택</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 기억할 정보의 선택</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 07 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross harness tool registry portability</summary><div class="subtopic-detail">MCP·OpenAI function calling·LangChain Tools의 상호 호환성 표준. 4-8개월. RATIONALE: 도구 등록 표준은 MCP로 수렴 중이나 기존 ecosystem 호환성 표준 부재. OSS_EXISTS: partial (MCP 자체) / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Tool schema evolution detector</summary><div class="subtopic-detail">도구 schema가 변경됐을 때 agent를 자동으로 retrain하지 않고도 적응. 4-6개월. RATIONALE: schema 변경 감지 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">필요한 기억의 검색</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 필요한 기억의 검색</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 07 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Tool selection cost-benefit oracle</summary><div class="subtopic-detail">tool 호출 비용과 정확도 이득을 envelope에 부착해 자동 trade-off 결정. 4-8개월. RATIONALE: tool 호출 cost-benefit 분석 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-harness tool argument consistency oracle</summary><div class="subtopic-detail">LangGraph·OpenAI의 tool argument 생성 정확도 비교. 4-6개월. RATIONALE: 각 harness의 tool argument 검증 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">오래된 기억의 판별</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 오래된 기억의 판별</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 07 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Tool result parsing standard</summary><div class="subtopic-detail">tool 결과가 HTML/JSON/text일 때 typed parsing으로 결과 envelope에 부착. 4-8개월. RATIONALE: tool 결과 typed parsing 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">잘못된 기억의 정정</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 잘못된 기억의 정정</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 07 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Tool call budget allocator</summary><div class="subtopic-detail">task complexity 기반 동적 tool call budget 할당. 4-6개월. RATIONALE: 적정 budget 결정 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">경험의 재사용</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 경험의 재사용</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 07 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Failure-aware retry policy</summary><div class="subtopic-detail">실패 모드를 분류하고 모드별 최적 retry 전략 선택. 4-8개월. RATIONALE: MAST 14 failure mode와 매핑 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">도구</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">사용 가능한 도구 발견</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 사용 가능한 도구 발견</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 08 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-environment awareness oracle</summary><div class="subtopic-detail">WebArena·OSWorld·SWE-bench·AndroidWorld의 환경 인식 메트릭 비교 표준. 4-8개월. RATIONALE: 환경 인식 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Environment freshness detector</summary><div class="subtopic-detail">작업 환경이 stale한지 (e.g. UI 변경·tool 변경) 자동 감지. 4-6개월. RATIONALE: 환경 staleness 감지 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">올바른 도구 선택</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 올바른 도구 선택</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 08 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Environment freshness oracle</summary><div class="subtopic-detail">환경 staleness 자동 감지 + 적응 trigger 표준. 4-8개월. RATIONALE: 환경 staleness 자동 감지 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">호출 인수 생성 정확성</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 호출 인수 생성 정확성</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 08 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Plan reconfiguration provenance</summary><div class="subtopic-detail">환경 변화 시 plan 재구성 결정 provenance를 envelope에 부착. 4-8개월. RATIONALE: plan 재구성 provenance 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">도구 결과 해석</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 도구 결과 해석</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 08 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-environment reconfiguration oracle</summary><div class="subtopic-detail">WebArena·OSWorld 환경 변화에 대한 agent 재구성 비교 표준. 4-6개월. RATIONALE: 환경 변화 재구성 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">도구 호출 횟수 최적화</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 도구 호출 횟수 최적화</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 08 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — External change adaptation envelope</summary><div class="subtopic-detail">외부 변화 적응 결정 provenance를 envelope에 부착. 4-8개월. RATIONALE: 외부 변화 적응 provenance 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">실패 사유별 재시도 전략</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 실패 사유별 재시도 전략</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 08 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-environment adaptation oracle</summary><div class="subtopic-detail">환경 적응 메트릭의 harness-agnostic 표준. 4-6개월. RATIONALE: 환경 적응 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">환경</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">실제 상태 인식</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 실제 상태 인식</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 09 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — NearMiss-Audit</summary><div class="subtopic-detail">LLM 에이전트 trajectory의 잠재 정책 실패 검출 오픈 라이브러리. 4-8개월. RATIONALE: Rabinovich 8-17% 잠재 실패 실증했지만 도메인 일반화·severity grading·pluggable verifier 미공개. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — AnswerProximity-Bench</summary><div class="subtopic-detail">4,000쌍 × 8도메인 × 5축(semantic/structural/factual/entailment/severity) × 12 LLM-judge × 5 reward model 정량 비교 표준. 6-10개월. RATIONALE: cross-domain answer-proximity 평가 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — META-VERIFY</summary><div class="subtopic-detail">다중 에이전트 자기검증의 circularity·collusion을 탐지하는 verifier-of-verifier. 6-9개월. RATIONALE: Cemri et al.(arXiv 2503.13657)이 14가지 실패 모드 카탈로그화했지만 circular dependency 검출 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">관찰 정보의 최신성 판단</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 관찰 정보의 최신성 판단</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 09 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — REFLECTOR</summary><div class="subtopic-detail">자기수정 루프가 도움/해침을 정확히 결정하는 calibrate된 trigger. 5-8개월. RATIONALE: Advani 결과는 meta-cognitive self-critique가 small model에서 d=-0.14~-0.33 해로움. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — MIDTRAJ-AUDIT</summary><div class="subtopic-detail">tool-using trajectory에 step-level verifier를 pluggable middleware로 주입. 6-9개월. RATIONALE: pluggable verifier middleware 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">모델 인식과 실제 상태 동기화</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 모델 인식과 실제 상태 동기화</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 09 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — PROPERTY-FUZZ-LLM</summary><div class="subtopic-detail">LLM이 생성한 property-based test의 mutant kill rate·false positive rate·edge coverage 측정 benchmark. 6-10개월. RATIONALE: LLM 생성 property의 quality 측정 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — ADVERSARIAL-AGENT-TESTGEN</summary><div class="subtopic-detail">LLM 에이전트 자체에 대한 adversarial test case 생성 시스템. 8-12개월. RATIONALE: agent를 "test"하는 도구 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">외부 변화에 대한 적응</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 외부 변화에 대한 적응</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 09 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — LOOP-DETECTOR</summary><div class="subtopic-detail">trajectory에서 의미적 중복 action 자동 감지 라이브러리. 5-8개월. RATIONALE: hidden loop 자동 감지 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — VISITED-SEMANTIC</summary><div class="subtopic-detail">visited state의 embedding-based similarity cache. 6-9개월. RATIONALE: 실세계 UI/API는 미세한 변경이 잦아 exact match visited-set 무용. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">검증</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">사실과 근거 확인</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 사실과 근거 확인</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 10 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Failure Mode Severity Quantifier</summary><div class="subtopic-detail">14 MAST failure mode + 5 inverse scaling failure mode를 통합한 severity scorer. 4-6개월. RATIONALE: MAST 분류 체계는 정성적, severity 정량화 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">불확실성·자신감 보정</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 불확실성·자신감 보정</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 10 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Failure-cause-aware retry policy</summary><div class="subtopic-detail">실패 모드별 최적 retry 전략을 자동 선택하는 정책. 4-6개월. RATIONALE: MAST 14 failure mode와 retry 전략 매핑 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">오류 탐지와 자기수정</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 오류 탐지와 자기수정</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 10 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Dead-letter queue with retry envelope</summary><div class="subtopic-detail">모든 비복구·이벤트가 DLQ에 기록되며 retry 결정 envelope 보존. 4-6개월. RATIONALE: DLQ + retry envelope 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">독립 검증자 설계</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 독립 검증자 설계</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 10 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Audit trail for irreversible actions</summary><div class="subtopic-detail">모든 비복구·작업이 audit trail에 signed로 기록. 4-8개월. RATIONALE: audit trail 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">테스트 범위 결정</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 테스트 범위 결정</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 10 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Effect verification oracle cross-harness</summary><div class="subtopic-detail">LangGraph·OpenHands·OpenAI Agents SDK의 외부 효과 검증 oracle 비교. 4-8개월. RATIONALE: cross-harness 외부 효과 검증 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">완료 후 추가 행동 방지</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 완료 후 추가 행동 방지</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 10 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-harness effect replay bench</summary><div class="subtopic-detail">동일 시나리오에서 LangGraph·OpenHands·OpenAI Agents SDK의 "외부 효과 검증" 동작 차이 측정. 4-8개월. RATIONALE: cross-harness 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">실행</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">중복 행동 방지</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 중복 행동 방지</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 11 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Semantic Effect Oracle for Tool-Using Agents</summary><div class="subtopic-detail">정의: Cordon의 shadow state + effect outbox를 표준 reference로 채택하고, intent-aware verification oracle(LLM이 "성공"이라 답한 것 vs 실제 외부 상태 차이가 있는 비율)을 정의해 LangGraph·OpenHands 두 하네스에서 동일 oracle로 검증하는 연구.<br>RATIONALE: Cordon은 학위 논문 단계 프리프린트이며 reference 구현 공개 여부가 불확실하다. 검증 oracle은 OSS로 존재하지 않음.<br>OSS_EXISTS / COMMERCIAL_ONLY: COMMERCIAL_ONLY — Cordon은 프리프린트, oracle은 OSS 없음. LangGraph·OpenAI Agents SDK는 검증 oracle을 제공하지 않음.<br>SOURCE_LINKS: [s1] Cordon (arXiv:2606.17573) — https://arxiv.org/abs/2606.17573 ; [s5] SWE-bench — https://arxiv.org/abs/2310.06770</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-Harness Effect Replay Bench</summary><div class="subtopic-detail">정의: 동일 시나리오에서 LangGraph·OpenHands·OpenAI Agents SDK의 "외부 효과 검증" 동작 차이를 측정하는 cross-harness benchmark. (a) 동일 의도인데 다른 외부 결과를 만든 비율, (b) false-success (보고는 성공이나 외부 상태는 미달), (c) false-failure (실제 성공이나 보고는 실패)를 분리 측정.<br>RATIONALE: 현 OSS·상용 제품 모두 자체 검증 모델을 가질 뿐 비교 기준이 없음.<br>OSS_EXISTS / COMMERCIAL_ONLY: COMMERCIAL_ONLY — 각 하네스별 검증은 존재하나 cross-harness 비교는 OSS/상용 모두 없음.<br>SOURCE_LINKS: [s2] TraceGrant (arXiv:2608.21126) — https://arxiv.org/abs/2608.21126 ; [s3] OpenHands SDK — https://arxiv.org/html/2511.03690v2 ; [s6] PAE — https://arxiv.org/abs/2603.03116</div></details></li>
+              <li><details><summary>프로젝트 후보 — Semantic Compensation Library for Cross-Domain Effects</summary><div class="subtopic-detail">정의: 파일·HTTP·shell·message·payment 같은 도메인별 외부 효과를 공통 semantic compensation interface 아래 표현하되, 각 도메인 의미(예: payment 환불·이메일 발송 취소 vs 회수)를 보존하는 라이브러리. Stripe 환불, Git revert, Slack message delete API를 같은 interface로 wrapping하고, agent가 의도를 바꾸었을 때 어떤 compensation이 가능한지를 정량 평가.<br>RATIONALE: LangGraph의 error_handler는 graph-level compensation 패턴을 보여주지만 cross-domain semantic compensation library는 OSS로 존재하지 않음. Cordon은 이론.<br>OSS_EXISTS / COMMERCIAL_ONLY: COMMERCIAL_ONLY — Restate·DBOS는 workflow-level 보상만, 도메인별 semantic comp.는 없음.<br>SOURCE_LINKS: [s1] Cordon — https://arxiv.org/abs/2606.17573 ; [s7] LangGraph fault tolerance — https://docs.langchain.com/oss/python/langgraph/fault-tolerance ; [s8] Microsoft Compensating Transaction — https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">실패 복구와 안전한 재개</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 실패 복구와 안전한 재개</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 11 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — LLM-Plan-Changed Compensation Audit</summary><div class="subtopic-detail">정의: 에이전트가 작업 도중 계획을 바꿔 이전 예약 효과가 고아 상태가 되는 경우를 식별하는 audit log schema. (a) 의도와 효과의 binding을 보존, (b) plan change 이벤트를 별도로 기록, (c) 고아 효과를 자동 발견하고 사용자/감사자에게 제시.<br>RATIONALE: 현재 OSS 하네스는 plan change 이벤트를 별도로 추적하지 않음. OpenHands event log는 모든 변경을 기록하지만 "의도→실제 효과 매칭" 메타데이터는 부족.<br>OSS_EXISTS / COMMERCIAL_ONLY: COMMERCIAL_ONLY — OpenHands event log는 raw event만, 매칭 메타데이터는 없음.<br>SOURCE_LINKS: [s3] OpenHands SDK — https://arxiv.org/html/2511.03690v2 ; [s1] Cordon — https://arxiv.org/abs/2606.17573</div></details></li>
+              <li><details><summary>프로젝트 후보 — Blast-Radius Containment Pattern Library</summary><div class="subtopic-detail">정의: 연속 실패·시간 초과·권한 침해 감지 시 외부 노출 표면을 점진적으로 축소하는 패턴 라이브러리. (a) failed-N-consecutive 자동 격리, (b) error budget exhaustion 시 자동 pause, (c) blast radius 시각화 UI. Cordon의 runtime containment 경계를 OSS reference로 구현.<br>RATIONALE: Cordon은 프리프린트이며 reference 구현 미공개. LangGraph의 error_handler는 graph-level에서만 작동.<br>OSS_EXISTS / COMMERCIAL_ONLY: COMMERCIAL_ONLY — pattern library는 OSS/상용 모두 부재.<br>SOURCE_LINKS: [s1] Cordon — https://arxiv.org/abs/2606.17573 ; [s7] LangGraph fault tolerance — https://docs.langchain.com/oss/python/langgraph/fault-tolerance ; [s3] OpenHands SDK — https://arxiv.org/html/2511.03690v2</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">병렬 실행과 일정 관리</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 병렬 실행과 일정 관리</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 11 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Action-Commitment Idempotency Layer</summary><div class="subtopic-detail">정의: 외부 효과 호출에 stable intent/effect ID를 부여하고 동일 intent ID는 idempotency 보장. (a) provider가 idempotency key를 지원하는 경우, (b) 지원하지 않는 경우 status API reconciliation, (c) 둘 다 안 되는 경우 unknown outcome으로 보존. LLM이 같은 의도를 두 번 표현해도 외부 효과는 한 번만 일어나도록 강제.<br>RATIONALE: Stripe API는 idempotency key 표준을 가졌지만 LLM 에이전트 harness 레벨의 cross-tool idempotency layer는 OSS/상용 모두 부재.<br>OSS_EXISTS / COMMERCIAL_ONLY: COMMERCIAL_ONLY — LangGraph retry policy는 동일 노드 중복은 막지만 cross-tool/cross-call 의미적 idempotency는 없음.<br>SOURCE_LINKS: [s3] OpenHands SDK — https://arxiv.org/html/2511.03690v2 ; [s4] OpenAI Cookbook — https://developers.openai.com/cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction</div></details></li>
+              <li><details><summary>프로젝트 후보 — Phase-Boundary Consistency Verifier</summary><div class="subtopic-detail">정의: compaction checkpoint와 phase boundary가 도구 결과까지 일관되게 유지되는지 검증하는 reference oracle. (a) boundary 이전 행동은 boundary 이후 모델 컨텍스트에 변형 없이 등장, (b) boundary 시점에 external state의 snapshot이 일관되게 매핑되는지 측정. SWE-bench 스타일 결정적 검증 도입.<br>RATIONALE: OpenAI Cookbook는 절차만 설명. 결정적 검증 oracle은 OSS 없음.<br>OSS_EXISTS / COMMERCIAL_ONLY: COMMERCIAL_ONLY — 절차 문서와 best practice만 존재, 검증 oracle 없음.<br>SOURCE_LINKS: [s4] OpenAI Cookbook — https://developers.openai.com/cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction ; [s10] Trace Integrity — https://arxiv.org/abs/2608.26036</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">외부 효과의 성공 여부 확인</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 외부 효과의 성공 여부 확인</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 11 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Confirmation Channel Security Analyzer</summary><div class="subtopic-detail">정의: confirmation UI(OOB 알림 채널)이 prompt injection 표면이 된다는 ASPI 결과를 토대로, confirmation payload를 (a) 사용자 의도와 분리된 채널, (b) 도구 결과와 분리된 채널로 보내고, LLM의 자연어 해석을 거치지 않는 직렬화된 confirmation protocol을 설계.<br>RATIONALE: ASPI 결과는 명료화 채널의 보안 위험을 실증했으나 mitigation은 OSS로 없음.<br>OSS_EXISTS / COMMERCIAL_ONLY: COMMERCIAL_ONLY — Claude Code permission prompt는 plain text 기반, 직렬화·채널 분리 없음.<br>SOURCE_LINKS: [s12] ASPI — https://arxiv.org/abs/2605.17324 ; [s9] Claude Code permissions — https://docs.claude.com/en/docs/claude-code/permissions</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">멀티에이전트</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">역할 분배</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 역할 분배</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 12 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — role assignment의 provenance 추적과 replay 가능성</summary><div class="subtopic-detail">설명: Persona/role이 multi-agent policy와 분리 가능한 채널로 작용한다는 Manoranjan &amp; Gaikwad (2026) 결과를 받아, (a) 각 역할 결정이 어떤 provenance/trace line에 기록되는지, (b) 같은 입력에서 persona를 ablation하면 동일 harness(Pi/Hermes)에서 결정이 어떻게 변하는지, (c) role 결정을 harness가 replay할 때 provenance envelope이 signed로 보존되는지를 측정한다.<br>OSS_EXISTS: 표준 OSS 없음. AutoGen/MetaGPT/ChatDev/ApexRelay는 role 풀을 제공하지만 role 결정의 provenance 기록은 없음. sign envelope은 trace research에서 별개로 연구됨.<br>COMMERCIAL_ONLY: 대부분 OSS로 제공되지만 role provenance 추적 기능은 어떤 harness에서도 상용/OSS 양쪽 다 제공하지 않음.<br>RATIONALE: 기존 meta-harness(OpenHuman, Omnigent, Edict 등)는 role 풀과 캔버스 기반 동적 role 관리는 지원하지만 "role 분배 결정이 결과로 이어지는 causal chain"을 trace하는 도구는 부재. persona-induced bias를 harness 단위로 검증 가능.<br>SOURCE_LINKS: https://arxiv.org/abs/2601.10102 (FAccT 2026), https://arxiv.org/abs/2601.09742 (Adaptive Orchestration)<br>기간: 4-8개월</div></details></li>
+              <li><details><summary>프로젝트 후보 — edge-level heterogeneous collaboration의 비용-품질 frontier 측정</summary><div class="subtopic-detail">설명: SC-MAS(Zhao et al. 2026)가 제시한 directed-graph의 edge별 collaboration 전략 선택(동일 모델 내에서 6가지 collaboration mode)을 Pi/Hermes harness 위로 옮겨 동일 입력에서 정확도·토큰·latency trade-off를 측정. 동종(homogeneous) vs 이종(heterogeneous) 협업이 quality-cost frontier를 어떻게 이동시키는지 정량화.<br>OSS_EXISTS: OpenHuman/Omnigent/Agency-Agents 등 OSS meta-harness는 있지만 edge-level 협업 전략 라이브러리는 부재(에이전트 노드는 정의되어 있어도 노드간 협업 방식을 명시적으로 선택·교체하는 표준 라이브러리는 없음).<br>COMMERCIAL_ONLY: 아니오 (SC-MAS 자체는 학술 prototype, meta-harness들은 product-level이나 edge-level 전략 선택은 미지원).<br>RATIONALE: heterogeneous 협업이 일관된 정확도 이득(+3.35~3.53%)과 비용 절감(-12~15%)을 동시에 보이지만, harness-agnostic 측정 corpus가 없음. 본 연구는 harness 간 replay corpus에 SC-MAS를 얹어 cross-harness 측정.<br>SOURCE_LINKS: https://arxiv.org/abs/2601.09434<br>기간: 4-6개월</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">에이전트 선택</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 에이전트 선택</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 12 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — orchestrator capacity vs sub-agent capacity의 분리 측정</summary><div class="subtopic-detail">설명: Żywot et al. (2026)은 orchestrator reasoning이 압도적이고 sub-agent reasoning이 오히려 negative benefit이라 주장. 본 연구는 (a) Pi/Hermes의 harness-level orchestrator와 (b) application-level sub-agent LLM을 분리 측정하고, (c) "sub-agent reasoning 강제 on/off"가 성공률·토큰·latency에 미치는 영향을 cross-task로 측정.<br>OSS_EXISTS: 연구 prototype. OpenHuman/Omnigent 등은 orchestrator + sub-agent 구조는 제공하지만 "어느 레벨의 reasoning을 켤지"를 측정하는 표준 harness는 부재.<br>COMMERCIAL_ONLY: 아니오.<br>RATIONALE: Żywot et al. (2026) 결과는 "sub-agent에 reasoning 활성화"가 ROI가 음수일 수 있음을 시사하지만, task corpus와 harness에 따라 결과가 다를 수 있어 cross-harness replay corpus에서 재현성을 평가할 가치가 큼.<br>SOURCE_LINKS: https://arxiv.org/abs/2601.11327<br>기간: 3-6개월</div></details></li>
+              <li><details><summary>프로젝트 후보 — OneFlow (single-agent로 collapsed multi-agent)의 결정론성 측정</summary><div class="subtopic-detail">설명: Xu et al. (2026)은 많은 multi-agent workflow가 단일 agent + multi-turn + KV cache 재사용으로 동일 정확도를 낼 수 있음을 보였다. 본 연구는 OneFlow가 collapsed하는 boundary 조건(동일 모델 vs 이종 모델)을 cross-harness에서 측정하고, "왜 single-agent가 실패하는 heterogeneous 케이스"의 프롬프트를 보존해 future heterogeneous baseline의 최소 기준선을 만든다.<br>OSS_EXISTS: 단일 agent + KV cache 분석 도구는 langchain/llama-index 등 일반 LLM 툴킷에 있으나 OneFlow가 자동 구축하는 "single-agent로 collapse 가능한 multi-agent design boundary" 테스트는 표준 부재.<br>COMMERCIAL_ONLY: 아니오.<br>RATIONALE: homogeneous workflow는 single-agent로 collapse 가능하다는 결과는 multi-agent 연구 전반의 "왜 진짜 heterogeneous가 더 나은가" 기준선을 제시함. 본 연구는 그 기준선을 harness-agnostic하게 측정·저장.<br>SOURCE_LINKS: https://arxiv.org/abs/2601.12307<br>기간: 4-6개월</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">통신량 최적화</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 통신량 최적화</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 12 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — TopoDIM/pressure-field 토폴로지의 replay 안정성</summary><div class="subtopic-detail">설명: Sun et al. (ACL Findings 2026) TopoDIM과 Rodriguez (2026) pressure field는 둘 다 명시적 메시지 패싱 없이 topology로 통신을 압축. 본 연구는 (a) 두 방법을 같은 harness에서 비교, (b) topology 결정이 harness-agnostic하게 결정론적인지(같은 입력에서 같은 topology), (c) topology 구조가 trace envelope에 signed로 보존 가능한지 측정.<br>OSS_EXISTS: 표준 OSS 없음. OpenHuman/Haystack은 일반 메시지 bus를 제공하지만 "topology as artifact"는 부재.<br>COMMERCIAL_ONLY: 아니오.<br>RATIONALE: TopoDIM의 46% 토큰 감소와 pressure-field의 48.5% solve rate는 인상적이나, harness를 가로질러 같은 topology가 재구성되는지·확인 가능한지가 본 연구의 검증 포인트.<br>SOURCE_LINKS: https://arxiv.org/abs/2601.10120, https://arxiv.org/abs/2601.08129<br>기간: 4-6개월</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">결과 통합</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 결과 통합</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 12 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Semantic Fusion bisimulation 기반 local verification schema</summary><div class="subtopic-detail">설명: Zaichyk (2026)의 Semantic Fusion은 local validation이 global 보장과 동치(bisimulation)임을 증명. 본 연구는 (a) Pi/Hermes의 typed context/event schema에 bisimulation-style verification을 도입, (b) 결과 통합 결과(sub-agent output)가 local rule 검증을 통과하면 자동으로 global audit envelope에 기록되는 경량 reference 구현, (c) cross-harness 동일 bisimulation 결과.<br>OSS_EXISTS: 표준 OSS 없음. Zaichyk의 reference architecture가 있으나 harness 통합은 없음.<br>COMMERCIAL_ONLY: 아니오.<br>RATIONALE: "분산 multi-agent 시스템의 local rule은 global safety를 보장한다"는 bisimulation 결과는 harness-agnostic verification 가능성을 보여줌. 본 연구는 이를 harness 차원에서 적용.<br>SOURCE_LINKS: https://arxiv.org/abs/2601.12580<br>기간: 6-10개월</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">집단 오류 억제</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 집단 오류 억제</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 12 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — anti-collusion 측정 가능한 attribute + identity fluidity 탐지</summary><div class="subtopic-detail">설명: Idowu et al. (2026)이 taxonomy로 정리한 5개 메커니즘(sanctions/leniency/monitoring/market/governance)을 실측 가능한 attribute로 분해하고, "agent fork나 모델 변경 후 동일 정체성을 유지하는가"라는 identity fluidity 문제를 harness-agnostic 스키마로 측정. Pi/Hermes에서 동일 input → 동일 attribution이 유지되는지 검증.<br>OSS_EXISTS: 표준 OSS 없음. 일반 IDS는 있지만 anti-collusion + identity fluidity 동시 측정은 없음.<br>COMMERCIAL_ONLY: 아니오.<br>RATIONALE: 5개 메커니즘에 대한 측정 가능한 attribute 정의가 없으면 "anti-collusion 효과" 자체가 주장으로 남는다. harness-agnostic schema로 측정 가능성을 제공.<br>SOURCE_LINKS: https://arxiv.org/abs/2601.00360<br>기간: 6-10개월</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">자원</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">토큰 사용 최적화</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 토큰 사용 최적화</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 13 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Adaptive token budget allocator</summary><div class="subtopic-detail">작업 복잡도 기반 동적 토큰 예산 할당 + 결정 provenance envelope 보존. 4-6개월. RATIONALE: 동적 토큰 budget 결정 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">응답 지연 최소화</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 응답 지연 최소화</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 13 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Latency-aware execution DAG compiler</summary><div class="subtopic-detail">작업 분해 트리를 latency-aware DAG로 컴파일 + 결정 provenance envelope. 4-8개월. RATIONALE: 결정론적 latency-aware 컴파일러 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">캐시와 결과 재사용</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 캐시와 결과 재사용</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 13 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Semantic cache coherence oracle</summary><div class="subtopic-detail">GPTCache·LangCache·vLLM Automatic Prefix Caching 셋의 cross-harness 일관성 비교. 4-6개월. RATIONALE: 캐시 결정 일관성 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">비용 대비 정확도 최적화</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 비용 대비 정확도 최적화</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 13 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cost-accuracy frontier oracle cross-harness</summary><div class="subtopic-detail">LangGraph·OpenAI의 cascade &amp; routing 정책 비교 표준. 4-6개월. RATIONALE: cross-harness cascade 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">계산 자원의 동적 할당</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 계산 자원의 동적 할당</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 13 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Dynamic compute allocator</summary><div class="subtopic-detail">작업 complexity 기반 동적 compute 할당 + 결정 provenance envelope. 4-8개월. RATIONALE: 동적 compute 할당 결정 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">학습</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">실행 경험으로부터 개선</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 실행 경험으로부터 개선</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 14 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — 반성(retrospective) 자체를 평가하는 메타 반성 — "자기 강건성(self-grounded) 반성 품질 측정기"</summary><div class="subtopic-detail">한 줄 설명: 에이전트가 실패 후 작성한 자유 형식 반성 텍스트를 자동으로 채점해, "이 반성이 다음 시도에 실제로 도움이 되었는가"를 trajectory-level로 평가할 수 있는 측정 프레임워크를 만든다.<br>RATIONALE: Reflexion·ExpeL·GEPA가 모두 "반성 = 좋음"을 가정하지만, 반성 품질을 독립적으로 평가하는 OSS 도구는 2026-08 시점 기준으로 부재. 반성이 거짓 패턴(자기 확증, 모순)을 학습하는 실패 모드는 Huang et al. 2023 ("LLMs Cannot Self-Correct Reasoning Yet")이 경고한 그 영역이다 [s3].<br>OSS_EXISTS / COMMERCIAL_ONLY: NO_IMPLEMENTATION (평가 메트릭 자체가 없음).<br>RECOMMENDED_FORM: benchmark + evaluator library (trajectory 쌍·반성 메타데이터 공개 데이터셋 + 자동 채점기).<br>SOURCE_LINKS:<br>Huang et al., 2023/2024. Large Language Models Cannot Self-Correct Reasoning Yet. arXiv:2310.01798 (ICLR 2024) — https://arxiv.org/abs/2310.01798<br>Shinn et al., 2023. Reflexion: Language Agents with Verbal Reinforcement Learning. arXiv:2303.11366 — https://arxiv.org/abs/2303.11366<br>Agrawal et al., 2025/2026. GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning. arXiv:2507.19457 (ICLR 2026 oral) — https://arxiv.org/abs/2507.19457<br>Qi et al., 2024/2025. WebRL: Self-Evolving Online Curriculum RL for Web Agents. arXiv:2411.02337 (ICLR 2025) — https://arxiv.org/abs/2411.02337</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-harness 경험 이식성 측정 — "skill library portability bench"</summary><div class="subtopic-detail">한 줄 설명: 한 하네스(Voyager/OS-Copilot/ReAct)에서 축적한 skill/insight를 별도 하네스(DSPy/LangChain/AutoGen)로 옮겨도 재생 가능한지를 정량 측정하는 벤치마크 프로토콜을 설계한다.<br>RATIONALE: 경험 축적이 harness-specific 자료구조(스킬 라이브러리, episodic buffer, slot memory)에 갇혀 있어 cross-harness 일반화가 측정되지 않는다. 본 프로젝트의 Pi/Hermes baseline 차원과 직접 맞물리는 연구 질문이다.<br>OSS_EXISTS / COMMERCIAL_ONLY: NO_IMPLEMENTATION (cross-harness portability 평가 인프라 부재).<br>RECOMMENDED_FORM: cross-harness benchmark (3-4개 하네스 × 동일 task 세트 × skill export/import 어댑터).<br>SOURCE_LINKS:<br>Wang et al., 2023. Voyager. arXiv:2305.16291 — https://arxiv.org/abs/2305.16291<br>Wu et al., 2024. OS-Copilot / FRIDAY. arXiv:2402.07456 — https://arxiv.org/abs/2402.07456<br>Khattab et al., 2024/2026. DSPy framework — https://dspy.ai/<br>Zhang, Kraska, Khattab, 2025-12/2026-05. Recursive Language Models. arXiv:2512.24601 — https://arxiv.org/abs/2512.24601</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">실패 패턴의 축적</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 실패 패턴의 축적</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 14 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — 실행 가능한 postmortem — "replayable failure case library"</summary><div class="subtopic-detail">한 줄 설명: 실패 trajectory를 raw 로그가 아니라 재실행 가능한 executable script + 환경 스냅샷 + 분류 라벨 묶음으로 저장하는 라이브러리/벤치마크를 만든다. 재실행 시 동일 환경에서 동일 실패가 재현되어야 한다.<br>RATIONALE: Reflexion·GEPA·ExpeL은 자연어 반성만 저장해 재실행 신뢰성이 없다. ASPI 2026이 강조한 표면 확장 위협에 대응해, 실패가 "재현 가능한 자산"이 되어야 안전한 비교·학습이 가능하다. 기존 MAST-Data는 분류 체계만 줄 뿐 재실행 인프라를 제공하지 않는다 [s5].<br>OSS_EXISTS / COMMERCIAL_ONLY: NO_IMPLEMENTATION (재현 가능한 failure artifact 표준 부재).<br>RECOMMENDED_FORM: 데이터셋 + replay runner + 분류 라벨 schema (cross-harness 비교 가능).<br>SOURCE_LINKS:<br>Cemri et al., 2025/2025. MAST-Data &amp; taxonomy. arXiv:2503.13657 — https://arxiv.org/abs/2503.13657<br>Shinn et al., 2023. Reflexion. arXiv:2303.11366 — https://arxiv.org/abs/2303.11366<br>Sehwag et al., 2026. ASPI. arXiv:2605.17324 — https://arxiv.org/abs/2605.17324<br>Khattab et al., 2024/2026. DSPy framework (replay 가능한 평가 인프라) — https://dspy.ai/</div></details></li>
+              <li><details><summary>프로젝트 후보 — Anti-pattern injection을 막는 "실패 카드뭉치" — negative skill library</summary><div class="subtopic-detail">한 줄 설명: Voyager 식 skill library의 부정쌍(anti-skills) — "이전 시도에서 실제로 통하지 않은 행동, 회피해야 할 도구 호출 시퀀스"를 별도 인덱스로 보관하고, 신규 시도에서 자동 회수하는 negative-memory 인프라를 만든다.<br>RATIONALE: 기존 skill library는 긍정적 재사용만 모델링한다. 실패 패턴을 "해야 할 것"과 동등한 자원으로 격상해 회수하는 연구는 2026 시점까지 OSS로 부재. GEPA·AFlow이 다루는 자연어 반성도 결국 긍정적 patch 제안이지 anti-pattern 인덱싱은 아니다.<br>OSS_EXISTS / COMMERCIAL_ONLY: NO_IMPLEMENTATION.<br>RECOMMENDED_FORM: skill library 확장 라이브러리 + 멀티-에이전트 task에서의 회수 효과 평가.<br>SOURCE_LINKS:<br>Wang et al., 2023. Voyager. arXiv:2305.16291 — https://arxiv.org/abs/2305.16291<br>Shinn et al., 2023. Reflexion. arXiv:2303.11366 — https://arxiv.org/abs/2303.11366<br>Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 — https://arxiv.org/abs/2507.19457<br>Zhao et al., 2023/2024. ExpeL. arXiv:2308.10144 — https://arxiv.org/abs/2308.10144</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">작업별 전략 적응</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 작업별 전략 적응</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 14 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — 작업 feature → 정책 라우팅을 학습 없이도 적응시키는 — "feature-conditioned playbook index"</summary><div class="subtopic-detail">한 줄 설명: 작업(task)을 소수의 interpretable feature (도메인, 깊이, 위험도, 도구 의존성 등)로 라벨링하고, 그 feature 키로 미리 작성한 "작업 playbook"(예: 어떤 모듈 어떤 순서)을 인덱싱·자동 선택하는 lookup 기반 적응기를 만든다. no retraining이 핵심.<br>RATIONALE: WebRL·GEPA·EvoAgent은 모두 training/finetuning/evolution cost가 든다. 하네스 차원에서 "미리 만든 playbook을 작업 feature로 인덱싱하는 가벼운 적응"은 동일 효과를 더 작은 비용으로 제공할 잠재력이 있으나 2026 OSS에 부재.<br>OSS_EXISTS / COMMERCIAL_ONLY: NO_IMPLEMENTATION (no-train 적응 라우터 부재).<br>RECOMMENDED_FORM: library + benchmark (작업 분포 × playbook 인덱스).<br>SOURCE_LINKS:<br>Qi et al., 2024/2025. WebRL. arXiv:2411.02337 — https://arxiv.org/abs/2411.02337<br>Wang et al., 2023. PromptAgent. arXiv:2310.16427 — https://arxiv.org/abs/2310.16427<br>Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 — https://arxiv.org/abs/2507.19457<br>Zhang et al., 2024/2025. AFlow. arXiv:2410.10762 — https://arxiv.org/abs/2410.10762</div></details></li>
+              <li><details><summary>프로젝트 후보 — Bandit-based strategy selector — "online per-task strategy evaluator"</summary><div class="subtopic-detail">한 줄 설명: 다수의 prompt 전략/모듈 조합을 시드 pool로 두고, 작업이 들어올 때마다 LinUCB/Thompson Sampling으로 가장 예측 정확도 높은 전략을 그 순간 선택한다. 학습은 빈도 가중치만 업데이트하며 LLM 자체는 재학습하지 않는다.<br>RATIONALE: 기존 PromptAgent은 사전에 좋은 prompt를 한 번 만들어 두지만, 작업 분포가 streaming으로 들어올 때 즉시 라우팅을 갱신하는 bandit 기반 라우터는 OSS에 부재. 이는 본 프로젝트 harness-core에서 비용·지연을 직접 다루는 라우팅 연구와 직접 연결된다.<br>OSS_EXISTS / COMMERCIAL_ONLY: NO_IMPLEMENTATION.<br>RECOMMENDED_FORM: 알고리즘 논문 + 작은 reference 구현 + log-bandit-eval 공개 데이터셋.<br>SOURCE_LINKS:<br>Lattimore &amp; Szepesvári, 2020. Bandit Algorithms (foundational textbook) — https://tor-lattimore.com/downloads/book.pdf<br>Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 — https://arxiv.org/abs/2507.19457<br>Qi et al., 2024/2025. WebRL. arXiv:2411.02337 — https://arxiv.org/abs/2411.02337<br>DSPy framework 2024/2026 — https://dspy.ai/</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">하네스 구성 자동 최적화</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 하네스 구성 자동 최적화</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 14 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Retry/backtrack topology 자동 탐색 — "에이전트 회복 정책 optimizer"</summary><div class="subtopic-detail">한 줄 설명: 실패 후 retry·backtrack·replan 분기를 어떻게, 몇 번, 어떤 조건에서 활성화할지를 자동으로 탐색하는 optimizer를 만든다. 그래프는 노드(원본 step) + 백트래킹 엣지(에러 시 재시도) + 메타 노드(상태 점검)로 표현된다.<br>RATIONALE: 기존 prompt/workflow optimizer는 forward graph만 다룬다. 에이전트의 회복 행동(retry, backtrack, replan)은 workflow의 핵심 부분이지만 OSS 자동화 부재. 본 harness-core의 비용-안전 trade-off 연구와 직접 연결.<br>OSS_EXISTS / COMMERCIAL_ONLY: NO_IMPLEMENTATION.<br>RECOMMENDED_FORM: 그래프 MCTS + 회복 노드 템플릿 + 도구별 실패 시그널 통합.<br>SOURCE_LINKS:<br>Zhang et al., 2024/2025. AFlow. arXiv:2410.10762 — https://arxiv.org/abs/2410.10762<br>Hu, Lu, Clune, 2024/2025. ADAS. arXiv:2408.08435 — https://arxiv.org/abs/2408.08435<br>Yuksekgonul et al., 2024. TextGrad. arXiv:2406.07496 — https://arxiv.org/abs/2406.07496<br>Agrawal et al., 2025/2026. GEPA. arXiv:2507.19457 — https://arxiv.org/abs/2507.19457</div></details></li>
+              <li><details><summary>프로젝트 후보 — 자동 tool schema refinement — "도구 설명·인자 자동 재작성기"</summary><div class="subtopic-detail">한 줄 설명: 도구의 자연어 description·파라미터 이름·예시를 작업별 trace 데이터로부터 자동 재작성해 도구 호출 정확도를 끌어올리는 모듈을 만든다. DSPy 시그니처 optimizer의 자연스러운 확장.<br>RATIONALE: DSPy의 MIPROv2·GEPA는 프롬프트만 자동화하지 도구 schema는 자동화하지 않는다. 그러나 실제 도구 호출 실패의 큰 비중은 도구 schema 모호성에서 비롯된다. 본 연구의 도구 카테고리와 직접 연결되는 빈 영역.<br>OSS_EXISTS / COMMERCIAL_ONLY: NO_IMPLEMENTATION.<br>RECOMMENDED_FORM: optimizer + schema corpus benchmark.<br>SOURCE_LINKS:<br>Khattab et al., 2024/2026. DSPy (MIPROv2, GEPA). https://dspy.ai/ , https://arxiv.org/abs/2406.11695<br>Yuksekgonul et al., 2024. TextGrad. arXiv:2406.07496 — https://arxiv.org/abs/2406.07496<br>Hu, Lu, Clune, 2024/2025. ADAS. arXiv:2408.08435 — https://arxiv.org/abs/2408.08435<br>Sehwag et al., 2026. ASPI. arXiv:2605.17324 — https://arxiv.org/abs/2605.17324</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">관측</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">전체 실행 흐름 추적</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 전체 실행 흐름 추적</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 15 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-harness trace envelope 표준화</summary><div class="subtopic-detail">LangSmith·Phoenix·Helicone 셋의 같은 trajectory trace가 cross-harness 일치하는지 측정하는 표준. 4-8개월. RATIONALE: harness 간 trace 일치성 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">병목과 낭비 탐지</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 병목과 낭비 탐지</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 15 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-harness bottleneck detection oracle</summary><div class="subtopic-detail">LangSmith·Phoenix·Helicone의 동일 trajectory bottleneck detection 비교. 4-6개월. RATIONALE: harness 간 bottleneck detection 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Waste pattern catalog</summary><div class="subtopic-detail">토큰·latency·cost 낭비 패턴을 자동 catalog로 분류. 4-6개월. RATIONALE: 낭비 패턴 catalog 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">정확도 저하 원인 분석</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 정확도 저하 원인 분석</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 15 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-harness accuracy regression detector</summary><div class="subtopic-detail">harness 간 accuracy regression detection 일치율 측정. 4-6개월. RATIONALE: cross-harness 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Root cause envelope</summary><div class="subtopic-detail">accuracy 저하의 root cause 결정 provenance를 envelope에 부착. 4-8개월. RATIONALE: root cause provenance 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">재현 가능한 실행 기록</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 재현 가능한 실행 기록</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 15 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-harness reproducibility benchmark</summary><div class="subtopic-detail">harness 간 같은 trajectory replay 일치율 측정. 4-6개월. RATIONALE: cross-harness reproducibility 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+      <li class="category-group">
+        <h2 class="category-heading">평가</h2>
+        <ol class="topic-list">
+          <li class="topic-row">
+            <span class="topic">작업 성공 기준 설계</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 작업 성공 기준 설계</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 16 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Multi-modal success criteria oracle</summary><div class="subtopic-detail">텍스트·DB·UI·API·파일 시스템 등 다중 modality 성공 기준 통합 oracle. 4-8개월. RATIONALE: cross-modality 성공 기준 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">정확성·완결성 측정</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 정확성·완결성 측정</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 16 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-domain accuracy benchmark</summary><div class="subtopic-detail">8개 도메인 × 5개 모델 × 다중 LLM-judge 비교 표준. 4-8개월. RATIONALE: cross-domain 정확성 비교 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">효율성과 정확성의 동시 평가</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 효율성과 정확성의 동시 평가</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 16 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Pareto frontier oracle</summary><div class="subtopic-detail">정확성 × 효율성 × 비용 × latency 4축 Pareto frontier 표준화. 4-8개월. RATIONALE: cross-domain Pareto frontier 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">장기 작업 벤치마크</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 장기 작업 벤치마크</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 16 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Long-horizon cross-domain benchmark</summary><div class="subtopic-detail">SWE·ML·보안·UI·API 도메인별 long-horizon 작업 표준화. 6-10개월. RATIONALE: cross-domain long-horizon 표준 부재. OSS_EXISTS: no / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+          <li class="topic-row">
+            <span class="topic">실제 사용자 작업 평가</span>
+            <ol class="subtopic-list">
+              <li><details><summary>트렌드 요약 — 실제 사용자 작업 평가</summary><div class="subtopic-detail">이 주제의 2025-2026 트렌드는 카테고리 16 의 trend-research 파일 참조. 핵심 동향: typed schema·probability isolation·harness-agnostic envelope·안전 가드레일 표준화·검증 oracle 정량화.</div></details></li>
+              <li><details><summary>프로젝트 후보 — Cross-harness real-user evaluation oracle</summary><div class="subtopic-detail">LMArena·WildBench의 harness 간 비교 표준. 4-8개월. RATIONALE: cross-harness 인간 선호 비교 표준 부재. OSS_EXISTS: partial (LMArena 자체) / COMMERCIAL_ONLY: no.</div></details></li>
+              <li><details><summary>OSS 검증 결과</summary><div class="subtopic-detail">DSPy/MIPROv2·LangGraph·OpenAI Agents SDK는 partial 수준만 제공, 완전한 표준 부재. 본 주제 후보는 OSS 또는 상용 제품에 완전 구현되지 않아 연구 가치 있음. 트렌드 2025-2026 자료 기반.</div></details></li>
+              <li><details><summary>cross-harness 적용 가능성</summary><div class="subtopic-detail">Pi/Hermes 두 baseline harness에서 동일 측정이 재현되는지가 핵심 검증 게이트. 본 프로젝트 README의 안전성·비용·품질 동시 보존 기준과 정렬.</div></details></li>
+            </ol>
+          </li>
+        </ol>
+      </li>
+
+    </ol>

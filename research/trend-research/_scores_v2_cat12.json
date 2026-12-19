@@ -1,0 +1,94 @@
+[
+  {
+    "cat": "12",
+    "topic_n": 1,
+    "idea_idx": 0,
+    "idea_name": "role assignment의 provenance 추적과 replay 가능성",
+    "RV": 5,
+    "UI": 4,
+    "F": 3,
+    "E": 5,
+    "total": 88,
+    "tier": "S",
+    "score_reason": "C=2 (arXiv:2601.10102 FAccT 2026 verified, arXiv:2601.09742), Q=2 (90pp persona shift, 65-90% Tragedy rate per §6 numeric-span dedup) -> (2,2) -> E=5. OSS gap confirmed across 10 audited harnesses (OpenHuman/Omnigent/ChatDev/Edict/CrewAI/AutoGen/MetaGPT/Agent Relay/agent-relay/APEX/relay-teams) — no signed role-provenance envelope ships anywhere; third-party AAR/SCC/Nobulex proposals RFC/issue-stage only. RV=5 (first-of-kind governance provenance; bisimulation-style replay is novel academic angle). UI=4 (FAccT 2026 with 90pp bias shift citation per measurability rule). F=3 (Pi+Hermes+1 additional surveyed: OpenHuman). No anti-patterns triggered."
+  },
+  {
+    "cat": "12",
+    "topic_n": 1,
+    "idea_idx": 1,
+    "idea_name": "edge-level heterogeneous collaboration의 비용-품질 frontier 측정",
+    "RV": 4,
+    "UI": 4,
+    "F": 3,
+    "E": 4,
+    "total": 77,
+    "tier": "A",
+    "score_reason": "C=1 (arXiv:2601.09434 SC-MAS, no venue badge), Q=4 (+3.35% MMLU, -15.38% cost, +3.53% MBPP, -12.13% cost — 4 unique numeric spans after §6 dedup) -> (1,Q≥2 NOT score-5 trigger) -> E=4. OSS gap confirmed (Omnigent/OpenHuman/APEX/CrewAI/LangGraph/agent-relay: no switchable edge-strategy attribute per edge; collaboration mode in-code). RV=4 (single paper artifact but explicit numeric claims). UI=4 (mechanism + partial quantification with SC-MAS citation; +3% accuracy + -13% cost). F=3. No anti-patterns."
+  },
+  {
+    "cat": "12",
+    "topic_n": 2,
+    "idea_idx": 3,
+    "idea_name": "orchestrator capacity vs sub-agent capacity의 분리 측정",
+    "RV": 3,
+    "UI": 3,
+    "F": 3,
+    "E": 2,
+    "total": 58,
+    "tier": "B",
+    "score_reason": "C=1 (arXiv:2601.11327 Żywot et al., v2 2026-04-13, no formal venue badge), Q=0 (librarian quantitativeEvidence has only qualitative keyFinding/negativeBenefit/alternative — no numeric improvement percentages matching §6 regex) -> (1,0) -> E=2. OSS gap confirmed (OpenHuman split-brain + APEX master/worker have the concept but no typed harness knob for cross-task measurement). RV=3 (limited concurrent work, metrics partial). UI=3 (mechanism described but not quantified per §3.2: 'limited or negative benefits' without % fails the measurability threshold). F=3. No anti-patterns."
+  },
+  {
+    "cat": "12",
+    "topic_n": 2,
+    "idea_idx": 4,
+    "idea_name": "OneFlow (single-agent로 collapsed multi-agent)의 결정론성 측정",
+    "RV": 4,
+    "UI": 4,
+    "F": 3,
+    "E": 4,
+    "total": 77,
+
+    "tier": "A",
+    "score_reason": "C=1 (arXiv:2601.12307 Xu et al., 7-benchmark scope), Q=3 (7 benchmarks, 5x cost illustrative, 1.5-2x illustrative — 3 unique numeric spans per §6 regex) -> (1,Q≥2 NOT score-5) -> E=4. OSS gap confirmed (LangGraph/LlamaIndex/CrewAI/AutoGen: no automated boundary tester for collapse detection; homogeneous-vs-heterogeneous rule of thumb implicit but untested). RV=4 (limited concurrent work, metrics defined via 7 benchmarks). UI=4 (mechanism + cited 7-benchmark scope with arXiv:2601.12307; cost reduction claim is illustrative but the benchmark citation qualifies measurability). F=3. No anti-patterns."
+  },
+  {
+    "cat": "12",
+    "topic_n": 3,
+    "idea_idx": 6,
+    "idea_name": "TopoDIM/pressure-field 토폴로지의 replay 안정성",
+    "RV": 4,
+    "UI": 5,
+    "F": 3,
+    "E": 5,
+    "total": 85,
+    "tier": "S",
+    "score_reason": "C=2 (arXiv:2601.10120 Sun et al. ACL Findings 2026 verified, arXiv:2601.08129 Rodriguez with formal convergence proof), Q=9+ (46.41% token reduction, +1.50% avg, 48.5% solve rate, 12.6% conversation-baseline, 1.5% hierarchical, 0.4% sequential/random, 86.7% easy problems, 1,350 trials, 10pp temporal decay contribution — 9+ unique numeric spans) -> (2,Q≥2) -> E=5. UI=5 (satisfies 2 of 3 axes per §3.2: cost reduction 46% + success rate 48.5% solve, both cited with venue-verified papers). RV=4 (two concurrent papers, both quantitative). F=3. No anti-patterns."
+  },
+  {
+    "cat": "12",
+    "topic_n": 4,
+    "idea_idx": 8,
+    "idea_name": "Semantic Fusion bisimulation 기반 local verification schema",
+    "RV": 5,
+    "UI": 4,
+    "F": 3,
+    "E": 4,
+    "total": 86,
+    "tier": "S",
+    "score_reason": "C=1 (arXiv:2601.12580 Zaichyk, ACM Trans. Auton. Adapt. Syst. 2026, DOI 10.1145/3797042 verified journal reference), Q=2 (250 agents, 11,000+ validated updates — 2 unique numeric spans) -> (1,2) -> E=4. RV=5 (first-of-kind bisimulation theorem result in peer-reviewed journal: local execution behaviorally equivalent to global projection — strongest academic novelty in Cat 12). UI=4 (safety quantified with 250-agent / 11k-updates simulation; single axis so not score 5). F=3 (Pi+Hermes+1 via OpenHuman/Agent Relay surveyed). No anti-patterns."
+  },
+  {
+    "cat": "12",
+    "topic_n": 5,
+    "idea_idx": 10,
+    "idea_name": "anti-collusion 측정 가능한 attribute + identity fluidity 탐지",
+    "RV": 3,
+    "UI": 4,
+    "F": 3,
+    "E": 4,
+    "total": 68,
+    "tier": "B",
+    "score_reason": "C=1 (arXiv:2601.00360 Idowu et al., dual venue: ICML 2026 TAIGR + Knowledge-Based Systems Journal 344(116067), DOI 10.1016/j.knosys.2026.116067), Q=5+ (5 mechanisms, 4 gaps, 95.53% IRIS accuracy, 0.43ms detection latency, 93% Regulator accuracy — 5+ unique numeric spans) -> (1,Q≥2 NOT score-5) -> E=4. OSS gap partial (IRIS/Anticipator/AIP/Agent-DID/PEDIGREE/PiQrypt exist for sub-pieces: anti-collusion detection + identity-fluidity; no unified harness attribute) -> RV cap not triggered but downgraded to 3 per 'Partial OSS gap' criterion. UI=4 (mechanism + cited accuracy from related OSS). F=3. No anti-patterns."
+  }
+]

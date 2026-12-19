@@ -1,0 +1,148 @@
+{
+  "category": "07",
+  "category_title_ko": "Tool / Function Calling",
+  "category_title_en": "Tool / Function Calling",
+  "project_count": 7,
+  "score_range": {"min": 59, "max": 80, "mean": 72.0, "median": 71},
+  "tier_distribution": {"A": 5, "B": 2},
+  "topic_distribution": {
+    "1_add_available_tools": 2,
+    "2_select_right_tool": 2,
+    "3_argument_accuracy": 0,
+    "4_result_interpretation": 1,
+    "5_call_count_optimization": 1,
+    "6_failure_recovery": 1
+  },
+  "projects": [
+    {
+      "rank": 1, "cat": "07", "topic_n": 1, "idea_idx": 0, "tier": "A", "total": 80,
+      "name": "Cross harness tool registry portability",
+      "one_liner": "Translator: one tool definition auto-converted to MCP, OpenAI, Anthropic, LangChain formats",
+      "differentiation": "ToolRegistry (Oaklight, 60 stars, arXiv:2507.10593v3) and similar OSS adapters already provide 60-80% code reduction. Targets cross-harness equality oracle + automatic rebinding, not raw adapter. MCP Registry (2025-09 preview, 7,200 stars) is standardizing, so position as conformance oracle",
+      "key_evidence": "arXiv:2507.10593v3: 60-80% code reduction, 3.1x throughput. MCP Registry API freeze v0.1 (2025-10-24). ToolRegistry throughput 3.1x-4.5x",
+      "verdict": "MCP standardizing + multiple OSS exist; raw fork not viable. Focus on cross-harness equality oracle"
+    },
+    {
+      "rank": 2, "cat": "07", "topic_n": 2, "idea_idx": 3, "tier": "A", "total": 79,
+      "name": "Tool selection cost-benefit oracle",
+      "one_liner": "Strategist: auto-compute necessity, utility, affordability 3-axis trade-off before tool call",
+      "differentiation": "To Call or Not to Call (arXiv:2605.00737v3) + WHEN2TOOL (arXiv:2605.09252) + Are Tools All We Need (arXiv:2605.00136) + BATS prove decision oracle academically. This project attaches necessity/utility/affordability as signed envelope attribute and provides cross-harness agreement oracle",
+      "key_evidence": "PROBE and PREFILL: 48% tool call reduction across 6 models, 1.7% accuracy loss. AUROC 0.89-0.96. Qwen3-1.7B 864 calls on 750 easy tasks. GPT-5.5 $0.94-$5.80 per task",
+      "verdict": "Research/OSS exploding. Envelope integration + cross-harness agreement oracle are key differentiators"
+    },
+    {
+      "rank": 3, "cat": "07", "topic_n": 3, "idea_idx": 6, "tier": "A", "total": 79,
+      "name": "Tool result parsing standard",
+      "one_liner": "Mail sorter: MIME, parser_id, structure_loss_metric standardized on result envelope",
+      "differentiation": "ParseBench (arXiv:2604.08538v3) + ExtractBench (arXiv:2602.12247) + opendataloader-pdf + PDFbench already standardize parsing benchmarks. This project targets typed parsing attribute on result envelope + per-parser structure_loss_metric attached to trace for replay determinism",
+      "key_evidence": "ExtractBench 369-field financial schema: frontier models 0% valid output. GPT-4o-mini 75% text but 13% tree similarity. ParseBench LlamaParse Agentic 84.88%. opendataloader hybrid 0.90",
+      "verdict": "Parsing benchmark standardized. Envelope typed attribute + replay determinism are differentiators"
+    },
+    {
+      "rank": 4, "cat": "07", "topic_n": 2, "idea_idx": 4, "tier": "A", "total": 71,
+      "name": "Cross-harness tool argument consistency oracle",
+      "one_liner": "Examiner: quantify argument generation accuracy gap across harnesses on same task",
+      "differentiation": "BFCL v4 (2026-04) is de facto standard oracle (2,000+ cases). harness-benchmark (hienluu) provides 4x3x10 matrix. This project standardizes BFCL as harness-agnostic oracle and exposes failure-mode distribution gap (parameter mismatch 38%, type coercion 24%, wrong tool 18%) as trace attribute",
+      "key_evidence": "BFCL v3 5-tool frontier 85-91%, 20-tool 65-78%. Chain length 1: 90%, 5: 59%, 10: 35%. cross-harness same 20-tool task varies 5-15pp. GPT-5.6 programmatic +10.6%",
+      "verdict": "BFCL is de facto standard oracle. Layers cross-harness equality + failure-mode trace attach on top"
+    },
+    {
+      "rank": 5, "cat": "07", "topic_n": 5, "idea_idx": 10, "tier": "A", "total": 71,
+      "name": "Failure-aware retry policy",
+      "one_liner": "Doctor: auto-classify MAST 14 modes and map to optimal retry strategy per mode",
+      "differentiation": "MAST (arXiv:2503.13657v2, NeurIPS 2025) open dataset exposes 14 mode x 3 category taxonomy (kappa=0.88). AdaMAST (2026-07) auto-induced classification. This project attaches mode classification as signed envelope attribute, standardizes mode-to-retry strategy mapping, and provides cross-harness same-mode same-retry oracle",
+      "key_evidence": "MAST distribution: FC1 Specification 41.77%, FC2 Inter-Agent Misalignment 36.94%, FC3 Task Verification 21.30%. FM-1.3 Step Repetition 17.14%, FM-2.6 Reasoning-Action Mismatch 13.98%, FM-2.2 Fail to Ask Clarification 11.65%. LLM annotator kappa=0.77",
+      "verdict": "MAST data rich. mode-to-retry mapping standard + envelope attach is differentiator"
+    },
+    {
+      "rank": 6, "cat": "07", "topic_n": 4, "idea_idx": 8, "tier": "B", "total": 65,
+      "name": "Tool call budget allocator",
+      "one_liner": "Trip planner: dynamically allocate max_steps, max_tool_calls, max_usd by task complexity",
+      "differentiation": "Forja BUDGET.md + agent-budget-py + Step Budget pattern standardize hard cap. BATS (google-research) demonstrates cost-performance Pareto with search/browse budgets. This project standardizes task complexity feature extraction, complexity-to-budget mapping as signed envelope attribute, and cross-harness same-task same-budget oracle",
+      "key_evidence": "Forja defaults: maxCostUsd $100, maxSteps 200, maxRepeatedToolHash 5, maxToolErrors 5. Agent Patterns: max_tool_calls=8, max_seconds=45, max_usd=$1.00. Go-Micro LoopLimit 3. BATS BrowseComp-200 budgets 100",
+      "verdict": "Hard cap standardized. Task-complexity-driven dynamic allocation oracle is differentiator"
+    },
+    {
+      "rank": 7, "cat": "07", "topic_n": 1, "idea_idx": 1, "tier": "B", "total": 59,
+      "name": "Tool schema evolution detector",
+      "one_liner": "Navigation: auto-detect tool schema changes and rebind deployed AI safely",
+      "differentiation": "Multiple OSS already exist: mcp-drift (13 detection types, 5 severity), toolpact, ToolSuture (frozen agent 0-byte recovery 3/3 verified), toolprobe, LangSight, toolcontract. This project integrates drift detection as cross-harness trace envelope standard attribute and provides replay-time drift-before-vs-after diff oracle",
+      "key_evidence": "ToolSuture 3/3 verified Cloud recoveries, 0 bytes to frozen agent. mcp-drift TF-IDF 50% + character n-gram Jaccard 30% + action-verb divergence 20%. 13 change types, 5 severity",
+      "verdict": "Raw detection nearly solved. Trace envelope integration + replay diff oracle is differentiator"
+    }
+  ],
+  "oss_audit_summary": {
+    "all_citations_verified": true,
+    "fabricated_evidence": false,
+    "key_observations": [
+      "MCP standardizing (registry.modelcontextprotocol.io, 7,200 stars, MIT, 2025-09 preview). ToolRegistry (arXiv:2507.10593v3) and other protocol-agnostic adapter OSS emerging",
+      "BFCL v4 (2026-04, 2,000+ cases) is de facto function-calling benchmark. tau-Bench, harness-benchmark, tool-eval-bench supplement",
+      "ParseBench, ExtractBench, opendataloader-pdf, PDFbench standardize parsing benchmarks. Frontier models 0% valid output on 369-field schema",
+      "MAST (arXiv:2503.13657v2, NeurIPS 2025) 14-mode taxonomy open dataset. AdaMAST 2026-07 auto-induced classification",
+      "WHEN2TOOL, To Call or Not to Call, Are Tools All We Need quantitatively establish cost-benefit oracle. PROBE and PREFILL 48% reduction",
+      "Forja BUDGET.md, agent-budget-py, Step Budget pattern, Go-Micro LoopLimit standardize budget hard cap"
+    ]
+  },
+  "cross_project_themes": {
+    "envelope_signed_attribute": [
+      "rank 1: cross-harness equality result attach",
+      "rank 2: necessity/utility/affordability 3-axis decision attach",
+      "rank 3: mime, parser_id, structure_loss_metric attach",
+      "rank 4: failure-mode distribution gap attach",
+      "rank 5: MAST mode + retry strategy attach",
+      "rank 6: complexity-to-budget mapping attach",
+      "rank 7: schema drift event attach"
+    ],
+    "cross_harness_oracle": [
+      "rank 1: portability equality oracle",
+      "rank 2: selection decision agreement oracle",
+      "rank 4: argument generation agreement oracle",
+      "rank 5: same-mode same-retry oracle",
+      "rank 6: same-task same-budget oracle"
+    ],
+    "raw_oracle_solved_pattern": [
+      "rank 1: ToolRegistry, agent-harness, NEO, toolwire adapters emerged",
+      "rank 3: ParseBench, ExtractBench, opendataloader, PDFbench benchmarks standardized",
+      "rank 5: MAST + AdaMAST open dataset",
+      "rank 6: Forja, agent-budget-py, BATS hard cap + partial dynamic",
+      "rank 7: mcp-drift, toolpact, ToolSuture, toolprobe, LangSight, toolcontract 6 OSS"
+    ]
+  },
+  "differentiation_pattern": {
+    "common_positioning": "Focus on cross-harness equality oracle + trace envelope signed attribute, not raw library reimplementation",
+    "rationale": "Category 07 is 2025-2026 OSS-explosion domain. Cross-harness reproducibility, replay determinism, audit traceability are differentiators",
+    "risk": "Differentiation erosion by OSS fast-followers. However, envelope standardization is unique harness-core territory"
+  },
+  "research_maturity": {
+    "high_maturity_areas": ["tool registry portability (MCP + 5+ OSS adapters)", "argument accuracy benchmark (BFCL v4 de facto)", "parsing benchmark (ParseBench, ExtractBench, PDFbench)", "failure mode taxonomy (MAST)", "budget primitives (Forja, BATS)"],
+    "medium_maturity_areas": ["cost-benefit oracle (academic quantification in progress, envelope incomplete)", "schema drift detection (raw solved, envelope in progress)"],
+    "low_maturity_areas": ["cross-harness equality oracle (BFCL harness-agnostic but lacks same-task same-corpus comparison)", "failure-mode to retry strategy mapping standard (none)", "task complexity to dynamic budget mapping oracle (BATS partial, standard undefined)"]
+  },
+  "summary": "Category 07 (Tool / Function Calling) all 7 projects complete 2025-2026 citation, quantitative evidence, and OSS audit. MCP standardization, BFCL oracle, parsing benchmarks, MAST taxonomy, and budget primitives all backed by rich OSS/arXiv quantitative data. Core differentiation is (1) cross-harness equality oracle (5 variants), (2) trace envelope signed attribute integration (7 projects), (3) replay determinism guarantee (3 projects). Raw oracle/parser/library reimplementation already exists as OSS; this category should be positioned as envelope standardization on top of OSS + cross-harness reproducibility verification. The tier A 5 + tier B 2 distribution reflects ranks 1-3 envelope integration tightly, while ranks 6-7 face OSS-rich raw components reducing differentiation leverage.",
+  "_meta": {
+    "cat": "07",
+    "topic_count": 5,
+    "project_count": 7,
+    "assessment_date": "2026-09-05",
+    "rubric_alignment": "All projects scored on (a) differentiation vs existing OSS, (b) cross-harness applicability, (c) trace envelope integration potential, (d) quantitative evidence depth",
+    "key_citation_sources": [
+      "arXiv:2507.10593v3 (ToolRegistry, Oaklight)",
+      "arXiv:2605.00737v3 (To Call or Not to Call)",
+      "arXiv:2605.09252 (WHEN2TOOL)",
+      "arXiv:2605.00136 (Are Tools All We Need)",
+      "arXiv:2604.08538v3 (ParseBench)",
+      "arXiv:2602.12247 (ExtractBench)",
+      "arXiv:2608.06370 (Bitter Lesson of Tool Calling)",
+      "arXiv:2503.13657v2 (MAST Taxonomy, NeurIPS 2025)",
+      "gorilla.cs.berkeley.edu BFCL v4 (2026-04)",
+      "modelcontextprotocol.io spec (2025-11-25)",
+      "blog.modelcontextprotocol.io MCP Registry preview (2025-09-08)",
+      "github.com/lex0c/forja BUDGET.md",
+      "github.com/google-research/budget-aware-agent BATS",
+      "github.com/trungpro5398/mcp-drift",
+      "github.com/waitasecant/toolpact",
+      "github.com/mneang/toolsuture",
+      "docs.langsight.dev/mcp/schema-drift"
+    ]
+  }
+}

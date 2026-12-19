@@ -1,0 +1,40 @@
+==============================================================================
+FINAL VERIFICATION REPORT
+Generated: 2026-09-03 02:05:34
+==============================================================================
+
+## EVIDENCE OF FIX
+
+### HTML output
+  Path:        <REPO_ROOT>\research\llm-agent-efficiency-accuracy-mindmap-ranking.html
+  Bytes:       476369
+  U+FFFD:      0   (was 726 - now 0)
+  Korean:      27920 chars preserved
+  First Han byte offset (ED 95 9C): 8894
+  project-card: 114 (target 114)
+
+### _parsed_v2.json
+  Bytes:       356554  (was 357,521)
+  U+FFFD:      0   (was 726 - now 0)
+  Korean:      26835 chars
+
+### _recheck_07.json  (root-cause file)
+  Bytes:       14258  (was 13,463 cp949)
+  U+FFFD:      0   (was 1266 - now 0)
+  Korean:      794 chars recovered
+
+## FULL DIRECTORY SCAN
+
+Total files: 66
+Clean:       66
+Corrupt:     0
+
+## VERDICT
+ALL CLEAN
+
+## DELIVERABLES
+  <REPO_ROOT>\research\trend-research\_detect_encoding.ps1  (7339 bytes)
+  <REPO_ROOT>\research\trend-research\_reencode_json.ps1  (8781 bytes)
+  <REPO_ROOT>\research\trend-research\_pre_commit_check.ps1  (8161 bytes)
+  <REPO_ROOT>\research\trend-research\_safe_build.ps1  (3722 bytes)
+  <REPO_ROOT>\research\trend-research\ENCODING.md  (13451 bytes)
